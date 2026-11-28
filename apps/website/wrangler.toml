@@ -18,7 +18,7 @@ not_found_handling = "404-page"
 # are set with `wrangler secret put` before the first deploy; until then the
 # endpoint answers 503 and the app keeps notes to retry. Local development
 # reads them from .dev.vars (gitignored).
-DONOR_NOTE_FROM = "Tackbok <donor-notes@tackbok.org>"
+DONOR_NOTE_FROM = "Tackbok <donor-notes@mail.mehra.dev>"
 
 [[durable_objects.bindings]]
 name = "DONOR_NOTE_LEDGER"

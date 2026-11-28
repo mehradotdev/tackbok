@@ -278,7 +278,7 @@ describe('handleDonorNote', () => {
         RESEND_API_KEY: 're_test',
         REVENUECAT_SECRET_KEY: 'sk_test',
         REVENUECAT_PROJECT_ID: 'proj123',
-        DONOR_NOTE_FROM: 'Tackbok <donor-notes@tackbok.org>',
+        DONOR_NOTE_FROM: 'Tackbok <donor-notes@mail.mehra.dev>',
         ...options.env,
       },
       now: () => NOW,
