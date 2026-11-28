@@ -159,6 +159,11 @@
       @apply mt-6 font-bold;
     }
 
+    /* GitHub's notes end with a bare "Full Changelog" URL, wider than a phone. */
+    & .release-notes {
+      @apply wrap-anywhere;
+    }
+
     & a {
       @apply font-semibold text-sage-deep underline underline-offset-4 hover:text-ink;
     }
