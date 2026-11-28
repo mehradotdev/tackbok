@@ -25,7 +25,7 @@ import { DENISE_OUTLINES } from './denise-outlines.generated';
  * the composite).
  *
  * The head loop and the drips divide the forward clock's 6 h wrap; rain,
- * smoke and steam may jump once when it wraps.
+ * smoke, mist and steam may jump once when it wraps.
  */
 
 /** Scene geometry in design units, shared with the canvas. */

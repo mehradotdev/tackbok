@@ -519,7 +519,7 @@ export const THEME_DEFINITIONS = [
       '--color-secondary': '#243244',
       '--color-secondary-foreground': '#dfe7f0',
       '--color-muted': '#1e2a39',
-      '--color-muted-foreground': '#93a6ba',
+      '--color-muted-foreground': '#bac7d6',
       '--color-accent': '#2b4a6e',
       '--color-accent-foreground': '#eef3f9',
       '--color-destructive': '#ae5447',

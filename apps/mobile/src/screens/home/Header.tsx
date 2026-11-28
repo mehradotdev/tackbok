@@ -100,7 +100,7 @@ export const Header: React.FC<IHeaderProps> = ({
           {/* Search Input */}
           <View className="flex-1 mx-3">
             <Input
-              className="bg-background rounded-lg px-3 py-2 text-foreground"
+              className="bg-background border-(length:--theme-border-width) border-header-foreground/30 rounded-lg px-3 py-2 text-foreground"
               placeholder={t('search.searchGratitudeLogs')}
               value={searchQuery}
               onChangeText={onSearchQueryChange}
