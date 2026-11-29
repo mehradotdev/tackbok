@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   ActivityIndicator,
+  Keyboard,
   type TextInputInstance,
   View,
 } from 'react-native';
@@ -360,6 +361,8 @@ export default function SupportScreen() {
       }
       return;
     }
+    // Keep the keyboard from sitting behind the confirm dialog.
+    Keyboard.dismiss();
     setSelectedTier(tier);
   };
 
