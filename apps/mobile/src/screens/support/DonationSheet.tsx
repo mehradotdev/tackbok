@@ -9,8 +9,10 @@ import {
   type TextInputInstance,
 } from 'react-native';
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
+import { AlertTriangle } from 'lucide-react-native';
 import { useCSSVariable } from 'uniwind';
 import { Button } from '~/components/ui/button';
+import { Icon } from '~/components/ui/icon';
 import { Input } from '~/components/ui/input';
 import { Text } from '~/components/ui/text';
 import { Textarea } from '~/components/ui/textarea';
@@ -27,8 +29,10 @@ import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
 
 /**
  * Opens from a paid tier and leads straight to the store's own payment sheet,
- * which confirms the charge: the tier and its price, plus an optional note for
- * the developer. The draft belongs to the caller, so closing the sheet keeps it.
+ * which spells out the charge: the tier and its price, plus an optional note
+ * for the developer. The draft belongs to the caller, so closing the sheet
+ * keeps it. User-facing words say "support", never "donate" (App Store rules
+ * keep donations for approved nonprofits).
  */
 export function DonationSheet({
   tier,
@@ -63,7 +67,6 @@ export function DonationSheet({
 
   const emailValid = isValidDonorEmail(note.email);
   const showEmailError = emailTouched && !emailValid;
-  const isAnonymous = normalizeDonorNote(note) === null;
 
   /** Closes the sheet. A present still pending is cancelled without
    *  `onDidDismiss`, so callers clear their state here too. */
@@ -128,7 +131,7 @@ export function DonationSheet({
         className="h-auto min-h-11 py-2.5"
         onPress={() => void confirm()}>
         <Text className="text-center text-lg" maxFontSizeMultiplier={BAR_MAX_FONT_SCALE}>
-          {isAnonymous ? t('support.donateAnonymously') : t('onboarding.continue')}
+          {t('onboarding.continue')}
         </Text>
       </Button>
       <Button
@@ -178,24 +181,14 @@ export function DonationSheet({
         {shown ? (
           // A readable width on iPad, where the sheet spans the page.
           <View className="w-full max-w-lg gap-3 self-center px-6 pb-4 pt-9">
-            <View className="gap-2">
-              <Text variant="h3" className="text-foreground">
-                {t(shown.titleKey)}
-              </Text>
-              <Text className="text-base text-muted-foreground">
-                {t('appInfo.theStoreWillChargePriceForThisVoluntaryOneTime', {
-                  price: shown.priceString ?? '',
-                })}
-              </Text>
-            </View>
-            <View className="mt-2 gap-0.5">
-              <Text className="text-base font-body-semibold text-foreground">
-                {t('support.note.title')}
-              </Text>
-              <Text className="text-sm text-foreground">
-                {t('support.note.description')}
-              </Text>
-            </View>
+            <Text variant="h3" className="text-foreground">
+              {shown.priceString
+                ? `${t(shown.titleKey)} · ${shown.priceString}`
+                : t(shown.titleKey)}
+            </Text>
+            <Text className="mt-2 text-base font-body-semibold text-foreground">
+              {t('support.note.title')}
+            </Text>
             {/* Visible labels; screen readers get the same text from the fields. */}
             <Text
               importantForAccessibility="no"
@@ -208,7 +201,7 @@ export function DonationSheet({
               onChangeText={(message) => onNoteChange({ message })}
               maxLength={DONOR_NOTE_MAX_MESSAGE_LENGTH}
               accessibilityLabel={t('support.note.message')}
-              className="min-h-24 bg-background"
+              className="min-h-40 bg-background"
             />
             <Text
               importantForAccessibility="no"
@@ -241,10 +234,17 @@ export function DonationSheet({
               className="h-auto min-h-10"
             />
             {showEmailError && (
-              // Android reads this live region; iOS gets an announcement instead.
-              <Text accessibilityLiveRegion="polite" className="text-sm text-destructive">
-                {t('support.note.emailInvalid')}
-              </Text>
+              // The icon carries the colour: destructive text is too faint to read
+              // on several themes. Android reads the live region; iOS gets an
+              // announcement instead.
+              <View className="flex-row items-start gap-1.5">
+                <Icon as={AlertTriangle} className="mt-0.5 size-4 text-destructive" />
+                <Text
+                  accessibilityLiveRegion="polite"
+                  className="flex-1 text-sm text-foreground">
+                  {t('support.note.emailInvalid')}
+                </Text>
+              </View>
             )}
           </View>
         ) : null}

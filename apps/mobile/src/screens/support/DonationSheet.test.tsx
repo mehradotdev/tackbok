@@ -52,6 +52,8 @@ jest.mock('@lodev09/react-native-true-sheet', () => {
 jest.mock('uniwind', () => ({ useCSSVariable: () => ['#fff', '8', '#999'] }));
 jest.mock('~/lib/theme/themes', () => ({ DEFAULT_THEME_SHEET_RADIUS: 16 }));
 jest.mock('~/components/ui/button', () => ({ Button: 'Button' }));
+jest.mock('~/components/ui/icon', () => ({ Icon: 'Icon' }));
+jest.mock('lucide-react-native', () => ({ AlertTriangle: 'AlertTriangle' }));
 jest.mock('~/components/ui/text', () => ({ Text: 'Text' }));
 jest.mock('~/components/ui/textarea', () => ({ Textarea: 'Textarea' }));
 jest.mock('~/components/ui/input', () => ({
@@ -117,10 +119,11 @@ beforeEach(() => {
 });
 afterEach(() => act(() => tree.unmount()));
 
-test('offers to donate anonymously when the note is empty', async () => {
+test('shows the price and sends no note when both fields are empty', async () => {
   await open({ message: '  ', email: '' });
   expect(mockSheetOpen).toBe(true);
-  expect(texts()).toContain('support.donateAnonymously');
+  expect(texts()).toContain('appInfo.smallThanks · $3.00');
+  expect(texts()).toContain('onboarding.continue');
   await press(0);
   expect(mockSheetOpen).toBe(false);
   expect(onConfirm).toHaveBeenCalledWith(tier, null);
