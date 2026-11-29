@@ -31,6 +31,7 @@ export const hi = {
   'common.play': 'चलाएँ',
   'common.pause': 'रोकें',
   'common.settings': 'सेटिंग्स',
+  'common.new': 'नया',
   'common.shareFeedback': 'प्रतिक्रिया साझा करें',
   'common.contactUs': 'हमसे संपर्क करें',
   'common.unknownError': 'अज्ञात त्रुटि',

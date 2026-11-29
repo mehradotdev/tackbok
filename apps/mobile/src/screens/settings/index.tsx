@@ -1,7 +1,9 @@
+import { useEffect } from 'react';
 import { View, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ArrowLeft, ArrowRight } from 'lucide-react-native';
 import { useTranslation } from '~/lib/i18n';
+import { markNewDotSeen } from '~/lib/newFeatures';
 import { Text } from '~/components/ui/text';
 import { Icon } from '~/components/ui/icon';
 import { Button } from '~/components/ui/button';
@@ -16,6 +18,8 @@ import { JournalFocusAreasSheet } from './JournalFocusAreasSheet';
 export default function SettingsScreen() {
   const router = useRouter();
   const { t, isRTL } = useTranslation();
+
+  useEffect(() => markNewDotSeen('settings'), []);
 
   return (
     <>

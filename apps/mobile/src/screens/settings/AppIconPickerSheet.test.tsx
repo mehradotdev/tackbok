@@ -9,6 +9,11 @@ type AlertArgs = [string, string, AlertButton[], { cancelable?: boolean }?];
 const mockAlert = jest.fn<void, AlertArgs>();
 
 const mockTrack = jest.fn();
+jest.mock('~/lib/newFeatures', () => ({
+  markFeatureUsed: jest.fn(),
+  markNewDotSeen: jest.fn(),
+  useNewDot: () => false,
+}));
 jest.mock('~/lib/analytics', () => ({
   track: (...args: unknown[]) => mockTrack(...args),
 }));

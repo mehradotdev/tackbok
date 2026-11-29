@@ -38,6 +38,7 @@ export const zhCN: Translations = {
   'common.play': '播放',
   'common.pause': '暂停',
   'common.settings': '设置',
+  'common.new': '新',
   'common.shareFeedback': '分享反馈',
   'common.contactUs': '联系我们',
   'common.unknownError': '未知错误',

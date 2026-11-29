@@ -114,6 +114,8 @@ interface SettingsState {
    * a fresh install. Such a feature must read it before this launch's write.
    */
   lastSeenAppVersion: string | null;
+  /** `surface:feature@version` keys of "New" markers already cleared (newFeatures.ts). */
+  newFeatureDotsSeen: string[];
 
   pendingAchievement: Achievement | null;
 
@@ -157,6 +159,7 @@ interface SettingsState {
   setSampleEntriesBannerDismissed: (dismissed: boolean) => void;
   setHasSeenHomeCoachMarks: (seen: boolean) => void;
   setLastSeenAppVersion: (version: string | null) => void;
+  markNewFeatureDotsSeen: (keys: string[]) => void;
   setPendingAchievement: (achievement: Achievement | null) => void;
   setFestivePromptSeason: (season: string | null) => void;
   setFestiveSwitch: (festiveSwitch: FestiveSwitch | null) => void;
@@ -194,6 +197,7 @@ const DEFAULT_SETTINGS_VALUES = {
   sampleEntriesBannerDismissed: false,
   hasSeenHomeCoachMarks: false,
   lastSeenAppVersion: null as string | null,
+  newFeatureDotsSeen: [] as string[],
   pendingAchievement: null,
   festivePromptSeason: null as string | null,
   festiveSwitch: null as FestiveSwitch | null,
@@ -275,7 +279,13 @@ export const useSettingsStore = create<SettingsState>()(
         applyTitleFont(DEFAULT_SETTINGS_VALUES.titleFont);
         // Clears the profile too: a reload that read it before must not put it back.
         profileCacheRevision++;
-        set({ ...DEFAULT_SETTINGS_VALUES });
+        set((state) => ({
+          ...DEFAULT_SETTINGS_VALUES,
+          // Device bookkeeping, not settings: a reset device is not a fresh
+          // install, and features it used stay found.
+          lastSeenAppVersion: state.lastSeenAppVersion,
+          newFeatureDotsSeen: state.newFeatureDotsSeen,
+        }));
       },
       setJournalFocusAreas: (areas) => set({ journalFocusAreas: areas }),
       setJournalPromptsMode: (mode) => set({ journalPromptsMode: mode }),
@@ -287,6 +297,13 @@ export const useSettingsStore = create<SettingsState>()(
         set({ sampleEntriesBannerDismissed: dismissed }),
       setHasSeenHomeCoachMarks: (seen) => set({ hasSeenHomeCoachMarks: seen }),
       setLastSeenAppVersion: (version) => set({ lastSeenAppVersion: version }),
+      markNewFeatureDotsSeen: (keys) =>
+        set((state) => {
+          const added = keys.filter((key) => !state.newFeatureDotsSeen.includes(key));
+          return added.length
+            ? { newFeatureDotsSeen: [...state.newFeatureDotsSeen, ...added] }
+            : state;
+        }),
       setPendingAchievement: (achievement) => set({ pendingAchievement: achievement }),
       setFestivePromptSeason: (season) => set({ festivePromptSeason: season }),
       setFestiveSwitch: (festiveSwitch) => set({ festiveSwitch }),
@@ -387,6 +404,7 @@ export const useSettingsStore = create<SettingsState>()(
         sampleEntriesBannerDismissed: state.sampleEntriesBannerDismissed,
         hasSeenHomeCoachMarks: state.hasSeenHomeCoachMarks,
         lastSeenAppVersion: state.lastSeenAppVersion,
+        newFeatureDotsSeen: state.newFeatureDotsSeen,
         pendingAchievement: state.pendingAchievement,
         festivePromptSeason: state.festivePromptSeason,
         festiveSwitch: state.festiveSwitch,

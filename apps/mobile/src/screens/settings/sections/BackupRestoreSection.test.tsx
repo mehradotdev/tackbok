@@ -9,6 +9,11 @@ const mockToast = {
   error: jest.fn(),
   dismiss: jest.fn(),
 };
+jest.mock('~/lib/newFeatures', () => ({
+  markFeatureUsed: jest.fn(),
+  markNewDotSeen: jest.fn(),
+  useNewDot: () => false,
+}));
 jest.mock('~/components/ui/toast', () => ({
   get toast() {
     return mockToast;

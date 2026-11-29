@@ -32,6 +32,7 @@ export const it = {
   'common.play': 'Riproduci',
   'common.pause': 'Pausa',
   'common.settings': 'Impostazioni',
+  'common.new': 'Nuovo',
   'common.shareFeedback': 'Invia un feedback',
   'common.contactUs': 'Contattaci',
   'common.unknownError': 'Errore sconosciuto',

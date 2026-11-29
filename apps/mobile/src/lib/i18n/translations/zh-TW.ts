@@ -38,6 +38,7 @@ export const zhTW: Translations = {
   'common.play': '播放',
   'common.pause': '暫停',
   'common.settings': '設定',
+  'common.new': '新',
   'common.shareFeedback': '分享意見',
   'common.contactUs': '聯絡我們',
   'common.unknownError': '未知錯誤',

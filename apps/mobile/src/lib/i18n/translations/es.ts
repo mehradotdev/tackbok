@@ -31,6 +31,7 @@ export const es = {
   'common.play': 'Reproducir',
   'common.pause': 'Pausar',
   'common.settings': 'Ajustes',
+  'common.new': 'Nuevo',
   'common.shareFeedback': 'Compartir comentarios',
   'common.contactUs': 'Contáctenos',
   'common.unknownError': 'Error desconocido',

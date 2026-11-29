@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { markFeatureUsed } from '~/lib/newFeatures';
 import { ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
 import { Check, X } from 'lucide-react-native';
@@ -146,6 +147,7 @@ export function ThemePickerSheet() {
   return (
     <TrueSheet
       name={SHEET_NAMES.THEME_PICKER}
+      onWillPresent={() => markFeatureUsed('themes')}
       detents={[0.7, 0.85]}
       cornerRadius={sheetRadius}
       grabber={true}

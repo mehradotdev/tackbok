@@ -38,6 +38,7 @@ export const ar: Translations = {
   'common.play': 'تشغيل',
   'common.pause': 'إيقاف مؤقت',
   'common.settings': 'الإعدادات',
+  'common.new': 'جديد',
   'common.shareFeedback': 'مشاركة الملاحظات',
   'common.contactUs': 'اتصل بنا',
   'common.unknownError': 'خطأ غير معروف',

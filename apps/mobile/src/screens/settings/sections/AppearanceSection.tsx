@@ -5,6 +5,7 @@ import { TrueSheet } from '@lodev09/react-native-true-sheet';
 import { SHEET_NAMES } from '~/constants';
 import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
+import { useNewDot } from '~/lib/newFeatures';
 import { Switch } from '~/components/ui/switch';
 import { supportsAlternateIcons, useAppIconStore } from '~/lib/appIcon';
 import { THEMES } from '~/lib/theme/themes';
@@ -20,6 +21,8 @@ export function AppearanceSection() {
   const refreshAppIcon = useAppIconStore((s) => s.refresh);
   const festiveTouches = useSettingsStore((s) => s.festiveTouchesEnabled);
   const setFestiveTouches = useSettingsStore((s) => s.setFestiveTouchesEnabled);
+  const themeIsNew = useNewDot('themeRow');
+  const appIconIsNew = useNewDot('appIconRow');
 
   useEffect(() => {
     void refreshAppIcon();
@@ -35,6 +38,7 @@ export function AppearanceSection() {
         })}
         icon={Palette}
         rightElement={<ThemeRowPreview />}
+        isNew={themeIsNew}
         onPress={() => {
           TrueSheet.present(SHEET_NAMES.THEME_PICKER);
         }}
@@ -46,6 +50,7 @@ export function AppearanceSection() {
           description={getAppIconLabel(currentAppIcon)}
           icon={LayoutGrid}
           rightElement={<AppIconTile name={currentAppIcon} size={36} />}
+          isNew={appIconIsNew}
           onPress={() => {
             TrueSheet.present(SHEET_NAMES.APP_ICON_PICKER);
           }}
