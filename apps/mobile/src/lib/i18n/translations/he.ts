@@ -55,7 +55,6 @@ export const he: Translations = {
   'gratitude.whatAreYouGratefulForToday': 'על מה יש לך להודות היום?',
   'gratitude.whatWereYouGratefulForYesterday': 'על מה הרגשת הכרת תודה אתמול?',
   'gratitude.whatAreYouGratefulFor': 'על מה יש לך להודות?',
-  'gratitude.whatWereYouGratefulFor': 'על מה הרגשת הכרת תודה?',
   'gratitude.failedToLoadEntries': 'טעינת הרשומות נכשלה',
   'gratitude.writeNow': 'כתוב עכשיו',
   'gratitude.pickADate': 'בחר תאריך',
@@ -274,7 +273,6 @@ export const he: Translations = {
   'settings.languageChangeRequiresAppRestartProceed':
     'שינוי השפה דורש הפעלה מחדש של טאקבוק. להמשיך?',
   'settings.proceed': 'המשך',
-  'settings.reloadApp': 'טען מחדש את האפליקציה',
 
   // Settings - Notifications
   'notifications.notifications': 'התראות',
@@ -401,7 +399,6 @@ export const he: Translations = {
   'backup.chooseImportMode': 'בחר מצב ייבוא',
   'backup.howShouldThisImportHandleEntriesThatAlreadyExistIn':
     'כיצד ייבוא זה צריך לטפל ברשומות שכבר קיימות בטאקבוק?',
-  'backup.skipExistingEntries': 'דלג על רשומות קיימות',
   'backup.skipExistingEntriesRecommended': 'דלג על רשומות קיימות (מומלץ)',
   'backup.onlyImportEntriesWithNewNoteIds': 'ייבא רק רשומות עם מזהי הערות חדשים',
   'backup.overwriteMatchingEntries': 'החלף רשומות תואמות',

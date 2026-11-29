@@ -44,7 +44,6 @@ export const sv = {
   'gratitude.whatAreYouGratefulForToday': 'Vad är du tacksam för idag?',
   'gratitude.whatWereYouGratefulForYesterday': 'Vad var du tacksam för igår?',
   'gratitude.whatAreYouGratefulFor': 'Vad är du tacksam för?',
-  'gratitude.whatWereYouGratefulFor': 'Vad var du tacksam för?',
   'gratitude.failedToLoadEntries': 'Det gick inte att läsa in poster',
   'gratitude.writeNow': 'Skriv nu',
   'gratitude.pickADate': 'Välj ett datum',
@@ -247,7 +246,6 @@ export const sv = {
   'settings.languageChangeRequiresAppRestartProceed':
     'För att ändra språket måste du starta om Tackbok. Fortsätta?',
   'settings.proceed': 'Fortsätta',
-  'settings.reloadApp': 'Ladda om appen',
   'notifications.notifications': 'Aviseringar',
   'notifications.dailyReminder': 'Daglig påminnelse',
   'notifications.dailyReminderNotificationsAreOn': 'Dagliga påminnelser är på',
@@ -370,7 +368,6 @@ export const sv = {
   'backup.chooseImportMode': 'Välj importläge',
   'backup.howShouldThisImportHandleEntriesThatAlreadyExistIn':
     'Hur ska denna import hantera poster som redan finns i Tackbok?',
-  'backup.skipExistingEntries': 'Hoppa över befintliga poster',
   'backup.skipExistingEntriesRecommended': 'Hoppa över befintliga poster (rekommenderas)',
   'backup.onlyImportEntriesWithNewNoteIds':
     'Importera endast poster med nya antecknings-ID:n',

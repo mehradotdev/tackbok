@@ -333,14 +333,15 @@ export const TimelineItem: React.FC<ITimelineItemProps> = ({
         </AnimatedButton>
 
         {/* Placeholder (when expanded and no entries) */}
-        {isExpanded && !hasEntries && (
+        {/* Only today and yesterday are shown without entries, each with its own question. */}
+        {isExpanded && !hasEntries && !!dayGroup.placeholderText && (
           <Button
             variant="ghost"
             size="flex"
             onPress={onPlaceholderPress}
             className="w-full justify-start">
             <Text className="text-base px-4 pb-4 text-muted-foreground leading-6">
-              {dayGroup.placeholderText || t('gratitude.whatWereYouGratefulFor')}
+              {dayGroup.placeholderText}
             </Text>
           </Button>
         )}

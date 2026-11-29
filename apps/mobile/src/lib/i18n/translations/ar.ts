@@ -55,7 +55,6 @@ export const ar: Translations = {
   'gratitude.whatAreYouGratefulForToday': 'ما الذي تشعر بالامتنان له اليوم؟',
   'gratitude.whatWereYouGratefulForYesterday': 'ما الذي كنت ممتناً له بالأمس؟',
   'gratitude.whatAreYouGratefulFor': 'ما الذي تشعر بالامتنان له؟',
-  'gratitude.whatWereYouGratefulFor': 'ما الذي كنت ممتنًا له؟',
   'gratitude.failedToLoadEntries': 'فشل تحميل السجلات',
   'gratitude.writeNow': 'اكتب الآن',
   'gratitude.pickADate': 'اختر تاريخًا',
@@ -273,7 +272,6 @@ export const ar: Translations = {
   'settings.languageChangeRequiresAppRestartProceed':
     'يتطلب تغيير اللغة إعادة تشغيل تاكبوك. هل تريد المتابعة؟',
   'settings.proceed': 'متابعة',
-  'settings.reloadApp': 'إعادة تحميل التطبيق',
 
   // Settings - Notifications
   'notifications.notifications': 'الإشعارات',
@@ -401,7 +399,6 @@ export const ar: Translations = {
   'backup.chooseImportMode': 'اختر وضع الاستيراد',
   'backup.howShouldThisImportHandleEntriesThatAlreadyExistIn':
     'كيف يجب أن يتعامل هذا الاستيراد مع السجلات الموجودة بالفعل في تاكبوك؟',
-  'backup.skipExistingEntries': 'تخطي السجلات الحالية',
   'backup.skipExistingEntriesRecommended': 'تخطي السجلات الحالية (موصى به)',
   'backup.onlyImportEntriesWithNewNoteIds': 'استيراد السجلات بمعرفات ملاحظات جديدة فقط',
   'backup.overwriteMatchingEntries': 'استبدال السجلات المطابقة',

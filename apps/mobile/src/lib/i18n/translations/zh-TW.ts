@@ -55,7 +55,6 @@ export const zhTW: Translations = {
   'gratitude.whatAreYouGratefulForToday': '今天你有什麼值得感恩的？',
   'gratitude.whatWereYouGratefulForYesterday': '昨天你有什麼值得感恩的？',
   'gratitude.whatAreYouGratefulFor': '你有什麼值得感恩的？',
-  'gratitude.whatWereYouGratefulFor': '你曾為什麼感恩？',
   'gratitude.failedToLoadEntries': '無法載入紀錄',
   'gratitude.writeNow': '現在寫',
   'gratitude.pickADate': '選擇日期',
@@ -270,7 +269,6 @@ export const zhTW: Translations = {
   'settings.languageChangeRequiresAppRestartProceed':
     '更改語言需要重新啟動塔克布克。是否繼續？',
   'settings.proceed': '繼續',
-  'settings.reloadApp': '重新載入應用程式',
 
   // Settings - Notifications
   'notifications.notifications': '通知',
@@ -394,7 +392,6 @@ export const zhTW: Translations = {
   'backup.chooseImportMode': '選擇匯入模式',
   'backup.howShouldThisImportHandleEntriesThatAlreadyExistIn':
     '本次匯入應如何處理塔克布克中已存在的紀錄？',
-  'backup.skipExistingEntries': '略過現有紀錄',
   'backup.skipExistingEntriesRecommended': '略過現有紀錄（推薦）',
   'backup.onlyImportEntriesWithNewNoteIds': '僅匯入具有新筆記 ID 的紀錄',
   'backup.overwriteMatchingEntries': '覆寫配對的紀錄',

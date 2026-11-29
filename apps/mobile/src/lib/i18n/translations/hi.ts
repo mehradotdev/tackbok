@@ -44,7 +44,6 @@ export const hi = {
   'gratitude.whatAreYouGratefulForToday': 'आज आप किस के लिए आभारी हैं?',
   'gratitude.whatWereYouGratefulForYesterday': 'आप कल किस बात के लिए आभारी थे?',
   'gratitude.whatAreYouGratefulFor': 'आप किस बात के लिए कृतज्ञ हैं?',
-  'gratitude.whatWereYouGratefulFor': 'आप किसके लिए आभारी थे?',
   'gratitude.failedToLoadEntries': 'प्रविष्टियाँ लोड करने में विफल',
   'gratitude.writeNow': 'अब लिखना',
   'gratitude.pickADate': 'एक तारीख चुनें',
@@ -243,7 +242,6 @@ export const hi = {
   'settings.languageChangeRequiresAppRestartProceed':
     'भाषा बदलने के लिए ताकबूक को पुनरारंभ करना आवश्यक है। जारी रखना?',
   'settings.proceed': 'आगे बढ़ना',
-  'settings.reloadApp': 'ऐप पुनः लोड करें',
   'notifications.notifications': 'सूचनाएं',
   'notifications.dailyReminder': 'दैनिक अनुस्मारक',
   'notifications.dailyReminderNotificationsAreOn': 'दैनिक अनुस्मारक सूचनाएं चालू हैं',
@@ -361,7 +359,6 @@ export const hi = {
   'backup.chooseImportMode': 'आयात मोड चुनें',
   'backup.howShouldThisImportHandleEntriesThatAlreadyExistIn':
     'इस आयात को ताकबूक में पहले से मौजूद प्रविष्टियों को कैसे संभालना चाहिए?',
-  'backup.skipExistingEntries': 'मौजूदा प्रविष्टियाँ छोड़ें',
   'backup.skipExistingEntriesRecommended': 'मौजूदा प्रविष्टियाँ छोड़ें (अनुशंसित)',
   'backup.onlyImportEntriesWithNewNoteIds': 'केवल नई नोट आईडी वाली प्रविष्टियाँ आयात करें',
   'backup.overwriteMatchingEntries': 'मेल खाती प्रविष्टियों को अधिलेखित करें',

@@ -47,7 +47,6 @@ export const it = {
   'gratitude.whatAreYouGratefulForToday': 'Per cosa sei riconoscente oggi?',
   'gratitude.whatWereYouGratefulForYesterday': 'Per cosa eri riconoscente ieri?',
   'gratitude.whatAreYouGratefulFor': 'Per cosa sei riconoscente?',
-  'gratitude.whatWereYouGratefulFor': 'Per cosa eri riconoscente?',
   'gratitude.failedToLoadEntries': 'Impossibile caricare le note',
   'gratitude.writeNow': 'Scrivi ora',
   'gratitude.pickADate': 'Scegli una data',
@@ -272,7 +271,6 @@ export const it = {
   'settings.languageChangeRequiresAppRestartProceed':
     'Per cambiare lingua bisogna riavviare Tackbok. Continuare?',
   'settings.proceed': 'Continua',
-  'settings.reloadApp': 'Riavvia l’app',
 
   'notifications.notifications': 'Notifiche',
   'notifications.dailyReminder': 'Promemoria giornaliero',
@@ -405,7 +403,6 @@ export const it = {
   'backup.chooseImportMode': 'Scegli come importare',
   'backup.howShouldThisImportHandleEntriesThatAlreadyExistIn':
     'Come gestire le note che esistono già in Tackbok?',
-  'backup.skipExistingEntries': 'Salta le note esistenti',
   'backup.skipExistingEntriesRecommended': 'Salta le note esistenti (consigliato)',
   'backup.onlyImportEntriesWithNewNoteIds': 'Importa solo le note con ID nuovi',
   'backup.overwriteMatchingEntries': 'Sovrascrivi le note corrispondenti',

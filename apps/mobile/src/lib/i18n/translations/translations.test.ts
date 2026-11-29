@@ -122,7 +122,11 @@ describe('Translations', () => {
         if (dynamicPrefixes.some((prefix) => key.startsWith(prefix))) {
           return false;
         }
-        const isUsed = sourceContents.some((content) => content.includes(key));
+        // The whole key: `backup.skipExisting` must not count as used because
+        // `backup.skipExistingRecommended` is.
+        const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const wholeKey = new RegExp(`(?<![\\w.])${escaped}(?![\\w.])`);
+        const isUsed = sourceContents.some((content) => wholeKey.test(content));
         return !isUsed;
       });
 

@@ -55,7 +55,6 @@ export const zhCN: Translations = {
   'gratitude.whatAreYouGratefulForToday': '今天你有什么值得感恩的？',
   'gratitude.whatWereYouGratefulForYesterday': '昨天你有什么值得感恩的？',
   'gratitude.whatAreYouGratefulFor': '你有什么值得感恩的？',
-  'gratitude.whatWereYouGratefulFor': '你曾为什么感激？',
   'gratitude.failedToLoadEntries': '加载条目失败',
   'gratitude.writeNow': '现在写',
   'gratitude.pickADate': '选择日期',
@@ -270,7 +269,6 @@ export const zhCN: Translations = {
   'settings.languageChangeRequiresAppRestartProceed':
     '更改语言需要重启塔克布克。是否继续？',
   'settings.proceed': '继续',
-  'settings.reloadApp': '重新加载应用',
 
   // Settings - Notifications
   'notifications.notifications': '通知',
@@ -393,7 +391,6 @@ export const zhCN: Translations = {
   'backup.chooseImportMode': '选择导入模式',
   'backup.howShouldThisImportHandleEntriesThatAlreadyExistIn':
     '本次导入应如何处理塔克布克中已存在的条目？',
-  'backup.skipExistingEntries': '跳过现有条目',
   'backup.skipExistingEntriesRecommended': '跳过现有条目（推荐）',
   'backup.onlyImportEntriesWithNewNoteIds': '仅导入具有新笔记 ID 的条目',
   'backup.overwriteMatchingEntries': '覆盖匹配的条目',

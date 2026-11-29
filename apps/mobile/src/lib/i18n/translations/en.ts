@@ -55,7 +55,6 @@ export const en = {
   'gratitude.whatAreYouGratefulForToday': 'What are you grateful for today?',
   'gratitude.whatWereYouGratefulForYesterday': 'What were you grateful for yesterday?',
   'gratitude.whatAreYouGratefulFor': 'What are you grateful for?',
-  'gratitude.whatWereYouGratefulFor': 'What were you grateful for?',
   'gratitude.failedToLoadEntries': 'Failed to load entries',
   'gratitude.writeNow': 'Write now',
   'gratitude.pickADate': 'Pick a date',
@@ -290,7 +289,6 @@ export const en = {
   'settings.languageChangeRequiresAppRestartProceed':
     'Changing the language requires restarting Tackbok. Continue?',
   'settings.proceed': 'Proceed',
-  'settings.reloadApp': 'Reload app',
 
   // Settings - Notifications
   'notifications.notifications': 'Notifications',
@@ -436,7 +434,6 @@ export const en = {
   'backup.chooseImportMode': 'Choose import mode',
   'backup.howShouldThisImportHandleEntriesThatAlreadyExistIn':
     'How should this import handle entries that already exist in Tackbok?',
-  'backup.skipExistingEntries': 'Skip existing entries',
   'backup.skipExistingEntriesRecommended': 'Skip existing entries (recommended)',
   'backup.onlyImportEntriesWithNewNoteIds': 'Only import entries with new note IDs',
   'backup.overwriteMatchingEntries': 'Overwrite matching entries',
