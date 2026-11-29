@@ -133,6 +133,12 @@ For maintainers: apply `good first issue` only to small, well-described tasks wi
 clear acceptance criteria. Use `help wanted` for work that is ready for outside
 contributions, and `bug`, `enhancement`, or `documentation` to describe the work.
 
+## Release notes (maintainers)
+
+Write release notes in the GitHub release for each version tag, following
+[docs/release-notes.md](docs/release-notes.md). Publishing the release deploys
+the website, which builds the `/changelog` page from them.
+
 ## After a store approves a release (maintainers)
 
 The app offers a store update when `apps/website/public/app-version.json` lists a
