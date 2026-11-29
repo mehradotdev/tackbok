@@ -38,6 +38,7 @@ export const he: Translations = {
   'common.play': 'נגן',
   'common.pause': 'השהה',
   'common.settings': 'הגדרות',
+  'common.new': 'חדש',
   'common.shareFeedback': 'שתף משוב',
   'common.contactUs': 'צור קשר',
   'common.unknownError': 'שגיאה לא ידועה',
@@ -323,6 +324,10 @@ export const he: Translations = {
     'הגרסה הזו של Tackbok ישנה. יש לעדכן לגרסה {version} כדי שהכול ימשיך לעבוד כמו שצריך.',
   'storeUpdate.update': 'עדכון',
   'storeUpdate.notNow': 'לא עכשיו',
+  'whatsNew.title': 'Tackbok עודכנה',
+  'whatsNew.message':
+    'אפשר לקרוא על השינויים בגרסה {version} באתר tackbok.org (באנגלית).',
+  'whatsNew.seeWhatsNew': 'מה חדש',
 
   // Settings - Typography
   'typography.typography': 'טיפוגרפיה',

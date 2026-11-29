@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { markFeatureUsed } from '~/lib/newFeatures';
 import {
   Alert,
   Image,
@@ -108,6 +109,7 @@ export function AppIconPickerSheet() {
   return (
     <TrueSheet
       name={SHEET_NAMES.APP_ICON_PICKER}
+      onWillPresent={() => markFeatureUsed('appIcon')}
       detents={['auto']}
       scrollableRef={scrollViewRef}
       cornerRadius={sheetRadius}

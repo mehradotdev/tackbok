@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from 'react';
+import { useNewDot } from '~/lib/newFeatures';
 import { Platform } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Cloud, FileOutput, FileInput } from 'lucide-react-native';
@@ -37,6 +38,7 @@ export function BackupRestoreSection() {
   const router = useRouter();
   const { t } = useTranslation();
   const { snapshot } = useCloudSyncSnapshot();
+  const cloudBackupIsNew = useNewDot('cloudBackupRow');
   const [showPresentlyImportConfirmDialog, setShowPresentlyImportConfirmDialog] =
     useState(false);
 
@@ -120,6 +122,7 @@ export function BackupRestoreSection() {
               : t('journaling.off')
           }
           icon={Cloud}
+          isNew={cloudBackupIsNew}
           onPress={() => router.push('/cloud-backup' as Href)}
           showChevron
         />

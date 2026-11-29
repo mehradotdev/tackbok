@@ -38,6 +38,7 @@ export const zhCN: Translations = {
   'common.play': '播放',
   'common.pause': '暂停',
   'common.settings': '设置',
+  'common.new': '新',
   'common.shareFeedback': '分享反馈',
   'common.contactUs': '联系我们',
   'common.unknownError': '未知错误',
@@ -319,6 +320,9 @@ export const zhCN: Translations = {
     '此版本的 Tackbok 已过时。请更新到 {version}，以确保一切正常运行。',
   'storeUpdate.update': '更新',
   'storeUpdate.notNow': '暂不',
+  'whatsNew.title': 'Tackbok 已更新',
+  'whatsNew.message': '在 tackbok.org 上查看 {version} 版本的更新内容（英文）。',
+  'whatsNew.seeWhatsNew': '查看新内容',
 
   // Settings - Typography
   'typography.typography': '排版',

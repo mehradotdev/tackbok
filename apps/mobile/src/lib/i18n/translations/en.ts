@@ -37,6 +37,8 @@ export const en = {
   'common.play': 'Play',
   'common.pause': 'Pause',
   'common.settings': 'Settings',
+  // Marks a feature added in a recent update (dot next to a setting).
+  'common.new': 'New',
   'common.shareFeedback': 'Share feedback',
   'common.contactUs': 'Contact us',
   'common.unknownError': 'Unknown error',
@@ -349,6 +351,10 @@ export const en = {
     'This version of Tackbok is out of date. Update to {version} to keep everything working as it should.',
   'storeUpdate.update': 'Update',
   'storeUpdate.notNow': 'Not now',
+  // "What's new": the changelog page itself is English only.
+  'whatsNew.title': 'Tackbok has been updated',
+  'whatsNew.message': 'Read about the changes in version {version} on tackbok.org.',
+  'whatsNew.seeWhatsNew': "See what's new",
 
   // Settings - Typography
   'typography.typography': 'Typography',

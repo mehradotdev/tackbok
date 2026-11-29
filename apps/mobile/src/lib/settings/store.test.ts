@@ -124,3 +124,23 @@ describe('profile cache reloads', () => {
     expect(useSettingsStore.getState().profileImageUri).toBe('photos/imported.jpg');
   });
 });
+
+describe('New marker bookkeeping', () => {
+  test('marking keys again keeps the same state', () => {
+    const { markNewFeatureDotsSeen } = useSettingsStore.getState();
+    markNewFeatureDotsSeen(['settings:cloudBackup@2.0.0']);
+    const before = useSettingsStore.getState();
+    markNewFeatureDotsSeen(['settings:cloudBackup@2.0.0']);
+    expect(useSettingsStore.getState()).toBe(before);
+    expect(before.newFeatureDotsSeen).toEqual(['settings:cloudBackup@2.0.0']);
+  });
+
+  test('Delete All keeps seen markers and the last seen version', () => {
+    useSettingsStore.setState({ lastSeenAppVersion: '2.0.0' });
+    useSettingsStore.getState().markNewFeatureDotsSeen(['themeRow:themes@2.0.0']);
+    useSettingsStore.getState().resetToDefaults();
+    const state = useSettingsStore.getState();
+    expect(state.lastSeenAppVersion).toBe('2.0.0');
+    expect(state.newFeatureDotsSeen).toContain('themeRow:themes@2.0.0');
+  });
+});

@@ -18,6 +18,7 @@ import { GratitudeActionDock } from './GratitudeActionDock';
 import { HomeCoachMarks } from './HomeCoachMarks';
 import { FestivePrompt } from './FestivePrompt';
 import { StoreUpdatePrompt } from './StoreUpdatePrompt';
+import { WhatsNewSheet } from './WhatsNewSheet';
 import { PetInteractionProvider } from '~/components/backdrops/PetInteraction';
 
 export default function HomeScreen() {
@@ -129,7 +130,7 @@ export default function HomeScreen() {
   }, [router]);
 
   return (
-    <SafeAreaView className="flex-1 w-full bg-primary" edges={['top', 'left', 'right']}>
+    <SafeAreaView className="flex-1 w-full bg-header" edges={['top', 'left', 'right']}>
       <Header
         isSearchMode={isSearchMode}
         onSearchPress={handleSearchPress}
@@ -180,6 +181,7 @@ export default function HomeScreen() {
 
       {!isSearchMode && <HomeCoachMarks />}
       {!isSearchMode && <FestivePrompt />}
+      <WhatsNewSheet blocked={isSearchMode || showDatePicker} />
       <StoreUpdatePrompt blocked={isSearchMode || showDatePicker} />
     </SafeAreaView>
   );

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { AlignLeft, Calendar, CalendarDays, Table2 } from 'lucide-react-native';
+import { AlignLeft, Calendar, CalendarDays, Sparkles, Table2 } from 'lucide-react-native';
 import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
 import { Text } from '~/components/ui/text';
@@ -22,6 +22,8 @@ export function TimelineSection() {
     setDateIncludesDayOfWeek,
     firstDayOfWeek,
     setFirstDayOfWeek,
+    festiveTouchesEnabled,
+    setFestiveTouchesEnabled,
   } = useSettingsStore();
 
   const [showFirstDayModal, setShowFirstDayModal] = useState(false);
@@ -94,6 +96,25 @@ export function TimelineSection() {
           showChevron
           rightElement={
             <Text className="text-base text-muted-foreground">{getFirstDayLabel()}</Text>
+          }
+        />
+        <SettingsRow
+          label={t('appearance.festiveTouches')}
+          description={t('appearance.festiveTouchesDescription')}
+          icon={Sparkles}
+          onPress={() => setFestiveTouchesEnabled(!festiveTouchesEnabled)}
+          role="switch"
+          accessibilityLabel={t('appearance.festiveTouches')}
+          accessibilityHint={t('appearance.festiveTouchesDescription')}
+          accessibilityState={{ checked: festiveTouchesEnabled }}
+          rightElement={
+            <View
+              pointerEvents="none"
+              accessible={false}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants">
+              <Switch checked={festiveTouchesEnabled} />
+            </View>
           }
           isLast
         />

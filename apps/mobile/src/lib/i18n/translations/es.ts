@@ -31,6 +31,7 @@ export const es = {
   'common.play': 'Reproducir',
   'common.pause': 'Pausar',
   'common.settings': 'Ajustes',
+  'common.new': 'Nuevo',
   'common.shareFeedback': 'Compartir comentarios',
   'common.contactUs': 'Contáctenos',
   'common.unknownError': 'Error desconocido',
@@ -305,6 +306,10 @@ export const es = {
     'Esta versión de Tackbok está desactualizada. Actualiza a la versión {version} para que todo siga funcionando bien.',
   'storeUpdate.update': 'Actualizar',
   'storeUpdate.notNow': 'Ahora no',
+  'whatsNew.title': 'Tackbok se ha actualizado',
+  'whatsNew.message':
+    'Descubre los cambios de la versión {version} en tackbok.org (en inglés).',
+  'whatsNew.seeWhatsNew': 'Ver novedades',
   'typography.typography': 'Tipografía',
   'typography.titleFont': 'Fuente del título',
   'typography.chooseAFontForTitlesAndHeadings':
