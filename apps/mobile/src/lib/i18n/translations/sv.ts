@@ -370,7 +370,6 @@ export const sv = {
   'backup.chooseImportMode': 'Välj importläge',
   'backup.howShouldThisImportHandleEntriesThatAlreadyExistIn':
     'Hur ska denna import hantera poster som redan finns i Tackbok?',
-  'backup.skipExistingEntries': 'Hoppa över befintliga poster',
   'backup.skipExistingEntriesRecommended': 'Hoppa över befintliga poster (rekommenderas)',
   'backup.onlyImportEntriesWithNewNoteIds':
     'Importera endast poster med nya antecknings-ID:n',

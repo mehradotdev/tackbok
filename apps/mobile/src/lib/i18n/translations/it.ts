@@ -405,7 +405,6 @@ export const it = {
   'backup.chooseImportMode': 'Scegli come importare',
   'backup.howShouldThisImportHandleEntriesThatAlreadyExistIn':
     'Come gestire le note che esistono già in Tackbok?',
-  'backup.skipExistingEntries': 'Salta le note esistenti',
   'backup.skipExistingEntriesRecommended': 'Salta le note esistenti (consigliato)',
   'backup.onlyImportEntriesWithNewNoteIds': 'Importa solo le note con ID nuovi',
   'backup.overwriteMatchingEntries': 'Sovrascrivi le note corrispondenti',

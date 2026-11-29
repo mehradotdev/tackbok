@@ -436,7 +436,6 @@ export const en = {
   'backup.chooseImportMode': 'Choose import mode',
   'backup.howShouldThisImportHandleEntriesThatAlreadyExistIn':
     'How should this import handle entries that already exist in Tackbok?',
-  'backup.skipExistingEntries': 'Skip existing entries',
   'backup.skipExistingEntriesRecommended': 'Skip existing entries (recommended)',
   'backup.onlyImportEntriesWithNewNoteIds': 'Only import entries with new note IDs',
   'backup.overwriteMatchingEntries': 'Overwrite matching entries',

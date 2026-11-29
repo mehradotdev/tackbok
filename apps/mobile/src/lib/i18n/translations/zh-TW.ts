@@ -394,7 +394,6 @@ export const zhTW: Translations = {
   'backup.chooseImportMode': '選擇匯入模式',
   'backup.howShouldThisImportHandleEntriesThatAlreadyExistIn':
     '本次匯入應如何處理塔克布克中已存在的紀錄？',
-  'backup.skipExistingEntries': '略過現有紀錄',
   'backup.skipExistingEntriesRecommended': '略過現有紀錄（推薦）',
   'backup.onlyImportEntriesWithNewNoteIds': '僅匯入具有新筆記 ID 的紀錄',
   'backup.overwriteMatchingEntries': '覆寫配對的紀錄',

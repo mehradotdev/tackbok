@@ -401,7 +401,6 @@ export const ar: Translations = {
   'backup.chooseImportMode': 'اختر وضع الاستيراد',
   'backup.howShouldThisImportHandleEntriesThatAlreadyExistIn':
     'كيف يجب أن يتعامل هذا الاستيراد مع السجلات الموجودة بالفعل في تاكبوك؟',
-  'backup.skipExistingEntries': 'تخطي السجلات الحالية',
   'backup.skipExistingEntriesRecommended': 'تخطي السجلات الحالية (موصى به)',
   'backup.onlyImportEntriesWithNewNoteIds': 'استيراد السجلات بمعرفات ملاحظات جديدة فقط',
   'backup.overwriteMatchingEntries': 'استبدال السجلات المطابقة',

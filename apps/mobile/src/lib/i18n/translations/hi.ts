@@ -361,7 +361,6 @@ export const hi = {
   'backup.chooseImportMode': 'आयात मोड चुनें',
   'backup.howShouldThisImportHandleEntriesThatAlreadyExistIn':
     'इस आयात को ताकबूक में पहले से मौजूद प्रविष्टियों को कैसे संभालना चाहिए?',
-  'backup.skipExistingEntries': 'मौजूदा प्रविष्टियाँ छोड़ें',
   'backup.skipExistingEntriesRecommended': 'मौजूदा प्रविष्टियाँ छोड़ें (अनुशंसित)',
   'backup.onlyImportEntriesWithNewNoteIds': 'केवल नई नोट आईडी वाली प्रविष्टियाँ आयात करें',
   'backup.overwriteMatchingEntries': 'मेल खाती प्रविष्टियों को अधिलेखित करें',

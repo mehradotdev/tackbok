@@ -401,7 +401,6 @@ export const he: Translations = {
   'backup.chooseImportMode': 'בחר מצב ייבוא',
   'backup.howShouldThisImportHandleEntriesThatAlreadyExistIn':
     'כיצד ייבוא זה צריך לטפל ברשומות שכבר קיימות בטאקבוק?',
-  'backup.skipExistingEntries': 'דלג על רשומות קיימות',
   'backup.skipExistingEntriesRecommended': 'דלג על רשומות קיימות (מומלץ)',
   'backup.onlyImportEntriesWithNewNoteIds': 'ייבא רק רשומות עם מזהי הערות חדשים',
   'backup.overwriteMatchingEntries': 'החלף רשומות תואמות',

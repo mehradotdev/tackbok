@@ -447,7 +447,6 @@ export const de: Translations = {
   'backup.chooseImportMode': 'Importmodus auswählen',
   'backup.howShouldThisImportHandleEntriesThatAlreadyExistIn':
     'Wie soll dieser Import mit Einträgen umgehen, die bereits in Tackbok vorhanden sind?',
-  'backup.skipExistingEntries': 'Vorhandene Einträge überspringen',
   'backup.skipExistingEntriesRecommended': 'Vorhandene Einträge überspringen (empfohlen)',
   'backup.onlyImportEntriesWithNewNoteIds':
     'Nur Einträge mit neuen Notiz-IDs importieren',

@@ -383,7 +383,6 @@ export const es = {
   'backup.chooseImportMode': 'Elija el modo de importación',
   'backup.howShouldThisImportHandleEntriesThatAlreadyExistIn':
     '¿Cómo debería esta importación manejar las entradas que ya existen en Tackbok?',
-  'backup.skipExistingEntries': 'Saltar entradas existentes',
   'backup.skipExistingEntriesRecommended': 'Saltar entradas existentes (recomendado)',
   'backup.onlyImportEntriesWithNewNoteIds':
     'Importar solo entradas con nuevos ID de nota',

@@ -393,7 +393,6 @@ export const zhCN: Translations = {
   'backup.chooseImportMode': '选择导入模式',
   'backup.howShouldThisImportHandleEntriesThatAlreadyExistIn':
     '本次导入应如何处理塔克布克中已存在的条目？',
-  'backup.skipExistingEntries': '跳过现有条目',
   'backup.skipExistingEntriesRecommended': '跳过现有条目（推荐）',
   'backup.onlyImportEntriesWithNewNoteIds': '仅导入具有新笔记 ID 的条目',
   'backup.overwriteMatchingEntries': '覆盖匹配的条目',
