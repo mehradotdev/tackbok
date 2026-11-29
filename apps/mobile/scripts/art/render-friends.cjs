@@ -103,7 +103,7 @@ for (const ext of ['.ts', '.tsx'])
     ['picker', 160, 210],
   ]) {
     for (const time of [0, 30]) {
-      const d = tokens('bea');
+      const be = tokens('bea');
       const dn = tokens('denise');
       const deniseColors = {
         size: [width, height],
@@ -118,31 +118,31 @@ for (const ext of ['.ts', '.tsx'])
       const g = tokens('giuseppe');
       const k = tokens('kristen');
       const h = tokens('higa');
-      const b = tokens('erika');
+      const er = tokens('erika');
       const lantern = shaders.erikaLanternBox(width, height);
       const erikaColors = {
         size: [width, height],
-        bg: rgb(b['--color-background']),
-        ink: rgb(b['--color-foreground']),
+        bg: rgb(er['--color-background']),
+        ink: rgb(er['--color-foreground']),
         ceilRatio: ERIKA_TEXT_CONTRAST,
       };
       const lifeBand = shaders.kristenLifeBand(width, height);
       const scenes = [
         {
           name: 'bea',
-          foreground: d['--color-foreground'],
+          foreground: be['--color-foreground'],
           minimum: 4.5,
           tree: [
             layer(
               fx.BEA_SCENE,
               {
                 size: [width, height],
-                sky: rgb(d['--color-background']),
+                sky: rgb(be['--color-background']),
                 ridge: rgb(BEA_PALETTE.ridge),
                 near: rgb(BEA_PALETTE.near),
                 fogCol: rgb(BEA_PALETTE.fog),
                 sun: rgb(BEA_PALETTE.sun),
-                ink: rgb(d['--color-foreground']),
+                ink: rgb(be['--color-foreground']),
               },
               0,
               0,
@@ -309,7 +309,7 @@ for (const ext of ['.ts', '.tsx'])
         },
         {
           name: 'erika',
-          foreground: b['--color-foreground'],
+          foreground: er['--color-foreground'],
           minimum: 4.5,
           exclude: lantern,
           tree: [
