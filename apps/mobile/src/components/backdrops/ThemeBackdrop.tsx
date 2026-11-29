@@ -6,9 +6,9 @@ import { CaminoDayBackdrop, CaminoNightBackdrop } from './CaminoBackdrop';
 import { BotanicalBackdrop } from './BotanicalBackdrop';
 import { ChristmasBackdrop, NewYearBackdrop } from './FestiveBackdrops';
 import {
-  BeaBackdrop,
-  DeniseBackdrop,
   ErikaBackdrop,
+  DeniseBackdrop,
+  BeaBackdrop,
   GiuseppeBackdrop,
   HigaBackdrop,
   KristenBackdrop,
@@ -44,12 +44,12 @@ export const BACKDROPS: Record<BackdropId, ComponentType<BackdropProps>> = {
   shadow: ShadowBackdrop,
   camino: CaminoDayBackdrop,
   'camino-night': CaminoNightBackdrop,
-  erika: ErikaBackdrop,
+  bea: BeaBackdrop,
   denise: DeniseBackdrop,
   giuseppe: GiuseppeBackdrop,
   kristen: KristenBackdrop,
   higa: HigaBackdrop,
-  bea: BeaBackdrop,
+  erika: ErikaBackdrop,
   christmas: ChristmasBackdrop,
   'new-year': NewYearBackdrop,
 };

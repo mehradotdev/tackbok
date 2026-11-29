@@ -104,12 +104,12 @@ export const THEMES = [
     "defaultTitleFontId": "baskervville"
   },
   {
-    "id": "bea",
-    "name": "Bea",
+    "id": "erika",
+    "name": "Erika",
     "description": "Forest dusk/brass lamplight",
     "variant": "dark",
     "enableTimelineBorders": false,
-    "backdropId": "bea",
+    "backdropId": "erika",
     "defaultTitleFontId": "baskervville"
   },
   {
@@ -131,12 +131,12 @@ export const THEMES = [
     "defaultTitleFontId": "spacemono"
   },
   {
-    "id": "erika",
-    "name": "Erika",
+    "id": "bea",
+    "name": "Bea",
     "description": "Blue mountains in drifting morning mist",
     "variant": "light",
     "enableTimelineBorders": false,
-    "backdropId": "erika",
+    "backdropId": "bea",
     "defaultTitleFontId": "cinzel"
   },
   {

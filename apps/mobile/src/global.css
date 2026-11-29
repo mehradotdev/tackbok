@@ -282,9 +282,9 @@
     }
 
     /* ═══════════════════════════════════════════
-       BEA — Forest dusk/brass lamplight
+       ERIKA — Forest dusk/brass lamplight
        ═══════════════════════════════════════════ */
-    @variant bea {
+    @variant erika {
       --color-background: #16211a;
       --color-foreground: #d7e3d2;
       --color-card: #1d2a21;
@@ -390,9 +390,9 @@
     }
 
     /* ═══════════════════════════════════════════
-       ERIKA — Blue mountains in drifting morning mist
+       BEA — Blue mountains in drifting morning mist
        ═══════════════════════════════════════════ */
-    @variant erika {
+    @variant bea {
       --color-background: #e6edf3;
       --color-foreground: #1d2f42;
       --color-card: #f1f5f8;
