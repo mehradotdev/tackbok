@@ -55,7 +55,6 @@ export const he: Translations = {
   'gratitude.whatAreYouGratefulForToday': 'על מה יש לך להודות היום?',
   'gratitude.whatWereYouGratefulForYesterday': 'על מה הרגשת הכרת תודה אתמול?',
   'gratitude.whatAreYouGratefulFor': 'על מה יש לך להודות?',
-  'gratitude.whatWereYouGratefulFor': 'על מה הרגשת הכרת תודה?',
   'gratitude.failedToLoadEntries': 'טעינת הרשומות נכשלה',
   'gratitude.writeNow': 'כתוב עכשיו',
   'gratitude.pickADate': 'בחר תאריך',

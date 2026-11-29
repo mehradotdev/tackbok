@@ -47,7 +47,6 @@ export const it = {
   'gratitude.whatAreYouGratefulForToday': 'Per cosa sei riconoscente oggi?',
   'gratitude.whatWereYouGratefulForYesterday': 'Per cosa eri riconoscente ieri?',
   'gratitude.whatAreYouGratefulFor': 'Per cosa sei riconoscente?',
-  'gratitude.whatWereYouGratefulFor': 'Per cosa eri riconoscente?',
   'gratitude.failedToLoadEntries': 'Impossibile caricare le note',
   'gratitude.writeNow': 'Scrivi ora',
   'gratitude.pickADate': 'Scegli una data',

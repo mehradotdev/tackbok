@@ -55,7 +55,6 @@ export const ar: Translations = {
   'gratitude.whatAreYouGratefulForToday': 'ما الذي تشعر بالامتنان له اليوم؟',
   'gratitude.whatWereYouGratefulForYesterday': 'ما الذي كنت ممتناً له بالأمس؟',
   'gratitude.whatAreYouGratefulFor': 'ما الذي تشعر بالامتنان له؟',
-  'gratitude.whatWereYouGratefulFor': 'ما الذي كنت ممتنًا له؟',
   'gratitude.failedToLoadEntries': 'فشل تحميل السجلات',
   'gratitude.writeNow': 'اكتب الآن',
   'gratitude.pickADate': 'اختر تاريخًا',

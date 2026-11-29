@@ -55,7 +55,6 @@ export const en = {
   'gratitude.whatAreYouGratefulForToday': 'What are you grateful for today?',
   'gratitude.whatWereYouGratefulForYesterday': 'What were you grateful for yesterday?',
   'gratitude.whatAreYouGratefulFor': 'What are you grateful for?',
-  'gratitude.whatWereYouGratefulFor': 'What were you grateful for?',
   'gratitude.failedToLoadEntries': 'Failed to load entries',
   'gratitude.writeNow': 'Write now',
   'gratitude.pickADate': 'Pick a date',

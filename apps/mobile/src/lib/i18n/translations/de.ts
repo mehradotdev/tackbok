@@ -56,7 +56,6 @@ export const de: Translations = {
   'gratitude.whatAreYouGratefulForToday': 'Wofür bist du heute dankbar?',
   'gratitude.whatWereYouGratefulForYesterday': 'Wofür warst du gestern dankbar?',
   'gratitude.whatAreYouGratefulFor': 'Wofür bist du dankbar?',
-  'gratitude.whatWereYouGratefulFor': 'Wofür warst du dankbar?',
   'gratitude.failedToLoadEntries': 'Einträge konnten nicht geladen werden',
   'gratitude.writeNow': 'Jetzt schreiben',
   'gratitude.pickADate': 'Datum auswählen',

@@ -55,7 +55,6 @@ export const zhCN: Translations = {
   'gratitude.whatAreYouGratefulForToday': '今天你有什么值得感恩的？',
   'gratitude.whatWereYouGratefulForYesterday': '昨天你有什么值得感恩的？',
   'gratitude.whatAreYouGratefulFor': '你有什么值得感恩的？',
-  'gratitude.whatWereYouGratefulFor': '你曾为什么感激？',
   'gratitude.failedToLoadEntries': '加载条目失败',
   'gratitude.writeNow': '现在写',
   'gratitude.pickADate': '选择日期',

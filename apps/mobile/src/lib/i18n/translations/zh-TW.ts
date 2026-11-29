@@ -55,7 +55,6 @@ export const zhTW: Translations = {
   'gratitude.whatAreYouGratefulForToday': '今天你有什麼值得感恩的？',
   'gratitude.whatWereYouGratefulForYesterday': '昨天你有什麼值得感恩的？',
   'gratitude.whatAreYouGratefulFor': '你有什麼值得感恩的？',
-  'gratitude.whatWereYouGratefulFor': '你曾為什麼感恩？',
   'gratitude.failedToLoadEntries': '無法載入紀錄',
   'gratitude.writeNow': '現在寫',
   'gratitude.pickADate': '選擇日期',

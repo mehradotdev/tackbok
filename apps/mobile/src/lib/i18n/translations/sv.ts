@@ -44,7 +44,6 @@ export const sv = {
   'gratitude.whatAreYouGratefulForToday': 'Vad är du tacksam för idag?',
   'gratitude.whatWereYouGratefulForYesterday': 'Vad var du tacksam för igår?',
   'gratitude.whatAreYouGratefulFor': 'Vad är du tacksam för?',
-  'gratitude.whatWereYouGratefulFor': 'Vad var du tacksam för?',
   'gratitude.failedToLoadEntries': 'Det gick inte att läsa in poster',
   'gratitude.writeNow': 'Skriv nu',
   'gratitude.pickADate': 'Välj ett datum',

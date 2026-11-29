@@ -44,7 +44,6 @@ export const hi = {
   'gratitude.whatAreYouGratefulForToday': 'आज आप किस के लिए आभारी हैं?',
   'gratitude.whatWereYouGratefulForYesterday': 'आप कल किस बात के लिए आभारी थे?',
   'gratitude.whatAreYouGratefulFor': 'आप किस बात के लिए कृतज्ञ हैं?',
-  'gratitude.whatWereYouGratefulFor': 'आप किसके लिए आभारी थे?',
   'gratitude.failedToLoadEntries': 'प्रविष्टियाँ लोड करने में विफल',
   'gratitude.writeNow': 'अब लिखना',
   'gratitude.pickADate': 'एक तारीख चुनें',
