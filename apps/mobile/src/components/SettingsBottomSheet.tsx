@@ -39,6 +39,8 @@ import { cn } from 'tailwind-variants';
 import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
 import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
+import { markFeatureFound, markNewDotSeen, useNewDot } from '~/lib/newFeatures';
+import { NewBadge, NewDot } from '~/components/NewMarker';
 import {
   pickPhotos,
   compressAndSavePhoto,
@@ -77,13 +79,24 @@ interface ActionRowProps {
   isBold?: boolean;
   icon?: LucideIcon;
   centered?: boolean;
+  isNew?: boolean;
 }
 
-function ActionRow({ label, onPress, isLast, isBold, icon, centered }: ActionRowProps) {
+function ActionRow({
+  label,
+  onPress,
+  isLast,
+  isBold,
+  icon,
+  centered,
+  isNew,
+}: ActionRowProps) {
+  const { t } = useTranslation();
   return (
     <Button
       variant="ghost"
       onPress={onPress}
+      accessibilityLabel={isNew ? `${label}, ${t('common.new')}` : undefined}
       className={cn(
         'py-4.5 px-5 w-full h-auto rounded-none',
         centered ? 'justify-center' : 'justify-start',
@@ -96,11 +109,12 @@ function ActionRow({ label, onPress, isLast, isBold, icon, centered }: ActionRow
       )}
       <Text
         className={cn(
-          'text-lg text-foreground',
+          'shrink text-lg text-foreground',
           isBold ? 'font-body-semibold' : 'font-body-medium',
         )}>
         {label}
       </Text>
+      {isNew && <NewBadge className="ms-2" />}
     </Button>
   );
 }
@@ -298,32 +312,40 @@ function ProfileSection({
 function TriggerAvatar({
   imageUri,
   name,
+  isNew,
 }: {
   imageUri: string | null;
   name: string | null;
+  isNew: boolean;
 }) {
   const initials = getInitials(name);
   const displayUri = imageUri ? getFullPhotoUri(imageUri) : null;
 
   const { t } = useTranslation();
   return (
-    <Avatar
-      alt={name ?? t('cloud.profile')}
-      className="border border-header-foreground/50"
-      style={{
-        width: TRIGGER_AVATAR_SIZE,
-        height: TRIGGER_AVATAR_SIZE,
-        borderRadius: TRIGGER_AVATAR_SIZE / 2,
-      }}>
-      <AvatarImage source={displayUri ? { uri: displayUri } : undefined} />
-      <AvatarFallback className="bg-background/60">
-        {initials ? (
-          <Text className="text-sm font-body-bold text-foreground">{initials}</Text>
-        ) : (
-          <Icon as={User} className="text-foreground/70" size={14} strokeWidth={2} />
-        )}
-      </AvatarFallback>
-    </Avatar>
+    <View>
+      <Avatar
+        alt={name ?? t('cloud.profile')}
+        className="border border-header-foreground/50"
+        style={{
+          width: TRIGGER_AVATAR_SIZE,
+          height: TRIGGER_AVATAR_SIZE,
+          borderRadius: TRIGGER_AVATAR_SIZE / 2,
+        }}>
+        <AvatarImage source={displayUri ? { uri: displayUri } : undefined} />
+        <AvatarFallback className="bg-background/60">
+          {initials ? (
+            <Text className="text-sm font-body-bold text-foreground">{initials}</Text>
+          ) : (
+            <Icon as={User} className="text-foreground/70" size={14} strokeWidth={2} />
+          )}
+        </AvatarFallback>
+      </Avatar>
+      {isNew && (
+        // Ringed in the bar colour so it reads over the photo too.
+        <NewDot className="absolute -top-0.5 -end-0.5 size-3 border-2 border-header bg-header-foreground" />
+      )}
+    </View>
   );
 }
 
@@ -369,7 +391,8 @@ let sheetShowing = false;
 /** Whether the profile sheet is up, so Home's one-off prompts can wait. */
 export const settingsSheetShowing = () => sheetShowing;
 
-export function SettingsBottomSheet() {
+/** `cloudConfigured` comes from the Header's sync snapshot (one per screen). */
+export function SettingsBottomSheet({ cloudConfigured }: { cloudConfigured: boolean }) {
   const router = useRouter();
   const { t } = useTranslation();
   const { width, height } = useWindowDimensions();
@@ -395,8 +418,17 @@ export function SettingsBottomSheet() {
     message: string;
   }>({ isOpen: false, title: '', message: '' });
 
+  const menuIsNew = useNewDot('profileMenu');
+  const appearanceIsNew = useNewDot('appearance');
+  const settingsIsNew = useNewDot('settings');
+  // Someone already backing up (set up in onboarding, or before 2.0) has found it.
+  useEffect(() => {
+    if (cloudConfigured) markFeatureFound('cloudBackup');
+  }, [cloudConfigured]);
+
   const present = () => {
     sheetShowing = true;
+    markNewDotSeen('profileMenu');
     return sheet.current?.present();
   };
   useEffect(
@@ -543,9 +575,13 @@ export function SettingsBottomSheet() {
         onPress={present}
         hitSlop={12}
         accessibilityRole="button"
-        accessibilityLabel={t('entry.openSettings')}
+        accessibilityLabel={
+          menuIsNew
+            ? `${t('entry.openSettings')}, ${t('common.new')}`
+            : t('entry.openSettings')
+        }
         className="py-1 px-1 w-auto h-auto">
-        <TriggerAvatar imageUri={profileImageUri} name={profileName} />
+        <TriggerAvatar imageUri={profileImageUri} name={profileName} isNew={menuIsNew} />
       </Button>
 
       <TrueSheet
@@ -616,6 +652,7 @@ export function SettingsBottomSheet() {
                   label={t('appearance.appearance')}
                   icon={Palette}
                   onPress={handleAppearance}
+                  isNew={appearanceIsNew}
                 />
                 <ActionRow
                   label={t('insights.insights')}
@@ -626,6 +663,7 @@ export function SettingsBottomSheet() {
                   label={t('common.settings')}
                   icon={Settings}
                   onPress={handleSettings}
+                  isNew={settingsIsNew}
                 />
                 <ActionRow
                   label={`${t('common.shareFeedback')} / ${t('common.contactUs')}`}

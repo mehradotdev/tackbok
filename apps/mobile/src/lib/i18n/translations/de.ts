@@ -38,6 +38,7 @@ export const de: Translations = {
   'common.play': 'Abspielen',
   'common.pause': 'Pause',
   'common.settings': 'Einstellungen',
+  'common.new': 'Neu',
   'common.shareFeedback': 'Feedback teilen',
   'common.contactUs': 'Kontakt',
   'common.unknownError': 'Unbekannter Fehler',

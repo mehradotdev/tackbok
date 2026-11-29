@@ -76,6 +76,7 @@ import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
 import { SetupProgress } from './setup-progress';
 import { SyncStatusLine } from './sync-status';
 import { ConflictsCard } from './ConflictsCard';
+import { markFeatureUsed } from '~/lib/newFeatures';
 import { OtherVersionsRow } from './OtherVersionsRow';
 import {
   attentionReasonMessage,
@@ -108,6 +109,7 @@ export default function CloudBackupScreen() {
   const origin = params.origin === 'onboarding' ? 'onboarding' : 'settings';
   const { t, isRTL } = useTranslation();
   const { snapshot, refresh } = useCloudSyncSnapshot();
+  useEffect(() => markFeatureUsed('cloudBackup'), []);
   const syncProgress = useCloudSyncProgress();
   const wifiOnly = useSettingsStore((state) => state.cloudSyncWifiOnlyMedia);
   const setWifiOnly = useSettingsStore((state) => state.setCloudSyncWifiOnlyMedia);

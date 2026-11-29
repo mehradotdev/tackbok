@@ -38,6 +38,7 @@ export const he: Translations = {
   'common.play': 'נגן',
   'common.pause': 'השהה',
   'common.settings': 'הגדרות',
+  'common.new': 'חדש',
   'common.shareFeedback': 'שתף משוב',
   'common.contactUs': 'צור קשר',
   'common.unknownError': 'שגיאה לא ידועה',

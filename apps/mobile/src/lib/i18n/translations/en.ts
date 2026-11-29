@@ -37,6 +37,8 @@ export const en = {
   'common.play': 'Play',
   'common.pause': 'Pause',
   'common.settings': 'Settings',
+  // Marks a feature added in a recent update (dot next to a setting).
+  'common.new': 'New',
   'common.shareFeedback': 'Share feedback',
   'common.contactUs': 'Contact us',
   'common.unknownError': 'Unknown error',

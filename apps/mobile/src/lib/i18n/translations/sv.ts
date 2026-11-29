@@ -31,6 +31,7 @@ export const sv = {
   'common.play': 'Spela',
   'common.pause': 'Paus',
   'common.settings': 'Inställningar',
+  'common.new': 'Ny',
   'common.shareFeedback': 'Dela feedback',
   'common.contactUs': 'Kontakta oss',
   'common.unknownError': 'Okänt fel',
