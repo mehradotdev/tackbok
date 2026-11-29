@@ -122,7 +122,7 @@ afterEach(() => act(() => tree.unmount()));
 test('shows the price and sends no note when both fields are empty', async () => {
   await open({ message: '  ', email: '' });
   expect(mockSheetOpen).toBe(true);
-  expect(texts()).toContain('appInfo.smallThanks · $3.00');
+  expect(texts()).toContain('appInfo.smallThanks · \u2068$3.00\u2069');
   expect(texts()).toContain('onboarding.continue');
   await press(0);
   expect(mockSheetOpen).toBe(false);
@@ -145,7 +145,7 @@ test('keeps the sheet open and points at an invalid email', async () => {
   expect(texts()).toContain('support.note.emailInvalid');
 });
 
-test('cancel closes without donating', async () => {
+test('cancel closes without paying', async () => {
   await open({ message: 'Hi', email: '' });
   await press(1);
   expect(mockSheetOpen).toBe(false);
@@ -167,4 +167,17 @@ test('closes and confirms once while the sheet is still presenting', async () =>
   await press(1);
   expect(mockSheetOpen).toBe(false);
   expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+test('shows the tier alone when the store has no price', async () => {
+  const unpriced = { ...tier, priceString: null } as unknown as SupportCatalogTier;
+  await act(async () => {
+    tree = create(<Harness shownTier={null} initialNote={{ message: '', email: '' }} />);
+  });
+  await act(async () => {
+    tree.update(
+      <Harness shownTier={unpriced} initialNote={{ message: '', email: '' }} />,
+    );
+  });
+  expect(texts()).toContain('appInfo.smallThanks');
 });

@@ -65,6 +65,13 @@ export function DonationSheet({
   ]);
   const sheetRadius = String(themeRadiusStr) === '0' ? 0 : DEFAULT_THEME_SHEET_RADIUS;
 
+  // The store's own sheet spells out the charge; the price here is a reminder.
+  // Isolated, so a right-to-left title can't reorder a price like "3,00 €".
+  const title = shown
+    ? shown.priceString
+      ? `${t(shown.titleKey)} · \u2068${shown.priceString}\u2069`
+      : t(shown.titleKey)
+    : undefined;
   const emailValid = isValidDonorEmail(note.email);
   const showEmailError = emailTouched && !emailValid;
 
@@ -155,7 +162,7 @@ export function DonationSheet({
       cornerRadius={sheetRadius}
       grabber
       // TalkBack names the sheet after the tier, not "Bottom sheet".
-      accessibilityOptions={{ paneTitle: shown ? t(shown.titleKey) : undefined }}
+      accessibilityOptions={{ paneTitle: title }}
       grabberOptions={{ topMargin: 8, color: mutedFgColor as string, adaptive: false }}
       backgroundStyle={{ backgroundColor: backgroundColor as string }}
       // The buttons sit in the footer and stay in reach at large text sizes;
@@ -182,9 +189,7 @@ export function DonationSheet({
           // A readable width on iPad, where the sheet spans the page.
           <View className="w-full max-w-lg gap-3 self-center px-6 pb-4 pt-9">
             <Text variant="h3" className="text-foreground">
-              {shown.priceString
-                ? `${t(shown.titleKey)} · ${shown.priceString}`
-                : t(shown.titleKey)}
+              {title}
             </Text>
             <Text className="mt-2 text-base font-body-semibold text-foreground">
               {t('support.note.title')}
@@ -238,7 +243,12 @@ export function DonationSheet({
               // on several themes. Android reads the live region; iOS gets an
               // announcement instead.
               <View className="flex-row items-start gap-1.5">
-                <Icon as={AlertTriangle} className="mt-0.5 size-4 text-destructive" />
+                <Icon
+                  as={AlertTriangle}
+                  importantForAccessibility="no"
+                  accessibilityElementsHidden
+                  className="mt-0.5 size-4 text-destructive"
+                />
                 <Text
                   accessibilityLiveRegion="polite"
                   className="flex-1 text-sm text-foreground">
