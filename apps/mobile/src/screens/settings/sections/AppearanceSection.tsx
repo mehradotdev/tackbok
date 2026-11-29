@@ -8,7 +8,6 @@ import { supportsAlternateIcons, useAppIconStore } from '~/lib/appIcon';
 import { THEMES } from '~/lib/theme/themes';
 import { SettingsSection } from '../SettingsSection';
 import { SettingsRow } from '~/components/SettingsRow';
-import SettingsLanguageComp from '../SettingsLanguageComp';
 import { ThemeRowPreview } from '../ThemeRowPreview';
 import { AppIconTile, getAppIconLabel } from '../AppIconPickerSheet';
 
@@ -31,6 +30,7 @@ export function AppearanceSection() {
           count: THEMES.length,
         })}
         icon={Palette}
+        isLast={!supportsAlternateIcons}
         rightElement={<ThemeRowPreview />}
         isNew={themeIsNew}
         onPress={() => {
@@ -44,6 +44,7 @@ export function AppearanceSection() {
           description={getAppIconLabel(currentAppIcon)}
           icon={LayoutGrid}
           rightElement={<AppIconTile name={currentAppIcon} size={36} />}
+          isLast
           isNew={appIconIsNew}
           onPress={() => {
             TrueSheet.present(SHEET_NAMES.APP_ICON_PICKER);
@@ -51,7 +52,6 @@ export function AppearanceSection() {
           showChevron
         />
       )}
-      <SettingsLanguageComp isLast />
     </SettingsSection>
   );
 }
