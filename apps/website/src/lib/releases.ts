@@ -26,12 +26,21 @@ interface ApiRelease {
  * Published releases, newest first, read once at build time. Null when GitHub
  * can't be reached or answers unexpectedly: the page then links to GitHub
  * instead, so a deploy never fails over release notes.
+ *
+ * Two optional build variables, for the deploy that runs when a release is
+ * published: `GITHUB_TOKEN` authenticates the request (shared runners soon
+ * use up the anonymous limit of 60 an hour), and `CHANGELOG_REQUIRE_RELEASES=1`
+ * fails the build instead of publishing the fallback.
  */
 export async function loadReleases(): Promise<Release[] | null> {
+  const token = process.env.GITHUB_TOKEN;
   try {
     const response = await fetch(RELEASES_API, {
       // `body_html` saves rendering Markdown here.
-      headers: { Accept: 'application/vnd.github.html+json' },
+      headers: {
+        Accept: 'application/vnd.github.html+json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       signal: AbortSignal.timeout(15_000),
     });
     if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
@@ -58,6 +67,10 @@ export async function loadReleases(): Promise<Release[] | null> {
     return releases.sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
+    if (process.env.CHANGELOG_REQUIRE_RELEASES === '1') {
+      const message = `[changelog] Release notes are required but not loaded (${reason}).`;
+      throw new Error(message, { cause: error });
+    }
     console.warn(`[changelog] Release notes not loaded (${reason}); linking to GitHub.`);
     return null;
   }
