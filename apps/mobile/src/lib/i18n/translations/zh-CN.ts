@@ -270,7 +270,6 @@ export const zhCN: Translations = {
   'settings.languageChangeRequiresAppRestartProceed':
     '更改语言需要重启塔克布克。是否继续？',
   'settings.proceed': '继续',
-  'settings.reloadApp': '重新加载应用',
 
   // Settings - Notifications
   'notifications.notifications': '通知',

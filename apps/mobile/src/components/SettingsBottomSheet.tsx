@@ -671,9 +671,10 @@ export function SettingsBottomSheet({ cloudConfigured }: { cloudConfigured: bool
                   onPress={handleContactUs}
                   isLast={!__DEV__}
                 />
+                {/* Dev builds only, so English and not translated. */}
                 {__DEV__ && (
                   <ActionRow
-                    label={t('settings.reloadApp')}
+                    label="Reload app"
                     icon={RotateCcw}
                     onPress={handleReloadApp}
                     isLast

@@ -274,7 +274,6 @@ export const he: Translations = {
   'settings.languageChangeRequiresAppRestartProceed':
     'שינוי השפה דורש הפעלה מחדש של טאקבוק. להמשיך?',
   'settings.proceed': 'המשך',
-  'settings.reloadApp': 'טען מחדש את האפליקציה',
 
   // Settings - Notifications
   'notifications.notifications': 'התראות',

@@ -290,7 +290,6 @@ export const en = {
   'settings.languageChangeRequiresAppRestartProceed':
     'Changing the language requires restarting Tackbok. Continue?',
   'settings.proceed': 'Proceed',
-  'settings.reloadApp': 'Reload app',
 
   // Settings - Notifications
   'notifications.notifications': 'Notifications',

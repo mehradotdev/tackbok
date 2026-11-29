@@ -255,7 +255,6 @@ export const es = {
   'settings.languageChangeRequiresAppRestartProceed':
     'Para cambiar el idioma es necesario reiniciar Tackbok. ¿Continuar?',
   'settings.proceed': 'Proceder',
-  'settings.reloadApp': 'Recargar aplicación',
   'notifications.notifications': 'Notificaciones',
   'notifications.dailyReminder': 'Recordatorio diario',
   'notifications.dailyReminderNotificationsAreOn':

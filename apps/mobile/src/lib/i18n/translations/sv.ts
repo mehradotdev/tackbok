@@ -247,7 +247,6 @@ export const sv = {
   'settings.languageChangeRequiresAppRestartProceed':
     'För att ändra språket måste du starta om Tackbok. Fortsätta?',
   'settings.proceed': 'Fortsätta',
-  'settings.reloadApp': 'Ladda om appen',
   'notifications.notifications': 'Aviseringar',
   'notifications.dailyReminder': 'Daglig påminnelse',
   'notifications.dailyReminderNotificationsAreOn': 'Dagliga påminnelser är på',

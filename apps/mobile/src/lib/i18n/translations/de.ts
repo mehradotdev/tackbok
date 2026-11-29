@@ -304,7 +304,6 @@ export const de: Translations = {
   'settings.languageChangeRequiresAppRestartProceed':
     'Zum Ändern der Sprache muss Tackbok neu gestartet werden. Fortfahren?',
   'settings.proceed': 'Fortfahren',
-  'settings.reloadApp': 'App neu laden',
 
   // Settings - Notifications
   'notifications.notifications': 'Benachrichtigungen',

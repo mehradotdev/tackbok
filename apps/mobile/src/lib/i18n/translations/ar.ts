@@ -273,7 +273,6 @@ export const ar: Translations = {
   'settings.languageChangeRequiresAppRestartProceed':
     'يتطلب تغيير اللغة إعادة تشغيل تاكبوك. هل تريد المتابعة؟',
   'settings.proceed': 'متابعة',
-  'settings.reloadApp': 'إعادة تحميل التطبيق',
 
   // Settings - Notifications
   'notifications.notifications': 'الإشعارات',

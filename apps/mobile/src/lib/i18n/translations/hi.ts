@@ -243,7 +243,6 @@ export const hi = {
   'settings.languageChangeRequiresAppRestartProceed':
     'भाषा बदलने के लिए ताकबूक को पुनरारंभ करना आवश्यक है। जारी रखना?',
   'settings.proceed': 'आगे बढ़ना',
-  'settings.reloadApp': 'ऐप पुनः लोड करें',
   'notifications.notifications': 'सूचनाएं',
   'notifications.dailyReminder': 'दैनिक अनुस्मारक',
   'notifications.dailyReminderNotificationsAreOn': 'दैनिक अनुस्मारक सूचनाएं चालू हैं',
