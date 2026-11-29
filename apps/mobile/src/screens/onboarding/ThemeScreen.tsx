@@ -249,7 +249,7 @@ export default function OnboardingThemeScreen() {
   const setShowTimelineBorders = useSettingsStore((s) => s.setShowTimelineBorders);
 
   useOnboardingStepView('theme');
-  // Choosing a theme here counts as finding the Theme setting.
+  // Seeing the themes here counts as finding the Theme setting.
   useEffect(() => markFeatureUsed('themes'), []);
 
   const themeDefaultFont = getTitleFont(getThemeDefaultTitleFontId(currentTheme));

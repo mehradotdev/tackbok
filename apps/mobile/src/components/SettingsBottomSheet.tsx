@@ -40,7 +40,6 @@ import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
 import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
 import { markFeatureUsed, markNewDotSeen, useNewDot } from '~/lib/newFeatures';
-import { useCloudSyncSnapshot } from '~/lib/cloudSync/ui';
 import { NewDot } from '~/components/NewDot';
 import {
   pickPhotos,
@@ -110,12 +109,12 @@ function ActionRow({
       )}
       <Text
         className={cn(
-          'text-lg text-foreground',
+          'shrink text-lg text-foreground',
           isBold ? 'font-body-semibold' : 'font-body-medium',
         )}>
         {label}
       </Text>
-      {isNew && <NewDot className="ms-2" />}
+      {isNew && <NewDot className="ms-2 shrink-0" />}
     </Button>
   );
 }
@@ -392,7 +391,8 @@ let sheetShowing = false;
 /** Whether the profile sheet is up, so Home's one-off prompts can wait. */
 export const settingsSheetShowing = () => sheetShowing;
 
-export function SettingsBottomSheet() {
+/** `cloudConfigured` comes from the Header's sync snapshot (one per screen). */
+export function SettingsBottomSheet({ cloudConfigured }: { cloudConfigured: boolean }) {
   const router = useRouter();
   const { t } = useTranslation();
   const { width, height } = useWindowDimensions();
@@ -422,7 +422,6 @@ export function SettingsBottomSheet() {
   const appearanceIsNew = useNewDot('appearance');
   const settingsIsNew = useNewDot('settings');
   // Someone already backing up (set up in onboarding, or before 2.0) has found it.
-  const cloudConfigured = useCloudSyncSnapshot().snapshot.configured;
   useEffect(() => {
     if (cloudConfigured) markFeatureUsed('cloudBackup');
   }, [cloudConfigured]);

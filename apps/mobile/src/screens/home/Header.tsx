@@ -265,7 +265,7 @@ export const Header: React.FC<IHeaderProps> = ({
               )}
             </Button>
           )}
-          <SettingsBottomSheet />
+          <SettingsBottomSheet cloudConfigured={snapshot.configured} />
         </HeaderMotion>
       </View>
       <HeaderGreeting {...greetingState} />
