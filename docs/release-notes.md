@@ -80,6 +80,7 @@ plain version.
 3. Paste the store text into each store with the new build (without emoji for
    the App Store).
 
-The workflow needs two repository secrets: `CLOUDFLARE_API_TOKEN` (a token with
+The workflow needs two GitHub repository secrets (Settings → Secrets and
+variables → Actions): `CLOUDFLARE_API_TOKEN` (a token with
 the **Workers Scripts: Edit** permission) and `CLOUDFLARE_ACCOUNT_ID`. Without
 them it skips the deploy and says so in the run summary.
