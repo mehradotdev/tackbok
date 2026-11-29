@@ -60,13 +60,10 @@ plus new contributors and the compare link. Nothing needs to be filtered by hand
 
 ## Store text
 
-The stores show their own "What's new" text, written from the same summary but
-in a livelier voice:
-
-- **Google Play and Galaxy Store:** emoji are welcome. Keep it to 500 characters
-  or fewer (Google Play's limit).
-- **App Store:** no emoji. Short is still better; Apple allows up to 4,000
-  characters.
+The stores show their own "What's new" text. Write one version from the same
+summary, in a livelier voice with emoji, and keep it to 500 characters or fewer
+(Google Play's limit). Use it as is for Google Play and Galaxy Store; for the
+App Store, remove the emoji before pasting.
 
 Store text is not added to the GitHub release, so the changelog page stays the
 plain version.
@@ -74,13 +71,14 @@ plain version.
 ## Publishing
 
 1. Draft the release on GitHub for the new tag, as above. An agent can prepare
-   the summary and both store texts from the PRs merged since the last tag; the
+   the summary and the store text from the PRs merged since the last tag; the
    maintainer edits and approves them.
 2. Publish the release. The `Deploy website on release` workflow rebuilds and
    deploys the website from `main`, so `/changelog` updates within minutes.
    Editing a published release deploys again. The workflow can also be run by
    hand from the Actions tab.
-3. Paste the store texts into each store with the new build.
+3. Paste the store text into each store with the new build (without emoji for
+   the App Store).
 
 The workflow needs two repository secrets: `CLOUDFLARE_API_TOKEN` (a token with
 the **Workers Scripts: Edit** permission) and `CLOUDFLARE_ACCOUNT_ID`. Without
