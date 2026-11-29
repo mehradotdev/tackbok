@@ -75,7 +75,10 @@ plain version.
    maintainer edits and approves them.
 2. Publish the release. The `Deploy website on release` workflow rebuilds and
    deploys the website from `main`, so `/changelog` updates within minutes.
-   Editing a published release deploys again. The workflow can also be run by
+   Editing, unpublishing or deleting a release deploys again, so a removed
+   release disappears from `/changelog` too. GitHub runs this only for releases
+   whose tag points at a commit that contains the workflow (v2.0.0 and later);
+   after changing an older release, run the workflow by hand. The workflow can also be run by
    hand from the Actions tab.
 3. Paste the store text into each store with the new build (without emoji for
    the App Store).
