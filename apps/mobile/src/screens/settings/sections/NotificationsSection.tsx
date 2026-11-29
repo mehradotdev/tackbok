@@ -80,7 +80,7 @@ export function NotificationsSection() {
 
   return (
     <>
-      <SettingsSection title={t('notifications.notifications')} className="pt-4">
+      <SettingsSection title={t('notifications.notifications')}>
         <SettingsRow
           label={t('notifications.dailyReminder')}
           description={

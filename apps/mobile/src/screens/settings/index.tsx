@@ -14,6 +14,8 @@ import { BackupRestoreSection } from './sections/BackupRestoreSection';
 import { AppInfoSection } from './sections/AppInfoSection';
 import { DangerZoneSection } from './sections/DangerZoneSection';
 import { JournalFocusAreasSheet } from './JournalFocusAreasSheet';
+import { SettingsSection } from './SettingsSection';
+import SettingsLanguageComp from './SettingsLanguageComp';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -40,6 +42,9 @@ export default function SettingsScreen() {
 
         {/* Settings Content */}
         <ScrollView className="px-safe">
+          <SettingsSection title={t('settings.language')} className="pt-4">
+            <SettingsLanguageComp isLast />
+          </SettingsSection>
           <NotificationsSection />
           <JournalingSection />
           <SecuritySection />
