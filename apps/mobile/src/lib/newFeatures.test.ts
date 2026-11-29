@@ -1,4 +1,9 @@
-import { featureDotKeys, newDotKeys, type NewFeature } from './newFeatures';
+import {
+  featureDotKeys,
+  newDotKeys,
+  wasAnnouncedBefore,
+  type NewFeature,
+} from './newFeatures';
 
 // Jest hoists this above the import.
 jest.mock('~/lib/settings', () => ({ useSettingsStore: { getState: jest.fn() } }));
@@ -41,5 +46,20 @@ describe('newDotKeys', () => {
     const seen = featureDotKeys('themes', features);
     const bumped: NewFeature[] = [{ ...features[0], version: '2.2.0' }];
     expect(newDotKeys('themeRow', seen, bumped)).toEqual(['themeRow:themes@2.2.0']);
+  });
+});
+
+describe('wasAnnouncedBefore', () => {
+  it('only counts markers of an older version', () => {
+    expect(wasAnnouncedBefore('cloudBackup', [], features)).toBe(false);
+    expect(
+      wasAnnouncedBefore('cloudBackup', ['settings:cloudBackup@2.1.0'], features),
+    ).toBe(false);
+    expect(
+      wasAnnouncedBefore('cloudBackup', ['settings:cloudBackup@2.0.0'], features),
+    ).toBe(true);
+    expect(wasAnnouncedBefore('cloudBackup', ['settings:themes@2.0.0'], features)).toBe(
+      false,
+    );
   });
 });

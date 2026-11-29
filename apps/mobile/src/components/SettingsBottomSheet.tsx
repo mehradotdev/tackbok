@@ -39,7 +39,7 @@ import { cn } from 'tailwind-variants';
 import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
 import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
-import { markFeatureUsed, markNewDotSeen, useNewDot } from '~/lib/newFeatures';
+import { markFeatureFound, markNewDotSeen, useNewDot } from '~/lib/newFeatures';
 import { NewDot } from '~/components/NewDot';
 import {
   pickPhotos,
@@ -423,7 +423,7 @@ export function SettingsBottomSheet({ cloudConfigured }: { cloudConfigured: bool
   const settingsIsNew = useNewDot('settings');
   // Someone already backing up (set up in onboarding, or before 2.0) has found it.
   useEffect(() => {
-    if (cloudConfigured) markFeatureUsed('cloudBackup');
+    if (cloudConfigured) markFeatureFound('cloudBackup');
   }, [cloudConfigured]);
 
   const present = () => {

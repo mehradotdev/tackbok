@@ -70,7 +70,7 @@ export function SettingsRow({
       {...props}>
       {icon && <Icon as={icon} className="text-foreground size-5" strokeWidth={2} />}
       <View className="min-w-0 flex-1 items-start">
-        <View className="flex-row flex-wrap items-center gap-1">
+        <View className={cn('flex-row items-center gap-1', isNew && 'flex-wrap')}>
           <Text className="text-base text-foreground font-body-medium">{label}</Text>
           {isNew && (
             // The row's accessibility label already says "New".

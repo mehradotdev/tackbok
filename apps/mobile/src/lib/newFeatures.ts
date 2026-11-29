@@ -81,3 +81,24 @@ export function markNewDotSeen(surface: NewDotSurface): void {
 export function markFeatureUsed(id: NewFeatureId): void {
   useSettingsStore.getState().markNewFeatureDotsSeen(featureDotKeys(id));
 }
+
+/**
+ * Clears a feature's markers for someone who used it before it had any, such as
+ * a cloud backup set up in 1.x. Does nothing once an earlier version of the
+ * feature has been recorded, so bumping its version still announces it.
+ */
+export function markFeatureFound(id: NewFeatureId): void {
+  const { newFeatureDotsSeen } = useSettingsStore.getState();
+  if (wasAnnouncedBefore(id, newFeatureDotsSeen)) return;
+  markFeatureUsed(id);
+}
+
+/** Whether `seen` holds a marker of an older version of the feature. */
+export function wasAnnouncedBefore(
+  id: NewFeatureId,
+  seen: readonly string[],
+  features: readonly NewFeature[] = NEW_FEATURES,
+): boolean {
+  const version = features.find((feature) => feature.id === id)?.version;
+  return seen.some((key) => key.includes(`:${id}@`) && !key.endsWith(`@${version}`));
+}
