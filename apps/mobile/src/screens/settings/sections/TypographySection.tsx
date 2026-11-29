@@ -47,24 +47,8 @@ export function TypographySection() {
 
   return (
     <SettingsSection title={t('typography.typography')}>
-      {/* Title font row */}
-      <SettingsRow
-        label={t('typography.titleFont')}
-        description={t('typography.chooseAFontForTitlesAndHeadings')}
-        icon={Type}
-        onPress={() => TrueSheet.present(SHEET_NAMES.FONT_PICKER)}
-        showChevron
-        rightElement={
-          <Text className="text-base text-muted-foreground">
-            {titleFont === DEFAULT_TITLE_FONT_SELECTION
-              ? t('typography.themeDefault')
-              : activeTitleFont.label}
-          </Text>
-        }
-      />
-
       {/* Body font size — tile picker */}
-      <View className="px-3 py-3 border-b-0">
+      <View className="px-3 py-3 border-b border-border">
         <View className={cn('items-start flex-row')}>
           <View className={cn('mt-0.5 mr-3')}>
             <Icon as={ALargeSmall} strokeWidth={2} className="text-foreground size-5" />
@@ -116,6 +100,22 @@ export function TypographySection() {
           </View>
         </View>
       </View>
+      {/* Title font row */}
+      <SettingsRow
+        label={t('typography.titleFont')}
+        description={t('typography.chooseAFontForTitlesAndHeadings')}
+        icon={Type}
+        onPress={() => TrueSheet.present(SHEET_NAMES.FONT_PICKER)}
+        showChevron
+        isLast
+        rightElement={
+          <Text className="text-base text-muted-foreground">
+            {titleFont === DEFAULT_TITLE_FONT_SELECTION
+              ? t('typography.themeDefault')
+              : activeTitleFont.label}
+          </Text>
+        }
+      />
     </SettingsSection>
   );
 }
