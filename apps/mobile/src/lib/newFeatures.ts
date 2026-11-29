@@ -4,7 +4,8 @@ import { useSettingsStore } from '~/lib/settings';
  * "New" markers (#170) that help everyone, new or updating, find features they
  * have not tried yet. Each feature marks every surface on its path, from the
  * header avatar down to its own row. Opening a surface clears that surface's
- * marker; using the feature anywhere (onboarding included) clears all of them.
+ * marker; using the feature (opening its picker or screen) clears all of them.
+ * Onboarding's theme and icon steps don't count, so new installs find Settings.
  * Keep the list short (2–4 at a time) so the markers stay meaningful.
  */
 

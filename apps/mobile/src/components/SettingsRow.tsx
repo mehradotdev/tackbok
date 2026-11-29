@@ -11,7 +11,7 @@ import { useTranslation } from '~/lib/i18n';
 import { Button, type ButtonProps } from '~/components/ui/button';
 import { Icon } from '~/components/ui/icon';
 import { Text } from '~/components/ui/text';
-import { Badge } from '~/components/ui/badge';
+import { NewBadge } from '~/components/NewMarker';
 
 type IconComponent = LucideIcon | React.ComponentType<LucideProps>;
 
@@ -72,15 +72,7 @@ export function SettingsRow({
       <View className="min-w-0 flex-1 items-start">
         <View className={cn('flex-row items-center gap-1', isNew && 'flex-wrap')}>
           <Text className="text-base text-foreground font-body-medium">{label}</Text>
-          {isNew && (
-            // The row's accessibility label already says "New".
-            <Badge
-              accessible={false}
-              importantForAccessibility="no-hide-descendants"
-              className="ms-1">
-              <Text>{t('common.new')}</Text>
-            </Badge>
-          )}
+          {isNew && <NewBadge className="ms-1" />}
           {isExternalLink && (
             <Icon
               as={ExternalLink}

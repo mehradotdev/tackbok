@@ -40,7 +40,7 @@ import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
 import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
 import { markFeatureFound, markNewDotSeen, useNewDot } from '~/lib/newFeatures';
-import { NewDot } from '~/components/NewDot';
+import { NewBadge, NewDot } from '~/components/NewMarker';
 import {
   pickPhotos,
   compressAndSavePhoto,
@@ -114,7 +114,7 @@ function ActionRow({
         )}>
         {label}
       </Text>
-      {isNew && <NewDot className="ms-2 shrink-0" />}
+      {isNew && <NewBadge className="ms-2" />}
     </Button>
   );
 }

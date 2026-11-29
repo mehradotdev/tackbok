@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { markFeatureUsed } from '~/lib/newFeatures';
 import { ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
@@ -175,8 +174,6 @@ function AppIconRow() {
   useEffect(() => {
     void refresh();
   }, [refresh]);
-  // Seeing the icons here counts as finding the App icon setting.
-  useEffect(() => markFeatureUsed('appIcon'), []);
 
   const choose = async (name: AppIconName) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -249,8 +246,6 @@ export default function OnboardingThemeScreen() {
   const setShowTimelineBorders = useSettingsStore((s) => s.setShowTimelineBorders);
 
   useOnboardingStepView('theme');
-  // Seeing the themes here counts as finding the Theme setting.
-  useEffect(() => markFeatureUsed('themes'), []);
 
   const themeDefaultFont = getTitleFont(getThemeDefaultTitleFontId(currentTheme));
   const curatedThemes = CURATED_THEME_IDS.map((id) => getThemeConfig(id));
