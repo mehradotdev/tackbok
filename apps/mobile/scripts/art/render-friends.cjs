@@ -1,7 +1,7 @@
-// Render the Erika, Denise, Giuseppe, Kristen, Higa and Bea shader scenes at
+// Render the Bea, Denise, Giuseppe, Kristen, Higa and Erika shader scenes at
 // phone/iPad/landscape/picker sizes and check body-text contrast against every
-// background pixel. Erika, Denise, Higa and Bea must stay at or above 4.5:1
-// (Bea outside beaLanternBox, whose glass glows on purpose) and Kristen at its
+// background pixel. Bea, Denise, Higa and Erika must stay at or above 4.5:1
+// (Erika outside erikaLanternBox, whose glass glows on purpose) and Kristen at its
 // KRISTEN_CONTRAST floor;
 // Giuseppe (lit cairn and sun glow, about 2:1 and 3:1) is reported only,
 // because the owner kept it as is (2026-11-26). It also checks that Kristen's
@@ -39,27 +39,27 @@ for (const ext of ['.ts', '.tsx'])
   Skia = headless.getSkiaExports().Skia;
   const backdrops = root + '/apps/mobile/src/components/backdrops/';
   const shaders = {
-    ...require(backdrops + 'erika-shader.ts'),
+    ...require(backdrops + 'bea-shader.ts'),
     ...require(backdrops + 'denise-shader.ts'),
     ...require(backdrops + 'giuseppe-shader.ts'),
     ...require(backdrops + 'kristen-shader.ts'),
     ...require(backdrops + 'higa-shader.ts'),
-    ...require(backdrops + 'bea-shader.ts'),
+    ...require(backdrops + 'erika-shader.ts'),
   };
   const {
     THEME_DEFINITIONS,
-    ERIKA_PALETTE,
+    BEA_PALETTE,
     DENISE_TEXT_CONTRAST,
     GIUSEPPE_PALETTE,
     KRISTEN_PALETTE,
     KRISTEN_CONTRAST,
     HIGA_TEXT_CONTRAST,
-    BEA_TEXT_CONTRAST,
+    ERIKA_TEXT_CONTRAST,
   } = require(root + '/apps/mobile/src/lib/theme/theme-tokens.ts');
   const fx = {};
   for (const name of [
-    'ERIKA_SCENE',
-    'ERIKA_MIST',
+    'BEA_SCENE',
+    'BEA_MIST',
     'DENISE_ROOM',
     'DENISE_FIGURE',
     'DENISE_HEAD',
@@ -72,10 +72,10 @@ for (const ext of ['.ts', '.tsx'])
     'KRISTEN_MIST',
     'KRISTEN_LIFE',
     'HIGA_SCENE',
-    'BEA_SCENE',
-    'BEA_MIST',
-    'BEA_LIGHT',
-    'BEA_LANTERN',
+    'ERIKA_SCENE',
+    'ERIKA_MIST',
+    'ERIKA_LIGHT',
+    'ERIKA_LANTERN',
   ]) {
     fx[name] = Skia.RuntimeEffect.Make(shaders[name]);
     if (!fx[name]) throw Error(name + ' failed to compile');
@@ -103,7 +103,7 @@ for (const ext of ['.ts', '.tsx'])
     ['picker', 160, 210],
   ]) {
     for (const time of [0, 30]) {
-      const d = tokens('erika');
+      const be = tokens('bea');
       const dn = tokens('denise');
       const deniseColors = {
         size: [width, height],
@@ -118,31 +118,31 @@ for (const ext of ['.ts', '.tsx'])
       const g = tokens('giuseppe');
       const k = tokens('kristen');
       const h = tokens('higa');
-      const b = tokens('bea');
-      const lantern = shaders.beaLanternBox(width, height);
-      const beaColors = {
+      const er = tokens('erika');
+      const lantern = shaders.erikaLanternBox(width, height);
+      const erikaColors = {
         size: [width, height],
-        bg: rgb(b['--color-background']),
-        ink: rgb(b['--color-foreground']),
-        ceilRatio: BEA_TEXT_CONTRAST,
+        bg: rgb(er['--color-background']),
+        ink: rgb(er['--color-foreground']),
+        ceilRatio: ERIKA_TEXT_CONTRAST,
       };
       const lifeBand = shaders.kristenLifeBand(width, height);
       const scenes = [
         {
-          name: 'erika',
-          foreground: d['--color-foreground'],
+          name: 'bea',
+          foreground: be['--color-foreground'],
           minimum: 4.5,
           tree: [
             layer(
-              fx.ERIKA_SCENE,
+              fx.BEA_SCENE,
               {
                 size: [width, height],
-                sky: rgb(d['--color-background']),
-                ridge: rgb(ERIKA_PALETTE.ridge),
-                near: rgb(ERIKA_PALETTE.near),
-                fogCol: rgb(ERIKA_PALETTE.fog),
-                sun: rgb(ERIKA_PALETTE.sun),
-                ink: rgb(d['--color-foreground']),
+                sky: rgb(be['--color-background']),
+                ridge: rgb(BEA_PALETTE.ridge),
+                near: rgb(BEA_PALETTE.near),
+                fogCol: rgb(BEA_PALETTE.fog),
+                sun: rgb(BEA_PALETTE.sun),
+                ink: rgb(be['--color-foreground']),
               },
               0,
               0,
@@ -150,8 +150,8 @@ for (const ext of ['.ts', '.tsx'])
               height,
             ),
             layer(
-              fx.ERIKA_MIST,
-              { size: [width, height], time, fogCol: rgb(ERIKA_PALETTE.fog) },
+              fx.BEA_MIST,
+              { size: [width, height], time, fogCol: rgb(BEA_PALETTE.fog) },
               0,
               height * 0.45,
               width,
@@ -308,28 +308,28 @@ for (const ext of ['.ts', '.tsx'])
           ],
         },
         {
-          name: 'bea',
-          foreground: b['--color-foreground'],
+          name: 'erika',
+          foreground: er['--color-foreground'],
           minimum: 4.5,
           exclude: lantern,
           tree: [
-            layer(fx.BEA_SCENE, beaColors, 0, 0, width, height),
+            layer(fx.ERIKA_SCENE, erikaColors, 0, 0, width, height),
             layer(
-              fx.BEA_MIST,
+              fx.ERIKA_MIST,
               { size: [width, height], time },
               0,
               height * 0.7,
               width,
               height * 0.3,
             ),
-            layer(fx.BEA_LIGHT, { ...beaColors, time }, 0, 0, width, height, 'plus'),
+            layer(fx.ERIKA_LIGHT, { ...erikaColors, time }, 0, 0, width, height, 'plus'),
             layer(
-              fx.BEA_LANTERN,
+              fx.ERIKA_LANTERN,
               {
                 size: [width, height],
                 time,
-                ink: beaColors.ink,
-                ceilRatio: BEA_TEXT_CONTRAST,
+                ink: erikaColors.ink,
+                ceilRatio: ERIKA_TEXT_CONTRAST,
               },
               lantern.x,
               lantern.y,

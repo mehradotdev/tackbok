@@ -7,7 +7,7 @@ export const SHARE_THEME_IDS = [
   'lavender',
   'bubblegum',
   'clemens',
-  'bea',
+  'erika',
   'hecker',
   'peach',
   'ember',

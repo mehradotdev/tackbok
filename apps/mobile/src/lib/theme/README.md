@@ -172,22 +172,22 @@ renderer also checks body-text contrast against every background pixel (at least
 measure GPU
 performance or battery use.
 
-### Erika, Denise, Giuseppe, Kristen, Higa and Bea
+### Bea, Denise, Giuseppe, Kristen, Higa and Erika
 
-`FriendBackdrops.tsx` renders six shader scenes: Erika's misty blue ridges
+`FriendBackdrops.tsx` renders six shader scenes: Bea's misty blue ridges
 (light, Cinzel), Denise at a carved hill-village window in the rainy blue hour
 (dark, Cinzel), Giuseppe's cairn by a lake at dusk (dark, Lora), Kristen's
 sheer granite wall, in the spirit of El Capitan, above a misty pine valley
 (light, Figtree), Higa's neon blobs drifting behind frosted glass (dark,
-Bagel Fat One, with a magenta header bar) and Bea's forest at dusk, where a
+Bagel Fat One, with a magenta header bar) and Erika's forest at dusk, where a
 brass lantern hangs from a branch and fireflies blink (dark, Baskervville).
-The detailed layers (`ERIKA_SCENE`, `DENISE_ROOM`, `DENISE_FIGURE`,
-`DENISE_HEAD`, `GIUSEPPE_LAKE`, `GIUSEPPE_CAIRN`, `KRISTEN_SCENE`, `BEA_SCENE`)
+The detailed layers (`BEA_SCENE`, `DENISE_ROOM`, `DENISE_FIGURE`,
+`DENISE_HEAD`, `GIUSEPPE_LAKE`, `GIUSEPPE_CAIRN`, `KRISTEN_SCENE`, `ERIKA_SCENE`)
 are expensive, so each is drawn once into a texture with `useTexture`.
 Giuseppe's cairn texture and Denise's figure and head textures cover only
 their boxes (`DENISE_GEOMETRY` in `denise-shader.ts`). Denise's outlines are
 generated from hand-placed points by `scripts/art/generate-denise-outlines.py`.
-Only cheap overlays animate per frame: Erika's fog wisps, Denise's rain, drips,
+Only cheap overlays animate per frame: Bea's fog wisps, Denise's rain, drips,
 chimney smoke and mist inside the glass (`DENISE_AIR`) and mug steam
 (`DENISE_STEAM`), plus her head, whose texture the canvas turns about her chin
 with `deniseHeadPose` (a 24 s loop with pauses), Giuseppe's additive
@@ -197,16 +197,16 @@ hawk share the wall's geometry with the scene through `GEOMETRY` in
 `kristen-shader.ts`, and `kristenLifeBand` keeps their overlay to a strip
 above the rim. Higa has no expensive layer: `HIGA_SCENE` draws six soft blobs
 on slow Lissajous loops (periods of 16 to 40 s, all dividing the clock's 6 h
-wrap) and runs per frame. Bea animates three cheap layers over its texture:
-the ground mist (`BEA_MIST`), the lamplight and fireflies (`BEA_LIGHT`, added
-with blend mode `plus`) and the swaying lantern (`BEA_LANTERN`, drawn only
-inside `beaLanternBox`). Motion runs on `useForwardTime` from
+wrap) and runs per frame. Erika animates three cheap layers over its texture:
+the ground mist (`ERIKA_MIST`), the lamplight and fireflies (`ERIKA_LIGHT`, added
+with blend mode `plus`) and the swaying lantern (`ERIKA_LANTERN`, drawn only
+inside `erikaLanternBox`). Motion runs on `useForwardTime` from
 `scene-kit.tsx` and stops when the screen loses focus or the app goes to the
 background; previews and
 Reduce Motion show still scenes. The theme background colour is painted first,
 so a failed shader degrades to a plain theme.
 
-Journal text sits directly on the art. Erika's and Kristen's scenes lift any
+Journal text sits directly on the art. Bea's and Kristen's scenes lift any
 pixel darker than 4.5:1 against `--color-foreground` toward the mist, which is
 why Kristen's pines are pale and hazy. `KRISTEN_CONTRAST` in `theme-tokens.ts`
 tunes Kristen: `wall` deepens the granite's shading and streaks, `forest` the
@@ -215,7 +215,7 @@ Higa works the other way, as a dark theme: its scene rolls any pixel brighter
 than `HIGA_TEXT_CONTRAST` (4.7:1) against the foreground down toward it, with a
 soft knee so bright blobs keep soft edges. Its muted prompt text is not
 covered and drops to about 3.4:1 at a blob's brightest (the owner's choice).
-Bea keeps `BEA_TEXT_CONTRAST` (4.7:1) the same way, and so does Denise with
+Erika keeps `ERIKA_TEXT_CONTRAST` (4.7:1) the same way, and so does Denise with
 `DENISE_TEXT_CONTRAST` (4.7:1): each of her layers caps its own pixels, so the
 composite stays near the cap. Her muted text is not covered. Its light layer cannot
 read the scene below it, so it ceils against the brightest the scene can be
@@ -228,8 +228,8 @@ about 2:1 and the sun glow on the lake about 3:1.
 
 Run `node scripts/art/render-friends.cjs` from the mobile directory to compile
 all the shaders and render the six scenes at phone, iPad, landscape and
-picker sizes in `/tmp/friend-previews`. It exits 1 if body text over Erika,
-Denise, Kristen, Higa or Bea (outside `beaLanternBox`) drops below 4.5:1 (or below a lower Kristen `floor`; it checks
+picker sizes in `/tmp/friend-previews`. It exits 1 if body text over Bea,
+Denise, Kristen, Higa or Erika (outside `erikaLanternBox`) drops below 4.5:1 (or below a lower Kristen `floor`; it checks
 `--color-foreground` only), if Kristen's hiker or hawk strays outside
 `kristenLifeBand`, or if a Denise layer draws outside its box. Giuseppe's lowest contrast is only reported. The headless renderer is CPU-only and slow (about 15
 minutes on an idle Mac, much longer when other jobs compete for the CPU); it

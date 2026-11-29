@@ -357,12 +357,12 @@ export const THEME_DEFINITIONS = [
     },
   },
   {
-    id: 'bea',
-    name: 'Bea',
+    id: 'erika',
+    name: 'Erika',
     description: 'Forest dusk/brass lamplight',
     variant: 'dark',
     enableTimelineBorders: false,
-    backdropId: 'bea',
+    backdropId: 'erika',
     defaultTitleFontId: 'baskervville',
     bodyFontPackId: 'inter',
     tokens: {
@@ -462,12 +462,12 @@ export const THEME_DEFINITIONS = [
     },
   },
   {
-    id: 'erika',
-    name: 'Erika',
+    id: 'bea',
+    name: 'Bea',
     description: 'Blue mountains in drifting morning mist',
     variant: 'light',
     enableTimelineBorders: false,
-    backdropId: 'erika',
+    backdropId: 'bea',
     defaultTitleFontId: 'cinzel',
     bodyFontPackId: 'inter',
     tokens: {
@@ -1118,7 +1118,7 @@ export const MEADOW_PALETTES = {
 
 /** Backdrop art colors for the friend scenes; the sky/water use the theme
  * background, so only the painted elements live here. */
-export const ERIKA_PALETTE = {
+export const BEA_PALETTE = {
   ridge: '#6b8cb0',
   near: '#3d5978',
   fog: '#e2e9f0',
@@ -1156,14 +1156,14 @@ export const KRISTEN_CONTRAST = { wall: 0.3, forest: 0.3, floor: 4.6 } as const;
  *  or lighten it if prompts need AA over the art. */
 export const HIGA_TEXT_CONTRAST = 4.7;
 
-/** Body-text contrast Bea's forest keeps against the foreground, with a soft
+/** Body-text contrast Erika's forest keeps against the foreground, with a soft
  *  knee like Higa's; only the lantern glass glows above it. Measured worst
  *  outside the lantern: about 4.69:1 (render-friends plus a time sweep). */
-export const BEA_TEXT_CONTRAST = 4.7;
+export const ERIKA_TEXT_CONTRAST = 4.7;
 
 /** Body-text contrast Denise's window scene keeps against the foreground: every
  *  layer caps its own pixels at this ratio, so their blend stays under it too.
- *  shortcut: muted prompt text is not covered (as in Higa and Bea); target the
+ *  shortcut: muted prompt text is not covered (as in Higa and Erika); target the
  *  muted colour if prompts need AA over the view. */
 export const DENISE_TEXT_CONTRAST = 4.7;
 

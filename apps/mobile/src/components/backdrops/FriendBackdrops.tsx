@@ -14,15 +14,21 @@ import {
 } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
 import {
-  BEA_TEXT_CONTRAST,
+  ERIKA_TEXT_CONTRAST,
   DENISE_TEXT_CONTRAST,
-  ERIKA_PALETTE,
+  BEA_PALETTE,
   GIUSEPPE_PALETTE,
   HIGA_TEXT_CONTRAST,
   KRISTEN_CONTRAST,
   KRISTEN_PALETTE,
 } from '~/lib/theme/theme-tokens';
-import { BEA_LANTERN, BEA_LIGHT, BEA_MIST, BEA_SCENE, beaLanternBox } from './bea-shader';
+import {
+  ERIKA_LANTERN,
+  ERIKA_LIGHT,
+  ERIKA_MIST,
+  ERIKA_SCENE,
+  erikaLanternBox,
+} from './erika-shader';
 import {
   DENISE_AIR,
   DENISE_FIGURE,
@@ -34,7 +40,7 @@ import {
   deniseRegion,
   deniseScale,
 } from './denise-shader';
-import { ERIKA_MIST, ERIKA_SCENE } from './erika-shader';
+import { BEA_MIST, BEA_SCENE } from './bea-shader';
 import { GIUSEPPE_BOKEH, GIUSEPPE_CAIRN, GIUSEPPE_LAKE } from './giuseppe-shader';
 import { HIGA_SCENE } from './higa-shader';
 import {
@@ -56,8 +62,8 @@ const deniseFigure = Skia.RuntimeEffect.Make(DENISE_FIGURE);
 const deniseHead = Skia.RuntimeEffect.Make(DENISE_HEAD);
 const deniseAir = Skia.RuntimeEffect.Make(DENISE_AIR);
 const deniseSteam = Skia.RuntimeEffect.Make(DENISE_STEAM);
-const erikaScene = Skia.RuntimeEffect.Make(ERIKA_SCENE);
-const erikaMist = Skia.RuntimeEffect.Make(ERIKA_MIST);
+const beaScene = Skia.RuntimeEffect.Make(BEA_SCENE);
+const beaMist = Skia.RuntimeEffect.Make(BEA_MIST);
 const giuseppeLake = Skia.RuntimeEffect.Make(GIUSEPPE_LAKE);
 const giuseppeCairn = Skia.RuntimeEffect.Make(GIUSEPPE_CAIRN);
 const giuseppeBokeh = Skia.RuntimeEffect.Make(GIUSEPPE_BOKEH);
@@ -65,10 +71,10 @@ const kristenScene = Skia.RuntimeEffect.Make(KRISTEN_SCENE);
 const kristenMist = Skia.RuntimeEffect.Make(KRISTEN_MIST);
 const kristenLife = Skia.RuntimeEffect.Make(KRISTEN_LIFE);
 const higaScene = Skia.RuntimeEffect.Make(HIGA_SCENE);
-const beaScene = Skia.RuntimeEffect.Make(BEA_SCENE);
-const beaMist = Skia.RuntimeEffect.Make(BEA_MIST);
-const beaLight = Skia.RuntimeEffect.Make(BEA_LIGHT);
-const beaLantern = Skia.RuntimeEffect.Make(BEA_LANTERN);
+const erikaScene = Skia.RuntimeEffect.Make(ERIKA_SCENE);
+const erikaMist = Skia.RuntimeEffect.Make(ERIKA_MIST);
+const erikaLight = Skia.RuntimeEffect.Make(ERIKA_LIGHT);
+const erikaLantern = Skia.RuntimeEffect.Make(ERIKA_LANTERN);
 
 /** Seconds of drift before the motion eases back; slow enough to feel ambient. */
 const CYCLE = 60;
@@ -195,34 +201,34 @@ function DeniseScene({ width, height, preview }: Size & { preview: boolean }) {
   );
 }
 
-export function ErikaBackdrop({ preview = false }: { preview?: boolean }) {
+export function BeaBackdrop({ preview = false }: { preview?: boolean }) {
   return (
-    <MeasuredHost>{(size) => <ErikaScene {...size} preview={preview} />}</MeasuredHost>
+    <MeasuredHost>{(size) => <BeaScene {...size} preview={preview} />}</MeasuredHost>
   );
 }
 
-function ErikaScene({ width, height, preview }: Size & { preview: boolean }) {
+function BeaScene({ width, height, preview }: Size & { preview: boolean }) {
   const [background, foreground] = useCSSVariable([
     '--color-background',
     '--color-foreground',
   ]);
   const time = useAmbientTime(preview);
-  const sky = typeof background === 'string' ? background : ERIKA_PALETTE.fog;
-  const ink = typeof foreground === 'string' ? foreground : ERIKA_PALETTE.near;
+  const sky = typeof background === 'string' ? background : BEA_PALETTE.fog;
+  const ink = typeof foreground === 'string' ? foreground : BEA_PALETTE.near;
   const scene = useMemo(
     () => ({
       size: [width, height],
       sky: rgb(sky),
-      ridge: rgb(ERIKA_PALETTE.ridge),
-      near: rgb(ERIKA_PALETTE.near),
-      fogCol: rgb(ERIKA_PALETTE.fog),
-      sun: rgb(ERIKA_PALETTE.sun),
+      ridge: rgb(BEA_PALETTE.ridge),
+      near: rgb(BEA_PALETTE.near),
+      fogCol: rgb(BEA_PALETTE.fog),
+      sun: rgb(BEA_PALETTE.sun),
       ink: rgb(ink),
     }),
     [width, height, sky, ink],
   );
   const full = useMemo(() => ({ x: 0, y: 0, width, height }), [width, height]);
-  const texture = useShaderTexture(erikaScene, scene, full, PixelRatio.get());
+  const texture = useShaderTexture(beaScene, scene, full, PixelRatio.get());
   const mist = useDerivedValue(() => ({
     size: scene.size,
     time: time.value,
@@ -234,9 +240,9 @@ function ErikaScene({ width, height, preview }: Size & { preview: boolean }) {
       {/* The theme colour shows until the texture is ready, or if the shader fails. */}
       <Rect x={0} y={0} width={width} height={height} color={sky} />
       <Image image={texture} x={0} y={0} width={width} height={height} fit="fill" />
-      {erikaMist && (
+      {beaMist && (
         <Rect x={0} y={height * 0.45} width={width} height={height * 0.55}>
-          <Shader source={erikaMist} uniforms={mist} />
+          <Shader source={beaMist} uniforms={mist} />
         </Rect>
       )}
     </Canvas>
@@ -417,13 +423,13 @@ function HigaScene({ width, height, preview }: Size & { preview: boolean }) {
   );
 }
 
-export function BeaBackdrop({ preview = false }: { preview?: boolean }) {
+export function ErikaBackdrop({ preview = false }: { preview?: boolean }) {
   return (
-    <MeasuredHost>{(size) => <BeaScene {...size} preview={preview} />}</MeasuredHost>
+    <MeasuredHost>{(size) => <ErikaScene {...size} preview={preview} />}</MeasuredHost>
   );
 }
 
-function BeaScene({ width, height, preview }: Size & { preview: boolean }) {
+function ErikaScene({ width, height, preview }: Size & { preview: boolean }) {
   const [background, foreground] = useCSSVariable([
     '--color-background',
     '--color-foreground',
@@ -437,13 +443,13 @@ function BeaScene({ width, height, preview }: Size & { preview: boolean }) {
       size: [width, height],
       bg: rgb(bg),
       ink: rgb(ink),
-      ceilRatio: BEA_TEXT_CONTRAST,
+      ceilRatio: ERIKA_TEXT_CONTRAST,
     }),
     [width, height, bg, ink],
   );
   const full = useMemo(() => ({ x: 0, y: 0, width, height }), [width, height]);
-  const lanternBox = useMemo(() => beaLanternBox(width, height), [width, height]);
-  const texture = useShaderTexture(beaScene, scene, full, PixelRatio.get());
+  const lanternBox = useMemo(() => erikaLanternBox(width, height), [width, height]);
+  const texture = useShaderTexture(erikaScene, scene, full, PixelRatio.get());
   const mist = useDerivedValue(() => ({ size: scene.size, time: time.value }));
   const light = useDerivedValue(() => ({ ...scene, time: time.value }));
   const lantern = useDerivedValue(() => ({
@@ -458,20 +464,20 @@ function BeaScene({ width, height, preview }: Size & { preview: boolean }) {
       {/* The theme colour shows until the texture is ready, or if a shader fails. */}
       <Rect x={0} y={0} width={width} height={height} color={bg} />
       <Image image={texture} x={0} y={0} width={width} height={height} fit="fill" />
-      {beaMist && (
-        // The mist rises from 0.70 of the height (mistBand in bea-shader.ts).
+      {erikaMist && (
+        // The mist rises from 0.70 of the height (mistBand in erika-shader.ts).
         <Rect x={0} y={height * 0.7} width={width} height={height * 0.3}>
-          <Shader source={beaMist} uniforms={mist} />
+          <Shader source={erikaMist} uniforms={mist} />
         </Rect>
       )}
-      {beaLight && (
+      {erikaLight && (
         <Rect x={0} y={0} width={width} height={height} blendMode="plus">
-          <Shader source={beaLight} uniforms={light} />
+          <Shader source={erikaLight} uniforms={light} />
         </Rect>
       )}
-      {beaLantern && (
+      {erikaLantern && (
         <Rect {...lanternBox}>
-          <Shader source={beaLantern} uniforms={lantern} />
+          <Shader source={erikaLantern} uniforms={lantern} />
         </Rect>
       )}
     </Canvas>
