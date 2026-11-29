@@ -2,14 +2,18 @@ name: Deploy website on release
 
 # Cloudflare deploys the website on every push to main, but a GitHub release is
 # not a push, so /changelog would keep showing the old notes. This rebuilds and
-# deploys main whenever release notes are published or edited.
+# deploys main whenever release notes are published, edited or removed.
+#
+# GitHub runs release workflows from the tagged commit, so this only fires for
+# releases whose tag points at a commit that already contains this file (v2.0.0
+# and later). For older releases, use "Run workflow".
 #
 # Needs two repository secrets: CLOUDFLARE_API_TOKEN (Workers Scripts: Edit) and
 # CLOUDFLARE_ACCOUNT_ID. Without them the job skips the deploy and says why.
 
 on:
   release:
-    types: [published, edited]
+    types: [published, edited, unpublished, deleted]
   workflow_dispatch:
 
 permissions:
