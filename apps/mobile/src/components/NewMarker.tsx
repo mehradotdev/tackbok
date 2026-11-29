@@ -28,7 +28,7 @@ export function NewBadge({ className }: { className?: string }) {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       className={cn('shrink-0 bg-foreground', className)}>
-      <Text className="text-background">{t('common.new')}</Text>
+      <Text className="font-body-semibold text-background">{t('common.new')}</Text>
     </Badge>
   );
 }
