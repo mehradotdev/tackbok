@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, ScrollView, View } from 'react-native';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCSSVariable } from 'uniwind';
 import {
   ArrowLeft,
@@ -41,7 +41,7 @@ import {
   DialogTitle,
 } from '~/components/ui/dialog';
 import { DonationSheet } from './DonationSheet';
-import { useDonorNoteDraft } from './donorNoteDraft';
+import { settleDonorNoteDraft, useDonorNoteDraft } from './donorNoteDraft';
 
 type PurchaseNotice =
   | { type: 'pending' }
@@ -217,10 +217,7 @@ export default function SupportScreen() {
         tierId: tier.id,
         note: donorNote,
       });
-      if (result !== 'cancelled') {
-        // The note now travels with the donation.
-        useDonorNoteDraft.getState().clear();
-      }
+      settleDonorNoteDraft(result);
       if (result === 'completed') {
         track('support_purchase_completed', { tier: tier.id });
         toast.success(t('appInfo.paymentSuccessful'), {
@@ -256,6 +253,8 @@ export default function SupportScreen() {
   };
 
   const selectTier = (tier: SupportCatalogTier) => setSelectedTier(tier);
+  // Something opened over Support (a reminder tap): don't leave the sheet on top.
+  useFocusEffect(useCallback(() => () => setSelectedTier(null), []));
 
   const handleShare = async () => {
     track('support_share_opened');

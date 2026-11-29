@@ -22,6 +22,8 @@ jest.mock('react-native', () => {
 });
 /** Open as the native sheet sees it; dismiss() reports back like a swipe down. */
 let mockSheetOpen = false;
+/** Like a present() still animating in: dismissing it fires no onDidDismiss. */
+let mockPresentPending = false;
 jest.mock('@lodev09/react-native-true-sheet', () => {
   const { createElement, Fragment, forwardRef, useImperativeHandle } =
     jest.requireActual('react');
@@ -34,12 +36,13 @@ jest.mock('@lodev09/react-native-true-sheet', () => {
     ref: React.Ref<unknown>,
   ) {
     useImperativeHandle(ref, () => ({
-      present: async () => {
+      present: () => {
         mockSheetOpen = true;
+        return mockPresentPending ? new Promise(() => {}) : Promise.resolve();
       },
       dismiss: async () => {
         mockSheetOpen = false;
-        props.onDidDismiss();
+        if (!mockPresentPending) props.onDidDismiss();
       },
     }));
     return createElement(Fragment, null, props.children, props.footer);
@@ -64,6 +67,7 @@ const tier = {
 
 let tree: ReactTestRenderer;
 const onConfirm = jest.fn();
+const onClose = jest.fn();
 /** Keeps the draft like the Support screen does; the tier comes from the test. */
 function Harness({
   shownTier,
@@ -77,9 +81,9 @@ function Harness({
     <DonationSheet
       tier={shownTier}
       note={note}
-      onNoteChange={setNote}
+      onNoteChange={(patch) => setNote((current) => ({ ...current, ...patch }))}
       onConfirm={onConfirm}
-      onClose={() => {}}
+      onClose={onClose}
     />
   );
 }
@@ -106,7 +110,9 @@ async function press(index: 0 | 1) {
 
 beforeEach(() => {
   mockSheetOpen = false;
+  mockPresentPending = false;
   onConfirm.mockClear();
+  onClose.mockClear();
   mockFocus.mockClear();
 });
 afterEach(() => act(() => tree.unmount()));
@@ -141,4 +147,21 @@ test('cancel closes without donating', async () => {
   await press(1);
   expect(mockSheetOpen).toBe(false);
   expect(onConfirm).not.toHaveBeenCalled();
+});
+
+test('closes and confirms once while the sheet is still presenting', async () => {
+  mockPresentPending = true;
+  await open({ message: '', email: '' });
+  await press(0);
+  await press(0);
+  // Too late to cancel once the store is on its way.
+  await press(1);
+  expect(onConfirm).toHaveBeenCalledTimes(1);
+  expect(onClose).not.toHaveBeenCalled();
+
+  await act(() => tree.unmount());
+  await open({ message: '', email: '' });
+  await press(1);
+  expect(mockSheetOpen).toBe(false);
+  expect(onClose).toHaveBeenCalledTimes(1);
 });

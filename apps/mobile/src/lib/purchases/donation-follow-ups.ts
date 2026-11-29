@@ -9,7 +9,8 @@ import type { SupportTierId } from './support-catalog';
  * - a completed donation whose note has not reached the server yet.
  *
  * Only these records are persisted. A note that was never submitted stays in
- * the screen's memory. Nothing here is part of backups or exports.
+ * memory for the app session (`donorNoteDraft`). Nothing here is part of
+ * backups or exports.
  */
 
 export const DONATION_FOLLOW_UPS_KEY = 'support.donationFollowUps.v1';

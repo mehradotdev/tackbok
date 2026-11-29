@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { DonorNote } from '~/lib/purchases/donor-note';
+import type { SupportPurchaseResult } from '~/lib/purchases/revenue-cat';
 
 const EMPTY: DonorNote = { message: '', email: '' };
 
@@ -11,10 +12,16 @@ const EMPTY: DonorNote = { message: '', email: '' };
  */
 export const useDonorNoteDraft = create<{
   note: DonorNote;
-  setNote: (note: DonorNote) => void;
+  /** Merges, so quick edits to both fields can't overwrite each other. */
+  setNote: (patch: Partial<DonorNote>) => void;
   clear: () => void;
 }>((set) => ({
   note: EMPTY,
-  setNote: (note) => set({ note }),
+  setNote: (patch) => set((state) => ({ note: { ...state.note, ...patch } })),
   clear: () => set({ note: EMPTY }),
 }));
+
+/** A completed or pending donation took the note with it; a cancelled one leaves it to try again. */
+export function settleDonorNoteDraft(result: SupportPurchaseResult) {
+  if (result !== 'cancelled') useDonorNoteDraft.getState().clear();
+}

@@ -40,7 +40,7 @@ export function DonationSheet({
   /** The tier to confirm; null closes the sheet. */
   tier: SupportCatalogTier | null;
   note: DonorNote;
-  onNoteChange: (note: DonorNote) => void;
+  onNoteChange: (patch: Partial<DonorNote>) => void;
   /** Called once the sheet is down, so the store's sheet doesn't fight it. */
   onConfirm: (tier: SupportCatalogTier, note: DonorNote | null) => void;
   onClose: () => void;
@@ -113,6 +113,8 @@ export function DonationSheet({
   };
 
   const cancel = async () => {
+    // Already closing, maybe on the way to the store; too late to cancel.
+    if (!open.current) return;
     await close();
     onClose();
   };
@@ -149,10 +151,12 @@ export function DonationSheet({
       detents={['auto']}
       cornerRadius={sheetRadius}
       grabber
+      // TalkBack names the sheet after the tier, not "Bottom sheet".
+      accessibilityOptions={{ paneTitle: shown ? t(shown.titleKey) : undefined }}
       grabberOptions={{ topMargin: 8, color: mutedFgColor as string, adaptive: false }}
       backgroundStyle={{ backgroundColor: backgroundColor as string }}
-      // The buttons float in the footer, above the keyboard, and stay in reach at
-      // large text sizes; the fields scroll above them.
+      // The buttons sit in the footer and stay in reach at large text sizes;
+      // the fields scroll above them.
       scrollableRef={scrollRef}
       // Room for the email error line under the focused field.
       scrollableOptions={{ contentInsetAdjustment: 'footer', keyboardScrollOffset: 48 }}
@@ -168,6 +172,8 @@ export function DonationSheet({
       <ScrollView
         ref={scrollRef}
         className="bg-background"
+        // The message field has no Done key; a drag closes the keyboard.
+        keyboardDismissMode="interactive"
         keyboardShouldPersistTaps="handled">
         {shown ? (
           // A readable width on iPad, where the sheet spans the page.
@@ -199,7 +205,7 @@ export function DonationSheet({
             </Text>
             <Textarea
               value={note.message}
-              onChangeText={(message) => onNoteChange({ ...note, message })}
+              onChangeText={(message) => onNoteChange({ message })}
               maxLength={DONOR_NOTE_MAX_MESSAGE_LENGTH}
               accessibilityLabel={t('support.note.message')}
               className="min-h-24 bg-background"
@@ -213,8 +219,10 @@ export function DonationSheet({
             <Input
               ref={emailRef}
               value={note.email}
-              onChangeText={(email) => onNoteChange({ ...note, email })}
+              onChangeText={(email) => onNoteChange({ email })}
               onBlur={() => {
+                // Closing the sheet blurs the field too; don't announce then.
+                if (!open.current) return;
                 setEmailTouched(true);
                 if (!emailValid) announceEmailError();
               }}
