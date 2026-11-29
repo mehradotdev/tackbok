@@ -562,7 +562,7 @@ export const hi = {
   'calendar.nov': 'नवंबर',
   'calendar.dec': 'दिसम्बर',
   'onboarding.skip': 'छोडना',
-  'onboarding.continue': 'जारी रखना',
+  'onboarding.continue': 'जारी रखें',
   'onboarding.next': 'अगला',
   'onboarding.stepCurrentOfTotal': '{total} का चरण {current}',
   'onboarding.getStarted': 'शुरू हो जाओ',

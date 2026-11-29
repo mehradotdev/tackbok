@@ -573,7 +573,7 @@ export const sv = {
   'calendar.nov': 'nov',
   'calendar.dec': 'dec',
   'onboarding.skip': 'Hoppa',
-  'onboarding.continue': 'Fortsätta',
+  'onboarding.continue': 'Fortsätt',
   'onboarding.next': 'Nästa',
   'onboarding.stepCurrentOfTotal': 'Steg {current} av {total}',
   'onboarding.getStarted': 'Kom igång',
