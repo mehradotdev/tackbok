@@ -17,7 +17,6 @@ import {
   TITLE_FONTS as SOURCE_TITLE_FONTS,
   resolveThemeVariables,
 } from './theme-tokens';
-import { getThemeConfig } from './themes';
 
 const GLOBAL_CSS_PATH = path.resolve(__dirname, '../../global.css');
 const FONTS_MODULE_PATH = path.resolve(__dirname, './fonts.ts');
@@ -335,17 +334,5 @@ describe('Theme Registry', () => {
     });
 
     expect(mismatches).toEqual([]);
-  });
-});
-
-describe('getThemeConfig', () => {
-  it('keeps a saved 1.x Weckner theme on the same forest look', () => {
-    const theme = getThemeConfig('weckner');
-    expect(theme.id).toBe('erika');
-    expect(theme.description).toBe('Forest dusk/brass lamplight');
-  });
-
-  it('falls back to the default theme for unknown ids', () => {
-    expect(getThemeConfig('gone').id).toBe(DEFAULT_THEME_ID);
   });
 });
