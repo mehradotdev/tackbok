@@ -496,6 +496,10 @@ export const zhCN: Translations = {
   'appInfo.yourPaymentIsPendingTheStoreWillFinishItWhen':
     '你的付款正在等待处理。获得批准或完成付款后，商店将完成交易。',
   'appInfo.whereYourSupportHelps': '你的支持用于何处',
+  'support.note.title': '添加留言（可选）',
+  'support.note.message': '留言内容',
+  'support.note.email': '电子邮件（如需回复）',
+  'support.note.emailInvalid': '请输入有效的电子邮件地址，或留空。',
   'appInfo.cloudflareWorkers': 'Cloudflare Workers',
   'appInfo.expoEas': 'Expo EAS',
   'appInfo.appleDeveloperMembership': 'Apple Developer 会员',
@@ -511,9 +515,6 @@ export const zhCN: Translations = {
   'appInfo.rateTackbok': '为塔克布克评分',
   'appInfo.leaveAnHonestRatingInTheAppStore': '在应用商店留下真实评价',
   'appInfo.unableToOpenTheStore': '无法打开应用商店',
-  'appInfo.confirmTier': '确认{tier}',
-  'appInfo.theStoreWillChargePriceForThisVoluntaryOneTime':
-    '商店将收取 {price}，作为自愿的一次性支持。它不会解锁任何功能，并且可以再次购买。',
   'appInfo.privacyPolicy': '隐私政策',
   'appInfo.readOurPrivacyPolicy': '阅读塔克布克的隐私政策',
   'appInfo.termsConditions': '条款和条件',

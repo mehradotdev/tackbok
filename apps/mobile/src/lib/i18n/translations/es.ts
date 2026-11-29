@@ -499,6 +499,10 @@ export const es = {
   'appInfo.yourPaymentIsPendingTheStoreWillFinishItWhen':
     'Su pago está pendiente. La tienda lo terminará cuando se complete la aprobación o el pago.',
   'appInfo.whereYourSupportHelps': 'Donde ayuda tu apoyo',
+  'support.note.title': 'Añade una nota (opcional)',
+  'support.note.message': 'Mensaje',
+  'support.note.email': 'Correo electrónico, si quieres una respuesta',
+  'support.note.emailInvalid': 'Introduce un correo electrónico válido o déjalo vacío.',
   'appInfo.cloudflareWorkers': 'Trabajadores de nube',
   'appInfo.expoEas': 'Expo EAS',
   'appInfo.appleDeveloperMembership': 'Membresía de desarrollador de Apple',
@@ -515,9 +519,6 @@ export const es = {
   'appInfo.leaveAnHonestRatingInTheAppStore':
     'Deja una calificación honesta en la tienda de aplicaciones.',
   'appInfo.unableToOpenTheStore': 'No se puede abrir la tienda',
-  'appInfo.confirmTier': 'Confirmar {tier}',
-  'appInfo.theStoreWillChargePriceForThisVoluntaryOneTime':
-    'La tienda cobrará {price} por este soporte voluntario y único. No desbloquea funciones y se puede comprar nuevamente.',
   'appInfo.privacyPolicy': 'Política de privacidad',
   'appInfo.readOurPrivacyPolicy': 'Lea la política de privacidad de Tackbok',
   'appInfo.termsConditions': 'Términos y condiciones',

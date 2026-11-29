@@ -514,6 +514,10 @@ export const ar: Translations = {
   'appInfo.yourPaymentIsPendingTheStoreWillFinishItWhen':
     'دفعتك معلقة. سيكملها المتجر عند اكتمال الموافقة أو الدفع.',
   'appInfo.whereYourSupportHelps': 'أين يساعد دعمك',
+  'support.note.title': 'أضف ملاحظة (اختياري)',
+  'support.note.message': 'الرسالة',
+  'support.note.email': 'البريد الإلكتروني، إن أردت ردًا',
+  'support.note.emailInvalid': 'أدخل بريدًا إلكترونيًا صالحًا، أو اتركه فارغًا.',
   'appInfo.cloudflareWorkers': 'Cloudflare Workers',
   'appInfo.expoEas': 'Expo EAS',
   'appInfo.appleDeveloperMembership': 'عضوية Apple Developer',
@@ -529,9 +533,6 @@ export const ar: Translations = {
   'appInfo.rateTackbok': 'قيّم تاكبوك',
   'appInfo.leaveAnHonestRatingInTheAppStore': 'اترك تقييمًا صادقًا في متجر التطبيقات',
   'appInfo.unableToOpenTheStore': 'تعذر فتح المتجر',
-  'appInfo.confirmTier': 'تأكيد {tier}',
-  'appInfo.theStoreWillChargePriceForThisVoluntaryOneTime':
-    'سيخصم المتجر {price} مقابل هذا الدعم الاختياري لمرة واحدة. لا يفتح أي ميزات ويمكن شراؤه مرة أخرى.',
   'appInfo.privacyPolicy': 'سياسة الخصوصية',
   'appInfo.readOurPrivacyPolicy': 'اقرأ سياسة خصوصية تاكبوك',
   'appInfo.termsConditions': 'الشروط والأحكام',

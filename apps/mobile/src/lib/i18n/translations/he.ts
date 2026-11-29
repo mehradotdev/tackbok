@@ -482,7 +482,7 @@ export const he: Translations = {
   'appInfo.tackbokIsFreeToUseAndThatsNotChangingIf':
     'טאקבוק חינמית לשימוש, וזה לא עומד להשתנות. אם היא הכניסה קצת יותר הכרת תודה ליום שלך, אפשר לתמוך בה, אך אין שום דבר לפתוח. כולם מקבלים את אותה אפליקציה.',
   'appInfo.keepingTackbokRunningCurrentlyCostsAboutUs3325Per':
-    'הפעלת טאקבוק עולה כיום כ־33.25 דולר ארה״ב בחודש, לפני מסים, עמלות וחריגות שימוש. אם טאקבוק מועילה לך, גם תרומה קטנה עוזרת לשמור עליה חינמית לכולם.',
+    'הפעלת טאקבוק עולה כיום כ־33.25 דולר ארה״ב בחודש, לפני מסים, עמלות וחריגות שימוש. אם טאקבוק מועילה לך, גם תמיכה קטנה עוזרת לשמור עליה חינמית לכולם.',
   'appInfo.waysToSupport': 'דרכים לתמוך',
   'appInfo.free': 'חינם',
   'appInfo.smallThanks': 'תודה קטנה',
@@ -510,6 +510,10 @@ export const he: Translations = {
   'appInfo.yourPaymentIsPendingTheStoreWillFinishItWhen':
     'התשלום שלך בהמתנה. החנות תשלים אותו לאחר השלמת האישור או התשלום.',
   'appInfo.whereYourSupportHelps': 'כיצד התמיכה שלך עוזרת',
+  'support.note.title': 'הוספת הערה (אופציונלי)',
+  'support.note.message': 'הודעה',
+  'support.note.email': 'אימייל, אם ברצונך לקבל תשובה',
+  'support.note.emailInvalid': 'יש להזין כתובת אימייל תקינה, או להשאיר את השדה ריק.',
   'appInfo.cloudflareWorkers': 'Cloudflare Workers',
   'appInfo.expoEas': 'Expo EAS',
   'appInfo.appleDeveloperMembership': 'חברות Apple Developer',
@@ -525,9 +529,6 @@ export const he: Translations = {
   'appInfo.rateTackbok': 'דירוג טאקבוק',
   'appInfo.leaveAnHonestRatingInTheAppStore': 'השאר דירוג כן בחנות האפליקציות',
   'appInfo.unableToOpenTheStore': 'לא ניתן לפתוח את החנות',
-  'appInfo.confirmTier': 'אישור {tier}',
-  'appInfo.theStoreWillChargePriceForThisVoluntaryOneTime':
-    'החנות תחייב {price} עבור תמיכה מרצון וחד-פעמית זו. היא לא פותחת תכונות וניתן לרכוש אותה שוב.',
   'appInfo.privacyPolicy': 'מדיניות פרטיות',
   'appInfo.readOurPrivacyPolicy': 'קרא את מדיניות הפרטיות של טאקבוק',
   'appInfo.termsConditions': 'תנאים והגבלות',

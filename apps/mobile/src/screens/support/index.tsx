@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AccessibilityInfo, ActivityIndicator, ScrollView, View } from 'react-native';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCSSVariable } from 'uniwind';
 import {
   ArrowLeft,
@@ -17,25 +17,17 @@ import {
 import { Button } from '~/components/ui/button';
 import { Icon } from '~/components/ui/icon';
 import { Text } from '~/components/ui/text';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '~/components/ui/alert-dialog';
 import { PrayingHandsIcon } from '~/components/PrayingHandsIcon';
 import { SettingsSection } from '~/screens/settings/SettingsSection';
 import { useTranslation } from '~/lib/i18n';
 import { track } from '~/lib/analytics';
 import {
   loadSupportCatalog,
+  onPendingDonationCompleted,
   purchaseSupportTier,
   SupportPurchaseError,
 } from '~/lib/purchases/revenue-cat';
+import type { DonorNote } from '~/lib/purchases/donor-note';
 import {
   mapSupportCatalog,
   type SupportCatalogTier,
@@ -48,6 +40,8 @@ import {
   DialogDescription,
   DialogTitle,
 } from '~/components/ui/dialog';
+import { DonationSheet } from './DonationSheet';
+import { settleDonorNoteDraft, useDonorNoteDraft } from './donorNoteDraft';
 
 type PurchaseNotice =
   | { type: 'pending' }
@@ -177,6 +171,16 @@ export default function SupportScreen() {
   const [selectedTier, setSelectedTier] = useState<SupportCatalogTier | null>(null);
   const [successfulTier, setSuccessfulTier] = useState<SupportCatalogTier | null>(null);
   const [notice, setNotice] = useState<PurchaseNotice>(null);
+  const note = useDonorNoteDraft((state) => state.note);
+  const setNote = useDonorNoteDraft((state) => state.setNote);
+
+  useEffect(
+    () =>
+      onPendingDonationCompleted(() => {
+        setNotice((current) => (current?.type === 'pending' ? null : current));
+      }),
+    [],
+  );
 
   const catalogQuery = useQuery({
     queryKey: ['support-catalog'],
@@ -189,16 +193,31 @@ export default function SupportScreen() {
     [catalogQuery.data],
   );
 
-  const purchaseMutation = useMutation({ mutationFn: purchaseSupportTier });
+  const purchaseMutation = useMutation({
+    mutationFn: ({
+      tierId,
+      note,
+    }: {
+      tierId: SupportCatalogTier['id'];
+      note: DonorNote | null;
+    }) => purchaseSupportTier(tierId, note),
+  });
   const isPurchasing = purchaseMutation.isPending;
 
-  const confirmPurchase = async (tier: SupportCatalogTier) => {
+  const confirmPurchase = async (
+    tier: SupportCatalogTier,
+    donorNote: DonorNote | null,
+  ) => {
     setSelectedTier(null);
     setNotice(null);
     track('support_purchase_started', { tier: tier.id });
 
     try {
-      const result = await purchaseMutation.mutateAsync(tier.id);
+      const result = await purchaseMutation.mutateAsync({
+        tierId: tier.id,
+        note: donorNote,
+      });
+      settleDonorNoteDraft(result);
       if (result === 'completed') {
         track('support_purchase_completed', { tier: tier.id });
         toast.success(t('appInfo.paymentSuccessful'), {
@@ -211,6 +230,11 @@ export default function SupportScreen() {
       } else if (result === 'pending') {
         track('support_purchase_pending', { tier: tier.id });
         setNotice({ type: 'pending' });
+        if (process.env.EXPO_OS === 'ios') {
+          AccessibilityInfo.announceForAccessibility(
+            t('appInfo.yourPaymentIsPendingTheStoreWillFinishItWhen'),
+          );
+        }
       } else {
         track('support_purchase_cancelled', { tier: tier.id });
       }
@@ -227,6 +251,10 @@ export default function SupportScreen() {
       });
     }
   };
+
+  const selectTier = (tier: SupportCatalogTier) => setSelectedTier(tier);
+  // Something opened over Support (a reminder tap): don't leave the sheet on top.
+  useFocusEffect(useCallback(() => () => setSelectedTier(null), []));
 
   const handleShare = async () => {
     track('support_share_opened');
@@ -300,7 +328,7 @@ export default function SupportScreen() {
               tier={tier}
               busy={isPurchasing}
               loading={catalogQuery.isLoading}
-              onPress={() => setSelectedTier(tier)}
+              onPress={() => selectTier(tier)}
             />
           ))}
         </SettingsSection>
@@ -333,7 +361,9 @@ export default function SupportScreen() {
                 ? 'mx-4 mb-6 rounded-lg border border-destructive/30 bg-destructive/10 p-4'
                 : 'mx-4 mb-6 rounded-lg border border-primary/30 bg-primary/10 p-4'
             }>
-            <Text className="text-sm leading-5 text-foreground">
+            <Text
+              accessibilityLiveRegion="polite"
+              className="text-sm leading-5 text-foreground">
               {notice.type === 'pending'
                 ? t('appInfo.yourPaymentIsPendingTheStoreWillFinishItWhen')
                 : notice.message}
@@ -345,7 +375,7 @@ export default function SupportScreen() {
                 disabled={isPurchasing}
                 onPress={() => {
                   const retryTier = catalog.find((tier) => tier.id === notice.tierId);
-                  if (retryTier?.available) setSelectedTier(retryTier);
+                  if (retryTier?.available) selectTier(retryTier);
                 }}
                 className="mt-3 self-start">
                 <Icon as={RefreshCw} className="text-foreground" size={16} />
@@ -389,37 +419,13 @@ export default function SupportScreen() {
         </View>
       </ScrollView>
 
-      <AlertDialog
-        open={selectedTier != null}
-        onOpenChange={(open) => {
-          if (!open) setSelectedTier(null);
-        }}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {t('appInfo.confirmTier', {
-                tier: selectedTier ? t(selectedTier.titleKey) : '',
-              })}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('appInfo.theStoreWillChargePriceForThisVoluntaryOneTime', {
-                price: selectedTier?.priceString ?? '',
-              })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>
-              <Text>{t('common.cancel')}</Text>
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onPress={() => {
-                if (selectedTier) void confirmPurchase(selectedTier);
-              }}>
-              <Text>{t('onboarding.continue')}</Text>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <DonationSheet
+        tier={selectedTier}
+        note={note}
+        onNoteChange={setNote}
+        onConfirm={(tier, donorNote) => void confirmPurchase(tier, donorNote)}
+        onClose={() => setSelectedTier(null)}
+      />
 
       <Dialog
         open={successfulTier != null}

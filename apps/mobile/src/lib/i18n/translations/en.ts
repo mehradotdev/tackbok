@@ -548,6 +548,11 @@ export const en = {
   'appInfo.yourPaymentIsPendingTheStoreWillFinishItWhen':
     'Your payment is pending. The store will finish it when approval or payment completes.',
   'appInfo.whereYourSupportHelps': 'Where your support helps',
+  // Support screen: optional note sent with a payment once it completes.
+  'support.note.title': 'Add a note (optional)',
+  'support.note.message': 'Message',
+  'support.note.email': 'Email, if you’d like a reply',
+  'support.note.emailInvalid': 'Enter a valid email address, or leave it empty.',
   'appInfo.cloudflareWorkers': 'Cloudflare workers',
   'appInfo.expoEas': 'Expo EAS',
   'appInfo.appleDeveloperMembership': 'Apple developer membership',
@@ -563,9 +568,6 @@ export const en = {
   'appInfo.rateTackbok': 'Rate Tackbok',
   'appInfo.leaveAnHonestRatingInTheAppStore': 'Leave an honest rating in the app store',
   'appInfo.unableToOpenTheStore': 'Unable to open the store',
-  'appInfo.confirmTier': 'Confirm {tier}',
-  'appInfo.theStoreWillChargePriceForThisVoluntaryOneTime':
-    'The store will charge {price} for this voluntary, one-time support. It unlocks no features and can be purchased again.',
   'appInfo.privacyPolicy': 'Privacy policy',
   'appInfo.readOurPrivacyPolicy': "Read Tackbok's privacy policy",
   'appInfo.termsConditions': 'Terms & conditions',
