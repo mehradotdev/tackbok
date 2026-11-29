@@ -1,12 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  AccessibilityInfo,
-  ActivityIndicator,
-  Keyboard,
-  type TextInputInstance,
-  View,
-} from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { useEffect, useMemo, useState } from 'react';
+import { AccessibilityInfo, ActivityIndicator, ScrollView, View } from 'react-native';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
@@ -23,19 +16,7 @@ import {
 } from 'lucide-react-native';
 import { Button } from '~/components/ui/button';
 import { Icon } from '~/components/ui/icon';
-import { Input } from '~/components/ui/input';
-import { Textarea } from '~/components/ui/textarea';
 import { Text } from '~/components/ui/text';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '~/components/ui/alert-dialog';
 import { PrayingHandsIcon } from '~/components/PrayingHandsIcon';
 import { SettingsSection } from '~/screens/settings/SettingsSection';
 import { useTranslation } from '~/lib/i18n';
@@ -46,12 +27,7 @@ import {
   purchaseSupportTier,
   SupportPurchaseError,
 } from '~/lib/purchases/revenue-cat';
-import {
-  DONOR_NOTE_MAX_MESSAGE_LENGTH,
-  isValidDonorEmail,
-  normalizeDonorNote,
-  type DonorNote,
-} from '~/lib/purchases/donor-note';
+import type { DonorNote } from '~/lib/purchases/donor-note';
 import {
   mapSupportCatalog,
   type SupportCatalogTier,
@@ -64,6 +40,8 @@ import {
   DialogDescription,
   DialogTitle,
 } from '~/components/ui/dialog';
+import { DonationSheet } from './DonationSheet';
+import { useDonorNoteDraft } from './donorNoteDraft';
 
 type PurchaseNotice =
   | { type: 'pending' }
@@ -186,78 +164,6 @@ function CostBreakdownRow({
   );
 }
 
-function DonorNoteFields({
-  note,
-  onChange,
-  showEmailError,
-  onEmailBlur,
-  editable,
-  emailRef,
-}: {
-  note: DonorNote;
-  onChange: (note: DonorNote) => void;
-  showEmailError: boolean;
-  onEmailBlur: () => void;
-  editable: boolean;
-  emailRef: React.RefObject<TextInputInstance | null>;
-}) {
-  const { t } = useTranslation();
-
-  return (
-    <View className="gap-3 border-b border-border px-4 py-4">
-      <View className="gap-0.5">
-        <Text className="text-base font-body-semibold text-foreground">
-          {t('support.note.title')}
-        </Text>
-        <Text className="text-sm text-foreground">{t('support.note.description')}</Text>
-      </View>
-      {/* Visible labels; screen readers get the same text from the fields. */}
-      <Text
-        importantForAccessibility="no"
-        accessibilityElementsHidden
-        className="-mb-2 text-sm font-body-medium text-foreground">
-        {t('support.note.message')}
-      </Text>
-      <Textarea
-        editable={editable}
-        value={note.message}
-        onChangeText={(message) => onChange({ ...note, message })}
-        maxLength={DONOR_NOTE_MAX_MESSAGE_LENGTH}
-        accessibilityLabel={t('support.note.message')}
-        className="min-h-24 bg-background"
-      />
-      <Text
-        importantForAccessibility="no"
-        accessibilityElementsHidden
-        className="-mb-2 text-sm font-body-medium text-foreground">
-        {t('support.note.email')}
-      </Text>
-      <Input
-        ref={emailRef}
-        editable={editable}
-        value={note.email}
-        onChangeText={(email) => onChange({ ...note, email })}
-        onBlur={onEmailBlur}
-        accessibilityLabel={t('support.note.email')}
-        accessibilityHint={showEmailError ? t('support.note.emailInvalid') : undefined}
-        keyboardType="email-address"
-        textContentType="emailAddress"
-        autoComplete="email"
-        autoCapitalize="none"
-        autoCorrect={false}
-        maxLength={254}
-        className="h-auto min-h-10"
-      />
-      {showEmailError && (
-        // Android reads this live region; iOS gets an announcement instead.
-        <Text accessibilityLiveRegion="polite" className="text-sm text-destructive">
-          {t('support.note.emailInvalid')}
-        </Text>
-      )}
-    </View>
-  );
-}
-
 export default function SupportScreen() {
   const router = useRouter();
   const { t, isRTL } = useTranslation();
@@ -265,12 +171,8 @@ export default function SupportScreen() {
   const [selectedTier, setSelectedTier] = useState<SupportCatalogTier | null>(null);
   const [successfulTier, setSuccessfulTier] = useState<SupportCatalogTier | null>(null);
   const [notice, setNotice] = useState<PurchaseNotice>(null);
-  // The draft stays in memory only; it is saved for sending once a purchase starts.
-  const [note, setNote] = useState<DonorNote>({ message: '', email: '' });
-  const [emailTouched, setEmailTouched] = useState(false);
-  const emailRef = useRef<TextInputInstance>(null);
-  const emailValid = isValidDonorEmail(note.email);
-  const isAnonymous = normalizeDonorNote(note) === null;
+  const note = useDonorNoteDraft((state) => state.note);
+  const setNote = useDonorNoteDraft((state) => state.setNote);
 
   useEffect(
     () =>
@@ -302,7 +204,10 @@ export default function SupportScreen() {
   });
   const isPurchasing = purchaseMutation.isPending;
 
-  const confirmPurchase = async (tier: SupportCatalogTier) => {
+  const confirmPurchase = async (
+    tier: SupportCatalogTier,
+    donorNote: DonorNote | null,
+  ) => {
     setSelectedTier(null);
     setNotice(null);
     track('support_purchase_started', { tier: tier.id });
@@ -310,12 +215,11 @@ export default function SupportScreen() {
     try {
       const result = await purchaseMutation.mutateAsync({
         tierId: tier.id,
-        note: emailValid ? normalizeDonorNote(note) : null,
+        note: donorNote,
       });
       if (result !== 'cancelled') {
         // The note now travels with the donation.
-        setNote({ message: '', email: '' });
-        setEmailTouched(false);
+        useDonorNoteDraft.getState().clear();
       }
       if (result === 'completed') {
         track('support_purchase_completed', { tier: tier.id });
@@ -351,20 +255,7 @@ export default function SupportScreen() {
     }
   };
 
-  const selectTier = (tier: SupportCatalogTier) => {
-    if (!emailValid) {
-      setEmailTouched(true);
-      // Focusing scrolls the field into view, next to its error.
-      emailRef.current?.focus();
-      if (process.env.EXPO_OS === 'ios') {
-        AccessibilityInfo.announceForAccessibility(t('support.note.emailInvalid'));
-      }
-      return;
-    }
-    // Keep the keyboard from sitting behind the confirm dialog.
-    Keyboard.dismiss();
-    setSelectedTier(tier);
-  };
+  const selectTier = (tier: SupportCatalogTier) => setSelectedTier(tier);
 
   const handleShare = async () => {
     track('support_share_opened');
@@ -401,13 +292,7 @@ export default function SupportScreen() {
         </Text>
       </View>
 
-      <KeyboardAwareScrollView
-        className="px-safe"
-        contentContainerClassName="pb-safe-or-8 pt-6"
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="interactive"
-        // Leaves room for the email error line under the focused field.
-        bottomOffset={64}>
+      <ScrollView className="px-safe" contentContainerClassName="pb-safe-or-8 pt-6">
         <View className="mb-6 items-center px-6">
           <View className="mb-4 size-16 items-center justify-center rounded-full bg-primary/15">
             <Icon
@@ -437,22 +322,6 @@ export default function SupportScreen() {
             description={t('appInfo.leaveAnHonestRatingInTheAppStore')}
             icon={Star}
             onPress={() => void handleRate()}
-          />
-          <DonorNoteFields
-            note={note}
-            onChange={setNote}
-            showEmailError={emailTouched && !emailValid}
-            onEmailBlur={() => {
-              setEmailTouched(true);
-              // VoiceOver ignores live regions; tell it about the error.
-              if (!emailValid && process.env.EXPO_OS === 'ios') {
-                AccessibilityInfo.announceForAccessibility(
-                  t('support.note.emailInvalid'),
-                );
-              }
-            }}
-            editable={!isPurchasing}
-            emailRef={emailRef}
           />
           {catalog.map((tier) => (
             <SupportTierRow
@@ -549,41 +418,15 @@ export default function SupportScreen() {
             />
           </View>
         </View>
-      </KeyboardAwareScrollView>
+      </ScrollView>
 
-      <AlertDialog
-        open={selectedTier != null}
-        onOpenChange={(open) => {
-          if (!open) setSelectedTier(null);
-        }}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {t('appInfo.confirmTier', {
-                tier: selectedTier ? t(selectedTier.titleKey) : '',
-              })}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('appInfo.theStoreWillChargePriceForThisVoluntaryOneTime', {
-                price: selectedTier?.priceString ?? '',
-              })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>
-              <Text>{t('common.cancel')}</Text>
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onPress={() => {
-                if (selectedTier) void confirmPurchase(selectedTier);
-              }}>
-              <Text>
-                {isAnonymous ? t('support.donateAnonymously') : t('onboarding.continue')}
-              </Text>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <DonationSheet
+        tier={selectedTier}
+        note={note}
+        onNoteChange={setNote}
+        onConfirm={(tier, donorNote) => void confirmPurchase(tier, donorNote)}
+        onClose={() => setSelectedTier(null)}
+      />
 
       <Dialog
         open={successfulTier != null}

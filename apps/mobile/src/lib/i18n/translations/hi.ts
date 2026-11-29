@@ -468,7 +468,7 @@ export const hi = {
     'आपका भुगतान लंबित है. अनुमोदन या भुगतान पूरा होने पर स्टोर इसे पूरा कर देगा।',
   'appInfo.whereYourSupportHelps': 'जहां आपका समर्थन मदद करता है',
   'support.note.title': 'एक नोट जोड़ें (वैकल्पिक)',
-  'support.note.description': 'आपका भुगतान पूरा होने पर यह निजी तौर पर डेवलपर को भेजा जाता है।',
+  'support.note.description': 'यह निजी तौर पर डेवलपर को भेजा जाता है।',
   'support.note.message': 'संदेश',
   'support.note.email': 'ईमेल, अगर आप जवाब चाहते हैं',
   'support.note.emailInvalid': 'मान्य ईमेल पता दर्ज करें, या इसे खाली छोड़ दें।',
@@ -488,7 +488,6 @@ export const hi = {
   'appInfo.rateTackbok': 'ताकबूक को रेट करें',
   'appInfo.leaveAnHonestRatingInTheAppStore': 'ऐप स्टोर में एक ईमानदार रेटिंग छोड़ें',
   'appInfo.unableToOpenTheStore': 'दुकान खोलने में असमर्थ',
-  'appInfo.confirmTier': '{tier} की पुष्टि करें',
   'appInfo.theStoreWillChargePriceForThisVoluntaryOneTime':
     'स्टोर इस स्वैच्छिक, एकमुश्त सहायता के लिए {price} शुल्क लेगा। यह किसी भी सुविधा को अनलॉक नहीं करता है और इसे दोबारा खरीदा जा सकता है।',
   'appInfo.privacyPolicy': 'गोपनीयता नीति',

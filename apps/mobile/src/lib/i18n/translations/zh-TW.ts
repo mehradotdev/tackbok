@@ -495,7 +495,7 @@ export const zhTW: Translations = {
     '你的付款正在等候處理。獲得批准或完成付款後，商店將完成交易。',
   'appInfo.whereYourSupportHelps': '你的支持用於何處',
   'support.note.title': '新增留言（選填）',
-  'support.note.description': '付款完成後，留言會私下傳送給開發者。',
+  'support.note.description': '留言會私下傳送給開發者。',
   'support.note.message': '留言內容',
   'support.note.email': '電子郵件（如需回覆）',
   'support.note.emailInvalid': '請輸入有效的電子郵件地址，或留空。',
@@ -515,7 +515,6 @@ export const zhTW: Translations = {
   'appInfo.rateTackbok': '為塔克布克評分',
   'appInfo.leaveAnHonestRatingInTheAppStore': '在應用程式商店留下真實評價',
   'appInfo.unableToOpenTheStore': '無法開啟應用程式商店',
-  'appInfo.confirmTier': '確認{tier}',
   'appInfo.theStoreWillChargePriceForThisVoluntaryOneTime':
     '商店將收取 {price}，作為自願的一次性支持。它不會解鎖任何功能，並且可以再次購買。',
   'appInfo.privacyPolicy': '隱私權政策',

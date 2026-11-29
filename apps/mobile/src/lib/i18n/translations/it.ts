@@ -514,8 +514,7 @@ export const it = {
     'Il pagamento è in sospeso. Lo store lo completerà dopo l’approvazione o il pagamento.',
   'appInfo.whereYourSupportHelps': 'A cosa serve il tuo sostegno',
   'support.note.title': 'Aggiungi una nota (facoltativa)',
-  'support.note.description':
-    'Viene inviata in privato allo sviluppatore quando il pagamento è completato.',
+  'support.note.description': 'Viene inviata in privato allo sviluppatore.',
   'support.note.message': 'Messaggio',
   'support.note.email': 'Email, se vuoi una risposta',
   'support.note.emailInvalid':
@@ -537,7 +536,6 @@ export const it = {
   'appInfo.leaveAnHonestRatingInTheAppStore':
     'Lascia una valutazione sincera nello store',
   'appInfo.unableToOpenTheStore': 'Impossibile aprire lo store',
-  'appInfo.confirmTier': 'Conferma “{tier}”',
   'appInfo.theStoreWillChargePriceForThisVoluntaryOneTime':
     'Lo store addebiterà {price} per questo sostegno volontario una tantum. Non sblocca funzioni e puoi acquistarlo di nuovo.',
   'appInfo.privacyPolicy': 'Informativa sulla privacy',

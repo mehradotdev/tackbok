@@ -506,7 +506,7 @@ export const he: Translations = {
     'התשלום שלך בהמתנה. החנות תשלים אותו לאחר השלמת האישור או התשלום.',
   'appInfo.whereYourSupportHelps': 'כיצד התמיכה שלך עוזרת',
   'support.note.title': 'הוספת הערה (אופציונלי)',
-  'support.note.description': 'ההערה תישלח באופן פרטי למפתח לאחר שהתשלום יושלם.',
+  'support.note.description': 'ההערה תישלח באופן פרטי למפתח.',
   'support.note.message': 'הודעה',
   'support.note.email': 'אימייל, אם ברצונך לקבל תשובה',
   'support.note.emailInvalid': 'יש להזין כתובת אימייל תקינה, או להשאיר את השדה ריק.',
@@ -526,7 +526,6 @@ export const he: Translations = {
   'appInfo.rateTackbok': 'דירוג טאקבוק',
   'appInfo.leaveAnHonestRatingInTheAppStore': 'השאר דירוג כן בחנות האפליקציות',
   'appInfo.unableToOpenTheStore': 'לא ניתן לפתוח את החנות',
-  'appInfo.confirmTier': 'אישור {tier}',
   'appInfo.theStoreWillChargePriceForThisVoluntaryOneTime':
     'החנות תחייב {price} עבור תמיכה מרצון וחד-פעמית זו. היא לא פותחת תכונות וניתן לרכוש אותה שוב.',
   'appInfo.privacyPolicy': 'מדיניות פרטיות',

@@ -544,8 +544,7 @@ export const en = {
   'appInfo.whereYourSupportHelps': 'Where your support helps',
   // Support screen: optional note sent with a donation once the payment completes.
   'support.note.title': 'Add a note (optional)',
-  'support.note.description':
-    'Sent privately to the developer once your payment completes.',
+  'support.note.description': 'Sent privately to the developer.',
   'support.note.message': 'Message',
   'support.note.email': 'Email, if you’d like a reply',
   'support.note.emailInvalid': 'Enter a valid email address, or leave it empty.',
@@ -565,7 +564,6 @@ export const en = {
   'appInfo.rateTackbok': 'Rate Tackbok',
   'appInfo.leaveAnHonestRatingInTheAppStore': 'Leave an honest rating in the app store',
   'appInfo.unableToOpenTheStore': 'Unable to open the store',
-  'appInfo.confirmTier': 'Confirm {tier}',
   'appInfo.theStoreWillChargePriceForThisVoluntaryOneTime':
     'The store will charge {price} for this voluntary, one-time support. It unlocks no features and can be purchased again.',
   'appInfo.privacyPolicy': 'Privacy policy',

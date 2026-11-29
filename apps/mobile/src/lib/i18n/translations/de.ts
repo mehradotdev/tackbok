@@ -560,8 +560,7 @@ export const de: Translations = {
     'Deine Zahlung steht aus. Der Store schließt sie ab, sobald die Genehmigung oder Zahlung erfolgt ist.',
   'appInfo.whereYourSupportHelps': 'Wobei deine Unterstützung hilft',
   'support.note.title': 'Notiz hinzufügen (optional)',
-  'support.note.description':
-    'Wird privat an den Entwickler gesendet, sobald deine Zahlung abgeschlossen ist.',
+  'support.note.description': 'Wird privat an den Entwickler gesendet.',
   'support.note.message': 'Nachricht',
   'support.note.email': 'E-Mail, falls du eine Antwort möchtest',
   'support.note.emailInvalid':
@@ -583,7 +582,6 @@ export const de: Translations = {
   'appInfo.leaveAnHonestRatingInTheAppStore':
     'Eine ehrliche Bewertung im App Store hinterlassen',
   'appInfo.unableToOpenTheStore': 'Store kann nicht geöffnet werden',
-  'appInfo.confirmTier': '{tier} bestätigen',
   'appInfo.theStoreWillChargePriceForThisVoluntaryOneTime':
     'Der Store berechnet {price} für diese freiwillige, einmalige Unterstützung. Sie schaltet keine Funktionen frei und kann erneut gekauft werden.',
   'appInfo.privacyPolicy': 'Datenschutzerklärung',

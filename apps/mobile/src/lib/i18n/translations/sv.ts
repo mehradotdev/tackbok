@@ -479,8 +479,7 @@ export const sv = {
     'Din betalning väntar. Butiken kommer att avsluta det när godkännandet eller betalningen är klar.',
   'appInfo.whereYourSupportHelps': 'Där ditt stöd hjälper',
   'support.note.title': 'Skriv en hälsning (valfritt)',
-  'support.note.description':
-    'Skickas privat till utvecklaren när din betalning är klar.',
+  'support.note.description': 'Skickas privat till utvecklaren.',
   'support.note.message': 'Meddelande',
   'support.note.email': 'E-post, om du vill ha svar',
   'support.note.emailInvalid': 'Ange en giltig e-postadress eller lämna fältet tomt.',
@@ -500,7 +499,6 @@ export const sv = {
   'appInfo.rateTackbok': 'Betygsätt Tackbok',
   'appInfo.leaveAnHonestRatingInTheAppStore': 'Lämna ett ärligt betyg i appbutiken',
   'appInfo.unableToOpenTheStore': 'Det gick inte att öppna butiken',
-  'appInfo.confirmTier': 'Bekräfta {tier}',
   'appInfo.theStoreWillChargePriceForThisVoluntaryOneTime':
     'Butiken kommer att debitera {price} för detta frivilliga engångsstöd. Den låser upp inga funktioner och kan köpas igen.',
   'appInfo.privacyPolicy': 'Integritetspolicy',

@@ -510,7 +510,7 @@ export const ar: Translations = {
     'دفعتك معلقة. سيكملها المتجر عند اكتمال الموافقة أو الدفع.',
   'appInfo.whereYourSupportHelps': 'أين يساعد دعمك',
   'support.note.title': 'أضف ملاحظة (اختياري)',
-  'support.note.description': 'تُرسل بشكل خاص إلى المطوّر بعد اكتمال دفعتك.',
+  'support.note.description': 'تُرسل بشكل خاص إلى المطوّر.',
   'support.note.message': 'الرسالة',
   'support.note.email': 'البريد الإلكتروني، إن أردت ردًا',
   'support.note.emailInvalid': 'أدخل بريدًا إلكترونيًا صالحًا، أو اتركه فارغًا.',
@@ -530,7 +530,6 @@ export const ar: Translations = {
   'appInfo.rateTackbok': 'قيّم تاكبوك',
   'appInfo.leaveAnHonestRatingInTheAppStore': 'اترك تقييمًا صادقًا في متجر التطبيقات',
   'appInfo.unableToOpenTheStore': 'تعذر فتح المتجر',
-  'appInfo.confirmTier': 'تأكيد {tier}',
   'appInfo.theStoreWillChargePriceForThisVoluntaryOneTime':
     'سيخصم المتجر {price} مقابل هذا الدعم الاختياري لمرة واحدة. لا يفتح أي ميزات ويمكن شراؤه مرة أخرى.',
   'appInfo.privacyPolicy': 'سياسة الخصوصية',
