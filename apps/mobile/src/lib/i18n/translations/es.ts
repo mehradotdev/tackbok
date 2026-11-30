@@ -325,7 +325,7 @@ export const es = {
   'journaling.startWriting': 'empezar a escribir',
   'journaling.journalFocusAreas': 'Áreas de enfoque del diario',
   'journaling.pickTheTopicsYouWantToWriteAbout':
-    'Elija los temas sobre los que desea escribir.',
+    'Elige los temas sobre los que quieres escribir.',
   'journaling.selectAtLeast2FocusAreas': 'Seleccione al menos 2 áreas de enfoque',
   'journaling.journalPrompts': 'Preguntas guía del diario',
   'journaling.chooseWhichPromptsToShowWhenStartingANewJournal':

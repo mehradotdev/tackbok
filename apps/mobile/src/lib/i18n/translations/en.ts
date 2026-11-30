@@ -38,6 +38,7 @@ export const en = {
   'common.pause': 'Pause',
   'common.settings': 'Settings',
   'common.notNow': 'Not now',
+  // Imperative button that moves to the next step.
   'common.continue': 'Continue',
   // Marks a feature added in a recent update (dot next to a setting).
   'common.new': 'New',
