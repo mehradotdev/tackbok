@@ -38,6 +38,8 @@ export const zhCN: Translations = {
   'common.play': '播放',
   'common.pause': '暂停',
   'common.settings': '设置',
+  'common.notNow': '暂不',
+  'common.continue': '继续',
   'common.new': '新',
   'common.shareFeedback': '分享反馈',
   'common.contactUs': '联系我们',
@@ -136,7 +138,6 @@ export const zhCN: Translations = {
   'entry.family': '家人',
   'entry.littleThings': '小确幸',
   'entry.createPrompt': '创建提示',
-  'entry.createAPrompt': '创建提示',
   'entry.editPrompt': '编辑提示',
   'entry.deletePrompt': '删除提示',
   'entry.deletePrompt2': '删除提示？',
@@ -268,7 +269,6 @@ export const zhCN: Translations = {
   'settings.restartRequired': '需要重启',
   'settings.languageChangeRequiresAppRestartProceed':
     '更改语言需要重启塔克布克。是否继续？',
-  'settings.proceed': '继续',
 
   // Settings - Notifications
   'notifications.notifications': '通知',
@@ -307,7 +307,6 @@ export const zhCN: Translations = {
   'festive.promptTitle': '想要节日气氛吗？',
   'festive.promptMessage': '塔克布克为这个节日季准备了节日图标和主题。',
   'festive.takeALook': '看一看',
-  'festive.notNow': '暂不',
   'festive.switchBackTitle': '恢复平常的外观？',
   'festive.switchBackMessage': '切换回节日前使用的主题和图标。',
   'festive.switchBack': '切换回去',
@@ -317,7 +316,6 @@ export const zhCN: Translations = {
   'storeUpdate.requiredMessage':
     '此版本的 Tackbok 已过时。请更新到 {version}，以确保一切正常运行。',
   'storeUpdate.update': '更新',
-  'storeUpdate.notNow': '暂不',
   'whatsNew.title': 'Tackbok 已更新',
   'whatsNew.message': '在 tackbok.org 上查看 {version} 版本的更新内容（英文）。',
   'whatsNew.seeWhatsNew': '查看新内容',
@@ -342,7 +340,6 @@ export const zhCN: Translations = {
   'journaling.journalingWorksheet': '书写模板',
   'journaling.startWriting': '开始书写',
   'journaling.journalFocusAreas': '日记关注领域',
-  'journaling.personalizeYourJournalPrompts': '个性化你的日记提示。',
   'journaling.pickTheTopicsYouWantToWriteAbout': '选择你想写的主题。',
   'journaling.selectAtLeast2FocusAreas': '请至少选择2个关注领域',
   'journaling.journalPrompts': '日记提示',
@@ -594,7 +591,6 @@ export const zhCN: Translations = {
 
   // Onboarding
   'onboarding.skip': '跳过',
-  'onboarding.continue': '继续',
   'onboarding.next': '下一步',
   'onboarding.stepCurrentOfTotal': '第 {current} 步，共 {total} 步',
   'onboarding.getStarted': '开始使用',
@@ -674,8 +670,6 @@ export const zhCN: Translations = {
   'onboarding.replay': '重新播放',
 
   // Onboarding sample entries (seeded content)
-  sample_tag_family: '家人',
-  sample_tag_littleThings: '小确幸',
   sample_entry_welcome_title: '欢迎来到塔克布克 👋',
   sample_entry_welcome_body:
     '这是你的感恩日记 — 记录美好时刻的地方。点按 + 按钮，可以写一句话，也可以写一整页；每天一次，或想写就写。点按这张卡片查看完整日记。',
@@ -785,12 +779,6 @@ export const zhCN: Translations = {
     '你的日记已就绪。此设备上的照片和语音笔记：{downloaded} / {total}。',
   'cloud.photosAndVoiceNotesWaitingForWiFiCount': '等待 Wi-Fi 的照片和语音笔记：{number}',
   'cloud.viewCloudBackup': '查看云备份',
-  'cloud.cloudSyncPhotosAndVoiceNotesToDownload': '云同步：有待下载的照片和语音笔记',
-  'cloud.cloudSyncAttentionNeeded': '云同步：需要注意',
-  'cloud.cloudSyncChangesSafelyQueued': '云同步：更改已安全排队',
-  'cloud.cloudSyncPaused': '云同步：已暂停',
-  'cloud.cloudSyncSyncing': '云同步：正在同步',
-  'cloud.cloudSyncUpToDate': '云同步：已是最新',
   'cloud.connectGoogleDrive': '连接 Google Drive',
   'cloud.connecting': '正在连接…',
   'cloud.createCloudBackup': '创建云备份',
@@ -1060,7 +1048,6 @@ export const zhCN: Translations = {
   'cloud.history.restoreTitle': '要恢复 {date} 的备份吗？',
   'cloud.history.restoreDescription':
     '此备份中的条目会回来，包括之后删除的条目，你之后写的条目也会保留。接下来，你可以选择两边都有的条目如何处理：保持现状，或用备份中的版本替换（包括照片和标签）。只有在你的个人资料名称和照片为空时才会填入。如果想保留日记当前的副本，请先在“设置”中导出。',
-  'cloud.history.restoreConfirm': '继续',
   'cloud.history.gone': '此备份已不在 Google Drive 上。请选择其他备份。',
   'cloud.history.unreadable': '无法读取此备份。请选择其他备份。',
   'cloud.history.failed': '无法准备此备份。请检查网络连接后重试。',

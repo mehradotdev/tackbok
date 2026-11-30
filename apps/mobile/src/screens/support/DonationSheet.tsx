@@ -138,7 +138,7 @@ export function DonationSheet({
         className="h-auto min-h-11 py-2.5"
         onPress={() => void confirm()}>
         <Text className="text-center text-lg" maxFontSizeMultiplier={BAR_MAX_FONT_SCALE}>
-          {t('onboarding.continue')}
+          {t('common.continue')}
         </Text>
       </Button>
       <Button

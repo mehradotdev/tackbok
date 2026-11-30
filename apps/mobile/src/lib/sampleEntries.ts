@@ -133,8 +133,8 @@ export async function seedSampleEntries(t: TranslationFunction): Promise<string[
       // committed while the media was loading must not receive the samples.
       if (await isCloudRestoreInProgress(tx)) return [];
       const tagIds = [
-        await ensureTagInTransaction(tx, t('sample_tag_family')),
-        await ensureTagInTransaction(tx, t('sample_tag_littleThings')),
+        await ensureTagInTransaction(tx, t('entry.family')),
+        await ensureTagInTransaction(tx, t('entry.littleThings')),
       ];
       const entries = [
         {

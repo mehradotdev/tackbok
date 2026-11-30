@@ -376,7 +376,7 @@ export function PromptLibraryModal({ onPromptSelect }: PromptLibraryModalProps) 
                 TrueSheet.present(SHEET_NAMES.PROMPT_FORM);
               }}>
               <Icon as={Plus} className="text-primary-foreground size-6" />
-              <Text className="text-lg">{t('entry.createAPrompt')}</Text>
+              <Text className="text-lg">{t('entry.createPrompt')}</Text>
             </Button>
           </View>
         )}

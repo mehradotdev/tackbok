@@ -112,6 +112,28 @@ describe('Translations', () => {
     expect(displayNames).toEqual(sortedDisplayNames);
   });
 
+  test('English messages are not duplicated', () => {
+    // Identical English text that other languages translate differently. Every
+    // other duplicate should reuse one message (each costs a translation per catalog).
+    const intendedDuplicates = [
+      // Full month name vs. abbreviated month; only English spells both "May".
+      ['calendar.may', 'calendar.may2'],
+    ];
+    const allowed = new Set(
+      intendedDuplicates.map((keys) => [...keys].sort().join(' + ')),
+    );
+    const keysByText = new Map<string, string[]>();
+    for (const [key, text] of Object.entries(translations[SOURCE_LOCALE])) {
+      keysByText.set(text, [...(keysByText.get(text) ?? []), key]);
+    }
+    const duplicates = [...keysByText.values()]
+      .filter((keys) => keys.length > 1)
+      .map((keys) => keys.sort().join(' + '))
+      .filter((keys) => !allowed.has(keys));
+
+    expect(duplicates).toEqual([]);
+  });
+
   describe('Usage', () => {
     test('all English translation keys should be used in the codebase', () => {
       const sourceFiles = collectSourceFiles(SRC_DIR);

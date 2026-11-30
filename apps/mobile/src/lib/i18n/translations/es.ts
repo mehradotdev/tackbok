@@ -31,6 +31,8 @@ export const es = {
   'common.play': 'Reproducir',
   'common.pause': 'Pausar',
   'common.settings': 'Ajustes',
+  'common.notNow': 'Ahora no',
+  'common.continue': 'Continuar',
   'common.new': 'Nuevo',
   'common.shareFeedback': 'Compartir comentarios',
   'common.contactUs': 'Contáctenos',
@@ -124,7 +126,6 @@ export const es = {
   'entry.family': 'Familia',
   'entry.littleThings': 'Pequeñas cosas',
   'entry.createPrompt': 'Crear pregunta guía',
-  'entry.createAPrompt': 'Crear una pregunta guía',
   'entry.editPrompt': 'Editar pregunta guía',
   'entry.deletePrompt': 'Eliminar pregunta guía',
   'entry.deletePrompt2': '¿Eliminar pregunta guía?',
@@ -253,7 +254,6 @@ export const es = {
   'settings.restartRequired': 'Reiniciar requerido',
   'settings.languageChangeRequiresAppRestartProceed':
     'Para cambiar el idioma es necesario reiniciar Tackbok. ¿Continuar?',
-  'settings.proceed': 'Proceder',
   'notifications.notifications': 'Notificaciones',
   'notifications.dailyReminder': 'Recordatorio diario',
   'notifications.dailyReminderNotificationsAreOn':
@@ -291,7 +291,6 @@ export const es = {
   'festive.promptTitle': '¿Con ánimo festivo?',
   'festive.promptMessage': 'Tackbok tiene un icono y un tema festivos para la temporada.',
   'festive.takeALook': 'Echar un vistazo',
-  'festive.notNow': 'Ahora no',
   'festive.switchBackTitle': '¿Volver a tu estilo de siempre?',
   'festive.switchBackMessage':
     'Vuelve al tema y al icono que tenías antes de las fiestas.',
@@ -303,7 +302,6 @@ export const es = {
   'storeUpdate.requiredMessage':
     'Esta versión de Tackbok está desactualizada. Actualiza a la versión {version} para que todo siga funcionando bien.',
   'storeUpdate.update': 'Actualizar',
-  'storeUpdate.notNow': 'Ahora no',
   'whatsNew.title': 'Tackbok se ha actualizado',
   'whatsNew.message':
     'Descubre los cambios de la versión {version} en tackbok.org (en inglés).',
@@ -326,8 +324,6 @@ export const es = {
   'journaling.journalingWorksheet': 'Hoja de trabajo de diario',
   'journaling.startWriting': 'empezar a escribir',
   'journaling.journalFocusAreas': 'Áreas de enfoque del diario',
-  'journaling.personalizeYourJournalPrompts':
-    'Personaliza las preguntas guía de tu diario.',
   'journaling.pickTheTopicsYouWantToWriteAbout':
     'Elija los temas sobre los que desea escribir.',
   'journaling.selectAtLeast2FocusAreas': 'Seleccione al menos 2 áreas de enfoque',
@@ -593,7 +589,6 @@ export const es = {
   'calendar.nov': 'Nov',
   'calendar.dec': 'Dic',
   'onboarding.skip': 'Saltar',
-  'onboarding.continue': 'Continuar',
   'onboarding.next': 'Próximo',
   'onboarding.stepCurrentOfTotal': 'Paso {current} de {total}',
   'onboarding.getStarted': 'empezar',
@@ -677,8 +672,6 @@ export const es = {
   'onboarding.theWelcomeSetupWillStartAgainYourJournalEntriesAnd':
     'La configuración de bienvenida comenzará nuevamente. Las entradas de su diario y sus configuraciones se conservan.',
   'onboarding.replay': 'Repetir',
-  sample_tag_family: 'Familia',
-  sample_tag_littleThings: 'Pequeñas cosas',
   sample_entry_welcome_title: 'Bienvenido a Tackbok 👋',
   sample_entry_welcome_body:
     'Este es tu diario de gratitud, un lugar para los buenos momentos. Toca el botón + para escribir una línea o una página completa, una vez al día o cuando quieras. Toque esta tarjeta para ver la entrada completa.',
@@ -795,14 +788,6 @@ export const es = {
   'cloud.photosAndVoiceNotesWaitingForWiFiCount':
     'Fotos y notas de voz esperando wifi: {number}',
   'cloud.viewCloudBackup': 'Ver copia de seguridad en la nube',
-  'cloud.cloudSyncPhotosAndVoiceNotesToDownload':
-    'Sincronización en la nube: fotos y notas de voz por descargar',
-  'cloud.cloudSyncAttentionNeeded': 'Sincronización en la nube: se necesita atención',
-  'cloud.cloudSyncChangesSafelyQueued':
-    'Sincronización en la nube: cambios en cola de forma segura',
-  'cloud.cloudSyncPaused': 'Sincronización en la nube: pausada',
-  'cloud.cloudSyncSyncing': 'Sincronización en la nube: sincronización',
-  'cloud.cloudSyncUpToDate': 'Sincronización en la nube: actualizada',
   'cloud.connectGoogleDrive': 'Conectar Google Drive',
   'cloud.connecting': 'Conectando…',
   'cloud.createCloudBackup': 'Crear copia de seguridad en la nube',
@@ -1093,7 +1078,6 @@ export const es = {
   'cloud.history.restoreTitle': '¿Restaurar la copia de seguridad del {date}?',
   'cloud.history.restoreDescription':
     'Las entradas de esta copia vuelven, incluidas las que se eliminaron después, y las entradas que escribiste más tarde se mantienen. Después eliges qué pasa con las entradas que están en ambas: dejarlas como están o reemplazarlas por la versión de la copia, con sus fotos y etiquetas. Tu nombre y tu foto de perfil solo se completan si están vacíos. Para conservar una copia de tu diario tal como está ahora, expórtalo antes en Ajustes.',
-  'cloud.history.restoreConfirm': 'Continuar',
   'cloud.history.gone': 'Esta copia de seguridad ya no está en Google Drive. Elige otra.',
   'cloud.history.unreadable': 'No se puede leer esta copia de seguridad. Elige otra.',
   'cloud.history.failed':

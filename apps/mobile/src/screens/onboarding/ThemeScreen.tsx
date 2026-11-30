@@ -275,7 +275,7 @@ export default function OnboardingThemeScreen() {
           variant="primary"
           size="lg"
           onPress={() => navigateOnce(() => router.push('/onboarding/focus-areas'))}>
-          <Text className="text-lg">{t('onboarding.continue')}</Text>
+          <Text className="text-lg">{t('common.continue')}</Text>
         </Button>
       }>
       <View className="pt-4">

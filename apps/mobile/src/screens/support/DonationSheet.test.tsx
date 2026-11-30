@@ -123,7 +123,7 @@ test('shows the price and sends no note when both fields are empty', async () =>
   await open({ message: '  ', email: '' });
   expect(mockSheetOpen).toBe(true);
   expect(texts()).toContain('appInfo.smallThanks · \u2068$3.00\u2069');
-  expect(texts()).toContain('onboarding.continue');
+  expect(texts()).toContain('common.continue');
   await press(0);
   expect(mockSheetOpen).toBe(false);
   expect(onConfirm).toHaveBeenCalledWith(tier, null);
@@ -131,7 +131,7 @@ test('shows the price and sends no note when both fields are empty', async () =>
 
 test('continues with the trimmed note', async () => {
   await open({ message: ' Thanks! ', email: 'a@b.co ' });
-  expect(texts()).toContain('onboarding.continue');
+  expect(texts()).toContain('common.continue');
   await press(0);
   expect(onConfirm).toHaveBeenCalledWith(tier, { message: 'Thanks!', email: 'a@b.co' });
 });

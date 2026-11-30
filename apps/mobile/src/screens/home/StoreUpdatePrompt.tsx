@@ -68,7 +68,7 @@ export function StoreUpdatePrompt({ blocked }: { blocked: boolean }) {
             : t('storeUpdate.message', { version: prompt.latest }),
           primaryLabel: t('storeUpdate.update'),
           onPrimary: () => void update(),
-          secondaryLabel: t('storeUpdate.notNow'),
+          secondaryLabel: t('common.notNow'),
           onSecondary: notNow,
         }
       }

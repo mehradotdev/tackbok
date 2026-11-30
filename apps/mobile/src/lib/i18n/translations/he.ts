@@ -38,6 +38,8 @@ export const he: Translations = {
   'common.play': 'נגן',
   'common.pause': 'השהה',
   'common.settings': 'הגדרות',
+  'common.notNow': 'לא עכשיו',
+  'common.continue': 'המשך',
   'common.new': 'חדש',
   'common.shareFeedback': 'שתף משוב',
   'common.contactUs': 'צור קשר',
@@ -137,7 +139,6 @@ export const he: Translations = {
   'entry.family': 'משפחה',
   'entry.littleThings': 'דברים קטנים',
   'entry.createPrompt': 'צור הנחיה',
-  'entry.createAPrompt': 'יצירת הנחיה',
   'entry.editPrompt': 'ערוך הנחיה',
   'entry.deletePrompt': 'מחק הנחיה',
   'entry.deletePrompt2': 'למחוק את ההנחיה?',
@@ -272,7 +273,6 @@ export const he: Translations = {
   'settings.restartRequired': 'נדרש אתחול מחדש',
   'settings.languageChangeRequiresAppRestartProceed':
     'שינוי השפה דורש הפעלה מחדש של טאקבוק. להמשיך?',
-  'settings.proceed': 'המשך',
 
   // Settings - Notifications
   'notifications.notifications': 'התראות',
@@ -311,7 +311,6 @@ export const he: Translations = {
   'festive.promptTitle': 'בא לך אווירת חג?',
   'festive.promptMessage': 'לטאקבוק יש סמל וערכת נושא חגיגיים לעונה.',
   'festive.takeALook': 'להציץ',
-  'festive.notNow': 'לא עכשיו',
   'festive.switchBackTitle': 'לחזור למראה הרגיל?',
   'festive.switchBackMessage': 'חזרה לערכת הנושא ולסמל שהיו לפני החגים.',
   'festive.switchBack': 'לחזור',
@@ -321,7 +320,6 @@ export const he: Translations = {
   'storeUpdate.requiredMessage':
     'הגרסה הזו של Tackbok ישנה. יש לעדכן לגרסה {version} כדי שהכול ימשיך לעבוד כמו שצריך.',
   'storeUpdate.update': 'עדכון',
-  'storeUpdate.notNow': 'לא עכשיו',
   'whatsNew.title': 'Tackbok עודכנה',
   'whatsNew.message':
     'אפשר לקרוא על השינויים בגרסה {version} באתר tackbok.org (באנגלית).',
@@ -347,7 +345,6 @@ export const he: Translations = {
   'journaling.journalingWorksheet': 'דף כתיבה יומי',
   'journaling.startWriting': 'התחל לכתוב',
   'journaling.journalFocusAreas': 'תחומי התמקדות ביומן',
-  'journaling.personalizeYourJournalPrompts': 'התאם אישית את ההנחיות ביומן שלך.',
   'journaling.pickTheTopicsYouWantToWriteAbout': 'בחר את הנושאים שברצונך לכתוב עליהם.',
   'journaling.selectAtLeast2FocusAreas': 'בחר לפחות 2 תחומי התמקדות',
   'journaling.journalPrompts': 'הנחיות יומן',
@@ -609,7 +606,6 @@ export const he: Translations = {
 
   // Onboarding
   'onboarding.skip': 'דילוג',
-  'onboarding.continue': 'המשך',
   'onboarding.next': 'הבא',
   'onboarding.stepCurrentOfTotal': 'שלב {current} מתוך {total}',
   'onboarding.getStarted': 'בואו נתחיל',
@@ -690,8 +686,6 @@ export const he: Translations = {
   'onboarding.replay': 'הפעלה מחדש',
 
   // Onboarding sample entries (seeded content)
-  sample_tag_family: 'משפחה',
-  sample_tag_littleThings: 'דברים קטנים',
   sample_entry_welcome_title: 'ברוכים הבאים ל-Tackbok 👋',
   sample_entry_welcome_body:
     'זהו יומן הכרת התודה שלך — מקום לרגעים הטובים. אפשר ללחוץ על כפתור + כדי לכתוב שורה אחת או עמוד שלם, פעם ביום או בכל זמן שמתאים לך. לחיצה על הכרטיס הזה מציגה את הרשומה המלאה.',
@@ -806,13 +800,6 @@ export const he: Translations = {
   'cloud.photosAndVoiceNotesWaitingForWiFiCount':
     'תמונות והקלטות קוליות שממתינות ל-Wi-Fi: {number}',
   'cloud.viewCloudBackup': 'הצגת הגיבוי בענן',
-  'cloud.cloudSyncPhotosAndVoiceNotesToDownload':
-    'סנכרון בענן: תמונות והקלטות קוליות להורדה',
-  'cloud.cloudSyncAttentionNeeded': 'סנכרון בענן: נדרשת תשומת לב',
-  'cloud.cloudSyncChangesSafelyQueued': 'סנכרון בענן: השינויים ממתינים בבטחה',
-  'cloud.cloudSyncPaused': 'סנכרון בענן: מושהה',
-  'cloud.cloudSyncSyncing': 'סנכרון בענן: מסנכרן',
-  'cloud.cloudSyncUpToDate': 'סנכרון בענן: מעודכן',
   'cloud.connectGoogleDrive': 'חיבור Google Drive',
   'cloud.connecting': 'מתחבר…',
   'cloud.createCloudBackup': 'יצירת גיבוי בענן',
@@ -1089,7 +1076,6 @@ export const he: Translations = {
   'cloud.history.restoreTitle': 'לשחזר את הגיבוי מ־{date}?',
   'cloud.history.restoreDescription':
     'הרשומות מהגיבוי הזה יחזרו, כולל רשומות שנמחקו מאז, ורשומות שנכתבו מאוחר יותר נשארות. לאחר מכן בוחרים מה יקרה לרשומות שנמצאות בשניהם: להשאיר אותן כפי שהן, או להחליף אותן בגרסה מהגיבוי, כולל תמונות ותגיות. שם הפרופיל ותמונת הפרופיל ימולאו רק אם הם ריקים. כדי לשמור עותק של היומן כפי שהוא עכשיו, כדאי לייצא אותו קודם בהגדרות.',
-  'cloud.history.restoreConfirm': 'המשך',
   'cloud.history.gone': 'הגיבוי הזה כבר לא נמצא ב־Google Drive. יש לבחור גיבוי אחר.',
   'cloud.history.unreadable': 'לא ניתן לקרוא את הגיבוי הזה. יש לבחור גיבוי אחר.',
   'cloud.history.failed': 'לא ניתן להכין את הגיבוי הזה. כדאי לבדוק את החיבור ולנסות שוב.',
