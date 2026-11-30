@@ -116,7 +116,7 @@ describe('Translations', () => {
     // Identical English text that other languages translate differently. Every
     // other duplicate should reuse one message (each costs a translation per catalog).
     const intendedDuplicates = [
-      // Full month name vs. abbreviated month; only English spells both "May".
+      // Full vs. abbreviated month name, e.g. Italian "Maggio" / "Mag".
       ['calendar.may', 'calendar.may2'],
     ];
     const allowed = new Set(
