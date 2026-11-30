@@ -6,24 +6,35 @@ poster image, and only while they are on screen. Each has a pause button (WCAG
 2.2.2). Visitors who prefer reduced motion see the poster only, and the clip is
 never downloaded for them.
 
-Recorded on 2026-11-18 (#195) on an iPhone 18 Pro simulator (iOS 27.0) with the
-same Release build, production app identity and made-up demo journal as the
-screenshots (see [`../screenshots/README.md`](../screenshots/README.md)). Never
-record a real journal.
+Recorded on 2026-11-18 (#195) and 2026-11-30 (2.0.0) on an iPhone 18 Pro
+simulator (iOS 27.0) with the same Release build, production app identity and
+made-up demo journal as the screenshots (see
+[`../screenshots/README.md`](../screenshots/README.md)). Never record a real
+journal.
 
-| Clip         | Shows                                              | Poster                                                                                   |
-| ------------ | -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `voice-note` | Playing the 7-second voice note on the timeline    | `../screenshots/ios/timeline-light.webp` (the hero image, so it costs no extra download) |
-| `themes`     | Light → Shiro → Helena → Light in the theme picker | `themes-poster.webp` (first frame)                                                       |
-| `app-icon`   | Classic → Ocean → Rose → Classic, at 1.6× speed    | `app-icon-poster.webp` (first frame)                                                     |
+| Clip           | Shows                                                                                        | Poster                                                                            |
+| -------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `hero-journal` | Writing the 100th entry: built-in prompt, mood, text, two photos, voice note, 100-day dialog | `../screenshots/ios/timeline-100-light.webp` (the end state, also the hero image) |
+| `voice-note`   | Playing the 7-second voice note on the timeline                                              | `../screenshots/ios/timeline-light.webp`                                          |
+| `festive`      | The Christmas theme's snowfall, cross-fading to the New Year theme                           | `festive-poster.webp` (first frame)                                               |
+| `themes`       | Scrolling through all 27 themes in the theme picker, at 2× speed                             | `themes-poster.webp` (first frame)                                                |
+| `app-icon`     | Classic → Ocean → Christmas → Classic, at 1.6× speed                                         | `app-icon-poster.webp` (first frame)                                              |
 
-The voice-note clip loops from the end of playback back to the paused poster,
-a small visible jump: recording it again on another day would no longer match
-the hero screenshot it uses as its poster.
+The hero clip (about 32 seconds, 1.1 MB) is cut from one long take: the demo
+journal was built with `--live-entry`, so saving the entry was the 100th day and
+showed the achievement dialog. Typing plays at 12×, and the voice note was the
+`say` voice played through the Mac's speakers into a webcam microphone, because
+the simulator records from the Mac's default input. The take ended before the
+dialog closed, so the clip ends on a cross-fade to the poster screenshot (taken
+straight after), then fades back to its first frame. The clock in the entry
+reads the real capture time, not the status bar's 9:41.
 
-The theme clip uses light-background themes only: the status bar text follows
-the system appearance, not the app theme, so dark themes would show black clock
-text on a dark header.
+The festive, theme and hero clips also fade from their last frame back to their
+first so the loop has no visible jump. The voice-note clip loops from the end of
+playback back to the paused poster, a small visible jump.
+
+The festive clip is in dark mode, because both festive themes are dark. The
+other clips use the Light theme.
 
 ## Recording and encoding
 
@@ -31,7 +42,7 @@ text on a dark header.
    `agent-device record start --scope device --hide-touches`, or
    `xcrun simctl io <udid> recordVideo`), with the status bar overridden to 9:41
    as for the screenshots.
-2. Trim to 5–8 seconds, start and end on the same state so the loop is seamless,
+2. Trim to 5–12 seconds (the hero clip is the exception), start and end on the same state or fade between them so the loop is seamless,
    drop audio, scale to 540px wide at 30 fps, and encode an H.264 MP4. Every
    current browser plays it, so there is no WebM copy: VP9 saved nothing (two
    of the three clips came out larger).
@@ -44,10 +55,15 @@ text on a dark header.
 
    The simulator recorder writes no frames while the screen is still, so the
    first frame can last two seconds; start the trim at 0 rather than skipping it.
+   When cutting several segments from one take, first convert the whole take to
+   a constant 30 fps (`-vf fps=30`), then trim: trimming the variable-rate
+   original stretches still frames across the cuts.
    The app icon clip plays at 1.6× (`<speed>` = 1.6) to shorten the iOS
    confirmation alerts.
 
 3. Export the first frame as the poster (`ffmpeg -i <clip>.mp4 -frames:v 1`)
    and convert it to WebP with sharp, quality 80.
 
-Each file should stay well under 1 MB; the current ones are 60–290 KB.
+Each file should stay around 1 MB or less; the current ones are 60 KB to 1.1 MB
+(the hero clip). Scrolling and snowfall compress poorly, so `themes` and
+`festive` use CRF 31–32.

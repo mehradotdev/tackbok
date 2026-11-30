@@ -3,7 +3,8 @@ import { Image } from 'astro:assets';
 import { storeLinks } from '~/lib/store-links';
 
 interface Props {
-  /** `lg` (58px) for the page's main call to action, `md` (52px) inside content. */
+  /** `lg` (58px) for the page's main call to action, `md` (52px) inside content.
+      On phones both are 46px, so Google Play and the App Store fit on one row. */
   size?: 'md' | 'lg';
   class?: string;
 }
@@ -15,14 +16,20 @@ const { size = 'lg', class: className } = Astro.props;
 // Tailwind needs whole class names, so each size spells out its class.
 const { height, heightClass } =
   size === 'lg'
-    ? { height: 58, heightClass: 'h-[58px]' }
-    : { height: 52, heightClass: 'h-[52px]' };
+    ? { height: 58, heightClass: 'h-[46px] sm:h-[58px]' }
+    : { height: 52, heightClass: 'h-[46px] sm:h-[52px]' };
+const galaxy = storeLinks.find((store) => store.id === 'galaxy_store');
 ---
 
-<div class:list={['flex flex-wrap items-center gap-3', className]}>
+<div class:list={['flex flex-wrap items-center gap-2.5 sm:gap-3', className]}>
   {storeLinks.map((store) => (
     <a
-      class="inline-flex shrink-0 rounded-lg shadow-lg shadow-sage-deep/15 transition duration-150 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-sage-deep/25 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[color-mix(in_srgb,var(--color-sage)_58%,white)]"
+      class:list={[
+        'inline-flex shrink-0 rounded-lg shadow-lg shadow-sage-deep/15 transition duration-150 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-sage-deep/25 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[color-mix(in_srgb,var(--color-sage)_58%,white)]',
+        // On phones the Galaxy Store gets a text link below instead, so
+        // three badges don't stack into a tall column.
+        store.id === 'galaxy_store' && 'max-sm:hidden',
+      ]}
       href={store.websiteHref}
       data-store={store.id}
       target="_blank"
@@ -37,4 +44,17 @@ const { height, heightClass } =
       <span class="sr-only">(opens in a new tab)</span>
     </a>
   ))}
+  <!-- The Galaxy Store link takes a full row of its own and follows the
+       surrounding text alignment. -->
+  {galaxy && (
+    <a
+      class="basis-full text-[0.82rem] font-semibold underline decoration-current/40 underline-offset-4 sm:hidden"
+      href={galaxy.websiteHref}
+      data-store={galaxy.id}
+      target="_blank"
+      rel="noopener noreferrer">
+      Also on the Galaxy Store
+      <span class="sr-only">(opens in a new tab)</span>
+    </a>
+  )}
 </div>

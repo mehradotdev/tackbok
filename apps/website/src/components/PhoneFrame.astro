@@ -15,9 +15,10 @@ interface Props {
   /** Rendered width of the screenshot, for picking a srcset candidate. */
   sizes?: string;
   /** URL of a short, silent, looping H.264 MP4 screen recording with the
-      same aspect ratio as `src`. It loads and plays only while on screen, never
-      with reduced motion, and has a pause button (see the script below). Until
-      it plays, the lazy poster image shows. */
+      same aspect ratio as `src`. It loads and plays only after the page has
+      loaded and while on screen, never with reduced motion or Data Saver, and
+      has a pause button (see the script below). Until it plays, the poster
+      image shows. */
   video?: string;
 }
 
@@ -91,22 +92,29 @@ const widths = [300, 540, 810].filter((width) => width <= src.width);
 
 <script>
   // Play each recording only while it is on screen, unless the visitor prefers
-  // reduced motion or pressed pause. The clip's sources are attached on first
+  // reduced motion, has Data Saver on, or pressed pause. Nothing starts before
+  // the page's load event, so a hero recording never competes with the poster
+  // (the Largest Contentful Paint) or anything else the page needs first. The clip's sources are attached on first
   // play, and the video fades in over the poster image once it really plays,
   // so visitors whose browser blocks playback or the script keep the poster.
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const saveData =
+    (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+      ?.saveData === true;
   const frames = document.querySelectorAll<HTMLElement>('[data-phone-video]');
+  let pageLoaded = document.readyState === 'complete';
 
   function update(frame: HTMLElement) {
     const video = frame.querySelector('video');
     const button = frame.querySelector('button');
     if (!video || !button) return;
 
+    const stillOnly = reducedMotion.matches || saveData;
     const userPaused = button.dataset.paused !== undefined;
-    button.hidden = reducedMotion.matches;
+    button.hidden = stillOnly;
     button.setAttribute('aria-label', userPaused ? 'Play animation' : 'Pause animation');
 
-    if (frame.dataset.visible !== undefined && !reducedMotion.matches && !userPaused) {
+    if (pageLoaded && frame.dataset.visible !== undefined && !stillOnly && !userPaused) {
       const pending = video.querySelectorAll<HTMLSourceElement>('source[data-src]');
       if (pending.length > 0) {
         for (const source of pending) {
@@ -122,7 +130,7 @@ const widths = [300, 540, 810].filter((width) => width <= src.width);
       video.pause();
     }
     // With reduced motion, fade back to the poster, which the alt text describes.
-    if (reducedMotion.matches) delete video.dataset.playing;
+    if (stillOnly) delete video.dataset.playing;
   }
 
   const observer = new IntersectionObserver(
@@ -150,4 +158,14 @@ const widths = [300, 540, 810].filter((width) => width <= src.width);
   }
 
   reducedMotion.addEventListener('change', () => frames.forEach(update));
+  if (!pageLoaded) {
+    window.addEventListener(
+      'load',
+      () => {
+        pageLoaded = true;
+        frames.forEach(update);
+      },
+      { once: true },
+    );
+  }
 </script>

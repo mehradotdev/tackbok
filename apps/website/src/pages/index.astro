@@ -1,15 +1,30 @@
 ---
-import { Clock, ExternalLink, History, Search, Sparkles } from '@lucide/astro';
+import {
+  Ban,
+  Clock,
+  Code,
+  ExternalLink,
+  History,
+  Search,
+  Sparkles,
+  UserX,
+  WifiOff,
+} from '@lucide/astro';
 import { getImage } from 'astro:assets';
 import tackbokEditSrc from '~/assets/screenshots/ios/editor-light.webp';
-import tackbokHomeSrc from '~/assets/screenshots/ios/timeline-light.webp';
+import timelineSrc from '~/assets/screenshots/ios/timeline-light.webp';
+import heroPosterSrc from '~/assets/screenshots/ios/timeline-100-light.webp';
 import worksheetSrc from '~/assets/screenshots/ios/worksheet-light.webp';
 import insightsSrc from '~/assets/screenshots/ios/insights-light.webp';
 import themesSrc from '~/assets/screenshots/ios/themes-light.webp';
 import cloudBackupSrc from '~/assets/screenshots/ios/cloud-backup-light.webp';
+import appearanceNewSrc from '~/assets/screenshots/ios/appearance-new-light.webp';
 import languageArSrc from '~/assets/screenshots/ios/language-ar.webp';
 import appIconPoster from '~/assets/videos/app-icon-poster.webp';
 import appIconMp4 from '~/assets/videos/app-icon.mp4';
+import festivePoster from '~/assets/videos/festive-poster.webp';
+import festiveMp4 from '~/assets/videos/festive.mp4';
+import heroJournalMp4 from '~/assets/videos/hero-journal.mp4';
 import themesPoster from '~/assets/videos/themes-poster.webp';
 import themesMp4 from '~/assets/videos/themes.mp4';
 import voiceNoteMp4 from '~/assets/videos/voice-note.mp4';
@@ -53,14 +68,45 @@ const features = [
   },
 ];
 
+const principles = [
+  { icon: Code, title: 'Free & open source', copy: 'Anyone can read the code' },
+  { icon: WifiOff, title: 'Works offline', copy: 'No signal needed to write' },
+  { icon: UserX, title: 'No account', copy: 'Open it and start writing' },
+  { icon: Ban, title: 'No ads', copy: 'Nothing to sell you' },
+];
+
+const newCards: FeatureCardProps[] = [
+  {
+    eyebrow: 'Christmas & New Year',
+    title: 'Made for the season.',
+    copy: 'Festive themes with falling snow, plus a Christmas app icon. Switch back whenever you like.',
+    src: festivePoster,
+    video: festiveMp4,
+    alt: 'Tackbok’s timeline in the Christmas theme, with snow falling over a pine forest and a lit Christmas tree',
+  },
+  {
+    eyebrow: 'Cloud backup & sync',
+    title: 'Faster, on every device.',
+    copy: 'Back up and restore a large journal in minutes, and keep your devices in sync through your own Google Drive. Tackbok’s developer never sees it.',
+    src: cloudBackupSrc,
+    alt: 'The Cloud backup & sync screen offering optional backup to your own Google Drive, with a Connect Google Drive button',
+  },
+  {
+    eyebrow: 'What’s new',
+    title: 'Spot what’s fresh.',
+    copy: 'New labels point you to features and themes you haven’t tried yet, and disappear once you’ve used them.',
+    src: appearanceNewSrc,
+    alt: 'Appearance settings with New labels on Theme and App icon',
+  },
+];
+
 const journalCards: FeatureCardProps[] = [
   {
     eyebrow: 'Words, photos and your voice',
     title: 'Say it out loud.',
     copy: 'Record a voice note when typing feels like too much. Add photos, a mood and tags to the same entry.',
-    // The recording starts on the hero's timeline screenshot, so reusing that
-    // image as the poster costs no extra download.
-    src: tackbokHomeSrc,
+    // The recording starts on this timeline screenshot.
+    src: timelineSrc,
     video: voiceNoteMp4,
     alt: 'A timeline entry with a seven-second voice note and two photos',
   },
@@ -82,26 +128,19 @@ const journalCards: FeatureCardProps[] = [
 
 const everywhereCards: FeatureCardProps[] = [
   {
-    eyebrow: 'Cloud backup & sync',
-    title: 'On every device you use.',
-    copy: 'Turn on backup and sync with your own Google Drive. It goes straight from your phone to your Drive; Tackbok’s developer never sees it.',
-    src: cloudBackupSrc,
-    alt: 'The Cloud backup & sync screen offering optional backup to your own Google Drive, with a Connect Google Drive button',
-  },
-  {
-    eyebrow: '10 languages',
+    eyebrow: 'Many languages',
     title: 'In your language.',
-    copy: 'Arabic, Chinese, English, German, Hebrew, Hindi and more, with full right-to-left layouts for Arabic and Hebrew.',
+    copy: 'Arabic, Chinese, English, French, German, Hebrew, Korean, Russian and more, with full right-to-left layouts for Arabic and Hebrew.',
     src: languageArSrc,
-    alt: 'Tackbok’s Appearance settings in Arabic, laid out right to left, with the language list open',
+    alt: 'Tackbok’s Settings in Arabic, laid out right to left, with Language at the top',
   },
   {
     eyebrow: 'App icon',
     title: 'An icon to match.',
-    copy: 'Choose the icon on your home screen: the classic one or one of seven others.',
+    copy: 'Choose the icon on your home screen: the classic one or one of several others.',
     src: appIconPoster,
     video: appIconMp4,
-    alt: 'Tackbok’s app icon picker with Classic, Sage, Midnight, Ocean, Terracotta, Rose, Plum and Blueprint icons',
+    alt: 'Tackbok’s app icon picker with Classic, Sage, Midnight, Ocean, Terracotta, Rose, Plum, Blueprint and Christmas icons',
   },
 ];
 
@@ -109,7 +148,7 @@ const description =
   'A free, open-source gratitude journal app for iOS and Android. Works offline, with no account and no ads. Add photos, voice memos, prompts and daily reminders.';
 
 const screenshotUrls = await Promise.all(
-  [tackbokHomeSrc, tackbokEditSrc, insightsSrc, themesSrc].map(async (src) => {
+  [heroPosterSrc, tackbokEditSrc, insightsSrc, themesSrc].map(async (src) => {
     const image = await getImage({ src, width: Math.min(src.width, 1080) });
     return new URL(image.src, Astro.site).href;
   }),
@@ -150,9 +189,9 @@ const structuredData = {
         'App lock with Face ID, Touch ID or biometrics',
         'Optional backup and sync with your own Google Drive',
         'Import from Gratitude App and Presently',
-        'Light, dark and illustrated themes',
+        'Light, dark, illustrated and festive themes',
         'A choice of app icons',
-        '10 languages, including right-to-left Arabic and Hebrew',
+        'Many languages, including right-to-left Arabic and Hebrew',
       ],
       author: {
         '@type': 'Organization',
@@ -170,7 +209,7 @@ const structuredData = {
 
   <main id="main-content">
     <!-- Hero Section -->
-    <section class="relative overflow-hidden py-[clamp(4rem,8vw,7rem)] pb-[clamp(5rem,9vw,8rem)] max-sm:pt-[3rem] max-sm:pb-0">
+    <section class="relative overflow-hidden py-[clamp(4rem,8vw,7rem)] pb-[clamp(5rem,9vw,8rem)] max-sm:pt-8 max-sm:pb-12">
       <div
         class="pointer-events-none absolute top-[15%] -right-48 size-[34rem] rounded-full bg-[radial-gradient(circle,rgba(163,178,125,0.36),transparent_70%)] blur-[1px]"
         aria-hidden="true"></div>
@@ -179,23 +218,38 @@ const structuredData = {
         aria-hidden="true"></div>
       <div class="mx-auto grid w-full max-w-[1240px] grid-cols-[minmax(0,1.22fr)_minmax(260px,0.78fr)] items-center gap-[clamp(1.5rem,3vw,4rem)] px-6 max-[900px]:grid-cols-1 sm:px-8 lg:px-12">
         <div class="relative z-[2] max-[900px]:mx-auto max-[900px]:max-w-[760px] max-[900px]:text-center">
-          <p class="mb-4 text-[0.76rem] font-extrabold tracking-[0.16em] text-sage-deep uppercase">
+          <a
+            href="#new"
+            class="mb-5 badge h-auto gap-2 rounded-full border-sage/40 bg-sage-pale/70 px-3 py-1.5 text-[0.8rem] font-semibold text-sage-deep transition-colors duration-150 hover:bg-sage-pale focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[color-mix(in_srgb,var(--color-sage)_58%,white)] max-sm:mb-4">
+            <span class="badge border-0 bg-sage-deep badge-sm text-cream">New</span>
+            <span class="max-sm:hidden">Tackbok 2.0: festive themes, faster sync</span>
+            <span class="sm:hidden">Tackbok 2.0 is here</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <!-- On phones the pill above takes this line's place. -->
+          <p class="mb-4 text-[0.76rem] font-extrabold tracking-[0.16em] text-sage-deep uppercase max-sm:hidden">
             The private, open-source gratitude journal
           </p>
-          <h1 class="mb-[1.4rem] max-w-[760px] text-[clamp(3.4rem,4.2vw+1.4rem,6.1rem)] leading-[0.96] font-[720] tracking-[-0.065em] [text-wrap:balance] max-sm:text-[clamp(2.2rem,8.5vw,3.2rem)] max-sm:leading-[1.02]">
+          <h1 class="mb-[1.4rem] max-w-[760px] text-[clamp(3.4rem,4.2vw+1.4rem,6.1rem)] leading-[0.96] font-[720] tracking-[-0.065em] [text-wrap:balance] max-sm:mb-3 max-sm:text-[clamp(2.2rem,8.5vw,3.2rem)] max-sm:leading-[1.02]">
             <span class="inline-block">A quieter place</span>
             <span class="inline-block">
               for <em class="font-display font-medium text-sage">gratitude.</em>
             </span>
           </h1>
-          <p class="mb-[1.8rem] max-w-[610px] text-[clamp(1.05rem,1.8vw,1.3rem)] leading-[1.65] text-ink-soft max-[900px]:mx-auto max-sm:text-[0.98rem] max-sm:leading-[1.6]">
+          <p class="mb-[1.8rem] max-w-[610px] text-[clamp(1.05rem,1.8vw,1.3rem)] leading-[1.65] text-ink-soft max-[900px]:mx-auto max-sm:hidden">
             Tackbok is a free, open-source gratitude journal for words, photos, and voice
             memories. No account. No ads. Your journal stays on your device.
+          </p>
+          <!-- A shorter line on phones keeps the store badges and the screenshot
+               on the first screen; the strip below the hero lists the rest. -->
+          <p class="mx-auto mb-5 max-w-[340px] text-[0.98rem] leading-[1.5] text-ink-soft sm:hidden">
+            A private journal for words, photos and voice memories. It stays on your
+            device.
           </p>
 
           <StoreBadges class="max-[900px]:justify-center" />
 
-          <div class="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.84rem] text-ink-soft max-[900px]:justify-center max-sm:text-[0.78rem]">
+          <div class="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.84rem] text-ink-soft max-[900px]:justify-center max-sm:hidden max-sm:text-[0.78rem]">
             <span class="inline-flex items-center gap-1.5 font-medium text-ink-soft">
               <span class="size-1.5 rounded-full bg-sage/60"></span>
               100% Free &amp; Open Source
@@ -220,67 +274,80 @@ const structuredData = {
         </div>
 
         <div
-          class="phone-stage relative isolate mx-auto h-[590px] w-full max-w-[480px] max-sm:h-[570px] max-sm:max-w-[300px]"
-          aria-label="Tackbok timeline and entry editor screenshots">
+          class="phone-stage relative isolate mx-auto h-[590px] w-full max-w-[480px] max-sm:h-[555px] max-sm:max-w-[300px]"
+          role="group"
+          aria-label="Tackbok screenshots: the timeline, and the Christmas theme">
           <div class="absolute top-3 left-0 z-20 w-[270px] -rotate-4 rounded-[2.6rem] max-sm:left-1/2 max-sm:w-[250px] max-sm:-translate-x-1/2 max-sm:rotate-0 min-[901px]:transition-all min-[901px]:duration-500 min-[901px]:ease-out min-[901px]:hover:scale-105 min-[901px]:hover:rotate-0 min-[901px]:hover:shadow-[0_42px_90px_rgba(46,58,40,0.24)]">
+            <!-- The recording writes the entry this poster shows, so the poster is
+                 its end state; the clip then fades back to the timeline it starts on. -->
             <PhoneFrame
               priority
-              src={tackbokHomeSrc}
-              alt="Tackbok timeline with yesterday’s entry about a supportive dad, a voice note, a selfie of two people smiling and a photo of the same two at a restaurant, and a “175 days of gratitude” milestone"
+              src={heroPosterSrc}
+              video={heroJournalMp4}
+              alt="Tackbok timeline with today’s entry for the prompt “What family tradition are you grateful for?”, with a voice note, a selfie of two people smiling and a photo of the same two at a restaurant, under a “100 days of gratitude” milestone"
             />
           </div>
           <div class="absolute top-20 right-0 z-10 w-[245px] rotate-6 rounded-[2.6rem] max-sm:hidden min-[901px]:opacity-90 min-[901px]:transition-all min-[901px]:duration-500 min-[901px]:ease-out min-[901px]:hover:z-30 min-[901px]:hover:-translate-y-12 min-[901px]:hover:rotate-0 min-[901px]:hover:opacity-100 min-[901px]:hover:shadow-[0_42px_90px_rgba(46,58,40,0.24)]">
             <PhoneFrame
-              src={tackbokEditSrc}
-              alt="Editing an entry with a happy mood, a voice note, a framed selfie of two people smiling, and buttons to add a mood, photo, voice note, or tag"
+              src={festivePoster}
+              alt="Tackbok’s timeline in the Christmas theme, with snow falling over a pine forest and a lit Christmas tree"
             />
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Principles Banner Section -->
+    <!-- Principles: plain facts, not controls, so no boxes around each one. -->
     <section
-      class="relative z-10 border-y border-line bg-sage-pale/50 backdrop-blur-md"
+      class="relative z-10 bg-sage-deep py-8 text-white"
       aria-label="Tackbok principles">
-      <div class="mx-auto grid w-full max-w-[1240px] grid-cols-4 px-6 max-sm:grid-cols-2 sm:px-8 lg:px-12">
-        <p class="m-0 flex min-h-[74px] items-center justify-center gap-[0.55rem] border-l border-line text-center text-[0.85rem] font-bold text-ink-soft max-sm:border-r max-sm:border-b max-sm:border-l-0">
-          <span
-            class="inline-flex size-[1.35rem] flex-none items-center justify-center rounded-full bg-sage-pale text-[0.72rem] text-sage-deep"
-            aria-hidden="true">
-            ✓
-          </span>
-          Free &amp; open source
-        </p>
-        <p class="m-0 flex min-h-[74px] items-center justify-center gap-[0.55rem] border-l border-line text-center text-[0.85rem] font-bold text-ink-soft max-sm:border-b max-sm:border-l-0">
-          <span
-            class="inline-flex size-[1.35rem] flex-none items-center justify-center rounded-full bg-sage-pale text-[0.72rem] text-sage-deep"
-            aria-hidden="true">
-            ✓
-          </span>
-          Works offline
-        </p>
-        <p class="m-0 flex min-h-[74px] items-center justify-center gap-[0.55rem] border-l border-line text-center text-[0.85rem] font-bold text-ink-soft max-sm:border-r max-sm:border-l-0">
-          <span
-            class="inline-flex size-[1.35rem] flex-none items-center justify-center rounded-full bg-sage-pale text-[0.72rem] text-sage-deep"
-            aria-hidden="true">
-            ✓
-          </span>
-          No account required
-        </p>
-        <p class="m-0 flex min-h-[74px] items-center justify-center gap-[0.55rem] border-x border-line text-center text-[0.85rem] font-bold text-ink-soft max-sm:border-l-0">
-          <span
-            class="inline-flex size-[1.35rem] flex-none items-center justify-center rounded-full bg-sage-pale text-[0.72rem] text-sage-deep"
-            aria-hidden="true">
-            ✓
-          </span>
-          No ads
-        </p>
+      <ul class="m-0 mx-auto grid w-full max-w-[1240px] list-none grid-cols-4 gap-6 px-6 max-md:grid-cols-2 max-md:gap-x-4 max-md:gap-y-6 sm:px-8 lg:px-12">
+        {principles.map((principle) => {
+          const IconComponent = principle.icon;
+          return (
+            <li class="flex items-start gap-3">
+              <IconComponent
+                class="mt-0.5 size-5 flex-none text-sage-pale"
+                aria-hidden="true"
+              />
+              <span>
+                <strong class="block text-[0.95rem] text-white">{principle.title}</strong>
+                <span class="text-[0.85rem] text-white/75">{principle.copy}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+
+    <!-- New in 2.0 Section -->
+    <section class="py-[clamp(5rem,10vw,8.5rem)] max-sm:py-12">
+      <div
+        id="new"
+        class="mx-auto w-full max-w-[1240px] scroll-mt-24 px-6 sm:px-8 lg:px-12">
+        <div class="mx-auto mb-[clamp(2.8rem,6vw,5rem)] max-w-[690px] text-center">
+          <p class="mb-4 text-[0.76rem] font-extrabold tracking-[0.16em] text-sage-deep uppercase">
+            New in Tackbok 2.0
+          </p>
+          <h2 class="mb-5 text-[clamp(2.35rem,4.6vw,4.2rem)] leading-[1.03] font-[690] tracking-[-0.055em] [text-wrap:balance] max-sm:text-[clamp(1.85rem,7.5vw,2.5rem)]">
+            Fresh for 2.0.
+          </h2>
+          <p class="text-[1.08rem] leading-[1.7] text-ink-soft max-sm:text-[0.98rem] max-sm:leading-[1.6]">
+            Festive themes for the holidays, a much faster backup, and labels that point
+            you to what’s new.
+          </p>
+        </div>
+
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3 md:max-lg:[&>:last-child]:col-span-2">
+          {newCards.map((card) => (
+            <FeatureCard {...card} />
+          ))}
+        </div>
       </div>
     </section>
 
     <!-- Features Section -->
-    <section class="bg-cream bg-[linear-gradient(rgba(52,75,55,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(52,75,55,0.035)_1px,transparent_1px)] bg-[length:40px_40px] py-[clamp(5rem,10vw,8.5rem)]">
+    <section class="border-t border-line bg-cream bg-[linear-gradient(rgba(52,75,55,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(52,75,55,0.035)_1px,transparent_1px)] bg-[length:40px_40px] py-[clamp(5rem,10vw,8.5rem)]">
       <div
         id="features"
         class="mx-auto w-full max-w-[1240px] scroll-mt-24 px-6 sm:px-8 lg:px-12">
@@ -294,7 +361,7 @@ const structuredData = {
           </p>
         </div>
 
-        <div class="mb-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div class="mb-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3 md:max-lg:[&>:last-child]:col-span-2">
           {journalCards.map((card) => (
             <FeatureCard {...card} />
           ))}
@@ -385,14 +452,14 @@ const structuredData = {
               Made to match your mood
             </p>
             <p class="mb-0 text-sm text-ink-soft">
-              20 themes. Quiet colours, illustrated worlds, light &amp; dark.
+              20+ themes. Quiet colours, illustrated worlds, light &amp; dark.
             </p>
           </figcaption>
           <div class="mx-auto w-[min(250px,80%)]">
             <PhoneFrame
               src={themesPoster}
               video={themesMp4}
-              alt="Tackbok’s theme picker with Light, Dark, Shiro, Shadow, Helena, and Poonam previews"
+              alt="Tackbok’s theme picker with Light, Dark and illustrated themes such as Shiro, Shadow, Helena and Poonam"
               loading="lazy"
               sizes="250px"
             />
@@ -412,12 +479,12 @@ const structuredData = {
             Yours, wherever you are.
           </h2>
           <p class="text-[1.08rem] leading-[1.7] text-ink-soft max-sm:text-[0.98rem] max-sm:leading-[1.6]">
-            Keep your journal safe across devices, read it in your own language, and give
-            it a place on your home screen that feels like you.
+            Read your journal in your own language, and give it a place on your home
+            screen that feels like you.
           </p>
         </div>
 
-        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div class="mx-auto grid max-w-[860px] gap-6 md:grid-cols-2">
           {everywhereCards.map((card) => (
             <FeatureCard {...card} />
           ))}
