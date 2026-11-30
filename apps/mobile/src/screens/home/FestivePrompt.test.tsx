@@ -193,7 +193,7 @@ it('waits for a return to Home, never the app opening', async () => {
   await focus();
   expect(isOpen()).toBe(true);
   expect(mockSettings.festivePromptSeason).toBe('winter-holidays-2026');
-  expect(labels()).toEqual(['festive.takeALook', 'festive.notNow']);
+  expect(labels()).toEqual(['festive.takeALook', 'common.notNow']);
 });
 
 it('stays back while an achievement is waiting', async () => {
@@ -309,7 +309,7 @@ it("drops last season's look and suggests this season's", async () => {
   await focus();
   expect(mockSettings.festiveSwitch).toBeNull();
   expect(mockSettings.festivePromptSeason).toBe('winter-holidays-2027');
-  expect(labels()).toEqual(['festive.takeALook', 'festive.notNow']);
+  expect(labels()).toEqual(['festive.takeALook', 'common.notNow']);
 });
 
 it('can show again after a present that failed', async () => {

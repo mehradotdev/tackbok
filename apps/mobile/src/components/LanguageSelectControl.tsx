@@ -188,7 +188,7 @@ export function LanguageSelectControl({
               <Text>{t('common.cancel')}</Text>
             </AlertDialogCancel>
             <AlertDialogAction onPress={handleConfirmLanguageChange}>
-              <Text>{t('settings.proceed')}</Text>
+              <Text>{t('common.continue')}</Text>
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

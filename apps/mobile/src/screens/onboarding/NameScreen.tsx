@@ -48,7 +48,7 @@ export default function OnboardingNameScreen() {
       onSkip={handleSkip}
       footer={
         <Button variant="primary" size="lg" onPress={handleContinue}>
-          <Text className="text-lg">{t('onboarding.continue')}</Text>
+          <Text className="text-lg">{t('common.continue')}</Text>
         </Button>
       }>
       <View className="pt-10">

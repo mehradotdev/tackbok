@@ -173,7 +173,7 @@ export function FestivePrompt() {
         className="h-auto min-h-11 py-2.5"
         onPress={decline}>
         <Text className="text-center text-lg text-foreground">
-          {suggest ? t('festive.notNow') : t('festive.keepIt')}
+          {suggest ? t('common.notNow') : t('festive.keepIt')}
         </Text>
       </Button>
     </View>

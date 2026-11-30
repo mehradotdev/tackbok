@@ -38,6 +38,8 @@ export const zhTW: Translations = {
   'common.play': '播放',
   'common.pause': '暫停',
   'common.settings': '設定',
+  'common.notNow': '暫不',
+  'common.continue': '繼續',
   'common.new': '新',
   'common.shareFeedback': '分享意見',
   'common.contactUs': '聯絡我們',
@@ -136,7 +138,6 @@ export const zhTW: Translations = {
   'entry.family': '家人',
   'entry.littleThings': '小確幸',
   'entry.createPrompt': '建立提示',
-  'entry.createAPrompt': '建立提示',
   'entry.editPrompt': '編輯提示',
   'entry.deletePrompt': '刪除提示',
   'entry.deletePrompt2': '刪除提示？',
@@ -268,7 +269,6 @@ export const zhTW: Translations = {
   'settings.restartRequired': '需要重新啟動',
   'settings.languageChangeRequiresAppRestartProceed':
     '更改語言需要重新啟動塔克布克。是否繼續？',
-  'settings.proceed': '繼續',
 
   // Settings - Notifications
   'notifications.notifications': '通知',
@@ -307,7 +307,6 @@ export const zhTW: Translations = {
   'festive.promptTitle': '想要節日氣氛嗎？',
   'festive.promptMessage': '塔克布克為這個節日季準備了節日圖示和主題。',
   'festive.takeALook': '看一看',
-  'festive.notNow': '暫不',
   'festive.switchBackTitle': '恢復平常的外觀？',
   'festive.switchBackMessage': '切換回節日前使用的主題和圖示。',
   'festive.switchBack': '切換回去',
@@ -317,7 +316,6 @@ export const zhTW: Translations = {
   'storeUpdate.requiredMessage':
     '此版本的 Tackbok 已過時。請更新至 {version}，以確保一切正常運作。',
   'storeUpdate.update': '更新',
-  'storeUpdate.notNow': '暫不',
   'whatsNew.title': 'Tackbok 已更新',
   'whatsNew.message': '到 tackbok.org 查看 {version} 版的更新內容（英文）。',
   'whatsNew.seeWhatsNew': '查看新內容',
@@ -342,7 +340,6 @@ export const zhTW: Translations = {
   'journaling.journalingWorksheet': '書寫模板',
   'journaling.startWriting': '開始書寫',
   'journaling.journalFocusAreas': '日記關注領域',
-  'journaling.personalizeYourJournalPrompts': '個性化你的日記提示。',
   'journaling.pickTheTopicsYouWantToWriteAbout': '選擇你想寫的主題。',
   'journaling.selectAtLeast2FocusAreas': '請至少選擇2個關注領域',
   'journaling.journalPrompts': '日記提示',
@@ -596,7 +593,6 @@ export const zhTW: Translations = {
 
   // Onboarding
   'onboarding.skip': '略過',
-  'onboarding.continue': '繼續',
   'onboarding.next': '下一步',
   'onboarding.stepCurrentOfTotal': '第 {current} 步，共 {total} 步',
   'onboarding.getStarted': '開始使用',
@@ -677,8 +673,6 @@ export const zhTW: Translations = {
   'onboarding.replay': '重新播放',
 
   // Onboarding sample entries (seeded content)
-  sample_tag_family: '家人',
-  sample_tag_littleThings: '小確幸',
   sample_entry_welcome_title: '歡迎來到塔克布克 👋',
   sample_entry_welcome_body:
     '這是你的感恩日記 — 記錄美好時刻的地方。點一下 + 按鈕，可以寫一句話，也可以寫一整頁；每天一次，或想寫就寫。點一下這張卡片查看完整日記。',
@@ -788,12 +782,6 @@ export const zhTW: Translations = {
     '你的日記已就緒。此裝置上的照片和語音筆記：{downloaded} / {total}。',
   'cloud.photosAndVoiceNotesWaitingForWiFiCount': '等待 Wi-Fi 的照片和語音筆記：{number}',
   'cloud.viewCloudBackup': '查看雲端備份',
-  'cloud.cloudSyncPhotosAndVoiceNotesToDownload': '雲端同步：有待下載的照片和語音筆記',
-  'cloud.cloudSyncAttentionNeeded': '雲端同步：需要注意',
-  'cloud.cloudSyncChangesSafelyQueued': '雲端同步：變更已安全排隊',
-  'cloud.cloudSyncPaused': '雲端同步：已暫停',
-  'cloud.cloudSyncSyncing': '雲端同步：正在同步',
-  'cloud.cloudSyncUpToDate': '雲端同步：已是最新',
   'cloud.connectGoogleDrive': '連接 Google Drive',
   'cloud.connecting': '正在連接…',
   'cloud.createCloudBackup': '建立雲端備份',
@@ -1063,7 +1051,6 @@ export const zhTW: Translations = {
   'cloud.history.restoreTitle': '要還原 {date} 的備份嗎？',
   'cloud.history.restoreDescription':
     '此備份中的紀錄會回來，包括之後刪除的紀錄，你之後寫的紀錄也會保留。接下來，你可以選擇兩邊都有的紀錄如何處理：保持現狀，或用備份中的版本取代（包括照片和標籤）。只有在你的個人資料名稱和照片為空時才會填入。如果想保留日記目前的副本，請先在「設定」中匯出。',
-  'cloud.history.restoreConfirm': '繼續',
   'cloud.history.gone': '此備份已不在 Google Drive 上。請選擇其他備份。',
   'cloud.history.unreadable': '無法讀取此備份。請選擇其他備份。',
   'cloud.history.failed': '無法準備此備份。請檢查網路連線後再試一次。',

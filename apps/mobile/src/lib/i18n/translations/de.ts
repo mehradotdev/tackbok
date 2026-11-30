@@ -38,6 +38,8 @@ export const de: Translations = {
   'common.play': 'Abspielen',
   'common.pause': 'Pause',
   'common.settings': 'Einstellungen',
+  'common.notNow': 'Nicht jetzt',
+  'common.continue': 'Weiter',
   'common.new': 'Neu',
   'common.shareFeedback': 'Feedback teilen',
   'common.contactUs': 'Kontakt',
@@ -142,7 +144,6 @@ export const de: Translations = {
   'entry.family': 'Familie',
   'entry.littleThings': 'Kleine Dinge',
   'entry.createPrompt': 'Schreibimpuls erstellen',
-  'entry.createAPrompt': 'Schreibimpuls erstellen',
   'entry.editPrompt': 'Schreibimpuls bearbeiten',
   'entry.deletePrompt': 'Schreibimpuls löschen',
   'entry.deletePrompt2': 'Schreibimpuls löschen?',
@@ -302,7 +303,6 @@ export const de: Translations = {
   'settings.restartRequired': 'Neustart erforderlich',
   'settings.languageChangeRequiresAppRestartProceed':
     'Zum Ändern der Sprache muss Tackbok neu gestartet werden. Fortfahren?',
-  'settings.proceed': 'Fortfahren',
 
   // Settings - Notifications
   'notifications.notifications': 'Benachrichtigungen',
@@ -347,7 +347,6 @@ export const de: Translations = {
   'festive.promptMessage':
     'Tackbok hat für die Feiertage ein festliches Symbol und Design.',
   'festive.takeALook': 'Ansehen',
-  'festive.notNow': 'Nicht jetzt',
   'festive.switchBackTitle': 'Zurück zum gewohnten Aussehen?',
   'festive.switchBackMessage':
     'Wechsle zurück zum Design und Symbol, die du vor den Feiertagen hattest.',
@@ -359,7 +358,6 @@ export const de: Translations = {
   'storeUpdate.requiredMessage':
     'Diese Version von Tackbok ist veraltet. Aktualisiere auf {version}, damit alles weiter funktioniert.',
   'storeUpdate.update': 'Aktualisieren',
-  'storeUpdate.notNow': 'Nicht jetzt',
   'whatsNew.title': 'Tackbok wurde aktualisiert',
   'whatsNew.message':
     'Was sich in Version {version} geändert hat, liest du auf tackbok.org (auf Englisch).',
@@ -386,7 +384,6 @@ export const de: Translations = {
   'journaling.journalingWorksheet': 'Tagebuch-Arbeitsblatt',
   'journaling.startWriting': 'Losschreiben',
   'journaling.journalFocusAreas': 'Themenschwerpunkte',
-  'journaling.personalizeYourJournalPrompts': 'Personalisiere deine Schreibimpulse.',
   'journaling.pickTheTopicsYouWantToWriteAbout':
     'Wähle die Themen aus, über die du schreiben möchtest.',
   'journaling.selectAtLeast2FocusAreas': 'Wähle mindestens 2 Themenschwerpunkte aus',
@@ -666,7 +663,6 @@ export const de: Translations = {
 
   // Onboarding
   'onboarding.skip': 'Überspringen',
-  'onboarding.continue': 'Weiter',
   'onboarding.next': 'Weiter',
   'onboarding.stepCurrentOfTotal': 'Schritt {current} von {total}',
   'onboarding.getStarted': 'Loslegen',
@@ -752,8 +748,6 @@ export const de: Translations = {
   'onboarding.replay': 'Wiederholen',
 
   // Onboarding sample entries (seeded content)
-  sample_tag_family: 'Familie',
-  sample_tag_littleThings: 'Kleine Dinge',
   sample_entry_welcome_title: 'Willkommen bei Tackbok 👋',
   sample_entry_welcome_body:
     'Dies ist dein Dankbarkeitstagebuch – ein Ort für die schönen Momente. Tippe auf die Schaltfläche +, um eine Zeile oder eine ganze Seite zu schreiben, einmal am Tag oder wann immer du möchtest. Tippe auf diese Karte, um den vollständigen Eintrag zu sehen.',
@@ -877,14 +871,6 @@ export const de: Translations = {
   'cloud.photosAndVoiceNotesWaitingForWiFiCount':
     'Fotos und Sprachnotizen, die auf WLAN warten: {number}',
   'cloud.viewCloudBackup': 'Cloud-Sicherung ansehen',
-  'cloud.cloudSyncPhotosAndVoiceNotesToDownload':
-    'Cloud-Synchronisierung: Fotos und Sprachnotizen zum Herunterladen',
-  'cloud.cloudSyncAttentionNeeded': 'Cloud-Synchronisierung: Aktion erforderlich',
-  'cloud.cloudSyncChangesSafelyQueued':
-    'Cloud-Synchronisierung: Änderungen sicher vorgemerkt',
-  'cloud.cloudSyncPaused': 'Cloud-Synchronisierung: pausiert',
-  'cloud.cloudSyncSyncing': 'Cloud-Synchronisierung: läuft',
-  'cloud.cloudSyncUpToDate': 'Cloud-Synchronisierung: aktuell',
   'cloud.connectGoogleDrive': 'Google Drive verbinden',
   'cloud.connecting': 'Verbindung wird hergestellt…',
   'cloud.createCloudBackup': 'Cloud-Sicherung erstellen',
@@ -1182,7 +1168,6 @@ export const de: Translations = {
   'cloud.history.restoreTitle': 'Sicherung vom {date} wiederherstellen?',
   'cloud.history.restoreDescription':
     'Einträge aus dieser Sicherung kommen zurück, auch solche, die seitdem gelöscht wurden, und Einträge, die du später geschrieben hast, bleiben. Danach wählst du, was mit Einträgen geschieht, die in beiden vorkommen: so lassen, wie sie sind, oder durch die Version aus der Sicherung ersetzen, einschließlich Fotos und Tags. Dein Profilname und dein Profilbild werden nur ergänzt, wenn sie leer sind. Wenn du eine Kopie deines Tagebuchs im jetzigen Zustand behalten möchtest, exportiere es zuerst in den Einstellungen.',
-  'cloud.history.restoreConfirm': 'Weiter',
   'cloud.history.gone':
     'Diese Sicherung ist nicht mehr auf Google Drive. Wähle eine andere.',
   'cloud.history.unreadable':

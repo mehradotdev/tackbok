@@ -32,6 +32,8 @@ export const it = {
   'common.play': 'Riproduci',
   'common.pause': 'Pausa',
   'common.settings': 'Impostazioni',
+  'common.notNow': 'Non ora',
+  'common.continue': 'Continua',
   'common.new': 'Nuovo',
   'common.shareFeedback': 'Invia un feedback',
   'common.contactUs': 'Contattaci',
@@ -130,7 +132,6 @@ export const it = {
   'entry.family': 'Famiglia',
   'entry.littleThings': 'Piccole cose',
   'entry.createPrompt': 'Crea spunto',
-  'entry.createAPrompt': 'Crea spunto',
   'entry.editPrompt': 'Modifica spunto',
   'entry.deletePrompt': 'Elimina spunto',
   'entry.deletePrompt2': 'Eliminare lo spunto?',
@@ -270,7 +271,6 @@ export const it = {
   'settings.restartRequired': 'Riavvio necessario',
   'settings.languageChangeRequiresAppRestartProceed':
     'Per cambiare lingua bisogna riavviare Tackbok. Continuare?',
-  'settings.proceed': 'Continua',
 
   'notifications.notifications': 'Notifiche',
   'notifications.dailyReminder': 'Promemoria giornaliero',
@@ -311,7 +311,6 @@ export const it = {
   'festive.promptTitle': 'Voglia di festa?',
   'festive.promptMessage': 'Tackbok ha un’icona e un tema per le feste.',
   'festive.takeALook': 'Dai un’occhiata',
-  'festive.notNow': 'Non ora',
   'festive.switchBackTitle': 'Tornare al solito aspetto?',
   'festive.switchBackMessage': 'Torna al tema e all’icona che avevi prima delle feste.',
   'festive.switchBack': 'Torna indietro',
@@ -322,7 +321,6 @@ export const it = {
   'storeUpdate.requiredMessage':
     'Questa versione di Tackbok non è più aggiornata. Aggiorna alla versione {version} perché tutto continui a funzionare come deve.',
   'storeUpdate.update': 'Aggiorna',
-  'storeUpdate.notNow': 'Non ora',
   'whatsNew.title': 'Tackbok è stato aggiornato',
   'whatsNew.message':
     'Scopri cosa cambia nella versione {version} su tackbok.org (in inglese).',
@@ -348,7 +346,6 @@ export const it = {
   'journaling.journalingWorksheet': 'Modello di scrittura',
   'journaling.startWriting': 'Inizia a scrivere',
   'journaling.journalFocusAreas': 'Temi del diario',
-  'journaling.personalizeYourJournalPrompts': 'Personalizza gli spunti del tuo diario.',
   'journaling.pickTheTopicsYouWantToWriteAbout': 'Scegli i temi di cui vuoi scrivere.',
   'journaling.selectAtLeast2FocusAreas': 'Scegli almeno 2 temi',
   'journaling.journalPrompts': 'Spunti di scrittura',
@@ -617,7 +614,6 @@ export const it = {
   'calendar.dec': 'Dic',
 
   'onboarding.skip': 'Salta',
-  'onboarding.continue': 'Continua',
   'onboarding.next': 'Avanti',
   'onboarding.stepCurrentOfTotal': 'Passaggio {current} di {total}',
   'onboarding.getStarted': 'Inizia',
@@ -701,8 +697,6 @@ export const it = {
     'L’introduzione di benvenuto ripartirà. Le note del diario e le impostazioni restano.',
   'onboarding.replay': 'Rivedi',
 
-  sample_tag_family: 'Famiglia',
-  sample_tag_littleThings: 'Piccole cose',
   sample_entry_welcome_title: 'Ti diamo il benvenuto in Tackbok 👋',
   sample_entry_welcome_body:
     'Questo è il tuo diario della gratitudine, un posto per i momenti belli. Tocca il pulsante + per scrivere una riga o una pagina intera, una volta al giorno o quando vuoi. Tocca questa scheda per vedere la nota completa.',
@@ -819,13 +813,6 @@ export const it = {
   'cloud.photosAndVoiceNotesWaitingForWiFiCount':
     'Foto e memo vocali in attesa del Wi-Fi: {number}',
   'cloud.viewCloudBackup': 'Vedi il backup su cloud',
-  'cloud.cloudSyncPhotosAndVoiceNotesToDownload':
-    'Sincronizzazione: foto e memo vocali da scaricare',
-  'cloud.cloudSyncAttentionNeeded': 'Sincronizzazione: serve la tua attenzione',
-  'cloud.cloudSyncChangesSafelyQueued': 'Sincronizzazione: modifiche salvate in coda',
-  'cloud.cloudSyncPaused': 'Sincronizzazione: in pausa',
-  'cloud.cloudSyncSyncing': 'Sincronizzazione: in corso',
-  'cloud.cloudSyncUpToDate': 'Sincronizzazione: tutto aggiornato',
   'cloud.connectGoogleDrive': 'Collega Google Drive',
   'cloud.connecting': 'Collegamento…',
   'cloud.createCloudBackup': 'Crea backup su cloud',
@@ -1117,7 +1104,6 @@ export const it = {
   'cloud.history.restoreTitle': 'Ripristinare il backup del {date}?',
   'cloud.history.restoreDescription':
     "Le note di questo backup tornano, comprese quelle eliminate in seguito, e le note che hai scritto dopo restano. Poi scegli cosa succede alle note presenti in entrambi: lasciarle come sono o sostituirle con la versione del backup, foto e tag compresi. Il nome e la foto del profilo vengono compilati solo se sono vuoti. Per conservare una copia del diario com'è adesso, esportalo prima in Impostazioni.",
-  'cloud.history.restoreConfirm': 'Continua',
   'cloud.history.gone': 'Questo backup non è più su Google Drive. Scegline un altro.',
   'cloud.history.unreadable': 'Impossibile leggere questo backup. Scegline un altro.',
   'cloud.history.failed':

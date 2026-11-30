@@ -449,7 +449,7 @@ export default function SupportScreen() {
             size="lg"
             className="w-full"
             onPress={() => setSuccessfulTier(null)}>
-            <Text>{t('onboarding.continue')}</Text>
+            <Text>{t('common.continue')}</Text>
           </Button>
         </DialogContent>
       </Dialog>

@@ -27,6 +27,7 @@ import { SpinningRefreshIcon } from '~/components/ui/spinning-refresh-icon';
 import { ToggleGroup, ToggleGroupItem } from '~/components/ui/toggle-group';
 import { SettingsBottomSheet } from '~/components/SettingsBottomSheet';
 import { useCloudSyncSnapshot } from '~/lib/cloudSync/ui';
+import { statusLabel } from '~/screens/cloudBackup/copy';
 
 // Brand marker for the beta app variant; intentionally untranslated.
 const IS_BETA_BUILD = Constants.expoConfig?.extra?.appVariant === 'beta';
@@ -210,19 +211,14 @@ export const Header: React.FC<IHeaderProps> = ({
               className="p-1"
               variant="ghost"
               onPress={() => router.push('/cloud-backup' as Href)}
-              accessibilityLabel={
-                syncIsActive
-                  ? t('cloud.cloudSyncSyncing')
-                  : downloadsOnly
-                    ? t('cloud.cloudSyncPhotosAndVoiceNotesToDownload')
-                    : snapshot.status === 'queued'
-                      ? t('cloud.cloudSyncChangesSafelyQueued')
-                      : snapshot.status === 'paused'
-                        ? t('cloud.cloudSyncPaused')
-                        : snapshot.status === 'warning'
-                          ? t('cloud.cloudSyncAttentionNeeded')
-                          : t('cloud.cloudSyncUpToDate')
-              }>
+              // Same wording as the Settings row.
+              accessibilityLabel={t('cloud.googleDriveStatus', {
+                status: downloadsOnly
+                  ? t('cloud.photosAndVoiceNotesToDownloadCount', {
+                      number: snapshot.pendingDownloadCount,
+                    })
+                  : statusLabel(snapshot.status, t),
+              })}>
               {syncIsActive ? (
                 <SpinningRefreshIcon className="text-header-foreground size-5" />
               ) : (

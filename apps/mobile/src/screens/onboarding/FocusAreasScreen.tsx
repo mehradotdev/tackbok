@@ -74,7 +74,7 @@ export default function OnboardingFocusAreasScreen() {
             onPress={handleContinue}
             disabled={!canContinue}
             className={cn(!canContinue && 'opacity-50')}>
-            <Text className="text-lg">{t('onboarding.continue')}</Text>
+            <Text className="text-lg">{t('common.continue')}</Text>
           </Button>
         </View>
       }>

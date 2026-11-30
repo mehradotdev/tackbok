@@ -37,6 +37,9 @@ export const en = {
   'common.play': 'Play',
   'common.pause': 'Pause',
   'common.settings': 'Settings',
+  'common.notNow': 'Not now',
+  // Imperative button that moves to the next step.
+  'common.continue': 'Continue',
   // Marks a feature added in a recent update (dot next to a setting).
   'common.new': 'New',
   'common.shareFeedback': 'Share feedback',
@@ -141,7 +144,6 @@ export const en = {
   'entry.family': 'Family',
   'entry.littleThings': 'Little things',
   'entry.createPrompt': 'Create prompt',
-  'entry.createAPrompt': 'Create prompt',
   'entry.editPrompt': 'Edit prompt',
   'entry.deletePrompt': 'Delete prompt',
   'entry.deletePrompt2': 'Delete prompt?',
@@ -288,7 +290,6 @@ export const en = {
   'settings.restartRequired': 'Restart required',
   'settings.languageChangeRequiresAppRestartProceed':
     'Changing the language requires restarting Tackbok. Continue?',
-  'settings.proceed': 'Proceed',
 
   // Settings - Notifications
   'notifications.notifications': 'Notifications',
@@ -331,7 +332,6 @@ export const en = {
   'festive.promptTitle': 'Feeling festive?',
   'festive.promptMessage': 'Tackbok has a holiday icon and theme for the season.',
   'festive.takeALook': 'Take a look',
-  'festive.notNow': 'Not now',
   // From 2 Jan, offered only to people who switched after "Take a look": restores
   // the theme and icon they had before.
   'festive.switchBackTitle': 'Back to your usual look?',
@@ -348,7 +348,6 @@ export const en = {
   'storeUpdate.requiredMessage':
     'This version of Tackbok is out of date. Update to {version} to keep everything working as it should.',
   'storeUpdate.update': 'Update',
-  'storeUpdate.notNow': 'Not now',
   // "What's new": the changelog page itself is English only.
   'whatsNew.title': 'Tackbok has been updated',
   'whatsNew.message': 'Read about the changes in version {version} on tackbok.org.',
@@ -374,7 +373,6 @@ export const en = {
   'journaling.journalingWorksheet': 'Journaling worksheet',
   'journaling.startWriting': 'Start writing',
   'journaling.journalFocusAreas': 'Journal focus areas',
-  'journaling.personalizeYourJournalPrompts': 'Personalize your journal prompts.',
   'journaling.pickTheTopicsYouWantToWriteAbout':
     'Pick the topics you want to write about.',
   'journaling.selectAtLeast2FocusAreas': 'Select at least 2 focus areas',
@@ -648,7 +646,6 @@ export const en = {
 
   // Onboarding
   'onboarding.skip': 'Skip',
-  'onboarding.continue': 'Continue',
   'onboarding.next': 'Next',
   'onboarding.stepCurrentOfTotal': 'Step {current} of {total}',
   'onboarding.getStarted': 'Get started',
@@ -732,8 +729,6 @@ export const en = {
   'onboarding.replay': 'Replay',
 
   // Onboarding sample entries (seeded content)
-  sample_tag_family: 'Family',
-  sample_tag_littleThings: 'Little things',
   sample_entry_welcome_title: 'Welcome to Tackbok 👋',
   sample_entry_welcome_body:
     'This is your gratitude journal, a place for the good moments. Tap the + button to write one line or a whole page, once a day or whenever you like. Tap this card to see the full entry.',
@@ -853,13 +848,6 @@ export const en = {
   'cloud.photosAndVoiceNotesWaitingForWiFiCount':
     'Photos and voice notes waiting for Wi-Fi: {number}',
   'cloud.viewCloudBackup': 'View cloud backup',
-  'cloud.cloudSyncPhotosAndVoiceNotesToDownload':
-    'Cloud sync: photos and voice notes to download',
-  'cloud.cloudSyncAttentionNeeded': 'Cloud sync: attention needed',
-  'cloud.cloudSyncChangesSafelyQueued': 'Cloud sync: changes safely queued',
-  'cloud.cloudSyncPaused': 'Cloud sync: paused',
-  'cloud.cloudSyncSyncing': 'Cloud sync: syncing',
-  'cloud.cloudSyncUpToDate': 'Cloud sync: up to date',
   'cloud.connectGoogleDrive': 'Connect Google Drive',
   'cloud.connecting': 'Connecting…',
   'cloud.createCloudBackup': 'Create cloud backup',
@@ -1164,7 +1152,6 @@ export const en = {
   'cloud.history.restoreTitle': 'Restore the backup from {date}?',
   'cloud.history.restoreDescription':
     "Entries from this backup come back, including ones deleted since, and entries you wrote later stay. Next, you choose what happens to entries that are in both: keep them as they are, or replace them with the backup's version, photos and tags included. Your profile name and photo are only filled in if they're empty. To keep a copy of your journal as it is now, export it first in Settings.",
-  'cloud.history.restoreConfirm': 'Continue',
   'cloud.history.gone': 'This backup is no longer on Google Drive. Choose another one.',
   'cloud.history.unreadable': "This backup can't be read. Choose another one.",
   'cloud.history.failed':

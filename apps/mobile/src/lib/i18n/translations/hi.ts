@@ -31,6 +31,8 @@ export const hi = {
   'common.play': 'चलाएँ',
   'common.pause': 'रोकें',
   'common.settings': 'सेटिंग्स',
+  'common.notNow': 'अभी नहीं',
+  'common.continue': 'जारी रखें',
   'common.new': 'नया',
   'common.shareFeedback': 'प्रतिक्रिया साझा करें',
   'common.contactUs': 'हमसे संपर्क करें',
@@ -122,7 +124,6 @@ export const hi = {
   'entry.family': 'परिवार',
   'entry.littleThings': 'छोटी चीजें',
   'entry.createPrompt': 'लेखन संकेत बनाएँ',
-  'entry.createAPrompt': 'लेखन संकेत बनाएँ',
   'entry.editPrompt': 'लेखन संकेत संपादित करें',
   'entry.deletePrompt': 'लेखन संकेत हटाएँ',
   'entry.deletePrompt2': 'लेखन संकेत हटाएँ?',
@@ -241,7 +242,6 @@ export const hi = {
   'settings.restartRequired': 'पुनरारंभ करना आवश्यक है',
   'settings.languageChangeRequiresAppRestartProceed':
     'भाषा बदलने के लिए ताकबूक को पुनरारंभ करना आवश्यक है। जारी रखना?',
-  'settings.proceed': 'आगे बढ़ना',
   'notifications.notifications': 'सूचनाएं',
   'notifications.dailyReminder': 'दैनिक अनुस्मारक',
   'notifications.dailyReminderNotificationsAreOn': 'दैनिक अनुस्मारक सूचनाएं चालू हैं',
@@ -276,7 +276,6 @@ export const hi = {
   'festive.promptTitle': 'त्योहार का मूड है?',
   'festive.promptMessage': 'इस मौसम के लिए ताकबूक में एक त्योहारी आइकन और विषय है।',
   'festive.takeALook': 'देखें',
-  'festive.notNow': 'अभी नहीं',
   'festive.switchBackTitle': 'अपने सामान्य रूप पर लौटें?',
   'festive.switchBackMessage': 'त्योहारों से पहले वाले विषय और आइकन पर वापस जाएँ।',
   'festive.switchBack': 'वापस जाएँ',
@@ -287,7 +286,6 @@ export const hi = {
   'storeUpdate.requiredMessage':
     'Tackbok का यह संस्करण पुराना हो गया है। सब कुछ ठीक से चलता रहे, इसके लिए {version} पर अपडेट करें।',
   'storeUpdate.update': 'अपडेट करें',
-  'storeUpdate.notNow': 'अभी नहीं',
   'whatsNew.title': 'Tackbok अपडेट हो गया है',
   'whatsNew.message': 'संस्करण {version} में हुए बदलावों के बारे में tackbok.org पर पढ़ें (अंग्रेज़ी में)।',
   'whatsNew.seeWhatsNew': 'देखें क्या नया है',
@@ -308,7 +306,6 @@ export const hi = {
   'journaling.journalingWorksheet': 'डायरी वर्कशीट',
   'journaling.startWriting': 'लिखना शुरू करें',
   'journaling.journalFocusAreas': 'डायरी के फोकस क्षेत्र',
-  'journaling.personalizeYourJournalPrompts': 'अपने डायरी संकेतों को वैयक्तिकृत करें।',
   'journaling.pickTheTopicsYouWantToWriteAbout': 'वे विषय चुनें जिनके बारे में आप लिखना चाहते हैं।',
   'journaling.selectAtLeast2FocusAreas': 'कम से कम 2 फोकस क्षेत्र चुनें',
   'journaling.journalPrompts': 'डायरी के संकेत',
@@ -563,7 +560,6 @@ export const hi = {
   'calendar.nov': 'नवंबर',
   'calendar.dec': 'दिसम्बर',
   'onboarding.skip': 'छोडना',
-  'onboarding.continue': 'जारी रखें',
   'onboarding.next': 'अगला',
   'onboarding.stepCurrentOfTotal': '{total} का चरण {current}',
   'onboarding.getStarted': 'शुरू हो जाओ',
@@ -646,8 +642,6 @@ export const hi = {
   'onboarding.theWelcomeSetupWillStartAgainYourJournalEntriesAnd':
     'स्वागत सेटअप फिर से शुरू हो जाएगा। आपकी डायरी प्रविष्टियाँ और सेटिंग्स सुरक्षित रहेंगी।',
   'onboarding.replay': 'पुनः चलाएँ',
-  sample_tag_family: 'परिवार',
-  sample_tag_littleThings: 'छोटी चीजें',
   sample_entry_welcome_title: 'ताकबूक 👋 में आपका स्वागत है',
   sample_entry_welcome_body:
     'यह आपकी कृतज्ञता डायरी है, अच्छे क्षणों का स्थान है। एक पंक्ति या पूरा पृष्ठ लिखने के लिए, दिन में एक बार या जब भी आप चाहें, + बटन पर टैप करें। पूरी प्रविष्टि देखने के लिए इस कार्ड को टैप करें।',
@@ -758,13 +752,6 @@ export const hi = {
   'cloud.photosAndVoiceNotesWaitingForWiFiCount':
     'वाई-फ़ाई की प्रतीक्षा में फ़ोटो और वॉइस नोट: {number}',
   'cloud.viewCloudBackup': 'क्लाउड बैकअप देखें',
-  'cloud.cloudSyncPhotosAndVoiceNotesToDownload':
-    'क्लाउड सिंक: डाउनलोड होने बाकी फ़ोटो और वॉइस नोट',
-  'cloud.cloudSyncAttentionNeeded': 'क्लाउड सिंक: ध्यान देने की आवश्यकता',
-  'cloud.cloudSyncChangesSafelyQueued': 'क्लाउड सिंक: परिवर्तन सुरक्षित रूप से कतारबद्ध',
-  'cloud.cloudSyncPaused': 'क्लाउड सिंक: रुका हुआ',
-  'cloud.cloudSyncSyncing': 'क्लाउड सिंक: सिंकिंग',
-  'cloud.cloudSyncUpToDate': 'क्लाउड सिंक: अद्यतित',
   'cloud.connectGoogleDrive': 'Google Drive कनेक्ट करें',
   'cloud.connecting': 'कनेक्ट हो रहा है...',
   'cloud.createCloudBackup': 'क्लाउड बैकअप बनाएं',
@@ -1044,7 +1031,6 @@ export const hi = {
   'cloud.history.restoreTitle': '{date} का बैकअप पुनर्स्थापित करें?',
   'cloud.history.restoreDescription':
     'इस बैकअप की प्रविष्टियाँ वापस आ जाएँगी, जिनमें बाद में हटाई गई प्रविष्टियाँ भी शामिल हैं, और आपकी बाद में लिखी प्रविष्टियाँ बनी रहेंगी। इसके बाद आप चुनेंगे कि जो प्रविष्टियाँ दोनों में हैं उनका क्या हो: उन्हें जैसी हैं वैसी रखें, या फ़ोटो और टैग सहित उन्हें बैकअप वाले संस्करण से बदल दें। आपकी प्रोफ़ाइल का नाम और फ़ोटो सिर्फ़ तभी भरे जाते हैं जब वे खाली हों। अपनी डायरी की अभी जैसी कॉपी रखने के लिए, पहले उसे सेटिंग्स से निर्यात करें।',
-  'cloud.history.restoreConfirm': 'जारी रखें',
   'cloud.history.gone': 'यह बैकअप अब Google Drive पर नहीं है। कोई दूसरा चुनें।',
   'cloud.history.unreadable': 'यह बैकअप पढ़ा नहीं जा सकता। कोई दूसरा चुनें।',
   'cloud.history.failed': 'यह बैकअप तैयार नहीं हो सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।',

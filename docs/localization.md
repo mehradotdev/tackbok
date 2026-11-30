@@ -71,13 +71,15 @@ custom prompts are not rewritten when the language changes.
 
 Source messages live in `apps/mobile/src/lib/i18n/translations/en.ts`. Use stable
 identifiers such as `entry.discardChanges.message`; never rename an identifier
-just because its English wording changed. Existing `prompt_*` and `sample_*`
+just because its English wording changed. Existing `prompt_*` and `sample_entry_*`
 identifiers are already stable and remain supported. Use `TranslationKey` and
 `TranslationFunction` for metadata and helper signatures. Do not widen keys to
 `string` or cast arbitrary strings merely to suppress compiler errors.
 
 Use separate identifiers when identical English words have different meanings or
-need different grammatical roles. Keep labels and user-authored values distinct.
+need different grammatical roles, and list such pairs in `intendedDuplicates`
+in `translations.test.ts`; any other identical English text should reuse one
+message. Keep labels and user-authored values distinct.
 Translate complete sentences so translators can reorder names, counts, and nouns.
 For example, translate the entire milestone message, not a number followed by
 “days of gratitude.” Context-dependent nouns should be separate labels or part of

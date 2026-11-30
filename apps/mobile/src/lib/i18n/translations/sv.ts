@@ -31,6 +31,8 @@ export const sv = {
   'common.play': 'Spela',
   'common.pause': 'Paus',
   'common.settings': 'Inställningar',
+  'common.notNow': 'Inte nu',
+  'common.continue': 'Fortsätt',
   'common.new': 'Ny',
   'common.shareFeedback': 'Dela feedback',
   'common.contactUs': 'Kontakta oss',
@@ -123,7 +125,6 @@ export const sv = {
   'entry.family': 'Familj',
   'entry.littleThings': 'Småsaker',
   'entry.createPrompt': 'Skapa skrivfråga',
-  'entry.createAPrompt': 'Skapa en skrivfråga',
   'entry.editPrompt': 'Redigera skrivfråga',
   'entry.deletePrompt': 'Ta bort skrivfråga',
   'entry.deletePrompt2': 'Ta bort skrivfråga?',
@@ -245,7 +246,6 @@ export const sv = {
   'settings.restartRequired': 'Omstart krävs',
   'settings.languageChangeRequiresAppRestartProceed':
     'För att ändra språket måste du starta om Tackbok. Fortsätta?',
-  'settings.proceed': 'Fortsätta',
   'notifications.notifications': 'Aviseringar',
   'notifications.dailyReminder': 'Daglig påminnelse',
   'notifications.dailyReminderNotificationsAreOn': 'Dagliga påminnelser är på',
@@ -280,7 +280,6 @@ export const sv = {
   'festive.promptTitle': 'Känner du dig festlig?',
   'festive.promptMessage': 'Tackbok har en högtidsikon och ett högtidstema för säsongen.',
   'festive.takeALook': 'Ta en titt',
-  'festive.notNow': 'Inte nu',
   'festive.switchBackTitle': 'Tillbaka till ditt vanliga utseende?',
   'festive.switchBackMessage':
     'Byt tillbaka till temat och ikonen du hade före högtiderna.',
@@ -292,7 +291,6 @@ export const sv = {
   'storeUpdate.requiredMessage':
     'Den här versionen av Tackbok är föråldrad. Uppdatera till {version} så att allt fortsätter att fungera som det ska.',
   'storeUpdate.update': 'Uppdatera',
-  'storeUpdate.notNow': 'Inte nu',
   'whatsNew.title': 'Tackbok har uppdaterats',
   'whatsNew.message':
     'Läs om ändringarna i version {version} på tackbok.org (på engelska).',
@@ -315,7 +313,6 @@ export const sv = {
   'journaling.journalingWorksheet': 'Arbetsblad för dagbok',
   'journaling.startWriting': 'Börja skriva',
   'journaling.journalFocusAreas': 'Fokusområden för dagboken',
-  'journaling.personalizeYourJournalPrompts': 'Anpassa dina skrivfrågor.',
   'journaling.pickTheTopicsYouWantToWriteAbout': 'Välj de ämnen du vill skriva om.',
   'journaling.selectAtLeast2FocusAreas': 'Välj minst 2 fokusområden',
   'journaling.journalPrompts': 'Skrivfrågor',
@@ -575,7 +572,6 @@ export const sv = {
   'calendar.nov': 'nov',
   'calendar.dec': 'dec',
   'onboarding.skip': 'Hoppa',
-  'onboarding.continue': 'Fortsätt',
   'onboarding.next': 'Nästa',
   'onboarding.stepCurrentOfTotal': 'Steg {current} av {total}',
   'onboarding.getStarted': 'Kom igång',
@@ -658,8 +654,6 @@ export const sv = {
   'onboarding.theWelcomeSetupWillStartAgainYourJournalEntriesAnd':
     'Välkomstinställningen startar igen. Dina dagboksanteckningar och inställningar sparas.',
   'onboarding.replay': 'Visa igen',
-  sample_tag_family: 'Familj',
-  sample_tag_littleThings: 'Småsaker',
   sample_entry_welcome_title: 'Välkommen till Tackbok 👋',
   sample_entry_welcome_body:
     'Det här är din tacksamhetsdagbok, en plats för de goda stunderna. Tryck på +-knappen för att skriva en rad eller en hel sida, en gång om dagen eller när du vill. Tryck på det här kortet för att se hela posten.',
@@ -773,13 +767,6 @@ export const sv = {
   'cloud.photosAndVoiceNotesWaitingForWiFiCount':
     'Foton och röstanteckningar som väntar på wifi: {number}',
   'cloud.viewCloudBackup': 'Visa molnsäkerhetskopia',
-  'cloud.cloudSyncPhotosAndVoiceNotesToDownload':
-    'Molnsynkronisering: foton och röstanteckningar att ladda ned',
-  'cloud.cloudSyncAttentionNeeded': 'Molnsynkronisering: uppmärksamhet behövs',
-  'cloud.cloudSyncChangesSafelyQueued': 'Molnsynkronisering: ändringar i säkert kö',
-  'cloud.cloudSyncPaused': 'Molnsynkronisering: pausad',
-  'cloud.cloudSyncSyncing': 'Molnsynkronisering: synkronisering',
-  'cloud.cloudSyncUpToDate': 'Molnsynkronisering: uppdaterad',
   'cloud.connectGoogleDrive': 'Anslut Google Drive',
   'cloud.connecting': 'Ansluter...',
   'cloud.createCloudBackup': 'Skapa molnsäkerhetskopiering',
@@ -1067,7 +1054,6 @@ export const sv = {
   'cloud.history.restoreTitle': 'Återställa säkerhetskopian från {date}?',
   'cloud.history.restoreDescription':
     'Anteckningar från säkerhetskopian kommer tillbaka, även sådana som raderats sedan dess, och anteckningar du skrivit senare finns kvar. Sedan väljer du vad som händer med anteckningar som finns i båda: behåll dem som de är, eller ersätt dem med säkerhetskopians version, inklusive foton och etiketter. Ditt profilnamn och din profilbild fylls bara i om de är tomma. Exportera först dagboken i Inställningar om du vill behålla en kopia av den som den är nu.',
-  'cloud.history.restoreConfirm': 'Fortsätt',
   'cloud.history.gone':
     'Säkerhetskopian finns inte längre på Google Drive. Välj en annan.',
   'cloud.history.unreadable': 'Säkerhetskopian kan inte läsas. Välj en annan.',

@@ -38,6 +38,8 @@ export const ar: Translations = {
   'common.play': 'تشغيل',
   'common.pause': 'إيقاف مؤقت',
   'common.settings': 'الإعدادات',
+  'common.notNow': 'ليس الآن',
+  'common.continue': 'متابعة',
   'common.new': 'جديد',
   'common.shareFeedback': 'مشاركة الملاحظات',
   'common.contactUs': 'اتصل بنا',
@@ -138,7 +140,6 @@ export const ar: Translations = {
   'entry.family': 'العائلة',
   'entry.littleThings': 'الأشياء الصغيرة',
   'entry.createPrompt': 'إنشاء سؤال',
-  'entry.createAPrompt': 'إنشاء سؤال',
   'entry.editPrompt': 'تعديل السؤال',
   'entry.deletePrompt': 'حذف السؤال',
   'entry.deletePrompt2': 'حذف السؤال؟',
@@ -271,7 +272,6 @@ export const ar: Translations = {
   'settings.restartRequired': 'إعادة التشغيل مطلوبة',
   'settings.languageChangeRequiresAppRestartProceed':
     'يتطلب تغيير اللغة إعادة تشغيل تاكبوك. هل تريد المتابعة؟',
-  'settings.proceed': 'متابعة',
 
   // Settings - Notifications
   'notifications.notifications': 'الإشعارات',
@@ -310,7 +310,6 @@ export const ar: Translations = {
   'festive.promptTitle': 'أجواء احتفالية؟',
   'festive.promptMessage': 'لدى تاكبوك أيقونة وسمة احتفاليتان لموسم الأعياد.',
   'festive.takeALook': 'إلقاء نظرة',
-  'festive.notNow': 'ليس الآن',
   'festive.switchBackTitle': 'العودة إلى مظهرك المعتاد؟',
   'festive.switchBackMessage': 'ارجع إلى السمة والأيقونة اللتين كانتا لديك قبل الأعياد.',
   'festive.switchBack': 'العودة',
@@ -321,7 +320,6 @@ export const ar: Translations = {
   'storeUpdate.requiredMessage':
     'هذا الإصدار من Tackbok قديم. حدّث إلى {version} ليبقى كل شيء يعمل كما ينبغي.',
   'storeUpdate.update': 'تحديث',
-  'storeUpdate.notNow': 'ليس الآن',
   'whatsNew.title': 'تم تحديث Tackbok',
   'whatsNew.message':
     'اقرأ عن التغييرات في الإصدار {version} على tackbok.org (باللغة الإنجليزية).',
@@ -347,7 +345,6 @@ export const ar: Translations = {
   'journaling.journalingWorksheet': 'ورقة الكتابة اليومية',
   'journaling.startWriting': 'ابدأ الكتابة',
   'journaling.journalFocusAreas': 'مجالات التركيز في اليوميات',
-  'journaling.personalizeYourJournalPrompts': 'خصّص أسئلة يومياتك.',
   'journaling.pickTheTopicsYouWantToWriteAbout': 'اختر الموضوعات التي تريد الكتابة عنها.',
   'journaling.selectAtLeast2FocusAreas': 'اختر مجالين على الأقل',
   'journaling.journalPrompts': 'أسئلة اليوميات',
@@ -613,7 +610,6 @@ export const ar: Translations = {
 
   // Onboarding
   'onboarding.skip': 'تخطي',
-  'onboarding.continue': 'متابعة',
   'onboarding.next': 'التالي',
   'onboarding.stepCurrentOfTotal': 'الخطوة {current} من {total}',
   'onboarding.getStarted': 'ابدأ الآن',
@@ -694,8 +690,6 @@ export const ar: Translations = {
   'onboarding.replay': 'إعادة التشغيل',
 
   // Onboarding sample entries (seeded content)
-  sample_tag_family: 'العائلة',
-  sample_tag_littleThings: 'الأشياء الصغيرة',
   sample_entry_welcome_title: 'مرحبًا بك في Tackbok 👋',
   sample_entry_welcome_body:
     'هذا دفتر امتنانك — مكان للحظات الجميلة. اضغط على زر + لكتابة سطر واحد أو صفحة كاملة، مرة في اليوم أو متى شئت. اضغط على هذه البطاقة لرؤية السجل كاملًا.',
@@ -812,14 +806,6 @@ export const ar: Translations = {
   'cloud.photosAndVoiceNotesWaitingForWiFiCount':
     'صور وملاحظات صوتية بانتظار شبكة Wi-Fi: {number}',
   'cloud.viewCloudBackup': 'عرض النسخة الاحتياطية السحابية',
-  'cloud.cloudSyncPhotosAndVoiceNotesToDownload':
-    'المزامنة السحابية: صور وملاحظات صوتية بانتظار التنزيل',
-  'cloud.cloudSyncAttentionNeeded': 'المزامنة السحابية: يلزم الانتباه',
-  'cloud.cloudSyncChangesSafelyQueued':
-    'المزامنة السحابية: التغييرات في قائمة انتظار آمنة',
-  'cloud.cloudSyncPaused': 'المزامنة السحابية: متوقفة مؤقتًا',
-  'cloud.cloudSyncSyncing': 'المزامنة السحابية: جارٍ المزامنة',
-  'cloud.cloudSyncUpToDate': 'المزامنة السحابية: محدّثة',
   'cloud.connectGoogleDrive': 'الاتصال بـ Google Drive',
   'cloud.connecting': 'جارٍ الاتصال…',
   'cloud.createCloudBackup': 'إنشاء نسخة احتياطية سحابية',
@@ -1099,7 +1085,6 @@ export const ar: Translations = {
   'cloud.history.restoreTitle': 'استعادة النسخة الاحتياطية من {date}؟',
   'cloud.history.restoreDescription':
     'تعود السجلات الموجودة في هذه النسخة، بما فيها التي حُذفت بعد ذلك، وتبقى السجلات التي كتبتها لاحقًا. بعد ذلك تختار ما يحدث للسجلات الموجودة في كلتيهما: إبقاؤها كما هي، أو استبدالها بنسخة النسخة الاحتياطية بما فيها الصور والوسوم. لا يُملأ اسم ملفك الشخصي وصورته إلا إذا كانا فارغين. للاحتفاظ بنسخة من دفتر يومياتك كما هو الآن، صدِّره أولًا من الإعدادات.',
-  'cloud.history.restoreConfirm': 'متابعة',
   'cloud.history.gone': 'لم تعد هذه النسخة الاحتياطية على Google Drive. اختر نسخة أخرى.',
   'cloud.history.unreadable': 'تتعذّر قراءة هذه النسخة الاحتياطية. اختر نسخة أخرى.',
   'cloud.history.failed':

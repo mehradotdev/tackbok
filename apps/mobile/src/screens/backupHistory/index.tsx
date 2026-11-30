@@ -313,7 +313,7 @@ export default function BackupHistoryScreen() {
               disabled={busy !== null}
               onPress={handleRestoreConfirm}>
               <Text className="min-h-0 shrink border-0 py-0 text-center">
-                {t('cloud.history.restoreConfirm')}
+                {t('common.continue')}
               </Text>
             </AlertDialogAction>
           </AlertDialogFooter>

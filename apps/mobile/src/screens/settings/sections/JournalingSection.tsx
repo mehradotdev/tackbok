@@ -47,7 +47,7 @@ export function JournalingSection() {
     <SettingsSection title={t('journaling.journaling')}>
       <SettingsRow
         label={t('journaling.journalFocusAreas')}
-        description={t('journaling.personalizeYourJournalPrompts')}
+        description={t('journaling.pickTheTopicsYouWantToWriteAbout')}
         icon={Crosshair}
         showChevron
         onPress={() => TrueSheet.present(SHEET_NAMES.JOURNAL_FOCUS_AREAS)}
