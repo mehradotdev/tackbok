@@ -57,6 +57,8 @@ export function SettingsImportProgressModal({
       : null,
   ].filter((stat): stat is { label: string; value: string } => stat !== null);
 
+  const currentDetail = getCurrentDetail(progress, t);
+
   return (
     <Dialog open={visible} dismissible={false}>
       <DialogContent
@@ -72,9 +74,11 @@ export function SettingsImportProgressModal({
               <Text className="text-xl font-heading text-foreground">
                 {getImportTitle(progress.source, t)}
               </Text>
-              <Text className="text-sm leading-5 text-muted-foreground">
-                {getCurrentDetail(progress, t)}
-              </Text>
+              {currentDetail && (
+                <Text className="text-sm leading-5 text-muted-foreground">
+                  {currentDetail}
+                </Text>
+              )}
             </View>
           </View>
 
@@ -174,16 +178,16 @@ function getPhaseLabel(
 function getCurrentDetail(
   progress: BackupImportProgress,
   t: ReturnType<typeof useTranslation>['t'],
-): string {
+): string | null {
   const phase = progress.phase;
 
   switch (phase) {
+    // The phase label under the bar already says what these steps do.
     case 'reading':
-      return t('backup.loadingTheSelectedImportFile');
     case 'validating':
-      return t('backup.checkingBackupContentsAndFileStructure');
     case 'profile':
-      return t('backup.restoringProfileDetailsAndProfilePhotoIfAvailable');
+    case 'finishing':
+      return null;
     case 'taxonomy':
       return t('backup.addingTagsAndPromptsBeforeEntriesAreRestored');
     case 'entries':
@@ -193,8 +197,6 @@ function getCurrentDetail(
             total: progress.totalEntries,
           })
         : t('backup.noJournalEntriesFoundInThisBackup');
-    case 'finishing':
-      return t('backup.refreshingYourJournalSoImportedDataAppearsEverywhere');
     default:
       return assertNever(phase);
   }

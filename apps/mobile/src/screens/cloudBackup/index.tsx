@@ -845,19 +845,8 @@ export default function CloudBackupScreen() {
                   label={t('cloud.syncMediaOnWiFiOnly')}
                   description={t('cloud.photosAndVoiceNotesSyncOnlyOnWiFi')}
                   onPress={() => setWifiOnly(!wifiOnly)}
-                  role="switch"
-                  accessibilityLabel={t('cloud.syncMediaOnWiFiOnly')}
-                  accessibilityHint={t('cloud.photosAndVoiceNotesSyncOnlyOnWiFi')}
-                  accessibilityState={{ checked: wifiOnly }}
+                  checked={wifiOnly}
                   className="rounded-none px-4"
-                  rightElement={
-                    <View
-                      pointerEvents="none"
-                      accessible={false}
-                      importantForAccessibility="no-hide-descendants">
-                      <Switch checked={wifiOnly} />
-                    </View>
-                  }
                 />
                 <SettingsRow
                   icon={CloudOff}
@@ -892,6 +881,7 @@ export default function CloudBackupScreen() {
                       className="flex-row items-center gap-2"
                       pointerEvents="none"
                       accessible={false}
+                      accessibilityElementsHidden
                       importantForAccessibility="no-hide-descendants">
                       {(connectionAction === 'pause' ||
                         connectionAction === 'resume') && (

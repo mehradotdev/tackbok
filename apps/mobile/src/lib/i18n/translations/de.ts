@@ -307,12 +307,7 @@ export const de: Translations = {
   // Settings - Notifications
   'notifications.notifications': 'Benachrichtigungen',
   'notifications.dailyReminder': 'Tägliche Erinnerung',
-  'notifications.dailyReminderNotificationsAreOn': 'Tägliche Erinnerungen sind aktiviert',
-  'notifications.dailyReminderNotificationsAreOff':
-    'Tägliche Erinnerungen sind deaktiviert',
   'notifications.adjustReminderTime': 'Erinnerungszeit anpassen',
-  'notifications.changeYourDailyReminderTime':
-    'Ändere die Uhrzeit deiner täglichen Erinnerung',
   'notifications.failedToUpdateReminder': 'Erinnerung konnte nicht aktualisiert werden',
   'notifications.notificationPermissionNeeded':
     'Berechtigung für Benachrichtigungen erforderlich',
@@ -329,13 +324,9 @@ export const de: Translations = {
     'Anzahl der angezeigten Zeilen in der Zeitleiste. Tippe auf einen Eintrag, um den vollständigen Text zu lesen.',
   'appearance.timelineAndCalendar': 'Zeitleiste und Kalender',
   'appearance.showTimelineBorders': 'Rahmen in der Zeitleiste anzeigen',
-  'appearance.showTheBordersInTheTimeline': 'Rahmen in der Zeitleiste anzeigen',
-  'appearance.hideTheBordersInTheTimeline': 'Rahmen in der Zeitleiste ausblenden',
   'appearance.dateStyle': 'Datumsformat',
   'appearance.dateIncludesDayOfTheWeek': 'Datum enthält den Wochentag',
   'appearance.firstDayOfWeek': 'Erster Wochentag',
-  'appearance.firstDayOfWeekDescription':
-    'Wähle, an welchem Tag deine Kalenderwochen beginnen',
   'appearance.appIcon': 'App-Symbol',
   'appearance.festiveTouches': 'Festliche Akzente',
   'appearance.festiveTouchesDescription': 'Feiertagsgrüße und Vorschläge',
@@ -469,19 +460,12 @@ export const de: Translations = {
   'backup.importTagsAndPrompts': 'Tags und Schreibimpulse importieren',
   'backup.restoreEntriesAndMedia': 'Einträge und Medien wiederherstellen',
   'backup.refreshJournalData': 'Tagebuchdaten aktualisieren',
-  'backup.loadingTheSelectedImportFile': 'Die ausgewählte Importdatei wird geladen.',
-  'backup.checkingBackupContentsAndFileStructure':
-    'Sicherungsinhalt und Dateistruktur werden überprüft.',
-  'backup.restoringProfileDetailsAndProfilePhotoIfAvailable':
-    'Profildetails und Profilfoto werden wiederhergestellt, sofern verfügbar.',
   'backup.addingTagsAndPromptsBeforeEntriesAreRestored':
     'Tags und Schreibimpulse werden hinzugefügt, bevor die Einträge wiederhergestellt werden.',
   'backup.processingProcessedOfTotalJournalEntriesAndAttachedMedia':
     '{processed} von {total} Tagebucheinträgen und angehängten Medien werden verarbeitet.',
   'backup.noJournalEntriesFoundInThisBackup':
     'In dieser Sicherung wurden keine Tagebucheinträge gefunden.',
-  'backup.refreshingYourJournalSoImportedDataAppearsEverywhere':
-    'Dein Tagebuch wird aktualisiert, damit die importierten Daten überall angezeigt werden.',
   'backup.entriesProcessed': 'Verarbeitete Einträge',
   'backup.entriesSkippedDueToErrors': 'Wegen Fehlern übersprungene Einträge',
   'backup.pleaseDoNotCloseOrMinimizeTheAppWhileThe':
@@ -506,9 +490,6 @@ export const de: Translations = {
     'Dieser Import wurde mit Warnungen abgeschlossen. Einige Elemente konnten nicht wiederhergestellt werden.',
   'backup.thisImportFinishedSuccessfully':
     'Dieser Import wurde erfolgreich abgeschlossen.',
-  'backup.importedFromTackbokBackup': 'Aus Tackbok-Sicherung importiert',
-  'backup.importedFromGratitudeBackup': 'Aus Gratitude-Sicherung importiert',
-  'backup.importedFromPresentlyExport': 'Aus Presently-Export importiert',
   'backup.newEntries': 'Neue Einträge',
   'backup.updatedEntries': 'Aktualisierte Einträge',
   'backup.skippedDuplicates': 'Übersprungene Duplikate',
@@ -517,7 +498,6 @@ export const de: Translations = {
   // Settings - App Information
   'appInfo.appInformation': 'App-Informationen',
   'appInfo.faq': 'FAQ',
-  'appInfo.readFrequentlyAskedQuestions': 'Häufig gestellte Fragen zu Tackbok lesen',
   'appInfo.shareTackbok': 'Tackbok teilen',
   'appInfo.shareTheAppWithFriendsAndFamily':
     'Gefällt dir Tackbok? Teile die App mit Freunden und Familie',
@@ -580,9 +560,7 @@ export const de: Translations = {
     'Eine ehrliche Bewertung im App Store hinterlassen',
   'appInfo.unableToOpenTheStore': 'Store kann nicht geöffnet werden',
   'appInfo.privacyPolicy': 'Datenschutzerklärung',
-  'appInfo.readOurPrivacyPolicy': 'Datenschutzerklärung von Tackbok lesen',
   'appInfo.termsConditions': 'Allgemeine Geschäftsbedingungen',
-  'appInfo.readOurTermsAndConditions': 'Unsere allgemeinen Geschäftsbedingungen lesen',
   'appInfo.analytics': 'Erfassung von Analysedaten',
   'appInfo.analyticsDescription':
     'Anonyme Nutzungsdaten teilen, damit wir Fehler finden und Tackbok verbessern können',

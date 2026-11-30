@@ -294,11 +294,7 @@ export const en = {
   // Settings - Notifications
   'notifications.notifications': 'Notifications',
   'notifications.dailyReminder': 'Daily reminder',
-  'notifications.dailyReminderNotificationsAreOn': 'Daily reminder notifications are on',
-  'notifications.dailyReminderNotificationsAreOff':
-    'Daily reminder notifications are off',
   'notifications.adjustReminderTime': 'Adjust reminder time',
-  'notifications.changeYourDailyReminderTime': 'Change your daily reminder time',
   'notifications.failedToUpdateReminder': 'Failed to update reminder',
   'notifications.notificationPermissionNeeded': 'Notification permission needed',
   'notifications.toGetDailyRemindersAllowNotificationsForTackbokInYour':
@@ -314,12 +310,9 @@ export const en = {
     'Number of lines shown in the timeline. Tap an entry to read the full text.',
   'appearance.timelineAndCalendar': 'Timeline and calendar',
   'appearance.showTimelineBorders': 'Show timeline borders',
-  'appearance.showTheBordersInTheTimeline': 'Show the borders in the timeline',
-  'appearance.hideTheBordersInTheTimeline': 'Hide the borders in the timeline',
   'appearance.dateStyle': 'Date style',
   'appearance.dateIncludesDayOfTheWeek': 'Date includes day of the week',
   'appearance.firstDayOfWeek': 'First day of week',
-  'appearance.firstDayOfWeekDescription': 'Choose which day your calendar weeks start on',
   'appearance.appIcon': 'App icon',
   // Settings switch for seasonal greetings, decorations and theme/icon suggestions
   'appearance.festiveTouches': 'Festive touches',
@@ -459,18 +452,11 @@ export const en = {
   'backup.importTagsAndPrompts': 'Import tags and prompts',
   'backup.restoreEntriesAndMedia': 'Restore entries and media',
   'backup.refreshJournalData': 'Refresh journal data',
-  'backup.loadingTheSelectedImportFile': 'Loading the selected import file.',
-  'backup.checkingBackupContentsAndFileStructure':
-    'Checking backup contents and file structure.',
-  'backup.restoringProfileDetailsAndProfilePhotoIfAvailable':
-    'Restoring profile details and profile photo if available.',
   'backup.addingTagsAndPromptsBeforeEntriesAreRestored':
     'Adding tags and prompts before entries are restored.',
   'backup.processingProcessedOfTotalJournalEntriesAndAttachedMedia':
     'Processing {processed} of {total} journal entries and attached media.',
   'backup.noJournalEntriesFoundInThisBackup': 'No journal entries found in this backup.',
-  'backup.refreshingYourJournalSoImportedDataAppearsEverywhere':
-    'Refreshing your journal so imported data appears everywhere.',
   'backup.entriesProcessed': 'Entries processed',
   'backup.entriesSkippedDueToErrors': 'Entries skipped due to errors',
   'backup.pleaseDoNotCloseOrMinimizeTheAppWhileThe':
@@ -493,9 +479,6 @@ export const en = {
   'backup.thisImportFinishedWithWarningsSomeItemsCouldNotBe2':
     'This import finished with warnings. Some items could not be restored.',
   'backup.thisImportFinishedSuccessfully': 'This import finished successfully.',
-  'backup.importedFromTackbokBackup': 'Imported from Tackbok backup',
-  'backup.importedFromGratitudeBackup': 'Imported from gratitude backup',
-  'backup.importedFromPresentlyExport': 'Imported from Presently export',
   'backup.newEntries': 'New entries',
   'backup.updatedEntries': 'Updated entries',
   'backup.skippedDuplicates': 'Skipped duplicates',
@@ -504,7 +487,6 @@ export const en = {
   // Settings - App Information
   'appInfo.appInformation': 'App information',
   'appInfo.faq': 'FAQ',
-  'appInfo.readFrequentlyAskedQuestions': "Read Tackbok's frequently asked questions",
   'appInfo.shareTackbok': 'Share Tackbok',
   'appInfo.shareTheAppWithFriendsAndFamily':
     'Enjoying Tackbok? Share the app with your friends and family',
@@ -564,9 +546,7 @@ export const en = {
   'appInfo.leaveAnHonestRatingInTheAppStore': 'Leave an honest rating in the app store',
   'appInfo.unableToOpenTheStore': 'Unable to open the store',
   'appInfo.privacyPolicy': 'Privacy policy',
-  'appInfo.readOurPrivacyPolicy': "Read Tackbok's privacy policy",
   'appInfo.termsConditions': 'Terms & conditions',
-  'appInfo.readOurTermsAndConditions': 'Read our terms & conditions',
   'appInfo.analytics': 'Analytics data collection',
   'appInfo.analyticsDescription':
     'Share anonymous usage data to help find bugs and improve Tackbok',

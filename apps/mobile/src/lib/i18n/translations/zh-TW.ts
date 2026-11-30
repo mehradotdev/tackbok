@@ -273,10 +273,7 @@ export const zhTW: Translations = {
   // Settings - Notifications
   'notifications.notifications': '通知',
   'notifications.dailyReminder': '每日提醒',
-  'notifications.dailyReminderNotificationsAreOn': '每日提醒通知已開啟',
-  'notifications.dailyReminderNotificationsAreOff': '每日提醒通知已關閉',
   'notifications.adjustReminderTime': '調整提醒時間',
-  'notifications.changeYourDailyReminderTime': '變更你的每日提醒時間',
   'notifications.failedToUpdateReminder': '無法更新提醒',
   'notifications.notificationPermissionNeeded': '需要通知權限',
   'notifications.toGetDailyRemindersAllowNotificationsForTackbokInYour':
@@ -292,12 +289,9 @@ export const zhTW: Translations = {
     '時間軸中顯示的行數。點選紀錄可閱讀完整內容。',
   'appearance.timelineAndCalendar': '時間軸與日曆',
   'appearance.showTimelineBorders': '顯示時間軸邊框',
-  'appearance.showTheBordersInTheTimeline': '顯示時間軸中的邊框',
-  'appearance.hideTheBordersInTheTimeline': '隱藏時間軸中的邊框',
   'appearance.dateStyle': '日期樣式',
   'appearance.dateIncludesDayOfTheWeek': '日期包含星期',
   'appearance.firstDayOfWeek': '每週的第一天',
-  'appearance.firstDayOfWeekDescription': '選擇日曆中每週從哪一天開始',
   'appearance.appIcon': '應用程式圖示',
   'appearance.festiveTouches': '節日點綴',
   'appearance.festiveTouchesDescription': '節日問候與建議',
@@ -413,16 +407,10 @@ export const zhTW: Translations = {
   'backup.importTagsAndPrompts': '匯入標籤和提示',
   'backup.restoreEntriesAndMedia': '還原紀錄和媒體',
   'backup.refreshJournalData': '重整日記資料',
-  'backup.loadingTheSelectedImportFile': '正在載入選定的匯入檔案。',
-  'backup.checkingBackupContentsAndFileStructure': '正在檢查備份內容和檔案結構。',
-  'backup.restoringProfileDetailsAndProfilePhotoIfAvailable':
-    '正在還原個人檔案詳細資料和頭像（如果有）。',
   'backup.addingTagsAndPromptsBeforeEntriesAreRestored': '在還原紀錄之前新增標籤和提示。',
   'backup.processingProcessedOfTotalJournalEntriesAndAttachedMedia':
     '正在處理 {processed}/{total} 個日記紀錄及附加媒體。',
   'backup.noJournalEntriesFoundInThisBackup': '在此備份中未找到日記紀錄。',
-  'backup.refreshingYourJournalSoImportedDataAppearsEverywhere':
-    '正在重整你的日記，以使匯入的資料隨處可見。',
   'backup.entriesProcessed': '紀錄已處理',
   'backup.entriesSkippedDueToErrors': '因錯誤略過的紀錄',
   'backup.pleaseDoNotCloseOrMinimizeTheAppWhileThe':
@@ -445,9 +433,6 @@ export const zhTW: Translations = {
   'backup.thisImportFinishedWithWarningsSomeItemsCouldNotBe2':
     '本次匯入完成，但有警告。部分項目無法還原。',
   'backup.thisImportFinishedSuccessfully': '本次匯入成功完成。',
-  'backup.importedFromTackbokBackup': '從塔克布克備份匯入',
-  'backup.importedFromGratitudeBackup': '從 Gratitude 備份匯入',
-  'backup.importedFromPresentlyExport': '從 Presently 匯出資料匯入',
   'backup.newEntries': '新紀錄',
   'backup.updatedEntries': '已更新的紀錄',
   'backup.skippedDuplicates': '已略過的重複項',
@@ -456,7 +441,6 @@ export const zhTW: Translations = {
   // Settings - App Information
   'appInfo.appInformation': '應用程式資訊',
   'appInfo.faq': '常見問題',
-  'appInfo.readFrequentlyAskedQuestions': '閱讀塔克布克的常見問題',
   'appInfo.shareTackbok': '分享塔克布克',
   'appInfo.shareTheAppWithFriendsAndFamily': '喜歡塔克布克嗎？與你的親友分享此應用程式',
   'appInfo.practiceGratitudeWithTackbokASimpleFreeAndPrivateGratitude':
@@ -512,9 +496,7 @@ export const zhTW: Translations = {
   'appInfo.leaveAnHonestRatingInTheAppStore': '在應用程式商店留下真實評價',
   'appInfo.unableToOpenTheStore': '無法開啟應用程式商店',
   'appInfo.privacyPolicy': '隱私權政策',
-  'appInfo.readOurPrivacyPolicy': '閱讀塔克布克的隱私權政策',
   'appInfo.termsConditions': '條款與條件',
-  'appInfo.readOurTermsAndConditions': '閱讀我們的條款與條件',
   'appInfo.analytics': '分析資料收集',
   'appInfo.analyticsDescription': '分享匿名使用資料，協助發現問題並改進塔克布克',
   'appInfo.checkForUpdates': '檢查更新',

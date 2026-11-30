@@ -256,12 +256,7 @@ export const es = {
     'Para cambiar el idioma es necesario reiniciar Tackbok. ¿Continuar?',
   'notifications.notifications': 'Notificaciones',
   'notifications.dailyReminder': 'Recordatorio diario',
-  'notifications.dailyReminderNotificationsAreOn':
-    'Las notificaciones de recordatorio diario están activadas',
-  'notifications.dailyReminderNotificationsAreOff':
-    'Las notificaciones de recordatorio diario están desactivadas',
   'notifications.adjustReminderTime': 'Ajustar el tiempo del recordatorio',
-  'notifications.changeYourDailyReminderTime': 'Cambia la hora de tu recordatorio diario',
   'notifications.failedToUpdateReminder': 'No se pudo actualizar el recordatorio',
   'notifications.notificationPermissionNeeded': 'Se necesita permiso de notificación',
   'notifications.toGetDailyRemindersAllowNotificationsForTackbokInYour':
@@ -275,13 +270,9 @@ export const es = {
     'Número de líneas que se muestran en la línea de tiempo. Toque una entrada para leer el texto completo.',
   'appearance.timelineAndCalendar': 'Línea de tiempo y calendario',
   'appearance.showTimelineBorders': 'Mostrar bordes de línea de tiempo',
-  'appearance.showTheBordersInTheTimeline': 'Mostrar los bordes en la línea de tiempo.',
-  'appearance.hideTheBordersInTheTimeline': 'Ocultar los bordes en la línea de tiempo.',
   'appearance.dateStyle': 'estilo de fecha',
   'appearance.dateIncludesDayOfTheWeek': 'La fecha incluye el día de la semana.',
   'appearance.firstDayOfWeek': 'primer día de la semana',
-  'appearance.firstDayOfWeekDescription':
-    'Elige el día en que empiezan tus semanas en el calendario',
   'appearance.appIcon': 'Icono de la app',
   'appearance.festiveTouches': 'Toques festivos',
   'appearance.festiveTouchesDescription': 'Saludos y sugerencias para las fiestas',
@@ -405,20 +396,12 @@ export const es = {
   'backup.importTagsAndPrompts': 'Importar etiquetas y preguntas guía',
   'backup.restoreEntriesAndMedia': 'Restaurar entradas y medios',
   'backup.refreshJournalData': 'Actualizar datos del diario',
-  'backup.loadingTheSelectedImportFile':
-    'Cargando el archivo de importación seleccionado.',
-  'backup.checkingBackupContentsAndFileStructure':
-    'Comprobación del contenido de la copia de seguridad y la estructura de archivos.',
-  'backup.restoringProfileDetailsAndProfilePhotoIfAvailable':
-    'Restaurar los detalles del perfil y la foto del perfil si está disponible.',
   'backup.addingTagsAndPromptsBeforeEntriesAreRestored':
     'Agregar etiquetas y preguntas guía antes de restaurar las entradas.',
   'backup.processingProcessedOfTotalJournalEntriesAndAttachedMedia':
     'Procesando {processed} de {total} entradas del diario y archivos adjuntos.',
   'backup.noJournalEntriesFoundInThisBackup':
     'No se encontraron entradas de diario en esta copia de seguridad.',
-  'backup.refreshingYourJournalSoImportedDataAppearsEverywhere':
-    'Actualizar su diario para que los datos importados aparezcan en todas partes.',
   'backup.entriesProcessed': 'Entradas procesadas',
   'backup.entriesSkippedDueToErrors': 'Entradas omitidas debido a errores',
   'backup.pleaseDoNotCloseOrMinimizeTheAppWhileThe':
@@ -442,16 +425,12 @@ export const es = {
   'backup.thisImportFinishedWithWarningsSomeItemsCouldNotBe2':
     'Esta importación terminó con advertencias. Algunos elementos no se pudieron restaurar.',
   'backup.thisImportFinishedSuccessfully': 'Esta importación finalizó exitosamente.',
-  'backup.importedFromTackbokBackup': 'Importado desde la copia de seguridad Tackbok',
-  'backup.importedFromGratitudeBackup': 'Importado desde copia de seguridad de Gratitude',
-  'backup.importedFromPresentlyExport': 'Importado desde exportación de Presently',
   'backup.newEntries': 'Nuevas entradas',
   'backup.updatedEntries': 'Entradas actualizadas',
   'backup.skippedDuplicates': 'Duplicados omitidos',
   'backup.import': 'Importar',
   'appInfo.appInformation': 'Información de la aplicación',
   'appInfo.faq': 'Preguntas frecuentes',
-  'appInfo.readFrequentlyAskedQuestions': 'Lea las preguntas frecuentes de Tackbok',
   'appInfo.shareTackbok': 'Compartir Tackbok',
   'appInfo.shareTheAppWithFriendsAndFamily':
     '¿Estás disfrutando de Tackbok? Comparte la aplicación con tus amigos y familiares.',
@@ -513,9 +492,7 @@ export const es = {
     'Deja una calificación honesta en la tienda de aplicaciones.',
   'appInfo.unableToOpenTheStore': 'No se puede abrir la tienda',
   'appInfo.privacyPolicy': 'Política de privacidad',
-  'appInfo.readOurPrivacyPolicy': 'Lea la política de privacidad de Tackbok',
   'appInfo.termsConditions': 'Términos y condiciones',
-  'appInfo.readOurTermsAndConditions': 'Lea nuestros términos y condiciones',
   'appInfo.analytics': 'Recopilación de datos analíticos',
   'appInfo.analyticsDescription':
     'Comparte datos de uso anónimos para ayudar a encontrar errores y mejorar Tackbok',

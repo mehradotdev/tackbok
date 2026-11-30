@@ -89,14 +89,9 @@ export function SettingsImportSummaryModal({
           <View className="size-12 items-center justify-center rounded-full bg-primary/15">
             <Icon as={Check} className="size-5 text-foreground" strokeWidth={5} />
           </View>
-          <View className="gap-1">
-            <DialogTitle className="text-xl font-heading text-foreground">
-              {getSummaryTitle(source, t)}
-            </DialogTitle>
-            <Text className="text-sm text-muted-foreground">
-              {getSummarySourceLabel(source, t)}
-            </Text>
-          </View>
+          <DialogTitle className="text-xl font-heading text-foreground">
+            {getSummaryTitle(source, t)}
+          </DialogTitle>
           <DialogDescription className="text-sm leading-5 text-foreground/80">
             {getSummaryMessage(summary, t)}
           </DialogDescription>
@@ -125,15 +120,6 @@ function getSummaryTitle(
   if (source === 'tackbok') return t('backup.tackbokBackupRestored');
   if (source === 'gratitudeApp') return t('backup.gratitudeImportComplete');
   return t('backup.presentlyImportComplete');
-}
-
-function getSummarySourceLabel(
-  source: BackupImportSource,
-  t: ReturnType<typeof useTranslation>['t'],
-): string {
-  if (source === 'tackbok') return t('backup.importedFromTackbokBackup');
-  if (source === 'gratitudeApp') return t('backup.importedFromGratitudeBackup');
-  return t('backup.importedFromPresentlyExport');
 }
 
 function getSummaryMessage(
