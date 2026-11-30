@@ -11,6 +11,7 @@ import { useTranslation } from '~/lib/i18n';
 import { Button, type ButtonProps } from '~/components/ui/button';
 import { Icon } from '~/components/ui/icon';
 import { Text } from '~/components/ui/text';
+import { Switch } from '~/components/ui/switch';
 import { NewBadge } from '~/components/NewMarker';
 
 type IconComponent = LucideIcon | React.ComponentType<LucideProps>;
@@ -25,6 +26,11 @@ type SettingsRowProps = Omit<ButtonProps, 'children' | 'size' | 'variant'> & {
   icon?: IconComponent;
   /** Shows a "New" pill and adds "New" to the accessibility label. */
   isNew?: boolean;
+  /**
+   * Makes the row a switch: shows a switch after `rightElement` and announces
+   * the row as an on/off switch, with the description as its hint.
+   */
+  checked?: boolean;
 };
 
 export function SettingsRow({
@@ -37,12 +43,23 @@ export function SettingsRow({
   disabled = false,
   icon,
   isNew = false,
+  checked,
   className,
   onPress,
-  accessibilityLabel,
+  accessibilityLabel: accessibilityLabelProp,
   ...props
 }: SettingsRowProps) {
   const { t, isRTL } = useTranslation();
+  const isSwitch = checked !== undefined;
+  // A switch row reads its label, then on/off; the description becomes the hint.
+  const accessibilityLabel = accessibilityLabelProp ?? (isSwitch ? label : undefined);
+  const switchProps: Partial<SettingsRowProps> = isSwitch
+    ? {
+        role: 'switch',
+        accessibilityHint: description,
+        accessibilityState: { checked },
+      }
+    : {};
 
   return (
     <Button
@@ -67,6 +84,7 @@ export function SettingsRow({
               .join(', ')
           : accessibilityLabel
       }
+      {...switchProps}
       {...props}>
       {icon && <Icon as={icon} className="text-foreground size-5" strokeWidth={2} />}
       <View className="min-w-0 flex-1 items-start">
@@ -88,9 +106,19 @@ export function SettingsRow({
           </Text>
         )}
       </View>
-      {(rightElement || showChevron) && (
+      {(rightElement || showChevron || isSwitch) && (
         <View className="flex-row items-center gap-1">
           {rightElement}
+          {isSwitch && (
+            <View
+              pointerEvents="none"
+              accessible={false}
+              // The row itself is the switch; hide this one from screen readers.
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants">
+              <Switch checked={checked} />
+            </View>
+          )}
           {showChevron && (
             <Icon
               as={isRTL ? ChevronLeft : ChevronRight}

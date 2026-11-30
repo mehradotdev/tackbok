@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Linking } from 'react-native';
+import { Linking } from 'react-native';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 import * as Application from 'expo-application';
@@ -21,7 +21,6 @@ import {
   restartToApplyAppUpdate,
   useAppUpdates,
 } from '~/lib/appUpdates';
-import { Switch } from '~/components/ui/switch';
 import { toast } from '~/components/ui/toast';
 import { Text } from '~/components/ui/text';
 import {
@@ -136,7 +135,6 @@ export function AppInfoSection() {
       />
       <SettingsRow
         label={t('appInfo.faq')}
-        description={t('appInfo.readFrequentlyAskedQuestions')}
         icon={HelpCircle}
         onPress={() => {
           Linking.openURL('https://tackbok.org/faq');
@@ -145,7 +143,6 @@ export function AppInfoSection() {
       />
       <SettingsRow
         label={t('appInfo.termsConditions')}
-        description={t('appInfo.readOurTermsAndConditions')}
         icon={FileText}
         onPress={() => {
           Linking.openURL('https://tackbok.org/terms');
@@ -154,7 +151,6 @@ export function AppInfoSection() {
       />
       <SettingsRow
         label={t('appInfo.privacyPolicy')}
-        description={t('appInfo.readOurPrivacyPolicy')}
         icon={Shield}
         onPress={() => {
           Linking.openURL('https://tackbok.org/privacy');
@@ -166,11 +162,7 @@ export function AppInfoSection() {
         description={t('appInfo.analyticsDescription')}
         icon={BarChart3}
         onPress={() => setAnalyticsEnabled(!analyticsEnabled)}
-        rightElement={
-          <View pointerEvents="none">
-            <Switch checked={analyticsEnabled} />
-          </View>
-        }
+        checked={analyticsEnabled}
       />
       <SettingsRow
         label={

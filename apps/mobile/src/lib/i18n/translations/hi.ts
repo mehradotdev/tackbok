@@ -244,10 +244,7 @@ export const hi = {
     'भाषा बदलने के लिए ताकबूक को पुनरारंभ करना आवश्यक है। जारी रखना?',
   'notifications.notifications': 'सूचनाएं',
   'notifications.dailyReminder': 'दैनिक अनुस्मारक',
-  'notifications.dailyReminderNotificationsAreOn': 'दैनिक अनुस्मारक सूचनाएं चालू हैं',
-  'notifications.dailyReminderNotificationsAreOff': 'दैनिक अनुस्मारक सूचनाएं बंद हैं',
   'notifications.adjustReminderTime': 'अनुस्मारक समय समायोजित करें',
-  'notifications.changeYourDailyReminderTime': 'अपना दैनिक अनुस्मारक समय बदलें',
   'notifications.failedToUpdateReminder': 'अनुस्मारक अद्यतन करने में विफल',
   'notifications.notificationPermissionNeeded': 'अधिसूचना अनुमति की आवश्यकता है',
   'notifications.toGetDailyRemindersAllowNotificationsForTackbokInYour':
@@ -261,12 +258,9 @@ export const hi = {
     'टाइमलाइन में दिखाई गई पंक्तियों की संख्या. पूरा पाठ पढ़ने के लिए किसी प्रविष्टि पर टैप करें।',
   'appearance.timelineAndCalendar': 'टाइमलाइन और कैलेंडर',
   'appearance.showTimelineBorders': 'समयरेखा सीमाएँ दिखाएँ',
-  'appearance.showTheBordersInTheTimeline': 'समयरेखा में सीमाएँ दिखाएँ',
-  'appearance.hideTheBordersInTheTimeline': 'टाइमलाइन में बॉर्डर छुपाएं',
   'appearance.dateStyle': 'दिनांक शैली',
   'appearance.dateIncludesDayOfTheWeek': 'दिनांक में सप्ताह का दिन शामिल है',
   'appearance.firstDayOfWeek': 'सप्ताह का पहला दिन',
-  'appearance.firstDayOfWeekDescription': 'चुनें कि आपके कैलेंडर में सप्ताह किस दिन से शुरू हो',
   'appearance.appIcon': 'ऐप आइकन',
   'appearance.festiveTouches': 'त्योहारी रंग',
   'appearance.festiveTouchesDescription': 'त्योहारों पर शुभकामनाएँ और सुझाव',
@@ -382,18 +376,11 @@ export const hi = {
   'backup.importTagsAndPrompts': 'टैग और संकेत आयात करें',
   'backup.restoreEntriesAndMedia': 'प्रविष्टियाँ और मीडिया पुनर्स्थापित करें',
   'backup.refreshJournalData': 'डायरी डेटा ताज़ा करें',
-  'backup.loadingTheSelectedImportFile': 'चयनित आयात फ़ाइल लोड हो रही है।',
-  'backup.checkingBackupContentsAndFileStructure':
-    'बैकअप सामग्री और फ़ाइल संरचना की जाँच करना।',
-  'backup.restoringProfileDetailsAndProfilePhotoIfAvailable':
-    'यदि उपलब्ध हो तो प्रोफ़ाइल विवरण और प्रोफ़ाइल फ़ोटो पुनर्स्थापित करना।',
   'backup.addingTagsAndPromptsBeforeEntriesAreRestored':
     'प्रविष्टियाँ पुनर्स्थापित करने से पहले टैग और संकेत जोड़ना।',
   'backup.processingProcessedOfTotalJournalEntriesAndAttachedMedia':
     '{total} डायरी प्रविष्टियों और संलग्न मीडिया में से {processed} को संसाधित किया जा रहा है।',
   'backup.noJournalEntriesFoundInThisBackup': 'इस बैकअप में कोई डायरी प्रविष्टियाँ नहीं मिलीं।',
-  'backup.refreshingYourJournalSoImportedDataAppearsEverywhere':
-    'अपनी डायरी को ताज़ा किया जा रहा है ताकि आयातित डेटा हर जगह दिखाई दे।',
   'backup.entriesProcessed': 'प्रविष्टियाँ संसाधित',
   'backup.entriesSkippedDueToErrors': 'त्रुटियों के कारण प्रविष्टियाँ छोड़ दी गईं',
   'backup.pleaseDoNotCloseOrMinimizeTheAppWhileThe':
@@ -416,16 +403,12 @@ export const hi = {
   'backup.thisImportFinishedWithWarningsSomeItemsCouldNotBe2':
     'यह आयात चेतावनियों के साथ समाप्त हुआ. कुछ आइटम पुनर्स्थापित नहीं किए जा सके.',
   'backup.thisImportFinishedSuccessfully': 'यह आयात सफलतापूर्वक समाप्त हुआ.',
-  'backup.importedFromTackbokBackup': 'ताकबूक बैकअप से आयातित',
-  'backup.importedFromGratitudeBackup': 'Gratitude बैकअप से आयातित',
-  'backup.importedFromPresentlyExport': 'Presently निर्यात से आयातित',
   'backup.newEntries': 'नयी प्रविष्टियां',
   'backup.updatedEntries': 'अद्यतन प्रविष्टियाँ',
   'backup.skippedDuplicates': 'डुप्लिकेट छोड़े गए',
   'backup.import': 'आयात',
   'appInfo.appInformation': 'ऐप की जानकारी',
   'appInfo.faq': 'अक्सर पूछे जाने वाले प्रश्न',
-  'appInfo.readFrequentlyAskedQuestions': 'ताकबूक के अक्सर पूछे जाने वाले प्रश्न पढ़ें',
   'appInfo.shareTackbok': 'ताकबूक साझा करें',
   'appInfo.shareTheAppWithFriendsAndFamily':
     'ताकबूक का आनंद ले रहे हैं? ऐप को अपने दोस्तों और परिवार के साथ साझा करें',
@@ -485,9 +468,7 @@ export const hi = {
   'appInfo.leaveAnHonestRatingInTheAppStore': 'ऐप स्टोर में एक ईमानदार रेटिंग छोड़ें',
   'appInfo.unableToOpenTheStore': 'दुकान खोलने में असमर्थ',
   'appInfo.privacyPolicy': 'गोपनीयता नीति',
-  'appInfo.readOurPrivacyPolicy': 'ताकबूक की गोपनीयता नीति पढ़ें',
   'appInfo.termsConditions': 'नियम एवं शर्तें',
-  'appInfo.readOurTermsAndConditions': 'हमारे नियम एवं शर्तें पढ़ें',
   'appInfo.analytics': 'विश्लेषिकी डेटा संग्रह',
   'appInfo.analyticsDescription':
     'बग खोजने और ताकबूक को बेहतर बनाने में मदद के लिए गुमनाम उपयोग डेटा साझा करें',

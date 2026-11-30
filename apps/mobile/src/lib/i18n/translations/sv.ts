@@ -248,10 +248,7 @@ export const sv = {
     'För att ändra språket måste du starta om Tackbok. Fortsätta?',
   'notifications.notifications': 'Aviseringar',
   'notifications.dailyReminder': 'Daglig påminnelse',
-  'notifications.dailyReminderNotificationsAreOn': 'Dagliga påminnelser är på',
-  'notifications.dailyReminderNotificationsAreOff': 'Dagliga påminnelser är avstängda',
   'notifications.adjustReminderTime': 'Justera påminnelsetiden',
-  'notifications.changeYourDailyReminderTime': 'Ändra din dagliga påminnelsetid',
   'notifications.failedToUpdateReminder': 'Det gick inte att uppdatera påminnelsen',
   'notifications.notificationPermissionNeeded': 'Aviseringstillstånd krävs',
   'notifications.toGetDailyRemindersAllowNotificationsForTackbokInYour':
@@ -265,12 +262,9 @@ export const sv = {
     'Antal rader som visas på tidslinjen. Tryck på en post för att läsa hela texten.',
   'appearance.timelineAndCalendar': 'Tidslinje och kalender',
   'appearance.showTimelineBorders': 'Visa tidslinjekanter',
-  'appearance.showTheBordersInTheTimeline': 'Visa gränserna i tidslinjen',
-  'appearance.hideTheBordersInTheTimeline': 'Göm gränserna i tidslinjen',
   'appearance.dateStyle': 'Datum stil',
   'appearance.dateIncludesDayOfTheWeek': 'Datum inkluderar veckodag',
   'appearance.firstDayOfWeek': 'Första dagen i veckan',
-  'appearance.firstDayOfWeekDescription': 'Välj vilken dag dina kalenderveckor börjar på',
   'appearance.appIcon': 'Appikon',
   'appearance.festiveTouches': 'Festliga detaljer',
   'appearance.festiveTouchesDescription': 'Hälsningar och förslag under högtiderna',
@@ -392,19 +386,12 @@ export const sv = {
   'backup.importTagsAndPrompts': 'Importera etiketter och skrivfrågor',
   'backup.restoreEntriesAndMedia': 'Återställ poster och media',
   'backup.refreshJournalData': 'Uppdatera dagboksdata',
-  'backup.loadingTheSelectedImportFile': 'Laddar den valda importfilen.',
-  'backup.checkingBackupContentsAndFileStructure':
-    'Kontrollera säkerhetskopieringsinnehåll och filstruktur.',
-  'backup.restoringProfileDetailsAndProfilePhotoIfAvailable':
-    'Återställer profilinformation och profilfoto om tillgängligt.',
   'backup.addingTagsAndPromptsBeforeEntriesAreRestored':
     'Lägger till etiketter och skrivfrågor innan poster återställs.',
   'backup.processingProcessedOfTotalJournalEntriesAndAttachedMedia':
     'Bearbetar {processed} av {total} anteckningar och bifogade media.',
   'backup.noJournalEntriesFoundInThisBackup':
     'Inga anteckningar hittades i denna säkerhetskopia.',
-  'backup.refreshingYourJournalSoImportedDataAppearsEverywhere':
-    'Uppdaterar din dagbok så att importerad data visas överallt.',
   'backup.entriesProcessed': 'Anteckningar behandlade',
   'backup.entriesSkippedDueToErrors': 'Anteckningar hoppades över på grund av fel',
   'backup.pleaseDoNotCloseOrMinimizeTheAppWhileThe':
@@ -427,16 +414,12 @@ export const sv = {
   'backup.thisImportFinishedWithWarningsSomeItemsCouldNotBe2':
     'Denna import avslutades med varningar. Vissa objekt kunde inte återställas.',
   'backup.thisImportFinishedSuccessfully': 'Denna import slutfördes framgångsrikt.',
-  'backup.importedFromTackbokBackup': 'Importerad från Tackbok-säkerhetskopia',
-  'backup.importedFromGratitudeBackup': 'Importerad från Gratitude-säkerhetskopia',
-  'backup.importedFromPresentlyExport': 'Importerad från Presently-export',
   'backup.newEntries': 'Nya anteckningar',
   'backup.updatedEntries': 'Uppdaterade anteckningar',
   'backup.skippedDuplicates': 'Hoppade över dubbletter',
   'backup.import': 'Importera',
   'appInfo.appInformation': 'Appinformation',
   'appInfo.faq': 'FAQ',
-  'appInfo.readFrequentlyAskedQuestions': 'Läs Tackboks vanliga frågor',
   'appInfo.shareTackbok': 'Dela Tackbok',
   'appInfo.shareTheAppWithFriendsAndFamily':
     'Gillar du Tackbok? Dela appen med dina vänner och familj',
@@ -497,9 +480,7 @@ export const sv = {
   'appInfo.leaveAnHonestRatingInTheAppStore': 'Lämna ett ärligt betyg i appbutiken',
   'appInfo.unableToOpenTheStore': 'Det gick inte att öppna butiken',
   'appInfo.privacyPolicy': 'Integritetspolicy',
-  'appInfo.readOurPrivacyPolicy': 'Läs Tackboks integritetspolicy',
   'appInfo.termsConditions': 'Villkor',
-  'appInfo.readOurTermsAndConditions': 'Läs våra villkor',
   'appInfo.analytics': 'Insamling av analysdata',
   'appInfo.analyticsDescription':
     'Dela anonym användningsdata för att hjälpa till att hitta buggar och förbättra Tackbok',

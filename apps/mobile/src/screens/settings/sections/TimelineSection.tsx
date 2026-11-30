@@ -5,7 +5,6 @@ import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
 import { Text } from '~/components/ui/text';
 import { Icon } from '~/components/ui/icon';
-import { Switch } from '~/components/ui/switch';
 import { SettingsSlider } from '~/components/ui/slider';
 import { SettingsSection } from '../SettingsSection';
 import { SettingsRow } from '~/components/SettingsRow';
@@ -42,18 +41,9 @@ export function TimelineSection() {
       <SettingsSection title={t('appearance.timelineAndCalendar')}>
         <SettingsRow
           label={t('appearance.showTimelineBorders')}
-          description={
-            showTimelineBorders
-              ? t('appearance.showTheBordersInTheTimeline')
-              : t('appearance.hideTheBordersInTheTimeline')
-          }
           icon={Table2}
           onPress={() => setShowTimelineBorders(!showTimelineBorders)}
-          rightElement={
-            <View pointerEvents="none">
-              <Switch checked={showTimelineBorders} />
-            </View>
-          }
+          checked={showTimelineBorders}
         />
         <View className="px-3 py-3 border-b border-border">
           <View className="flex-row items-start">
@@ -82,15 +72,10 @@ export function TimelineSection() {
           description={t('appearance.dateIncludesDayOfTheWeek')}
           icon={Calendar}
           onPress={() => setDateIncludesDayOfWeek(!dateIncludesDayOfWeek)}
-          rightElement={
-            <View pointerEvents="none">
-              <Switch checked={dateIncludesDayOfWeek} />
-            </View>
-          }
+          checked={dateIncludesDayOfWeek}
         />
         <SettingsRow
           label={t('appearance.firstDayOfWeek')}
-          description={t('appearance.firstDayOfWeekDescription')}
           icon={CalendarDays}
           onPress={() => setShowFirstDayModal(true)}
           showChevron
@@ -103,19 +88,7 @@ export function TimelineSection() {
           description={t('appearance.festiveTouchesDescription')}
           icon={Sparkles}
           onPress={() => setFestiveTouchesEnabled(!festiveTouchesEnabled)}
-          role="switch"
-          accessibilityLabel={t('appearance.festiveTouches')}
-          accessibilityHint={t('appearance.festiveTouchesDescription')}
-          accessibilityState={{ checked: festiveTouchesEnabled }}
-          rightElement={
-            <View
-              pointerEvents="none"
-              accessible={false}
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants">
-              <Switch checked={festiveTouchesEnabled} />
-            </View>
-          }
+          checked={festiveTouchesEnabled}
           isLast
         />
       </SettingsSection>

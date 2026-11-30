@@ -276,10 +276,7 @@ export const ar: Translations = {
   // Settings - Notifications
   'notifications.notifications': 'الإشعارات',
   'notifications.dailyReminder': 'التذكير اليومي',
-  'notifications.dailyReminderNotificationsAreOn': 'إشعارات التذكير اليومية مفعلة',
-  'notifications.dailyReminderNotificationsAreOff': 'إشعارات التذكير اليومية معطلة',
   'notifications.adjustReminderTime': 'ضبط وقت التذكير',
-  'notifications.changeYourDailyReminderTime': 'غيّر وقت التذكير اليومي',
   'notifications.failedToUpdateReminder': 'فشل تحديث التذكير',
   'notifications.notificationPermissionNeeded': 'مطلوب إذن الإشعارات',
   'notifications.toGetDailyRemindersAllowNotificationsForTackbokInYour':
@@ -295,12 +292,9 @@ export const ar: Translations = {
     'عدد الأسطر المعروضة في الجدول الزمني. اضغط على سجل لقراءة النص الكامل.',
   'appearance.timelineAndCalendar': 'المخطط الزمني والتقويم',
   'appearance.showTimelineBorders': 'إظهار حدود الجدول الزمني',
-  'appearance.showTheBordersInTheTimeline': 'إظهار الحدود في الجدول الزمني',
-  'appearance.hideTheBordersInTheTimeline': 'إخفاء الحدود من الجدول الزمني',
   'appearance.dateStyle': 'نمط التاريخ',
   'appearance.dateIncludesDayOfTheWeek': 'التاريخ يتضمن يوم الأسبوع',
   'appearance.firstDayOfWeek': 'أول يوم في الأسبوع',
-  'appearance.firstDayOfWeekDescription': 'اختر اليوم الذي تبدأ به أسابيع التقويم',
   'appearance.appIcon': 'أيقونة التطبيق',
   'appearance.festiveTouches': 'لمسات احتفالية',
   'appearance.festiveTouchesDescription': 'تهانٍ واقتراحات في الأعياد',
@@ -422,19 +416,12 @@ export const ar: Translations = {
   'backup.importTagsAndPrompts': 'استيراد الوسوم والأسئلة',
   'backup.restoreEntriesAndMedia': 'استعادة السجلات والوسائط',
   'backup.refreshJournalData': 'تحديث بيانات اليوميات',
-  'backup.loadingTheSelectedImportFile': 'جاري تحميل ملف الاستيراد المحدد.',
-  'backup.checkingBackupContentsAndFileStructure':
-    'جاري التحقق من محتويات ملف النسخ الاحتياطي وهيكله.',
-  'backup.restoringProfileDetailsAndProfilePhotoIfAvailable':
-    'جاري استعادة تفاصيل الملف الشخصي وصورة الملف الشخصي إن وجدت.',
   'backup.addingTagsAndPromptsBeforeEntriesAreRestored':
     'جاري إضافة الوسوم والأسئلة قبل استعادة السجلات.',
   'backup.processingProcessedOfTotalJournalEntriesAndAttachedMedia':
     'جاري معالجة {processed} من {total} من سجلات اليوميات والوسائط المرفقة.',
   'backup.noJournalEntriesFoundInThisBackup':
     'لم يتم العثور على سجلات يوميات في هذه النسخة الاحتياطية.',
-  'backup.refreshingYourJournalSoImportedDataAppearsEverywhere':
-    'جاري تحديث يومياتك حتى تظهر البيانات المستوردة في كل مكان.',
   'backup.entriesProcessed': 'السجلات المعالجة',
   'backup.entriesSkippedDueToErrors': 'سجلات تم تخطيها بسبب أخطاء',
   'backup.pleaseDoNotCloseOrMinimizeTheAppWhileThe':
@@ -457,9 +444,6 @@ export const ar: Translations = {
   'backup.thisImportFinishedWithWarningsSomeItemsCouldNotBe2':
     'انتهى هذا الاستيراد مع تحذيرات. لم يتم استعادة بعض العناصر.',
   'backup.thisImportFinishedSuccessfully': 'انتهى هذا الاستيراد بنجاح.',
-  'backup.importedFromTackbokBackup': 'مستورد من نسخة تاكبوك الاحتياطية',
-  'backup.importedFromGratitudeBackup': 'مستورد من نسخة Gratitude الاحتياطية',
-  'backup.importedFromPresentlyExport': 'مستورد من تصدير Presently',
   'backup.newEntries': 'سجلات جديدة',
   'backup.updatedEntries': 'سجلات تم تحديثها',
   'backup.skippedDuplicates': 'تم تخطي المكررات',
@@ -468,7 +452,6 @@ export const ar: Translations = {
   // Settings - App Information
   'appInfo.appInformation': 'معلومات التطبيق',
   'appInfo.faq': 'الأسئلة الشائعة',
-  'appInfo.readFrequentlyAskedQuestions': 'اقرأ الأسئلة الشائعة عن تاكبوك',
   'appInfo.shareTackbok': 'شارك تاكبوك',
   'appInfo.shareTheAppWithFriendsAndFamily':
     'هل تستمتع بتاكبوك؟ شارك التطبيق مع أصدقائك وعائلتك',
@@ -528,9 +511,7 @@ export const ar: Translations = {
   'appInfo.leaveAnHonestRatingInTheAppStore': 'اترك تقييمًا صادقًا في متجر التطبيقات',
   'appInfo.unableToOpenTheStore': 'تعذر فتح المتجر',
   'appInfo.privacyPolicy': 'سياسة الخصوصية',
-  'appInfo.readOurPrivacyPolicy': 'اقرأ سياسة خصوصية تاكبوك',
   'appInfo.termsConditions': 'الشروط والأحكام',
-  'appInfo.readOurTermsAndConditions': 'اقرأ الشروط والأحكام',
   'appInfo.analytics': 'جمع بيانات التحليلات',
   'appInfo.analyticsDescription':
     'شارك بيانات استخدام مجهولة الهوية للمساعدة في اكتشاف الأخطاء وتحسين تاكبوك',

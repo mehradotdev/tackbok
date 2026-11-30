@@ -1,4 +1,3 @@
-import { View } from 'react-native';
 import { Fingerprint, Timer } from 'lucide-react-native';
 import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
@@ -11,7 +10,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '~/components/ui/select';
-import { Switch } from '~/components/ui/switch';
 import { toast } from '~/components/ui/toast';
 import { SettingsSection } from '../SettingsSection';
 import { SettingsRow } from '~/components/SettingsRow';
@@ -72,11 +70,7 @@ export function SecuritySection() {
         icon={Fingerprint}
         isLast={!biometricUnlockEnabled}
         onPress={() => void handleToggle()}
-        rightElement={
-          <View pointerEvents="none">
-            <Switch checked={biometricUnlockEnabled} />
-          </View>
-        }
+        checked={biometricUnlockEnabled}
       />
       {biometricUnlockEnabled && (
         <SettingsRow

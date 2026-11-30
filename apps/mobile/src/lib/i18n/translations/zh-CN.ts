@@ -273,10 +273,7 @@ export const zhCN: Translations = {
   // Settings - Notifications
   'notifications.notifications': '通知',
   'notifications.dailyReminder': '每日提醒',
-  'notifications.dailyReminderNotificationsAreOn': '每日提醒通知已开启',
-  'notifications.dailyReminderNotificationsAreOff': '每日提醒通知已关闭',
   'notifications.adjustReminderTime': '调整提醒时间',
-  'notifications.changeYourDailyReminderTime': '更改你的每日提醒时间',
   'notifications.failedToUpdateReminder': '更新提醒失败',
   'notifications.notificationPermissionNeeded': '需要通知权限',
   'notifications.toGetDailyRemindersAllowNotificationsForTackbokInYour':
@@ -292,12 +289,9 @@ export const zhCN: Translations = {
     '时间线中显示的行数。点击条目可阅读完整内容。',
   'appearance.timelineAndCalendar': '时间线和日历',
   'appearance.showTimelineBorders': '显示时间线边框',
-  'appearance.showTheBordersInTheTimeline': '显示时间线中的边框',
-  'appearance.hideTheBordersInTheTimeline': '隐藏时间线中的边框',
   'appearance.dateStyle': '日期样式',
   'appearance.dateIncludesDayOfTheWeek': '日期包含星期几',
   'appearance.firstDayOfWeek': '一周的第一天',
-  'appearance.firstDayOfWeekDescription': '选择日历中每周从哪一天开始',
   'appearance.appIcon': '应用图标',
   'appearance.festiveTouches': '节日点缀',
   'appearance.festiveTouchesDescription': '节日问候和建议',
@@ -412,16 +406,10 @@ export const zhCN: Translations = {
   'backup.importTagsAndPrompts': '导入标签和提示',
   'backup.restoreEntriesAndMedia': '恢复条目和媒体',
   'backup.refreshJournalData': '刷新日记数据',
-  'backup.loadingTheSelectedImportFile': '正在加载选定的导入文件。',
-  'backup.checkingBackupContentsAndFileStructure': '正在检查备份内容和文件结构。',
-  'backup.restoringProfileDetailsAndProfilePhotoIfAvailable':
-    '正在恢复个人资料详情和头像（如果有）。',
   'backup.addingTagsAndPromptsBeforeEntriesAreRestored': '在恢复条目之前添加标签和提示。',
   'backup.processingProcessedOfTotalJournalEntriesAndAttachedMedia':
     '正在处理 {processed}/{total} 个日记条目及附加媒体。',
   'backup.noJournalEntriesFoundInThisBackup': '在此备份中未找到日记条目。',
-  'backup.refreshingYourJournalSoImportedDataAppearsEverywhere':
-    '正在刷新你的日记，以使导入的数据随处可见。',
   'backup.entriesProcessed': '条目已处理',
   'backup.entriesSkippedDueToErrors': '因错误跳过的条目',
   'backup.pleaseDoNotCloseOrMinimizeTheAppWhileThe': '导入过程中请勿关闭或最小化应用。',
@@ -443,9 +431,6 @@ export const zhCN: Translations = {
   'backup.thisImportFinishedWithWarningsSomeItemsCouldNotBe2':
     '本次导入完成，但有警告。某些项目无法恢复。',
   'backup.thisImportFinishedSuccessfully': '本次导入成功完成。',
-  'backup.importedFromTackbokBackup': '从塔克布克备份导入',
-  'backup.importedFromGratitudeBackup': '从 Gratitude 备份导入',
-  'backup.importedFromPresentlyExport': '从 Presently 导出数据导入',
   'backup.newEntries': '新条目',
   'backup.updatedEntries': '已更新的条目',
   'backup.skippedDuplicates': '已跳过的重复项',
@@ -454,7 +439,6 @@ export const zhCN: Translations = {
   // Settings - App Information
   'appInfo.appInformation': '应用信息',
   'appInfo.faq': '常见问题',
-  'appInfo.readFrequentlyAskedQuestions': '阅读塔克布克的常见问题',
   'appInfo.shareTackbok': '分享塔克布克',
   'appInfo.shareTheAppWithFriendsAndFamily':
     '喜欢塔克布克吗？与你的朋友和家人分享这个应用',
@@ -510,9 +494,7 @@ export const zhCN: Translations = {
   'appInfo.leaveAnHonestRatingInTheAppStore': '在应用商店留下真实评价',
   'appInfo.unableToOpenTheStore': '无法打开应用商店',
   'appInfo.privacyPolicy': '隐私政策',
-  'appInfo.readOurPrivacyPolicy': '阅读塔克布克的隐私政策',
   'appInfo.termsConditions': '条款和条件',
-  'appInfo.readOurTermsAndConditions': '阅读我们的条款和条件',
   'appInfo.analytics': '分析数据收集',
   'appInfo.analyticsDescription': '分享匿名使用数据，帮助发现问题并改进塔克布克',
   'appInfo.checkForUpdates': '检查更新',

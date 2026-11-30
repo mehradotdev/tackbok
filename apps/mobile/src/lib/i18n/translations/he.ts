@@ -277,10 +277,7 @@ export const he: Translations = {
   // Settings - Notifications
   'notifications.notifications': 'התראות',
   'notifications.dailyReminder': 'תזכורת יומית',
-  'notifications.dailyReminderNotificationsAreOn': 'התראות תזכורת יומיות מופעלות',
-  'notifications.dailyReminderNotificationsAreOff': 'התראות תזכורת יומיות כבויות',
   'notifications.adjustReminderTime': 'התאמת זמן התזכורת',
-  'notifications.changeYourDailyReminderTime': 'שנה את זמן התזכורת היומית שלך',
   'notifications.failedToUpdateReminder': 'עדכון התזכורת נכשל',
   'notifications.notificationPermissionNeeded': 'נדרשת הרשאת התראות',
   'notifications.toGetDailyRemindersAllowNotificationsForTackbokInYour':
@@ -296,12 +293,9 @@ export const he: Translations = {
     'מספר השורות המוצגות בציר הזמן. לחיצה על רשומה מציגה את הטקסט המלא.',
   'appearance.timelineAndCalendar': 'ציר זמן ולוח שנה',
   'appearance.showTimelineBorders': 'הצג גבולות ציר זמן',
-  'appearance.showTheBordersInTheTimeline': 'הצג את הגבולות בציר הזמן',
-  'appearance.hideTheBordersInTheTimeline': 'הסתר את הגבולות בציר הזמן',
   'appearance.dateStyle': 'סגנון תאריך',
   'appearance.dateIncludesDayOfTheWeek': 'התאריך כולל את יום השבוע',
   'appearance.firstDayOfWeek': 'היום הראשון בשבוע',
-  'appearance.firstDayOfWeekDescription': 'בחרו באיזה יום מתחילים השבועות בלוח השנה',
   'appearance.appIcon': 'סמל האפליקציה',
   'appearance.festiveTouches': 'נגיעות חגיגיות',
   'appearance.festiveTouchesDescription': 'ברכות והצעות לחגים',
@@ -422,17 +416,11 @@ export const he: Translations = {
   'backup.importTagsAndPrompts': 'מייבא תגיות והנחיות',
   'backup.restoreEntriesAndMedia': 'משחזר רשומות ומדיה',
   'backup.refreshJournalData': 'מרענן נתוני יומן',
-  'backup.loadingTheSelectedImportFile': 'טוען את קובץ הייבוא שנבחר.',
-  'backup.checkingBackupContentsAndFileStructure': 'בודק את תוכן הגיבוי ומבנה הקובץ.',
-  'backup.restoringProfileDetailsAndProfilePhotoIfAvailable':
-    'משחזר פרטי פרופיל ותמונת פרופיל במידה וזמינה.',
   'backup.addingTagsAndPromptsBeforeEntriesAreRestored':
     'מוסיף תגיות והנחיות לפני שחזור הרשומות.',
   'backup.processingProcessedOfTotalJournalEntriesAndAttachedMedia':
     'מעבד {processed} מתוך {total} רשומות יומן ומדיה מצורפת.',
   'backup.noJournalEntriesFoundInThisBackup': 'לא נמצאו רשומות יומן בגיבוי זה.',
-  'backup.refreshingYourJournalSoImportedDataAppearsEverywhere':
-    'מרענן את היומן שלך כך שהנתונים המיובאים יופיעו בכל מקום.',
   'backup.entriesProcessed': 'רשומות שעובדו',
   'backup.entriesSkippedDueToErrors': 'רשומות שנדלגו עקב שגיאות',
   'backup.pleaseDoNotCloseOrMinimizeTheAppWhileThe':
@@ -455,9 +443,6 @@ export const he: Translations = {
   'backup.thisImportFinishedWithWarningsSomeItemsCouldNotBe2':
     'הייבוא הסתיים עם אזהרות. לא ניתן היה לשחזר פריטים מסוימים.',
   'backup.thisImportFinishedSuccessfully': 'הייבוא הסתיים בהצלחה.',
-  'backup.importedFromTackbokBackup': 'יובא מגיבוי של טאקבוק',
-  'backup.importedFromGratitudeBackup': 'יובא מגיבוי של Gratitude',
-  'backup.importedFromPresentlyExport': 'יובא מייצוא של Presently',
   'backup.newEntries': 'רשומות חדשות',
   'backup.updatedEntries': 'רשומות מעודכנות',
   'backup.skippedDuplicates': 'דילג על כפילויות',
@@ -466,7 +451,6 @@ export const he: Translations = {
   // Settings - App Information
   'appInfo.appInformation': 'מידע על האפליקציה',
   'appInfo.faq': 'שאלות נפוצות',
-  'appInfo.readFrequentlyAskedQuestions': 'קרא את השאלות הנפוצות של טאקבוק',
   'appInfo.shareTackbok': 'שתף את טאקבוק',
   'appInfo.shareTheAppWithFriendsAndFamily':
     'נהנה מטאקבוק? שתף את האפליקציה עם חברים ומשפחה',
@@ -524,9 +508,7 @@ export const he: Translations = {
   'appInfo.leaveAnHonestRatingInTheAppStore': 'השאר דירוג כן בחנות האפליקציות',
   'appInfo.unableToOpenTheStore': 'לא ניתן לפתוח את החנות',
   'appInfo.privacyPolicy': 'מדיניות פרטיות',
-  'appInfo.readOurPrivacyPolicy': 'קרא את מדיניות הפרטיות של טאקבוק',
   'appInfo.termsConditions': 'תנאים והגבלות',
-  'appInfo.readOurTermsAndConditions': 'קרא את התנאים וההגבלות שלנו',
   'appInfo.analytics': 'איסוף נתוני ניתוח',
   'appInfo.analyticsDescription':
     'שיתוף נתוני שימוש אנונימיים כדי לעזור למצוא באגים ולשפר את טאקבוק',

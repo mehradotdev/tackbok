@@ -10,7 +10,6 @@ import {
 } from '~/lib/reminders';
 import { track } from '~/lib/analytics';
 import { Text } from '~/components/ui/text';
-import { Switch } from '~/components/ui/switch';
 import { toast } from '~/components/ui/toast';
 import { TimePickerModal } from '~/components/TimePickerModal';
 import { SettingsSection } from '../SettingsSection';
@@ -83,22 +82,12 @@ export function NotificationsSection() {
       <SettingsSection title={t('notifications.notifications')}>
         <SettingsRow
           label={t('notifications.dailyReminder')}
-          description={
-            dailyReminderEnabled
-              ? t('notifications.dailyReminderNotificationsAreOn')
-              : t('notifications.dailyReminderNotificationsAreOff')
-          }
           icon={Bell}
           onPress={() => void handleReminderToggle()}
-          rightElement={
-            <View pointerEvents="none">
-              <Switch checked={dailyReminderEnabled} />
-            </View>
-          }
+          checked={dailyReminderEnabled}
         />
         <SettingsRow
           label={t('notifications.adjustReminderTime')}
-          description={t('notifications.changeYourDailyReminderTime')}
           icon={Clock}
           onPress={() => setShowTimePickerModal(true)}
           showChevron

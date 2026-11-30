@@ -274,13 +274,7 @@ export const it = {
 
   'notifications.notifications': 'Notifiche',
   'notifications.dailyReminder': 'Promemoria giornaliero',
-  'notifications.dailyReminderNotificationsAreOn':
-    'Le notifiche del promemoria giornaliero sono attive',
-  'notifications.dailyReminderNotificationsAreOff':
-    'Le notifiche del promemoria giornaliero sono disattivate',
   'notifications.adjustReminderTime': 'Orario del promemoria',
-  'notifications.changeYourDailyReminderTime':
-    'Cambia l’orario del promemoria giornaliero',
   'notifications.failedToUpdateReminder': 'Impossibile aggiornare il promemoria',
   'notifications.notificationPermissionNeeded': 'Serve il permesso per le notifiche',
   'notifications.toGetDailyRemindersAllowNotificationsForTackbokInYour':
@@ -295,13 +289,9 @@ export const it = {
     'Numero di righe mostrate nella cronologia. Tocca una nota per leggerla tutta.',
   'appearance.timelineAndCalendar': 'Cronologia e calendario',
   'appearance.showTimelineBorders': 'Mostra i bordi nella cronologia',
-  'appearance.showTheBordersInTheTimeline': 'Mostra i bordi nella cronologia',
-  'appearance.hideTheBordersInTheTimeline': 'Nascondi i bordi nella cronologia',
   'appearance.dateStyle': 'Stile della data',
   'appearance.dateIncludesDayOfTheWeek': 'La data include il giorno della settimana',
   'appearance.firstDayOfWeek': 'Primo giorno della settimana',
-  'appearance.firstDayOfWeekDescription':
-    'Scegli il giorno da cui iniziano le settimane del calendario',
   'appearance.appIcon': 'Icona dell’app',
   'appearance.festiveTouches': 'Dettagli festivi',
   'appearance.festiveTouchesDescription': 'Auguri e suggerimenti per le feste',
@@ -426,18 +416,11 @@ export const it = {
   'backup.importTagsAndPrompts': 'Importa tag e spunti',
   'backup.restoreEntriesAndMedia': 'Ripristina note e contenuti multimediali',
   'backup.refreshJournalData': 'Aggiorna i dati del diario',
-  'backup.loadingTheSelectedImportFile': 'Caricamento del file selezionato.',
-  'backup.checkingBackupContentsAndFileStructure':
-    'Verifica del contenuto e della struttura del backup.',
-  'backup.restoringProfileDetailsAndProfilePhotoIfAvailable':
-    'Ripristino dei dati del profilo e della foto profilo, se presente.',
   'backup.addingTagsAndPromptsBeforeEntriesAreRestored':
     'Aggiunta di tag e spunti prima del ripristino delle note.',
   'backup.processingProcessedOfTotalJournalEntriesAndAttachedMedia':
     'Elaborazione di {processed} note su {total} e dei contenuti allegati.',
   'backup.noJournalEntriesFoundInThisBackup': 'Nessuna nota trovata in questo backup.',
-  'backup.refreshingYourJournalSoImportedDataAppearsEverywhere':
-    'Aggiornamento del diario, così i dati importati compaiono ovunque.',
   'backup.entriesProcessed': 'Note elaborate',
   'backup.entriesSkippedDueToErrors': 'Note saltate per errori',
   'backup.pleaseDoNotCloseOrMinimizeTheAppWhileThe':
@@ -461,9 +444,6 @@ export const it = {
   'backup.thisImportFinishedWithWarningsSomeItemsCouldNotBe2':
     'Importazione completata con avvisi. Alcuni elementi non sono stati ripristinati.',
   'backup.thisImportFinishedSuccessfully': 'Importazione completata.',
-  'backup.importedFromTackbokBackup': 'Importato dal backup di Tackbok',
-  'backup.importedFromGratitudeBackup': 'Importato dal backup di Gratitude',
-  'backup.importedFromPresentlyExport': 'Importato dall’esportazione di Presently',
   'backup.newEntries': 'Nuove note',
   'backup.updatedEntries': 'Note aggiornate',
   'backup.skippedDuplicates': 'Duplicati saltati',
@@ -471,7 +451,6 @@ export const it = {
 
   'appInfo.appInformation': 'Informazioni sull’app',
   'appInfo.faq': 'Domande frequenti',
-  'appInfo.readFrequentlyAskedQuestions': 'Leggi le domande frequenti su Tackbok',
   'appInfo.shareTackbok': 'Condividi Tackbok',
   'appInfo.shareTheAppWithFriendsAndFamily':
     'Ti piace Tackbok? Condividi l’app con amici e familiari',
@@ -534,9 +513,7 @@ export const it = {
     'Lascia una valutazione sincera nello store',
   'appInfo.unableToOpenTheStore': 'Impossibile aprire lo store',
   'appInfo.privacyPolicy': 'Informativa sulla privacy',
-  'appInfo.readOurPrivacyPolicy': 'Leggi l’informativa sulla privacy di Tackbok',
   'appInfo.termsConditions': 'Termini e condizioni',
-  'appInfo.readOurTermsAndConditions': 'Leggi i nostri termini e condizioni',
   'appInfo.analytics': 'Raccolta dati di utilizzo',
   'appInfo.analyticsDescription':
     'Condividi dati di utilizzo anonimi per aiutare a trovare bug e migliorare Tackbok',
