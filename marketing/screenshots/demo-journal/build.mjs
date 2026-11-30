@@ -169,7 +169,9 @@ try {
 
   // Older filler: a run of consecutive days, then roughly every ten days. Day 12
   // is left empty on purpose, so Insights shows a current streak (11) that
-  // differs from the longest one (33), as in the approved captures. Skip
+  // differs from the longest one (33), as in the approved captures. With
+  // --live-entry everything sits one day earlier: day 11 is the gap and the
+  // longest streak is 34. Skip
   // today's date in earlier years so the four-year memory stays the only
   // yearly On this day card.
   const sameDay = (date) =>

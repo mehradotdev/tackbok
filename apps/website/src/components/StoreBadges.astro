@@ -47,14 +47,16 @@ const galaxy = storeLinks.find((store) => store.id === 'galaxy_store');
   <!-- The Galaxy Store link takes a full row of its own and follows the
        surrounding text alignment. -->
   {galaxy && (
-    <a
-      class="basis-full text-[0.82rem] font-semibold underline decoration-current/40 underline-offset-4 sm:hidden"
-      href={galaxy.websiteHref}
-      data-store={galaxy.id}
-      target="_blank"
-      rel="noopener noreferrer">
-      Also on the Galaxy Store
-      <span class="sr-only">(opens in a new tab)</span>
-    </a>
+    <p class="m-0 basis-full sm:hidden">
+      <a
+        class="rounded-sm text-[0.82rem] font-semibold underline decoration-current/40 underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[color-mix(in_srgb,var(--color-sage)_58%,white)]"
+        href={galaxy.websiteHref}
+        data-store={galaxy.id}
+        target="_blank"
+        rel="noopener noreferrer">
+        Also on the Galaxy Store
+        <span class="sr-only">(opens in a new tab)</span>
+      </a>
+    </p>
   )}
 </div>

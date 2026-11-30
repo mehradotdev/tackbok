@@ -3,8 +3,9 @@
 Short, silent, looping screen recordings of the real app for the home page.
 `src/components/PhoneFrame.astro` plays them inside the phone frame, over a
 poster image, and only while they are on screen. Each has a pause button (WCAG
-2.2.2). Visitors who prefer reduced motion see the poster only, and the clip is
-never downloaded for them.
+2.2.2). Visitors who prefer reduced motion or have Data Saver on see the poster
+only, and the clip is never downloaded for them. Nothing plays before the page's
+load event.
 
 Recorded on 2026-11-18 (#195) and 2026-11-30 (2.0.0) on an iPhone 18 Pro
 simulator (iOS 27.0) with the same Release build, production app identity and
@@ -49,7 +50,7 @@ other clips use the Light theme.
 
    ```sh
    vf="trim=start=<s>:end=<e>,setpts=(PTS-STARTPTS)/<speed>,fps=30,scale=540:-2:flags=lanczos"
-   ffmpeg -i raw.mp4 -an -vf "$vf" -c:v libx264 -preset slow -crf 27 \
+   ffmpeg -i raw.mp4 -an -vf "$vf" -c:v libx264 -preset slow -crf <crf> \
      -profile:v high -pix_fmt yuv420p -movflags +faststart <clip>.mp4
    ```
 
@@ -66,4 +67,4 @@ other clips use the Light theme.
 
 Each file should stay around 1 MB or less; the current ones are 60 KB to 1.1 MB
 (the hero clip). Scrolling and snowfall compress poorly, so `themes` and
-`festive` use CRF 31–32.
+`festive` use CRF 31–32 (`<crf>` above); the others use 27, the hero 28.
