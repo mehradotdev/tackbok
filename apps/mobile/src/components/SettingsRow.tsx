@@ -57,7 +57,6 @@ export function SettingsRow({
     ? {
         role: 'switch',
         accessibilityHint: description,
-        accessibilityState: { checked },
       }
     : {};
 
@@ -85,7 +84,11 @@ export function SettingsRow({
           : accessibilityLabel
       }
       {...switchProps}
-      {...props}>
+      {...props}
+      // A caller's state (e.g. busy) adds to the switch's checked state.
+      accessibilityState={
+        isSwitch ? { ...props.accessibilityState, checked } : props.accessibilityState
+      }>
       {icon && <Icon as={icon} className="text-foreground size-5" strokeWidth={2} />}
       <View className="min-w-0 flex-1 items-start">
         <View className={cn('flex-row items-center gap-1', isNew && 'flex-wrap')}>

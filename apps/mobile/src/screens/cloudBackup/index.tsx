@@ -881,6 +881,7 @@ export default function CloudBackupScreen() {
                       className="flex-row items-center gap-2"
                       pointerEvents="none"
                       accessible={false}
+                      accessibilityElementsHidden
                       importantForAccessibility="no-hide-descendants">
                       {(connectionAction === 'pause' ||
                         connectionAction === 'resume') && (
