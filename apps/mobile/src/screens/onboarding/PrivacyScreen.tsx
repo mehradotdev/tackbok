@@ -1,7 +1,14 @@
 import { Linking, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
-import { BarChart3, Code, ExternalLink, EyeOff, X } from 'lucide-react-native';
+import {
+  BarChart3,
+  Code,
+  ExternalLink,
+  EyeOff,
+  ShieldCheck,
+  X,
+} from 'lucide-react-native';
 import { useCSSVariable } from 'uniwind';
 import { SHEET_NAMES } from '~/constants';
 import { useTranslation } from '~/lib/i18n';
@@ -137,9 +144,15 @@ export default function OnboardingPrivacyScreen() {
         <Text variant="h2" className="text-foreground">
           {t('onboarding.helpImproveTackbok')}
         </Text>
-        <Text className="text-base text-muted-foreground mt-2 mb-6">
+        <Text className="text-base text-muted-foreground mt-2">
           {t('onboarding.tackbokIsFreeAndOpenSourceAnonymousStatsHelpUs')}
         </Text>
+        <View className="flex-row items-center gap-1.5 mt-3 mb-6">
+          <Icon as={ShieldCheck} className="text-muted-foreground size-4" />
+          <Text className="shrink text-sm text-muted-foreground">
+            {t('cloud.yourJournalStaysOnYourDeviceCloudBackupIsOptional')}
+          </Text>
+        </View>
 
         <View className="gap-4">
           {bullets.map((bullet, index) => (

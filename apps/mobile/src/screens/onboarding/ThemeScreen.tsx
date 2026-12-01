@@ -7,7 +7,7 @@ import { Check } from 'lucide-react-native';
 import { cn } from 'tailwind-variants';
 import { ScopedTheme } from 'uniwind';
 import { SHEET_NAMES, MOOD_EMOJI } from '~/constants';
-import { useTranslation } from '~/lib/i18n';
+import { useTranslation, type TranslationKey } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
 import { track } from '~/lib/analytics';
 import {
@@ -18,12 +18,14 @@ import {
 } from '~/lib/appIcon';
 import { getThemeConfig, type ThemeConfig, type ThemeId } from '~/lib/theme/themes';
 import {
+  BODY_FONT_SIZES,
   DEFAULT_TITLE_FONT_SELECTION,
   TITLE_FONTS,
   getThemeDefaultTitleFontId,
   getTitleFont,
   getTitleFontPreviewStyle,
   resolveTitleFontId,
+  type BodyFontSize,
   type TitleFontSelection,
 } from '~/lib/theme/typography';
 import { Button } from '~/components/ui/button';
@@ -125,6 +127,68 @@ function FontChip({
         {label}
       </Text>
     </Button>
+  );
+}
+
+/** Labels shown under each text-size tile (mirrors Settings → Typography). */
+const SIZE_LABELS: Record<BodyFontSize, TranslationKey> = {
+  small: 'typography.small',
+  default: 'typography.default',
+  large: 'typography.large',
+};
+
+const TILE_PREVIEW_SIZE: Record<BodyFontSize, number> = {
+  small: 16,
+  default: 20,
+  large: 24,
+};
+
+/** Body text size; the preview card above shows the change. */
+function TextSizeRow() {
+  const { t } = useTranslation();
+  const bodyFontSize = useSettingsStore((s) => s.bodyFontSize);
+  const setBodyFontSize = useSettingsStore((s) => s.setBodyFontSize);
+
+  return (
+    <View>
+      <Text className="text-base font-body-medium text-foreground mt-4 mb-2">
+        {t('typography.fontSize')}
+      </Text>
+      <View
+        className="flex-row gap-3 justify-start"
+        accessibilityRole="radiogroup"
+        accessibilityLabel={t('typography.fontSize')}>
+        {BODY_FONT_SIZES.map((size) => {
+          const isActive = bodyFontSize === size;
+          return (
+            <Button
+              key={size}
+              variant="ghost"
+              size="none"
+              onPress={() => setBodyFontSize(size)}
+              role="radio"
+              accessibilityRole="radio"
+              accessibilityLabel={t(SIZE_LABELS[size])}
+              accessibilityState={{ checked: isActive }}
+              className={cn(
+                'flex-1 flex-col items-center justify-center rounded-lg py-2.5',
+                isActive
+                  ? 'bg-primary/15 border-2 border-ring'
+                  : 'bg-card border-2 border-transparent',
+              )}>
+              <Text
+                className="text-foreground mb-0.5 font-body-semibold"
+                style={{ fontSize: TILE_PREVIEW_SIZE[size] }}>
+                Aa
+              </Text>
+              <Text className="text-xs text-muted-foreground font-body-medium">
+                {t(SIZE_LABELS[size])}
+              </Text>
+            </Button>
+          );
+        })}
+      </View>
+    </View>
   );
 }
 
@@ -335,6 +399,8 @@ export default function OnboardingThemeScreen() {
             />
           ))}
         </View>
+
+        <TextSizeRow />
 
         {canChooseIconInOnboarding && <AppIconRow />}
       </View>

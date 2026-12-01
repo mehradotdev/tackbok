@@ -26,6 +26,7 @@ export function OnboardingScaffold({
   footer,
   overlays,
   backdrop,
+  topBarEnd,
 }: {
   /** 1-based progress position; omit on Welcome (no dots, no back). */
   step?: number;
@@ -36,6 +37,8 @@ export function OnboardingScaffold({
   overlays?: ReactNode;
   /** Full-screen art rendered behind everything (e.g. `<ThemeBackdrop />`). */
   backdrop?: ReactNode;
+  /** Controls in the top bar's end corner when there is no Skip (Welcome). */
+  topBarEnd?: ReactNode;
 }) {
   const router = useRouter();
   // After a Drive restore the flow resumes on Privacy with nothing behind it.
@@ -88,6 +91,7 @@ export function OnboardingScaffold({
         )}
 
         <View className="flex-1 basis-0 items-end">
+          {!onSkip && topBarEnd}
           {onSkip && (
             <Button
               variant="ghost"

@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
 import { I18nManager, Platform } from 'react-native';
 import { reloadAppAsync } from 'expo';
+import { Globe } from 'lucide-react-native';
 import { useTranslation, languages, type LanguageInfo } from '~/lib/i18n';
 import { track } from '~/lib/analytics';
+import { Icon } from '~/components/ui/icon';
 import { Text } from '~/components/ui/text';
 import { toast } from '~/components/ui/toast';
 import {
@@ -34,14 +36,18 @@ const getLanguageLabel = (language: LanguageInfo): string =>
  * Single code path for changing the app language — used by the Settings
  * language row and the onboarding Welcome screen. Switching to/from an RTL
  * locale requires an app reload (I18nManager changes only apply on restart).
+ * `chip` shows a compact globe + language name pill (the Welcome screen).
  */
 export function LanguageSelectControl({
   triggerClassName = 'min-w-[180px]',
+  variant = 'field',
 }: {
   triggerClassName?: string;
+  variant?: 'field' | 'chip';
 }) {
   const {
     t,
+    locale,
     localePreference,
     setLocale,
     deviceDefaultLocale,
@@ -100,6 +106,9 @@ export function LanguageSelectControl({
     return languages.find((l) => l.code === code) || null;
   };
 
+  const currentLanguageName =
+    languages.find((l) => l.code === locale)?.nativeName ?? 'English';
+
   // Current value for the Select component
   const currentValue: Option = {
     value: localePreference,
@@ -147,9 +156,21 @@ export function LanguageSelectControl({
   return (
     <>
       <Select value={currentValue} onValueChange={handleLanguageSelect}>
-        <SelectTrigger className={triggerClassName}>
-          <SelectValue placeholder={t('settings.selectLanguage')} />
-        </SelectTrigger>
+        {variant === 'chip' ? (
+          <SelectTrigger
+            className="h-auto min-h-9 gap-1.5 rounded-full bg-card px-3 py-1.5"
+            accessibilityLabel={t('settings.language')}
+            accessibilityValue={{ text: currentLanguageName }}>
+            <Icon as={Globe} className="size-4 text-foreground" />
+            <Text className="text-sm text-foreground" maxFontSizeMultiplier={1.5}>
+              {currentLanguageName}
+            </Text>
+          </SelectTrigger>
+        ) : (
+          <SelectTrigger className={triggerClassName}>
+            <SelectValue placeholder={t('settings.selectLanguage')} />
+          </SelectTrigger>
+        )}
         <SelectContent className="min-w-[220px]">
           <NativeSelectScrollView className="max-h-72">
             {/* Device Default Option - only show if device language is supported */}

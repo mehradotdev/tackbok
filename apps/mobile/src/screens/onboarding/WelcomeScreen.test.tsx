@@ -18,6 +18,17 @@ const mockSettings = {
 };
 
 jest.mock('react-native', () => ({ View: 'View' }));
+jest.mock('react-native-reanimated', () => ({
+  useSharedValue: (value: unknown) => ({ value }),
+}));
+jest.mock('./welcome/WelcomeShow', () => ({
+  useWelcomeShow: () => ({ shownThemeId: 'light', veilTop: { set: () => {} } }),
+  WelcomeShowBackdrop: 'WelcomeShowBackdrop',
+  WelcomeShowStage: 'WelcomeShowStage',
+}));
+jest.mock('~/screens/settings/ThemePickerSheet', () => ({
+  ThemePickerSheet: 'ThemePickerSheet',
+}));
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: (href: string) => mockPush(href) }),
   useFocusEffect: (effect: () => void) => {
@@ -31,7 +42,10 @@ jest.mock('@lodev09/react-native-true-sheet', () => {
   return { TrueSheet };
 });
 jest.mock('lucide-react-native', () => new Proxy({}, { get: () => 'LucideIcon' }));
-jest.mock('uniwind', () => ({ useCSSVariable: () => ['#fff', '8', '#999'] }));
+jest.mock('uniwind', () => ({
+  useCSSVariable: () => ['#fff', '8', '#999'],
+  ScopedTheme: ({ children }: { children: React.ReactNode }) => children,
+}));
 jest.mock('~/lib/i18n', () => ({
   useTranslation: () => ({
     t: (key: string, params?: Record<string, string>) =>
@@ -64,7 +78,6 @@ jest.mock('~/hooks/useBackupImportFlow', () => ({
 jest.mock('~/components/ui/button', () => ({ Button: 'Button' }));
 jest.mock('~/components/ui/icon', () => ({ Icon: 'Icon' }));
 jest.mock('~/components/ui/text', () => ({ Text: 'Text' }));
-jest.mock('~/components/TackbokLogo', () => ({ TackbokLogo: 'TackbokLogo' }));
 jest.mock('~/components/LanguageSelectControl', () => ({
   LanguageSelectControl: 'LanguageSelectControl',
 }));

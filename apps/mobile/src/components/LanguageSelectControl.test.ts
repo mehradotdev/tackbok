@@ -30,6 +30,8 @@ jest.mock('~/lib/i18n', () => ({
     setLocale: mockSave,
   }),
 }));
+jest.mock('lucide-react-native', () => ({ Globe: 'Globe' }));
+jest.mock('./ui/icon', () => ({ Icon: 'Icon' }));
 jest.mock('./ui/text', () => ({ Text: 'Text' }));
 jest.mock('./ui/toast', () => ({
   toast: { error: (...args: unknown[]) => mockError(...args) },
