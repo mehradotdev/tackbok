@@ -74,12 +74,17 @@ photo, so EXIF and location data never reach the ZIP. It runs on macOS only
 bun marketing/screenshots/demo-journal/build.mjs
 # Writes tackbok-demo-backup.zip to the system temp folder. Options:
 #   --out=<file.zip> --today=YYYY-MM-DD --selfie=<photo> --restaurant=<photo>
+#   --live-entry
 ```
+
+`--live-entry` builds the journal for the website's hero recording instead: no
+featured entry and 99 entry days, so writing that entry live on the capture day
+makes it the 100th day and shows the achievement dialog.
 
 Dates count back from the day you run it in this Mac's timezone, so build the ZIP
 on the day you capture. iOS simulators use the Mac's timezone; set an Android
 emulator to the same one, or "yesterday" and the milestone shift. The script
-fails if the dates don't give 176 separate days with exactly one four-year
+fails if the dates don't give 176 (or 99) separate days with exactly one four-year
 "On this day" memory.
 
 Restore it on a throwaway simulator or emulator through the welcome screen's
