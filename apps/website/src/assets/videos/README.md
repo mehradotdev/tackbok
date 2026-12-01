@@ -18,7 +18,7 @@ journal.
 | `hero-journal` | Writing the 100th entry: built-in prompt, mood, text, two photos, voice note, 100-day dialog | `../screenshots/ios/timeline-100-light.webp` (the end state, also the hero image) |
 | `voice-note`   | Playing the 7-second voice note on the timeline                                              | `../screenshots/ios/timeline-light.webp`                                          |
 | `festive`      | The Christmas theme's snowfall, cross-fading to the New Year theme                           | `festive-poster.webp` (first frame)                                               |
-| `themes`       | Picking Shadow, then Bubblegum, while scrolling all 27 themes, then back to Light            | `themes-poster.webp` (first frame)                                                |
+| `themes`       | Picking Camino Night, then Bubblegum, in the theme picker, then Light again                  | `themes-poster.webp` (first frame)                                                |
 | `app-icon`     | Classic → Ocean → Christmas → Classic, at 1.6× speed                                         | `app-icon-poster.webp` (first frame)                                              |
 
 The hero clip (about 32 seconds, 1.1 MB) is cut from one long take: the demo
@@ -32,8 +32,9 @@ reads the real capture time, not the status bar's 9:41.
 
 The festive and hero clips also fade from their last frame back to their first
 so the loop has no visible jump. The theme clip needs no fade: it ends where it
-starts, with Light picked again. Its holds after each pick play at 1× and the
-scrolling at up to 4×, so the whole app visibly changes colour. The voice-note clip loops from the end of
+starts, with Light picked again. It plays at real speed so the scrolling looks
+human; only idle waits are cut, and the still frame after picking Camino Night
+is held for about two seconds so the change registers. The voice-note clip loops from the end of
 playback back to the paused poster, a small visible jump.
 
 The festive clip is in dark mode, because both festive themes are dark. The
@@ -68,5 +69,5 @@ other clips use the Light theme.
    and convert it to WebP with sharp, quality 80.
 
 Each file should stay around 1 MB or less; the current ones are 60 KB to 1.1 MB
-(the hero and theme clips). Scrolling and snowfall compress poorly, so `themes` and
+(the hero clip). Scrolling and snowfall compress poorly, so `themes` and
 `festive` use CRF 31–32 (`<crf>` above); the others use 27, the hero 28.
