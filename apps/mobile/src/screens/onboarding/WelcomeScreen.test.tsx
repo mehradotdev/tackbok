@@ -9,6 +9,12 @@ let mockPending: { source: 'tackbok' | 'gratitudeApp'; uri: string } | null = nu
 let mockOnImportDone: (source: string) => void = () => {};
 let mockFocusEffect: () => void = () => {};
 const mockPresent = jest.fn();
+const mockShow = {
+  shownThemeId: 'light',
+  wordIndex: -1,
+  finish: () => {},
+  veilTop: { set: () => {} },
+};
 const mockSettings = {
   bodyFontSize: 'default',
   setBodyFontSize: () => {},
@@ -22,7 +28,7 @@ jest.mock('react-native-reanimated', () => ({
   useSharedValue: (value: unknown) => ({ value }),
 }));
 jest.mock('./welcome/WelcomeShow', () => ({
-  useWelcomeShow: () => ({ shownThemeId: 'light', veilTop: { set: () => {} } }),
+  useWelcomeShow: () => mockShow,
   WelcomeShowBackdrop: 'WelcomeShowBackdrop',
   WelcomeShowStage: 'WelcomeShowStage',
 }));

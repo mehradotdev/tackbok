@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentRef,
+} from 'react';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, {
   Easing,
@@ -47,13 +54,20 @@ import {
   showLength,
   showStops,
 } from './show-data';
-import { canShowStills, loadStill } from './show-stills';
+import { canShowStills } from './show-stills';
 import { useShowClock } from './useShowClock';
+import { useStills } from './useStills';
 import { WIPE_SKSL } from './wipe-shader';
 
 const COUNT = GREETING_COUNT;
 const { start: START, beat: BEAT, wipe: WIPE, hold: HOLD, grow: GROW } = TIMING;
 const { finalEnd: FINAL_END, total: TOTAL } = showLength(COUNT);
+/** `wordIndex` once the last wipe is done. */
+const DONE = COUNT + 1;
+/** Words swap once the old one has faded (40% into a wipe); the new one fades
+ *  in from 60%, leaving the JS thread time to render the swap. */
+const SWAP = 0.4;
+const FADE_IN = 0.6;
 /** Strength of the theme-colour fade behind the footer text (contrast, see #304). */
 const VEIL = 0.85;
 const VEIL_ABOVE = 150;
@@ -93,52 +107,6 @@ function toRgb(hex: string) {
   return [c[0]!, c[1]!, c[2]!];
 }
 
-/**
- * Loads the stills the show needs next (a sliding window, so only three or
- * four decoded pictures are held at once) and the person's own theme, which
- * opens and closes the show. Missing or failed stills draw as plain colour.
- */
-function useStills(themeIds: readonly string[], wordIndex: number, enabled: boolean) {
-  const [loaded, setLoaded] = useState<Partial<Record<string, SkImage | null>>>({});
-  const requested = useRef(new Set<string>());
-  // The greeting on screen and the next two; none once "Tack" is up.
-  const first = Math.max(0, wordIndex);
-  const last = wordIndex >= GREETING_COUNT ? first : first + 3;
-  const wanted = useMemo<string[]>(
-    () => (enabled ? [...new Set([themeIds[0]!, ...themeIds.slice(first, last)])] : []),
-    [enabled, themeIds, first, last],
-  );
-
-  useEffect(() => {
-    let active = true;
-    for (const id of wanted) {
-      if (requested.current.has(id)) continue;
-      requested.current.add(id);
-      loadStill(id)
-        .catch(() => null)
-        .then((image) => {
-          if (active) setLoaded((prev) => ({ ...prev, [id]: image }));
-          else requested.current.delete(id);
-        });
-    }
-    // Drop pictures the show has moved past.
-    setLoaded((prev) => {
-      const keys = Object.keys(prev);
-      if (keys.every((id) => wanted.includes(id))) return prev;
-      for (const id of keys) if (!wanted.includes(id)) requested.current.delete(id);
-      return Object.fromEntries(
-        Object.entries(prev).filter(([id]) => wanted.includes(id)),
-      );
-    });
-    return () => {
-      active = false;
-    };
-  }, [wanted]);
-
-  const ready = !enabled || (themeIds[0]! in loaded && themeIds[1]! in loaded);
-  return { loaded, ready };
-}
-
 export type WelcomeShow = ReturnType<typeof useWelcomeShow>;
 
 /**
@@ -157,29 +125,41 @@ export function useWelcomeShow() {
   const stops = useMemo(() => showStops(themeId), [themeId]);
   const themeIds = useMemo(() => stops.map((s) => s.themeId), [stops]);
 
-  // Index of the greeting on screen: -1 before the first, COUNT for "Tack".
-  // Reduce Motion opens on the settled frame.
+  // Index of the greeting on screen: -1 before the first, COUNT for "Tack"
+  // while the last wipe runs, DONE after it. Reduce Motion opens on the
+  // settled frame.
   const reduceMotion = useReducedMotion();
-  const [wordIndex, setWordIndex] = useState(reduceMotion ? COUNT : -1);
+  const [wordIndex, setWordIndex] = useState(reduceMotion ? DONE : -1);
   const { loaded, ready } = useStills(themeIds, wordIndex, stillsOn);
   // On a first launch the screen mounts under the launch animation; the show
   // waits until that animation has handed over to the theme's background.
   const splashOver = useSplashActive((s) => s.revealed || !s.active);
-  const { clock, settled, finish } = useShowClock(TOTAL, ready && splashOver);
+  const {
+    clock,
+    settled,
+    finish: finishClock,
+  } = useShowClock(TOTAL, ready && splashOver);
+  // Jumping to the end moves the word in the same render, so the old
+  // greeting never shows on the settled frame.
+  const finish = useCallback(() => {
+    finishClock();
+    setWordIndex(DONE);
+  }, [finishClock]);
 
-  // A theme picked from the palette mid-show ends the show on that theme.
+  // A theme picked from the palette mid-show ends the show on that theme, and
+  // Reduce Motion turned on mid-show ends it too.
   const startTheme = useRef(themeId);
   useEffect(() => {
-    if (themeId !== startTheme.current) finish();
-  }, [themeId, finish]);
+    if (themeId !== startTheme.current || reduceMotion) finish();
+  }, [themeId, reduceMotion, finish]);
 
   useAnimatedReaction(
     () => {
-      if (clock.value >= FINAL_END) return COUNT;
+      if (clock.value >= FINAL_END) return DONE;
       if (clock.value < START) return -1;
       const segment = Math.floor((clock.value - START) / BEAT);
       const local = clock.value - START - segment * BEAT;
-      return local >= WIPE * 0.45 ? segment : segment - 1;
+      return local >= WIPE * SWAP ? segment : segment - 1;
     },
     (next, prev) => {
       if (next !== prev) scheduleOnRN(setWordIndex, next);
@@ -311,6 +291,15 @@ export function WelcomeShowStage({
   const { clock, finish, words, stops, wordIndex } = show;
   const { logoPaths: paths } = skiaAssets();
   const logoRef = useRef<ComponentRef<typeof View>>(null);
+  // The final circle opens from the logo. Measured again on every greeting:
+  // the first layout can land mid screen transition (a replay) or the content
+  // can scroll (large text).
+  const measureLogo = useCallback(() => {
+    logoRef.current?.measureInWindow((x, y, w, h) => {
+      logoCenter.set([x + w / 2, y + h / 2]);
+    });
+  }, [logoCenter]);
+  useEffect(measureLogo, [measureLogo, wordIndex]);
 
   const segment = useDerivedValue(() =>
     Math.min(COUNT, Math.max(0, Math.floor((clock.value - START) / BEAT))),
@@ -322,13 +311,13 @@ export function WelcomeShowStage({
     return Easing.inOut(Easing.cubic)(Math.min(1, Math.max(0, local / WIPE)));
   });
 
-  // The old word lifts away in the first 40% of the wipe; the new one settles in after half.
+  // The old word lifts away in the first 40% of the wipe; the new one settles in from 60%.
   const wordStyle = useAnimatedStyle(() => {
     if (clock.value < START) return { opacity: 0 };
     if (clock.value >= FINAL_END) return { opacity: 1 };
     const local = clock.value - START - segment.value * BEAT;
-    const out = WIPE * 0.4;
-    const inStart = WIPE * 0.5;
+    const out = WIPE * SWAP;
+    const inStart = WIPE * FADE_IN;
     if (local < out) {
       const u = local / out;
       return {
@@ -400,13 +389,7 @@ export function WelcomeShowStage({
       accessible
       accessibilityRole="header"
       accessibilityLabel={t('common.tackbok')}>
-      <View
-        ref={logoRef}
-        onLayout={() =>
-          logoRef.current?.measureInWindow((x, y, w, h) => {
-            logoCenter.set([x + w / 2, y + h / 2]);
-          })
-        }>
+      <View ref={logoRef} onLayout={measureLogo}>
         <Canvas style={{ width: LOGO_BOX, height: LOGO_BOX_H }}>
           <Group transform={lift}>
             {[
@@ -453,7 +436,6 @@ export function WelcomeShowStage({
         ) : (
           greeting && (
             <Animated.Text
-              lang={greeting.lang}
               maxFontSizeMultiplier={1.15}
               numberOfLines={1}
               adjustsFontSizeToFit

@@ -31,10 +31,6 @@ export function canShowStills(width: number, height: number) {
   return height > width && width < 600;
 }
 
-export function hasStill(themeId: string) {
-  return STILLS[themeId] !== undefined;
-}
-
 /** Decodes a still on a background thread, so the frame that first draws it
  *  doesn't wait. Resolves to null for themes without art. */
 export async function loadStill(themeId: string): Promise<SkImage | null> {

@@ -157,6 +157,25 @@ export default function OnboardingWelcomeScreen() {
   const show = useWelcomeShow();
   const logoCenter = useSharedValue<[number, number]>([0, 0]);
   const taglineRef = useRef<ComponentRef<typeof View>>(null);
+  const footerRef = useRef<ComponentRef<typeof View>>(null);
+  const { finish: finishShow, veilTop, wordIndex } = show;
+
+  // The fade behind the footer text starts at the tagline, or at the footer if
+  // that is higher (large text scrolls the tagline under it). Measured again on
+  // every greeting: the first layout can land mid screen transition, and the
+  // content can scroll.
+  const measureVeil = useCallback(() => {
+    taglineRef.current?.measureInWindow((_x, taglineY) => {
+      footerRef.current?.measureInWindow((_fx, footerY) => {
+        veilTop.set(Math.min(taglineY, footerY));
+      });
+    });
+  }, [veilTop]);
+  useEffect(measureVeil, [measureVeil, wordIndex]);
+
+  // Leaving Welcome (Get started, a restore) ends the show rather than running
+  // it behind the next screen.
+  useFocusEffect(useCallback(() => finishShow, [finishShow]));
   const reopenImportSheet = useRef(false);
   const navigateOnce = useNavigateOnce();
 
@@ -251,7 +270,7 @@ export default function OnboardingWelcomeScreen() {
               className="size-9 rounded-full border border-border bg-card"
               hitSlop={6}
               accessibilityLabel={t('appearance.theme')}
-              onPress={() => TrueSheet.present(SHEET_NAMES.THEME_PICKER)}>
+              onPress={() => TrueSheet.present(SHEET_NAMES.WELCOME_THEME_PICKER)}>
               <Icon as={Palette} className="size-[18px] text-foreground" />
             </Button>
             <LanguageSelectControl variant="chip" />
@@ -261,7 +280,7 @@ export default function OnboardingWelcomeScreen() {
       overlays={
         <>
           <ImportSourceSheet onSelectSource={handleSelectImportSource} />
-          <ThemePickerSheet />
+          <ThemePickerSheet name={SHEET_NAMES.WELCOME_THEME_PICKER} />
 
           <SettingsImportModeModal
             visible={askModeFor !== null && askModeFor === pendingImportSelection}
@@ -282,7 +301,7 @@ export default function OnboardingWelcomeScreen() {
       }
       footer={
         <ScopedTheme theme={show.shownThemeId}>
-          <View className="gap-1">
+          <View ref={footerRef} className="gap-1" onLayout={measureVeil}>
             <Button
               variant="primary"
               size="lg"
@@ -309,13 +328,7 @@ export default function OnboardingWelcomeScreen() {
       }>
       <WelcomeShowStage show={show} logoCenter={logoCenter} />
       <ScopedTheme theme={show.shownThemeId}>
-        <View
-          ref={taglineRef}
-          onLayout={() =>
-            taglineRef.current?.measureInWindow((_x, y) => {
-              show.veilTop.set(y);
-            })
-          }>
+        <View ref={taglineRef} onLayout={measureVeil}>
           <Text className="text-base text-foreground text-center">
             {t('onboarding.aPrivatePlaceForYourGratitudeFreeOfflineYours')}
           </Text>

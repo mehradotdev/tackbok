@@ -54,18 +54,21 @@ export function OnboardingScaffold({
       {/* Top bar: back / dots / skip. Equal flex-1 side slots keep the dots
           centred while letting a long Skip label (e.g. German) use the width. */}
       <View className="flex-row items-center px-4 pt-1 min-h-12">
-        <View className="flex-1 basis-0 items-start">
-          {step !== undefined && hasPreviousStep && (
-            <Button
-              variant="ghost"
-              size="icon"
-              onPress={() => router.back()}
-              accessibilityLabel={t('common.back')}
-              hitSlop={10}>
-              <Icon as={BackIcon} className="text-foreground size-5" />
-            </Button>
-          )}
-        </View>
+        {/* Welcome has no back or dots, so its corner controls get the full width. */}
+        {step !== undefined && (
+          <View className="flex-1 basis-0 items-start">
+            {hasPreviousStep && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onPress={() => router.back()}
+                accessibilityLabel={t('common.back')}
+                hitSlop={10}>
+                <Icon as={BackIcon} className="text-foreground size-5" />
+              </Button>
+            )}
+          </View>
+        )}
 
         {step !== undefined && (
           <View
