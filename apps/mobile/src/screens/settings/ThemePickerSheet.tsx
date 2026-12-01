@@ -129,7 +129,12 @@ function ThemeCard({
   );
 }
 
-export function ThemePickerSheet() {
+export function ThemePickerSheet({
+  name = SHEET_NAMES.THEME_PICKER,
+}: {
+  /** Sheet names must be unique among mounted sheets. */
+  name?: string;
+} = {}) {
   const { t } = useTranslation();
   const currentTheme = useSettingsStore((s) => s.theme);
   const setTheme = useSettingsStore((s) => s.setTheme);
@@ -146,7 +151,7 @@ export function ThemePickerSheet() {
 
   return (
     <TrueSheet
-      name={SHEET_NAMES.THEME_PICKER}
+      name={name}
       onWillPresent={() => markFeatureUsed('themes')}
       detents={[0.7, 0.85]}
       cornerRadius={sheetRadius}
@@ -174,7 +179,7 @@ export function ThemePickerSheet() {
             {t('appearance.selectATheme')}
           </Text>
           <Button
-            onPress={() => TrueSheet.dismiss(SHEET_NAMES.THEME_PICKER)}
+            onPress={() => TrueSheet.dismiss(name)}
             variant="ghost"
             className="p-1 -mr-2"
             accessibilityLabel={t('common.close')}>

@@ -1,19 +1,25 @@
-import type { TranslationKey } from '~/lib/i18n';
-import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ComponentType,
+} from 'react';
 import { View } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
 import * as Application from 'expo-application';
 import Constants from 'expo-constants';
 import { useFocusEffect, useRouter, type Href } from 'expo-router';
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
-import { Cloud, FileInput, ShieldCheck, X } from 'lucide-react-native';
+import { Cloud, FileInput, Palette, X } from 'lucide-react-native';
 import { cn } from 'tailwind-variants';
-import { useCSSVariable } from 'uniwind';
+import { ScopedTheme, useCSSVariable } from 'uniwind';
 import { SHEET_NAMES } from '~/constants';
 import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
 import { hasAnyEntries } from '~/db/queries';
 import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
-import { BODY_FONT_SIZES, type BodyFontSize } from '~/lib/theme/typography';
 import {
   useBackupImportFlow,
   type PendingImportSelection,
@@ -22,7 +28,6 @@ import { type BackupImportSource } from '~/lib/backupImport';
 import { Button } from '~/components/ui/button';
 import { Icon } from '~/components/ui/icon';
 import { Text } from '~/components/ui/text';
-import { TackbokLogo } from '~/components/TackbokLogo';
 import { LanguageSelectControl } from '~/components/LanguageSelectControl';
 import {
   GratitudeJournalLogoIcon,
@@ -31,25 +36,18 @@ import {
 import { SettingsImportModeModal } from '~/screens/settings/SettingsImportModeModal';
 import { SettingsImportProgressModal } from '~/screens/settings/SettingsImportProgressModal';
 import { SettingsImportSummaryModal } from '~/screens/settings/SettingsImportSummaryModal';
+import { ThemePickerSheet } from '~/screens/settings/ThemePickerSheet';
 import { OnboardingScaffold } from './OnboardingScaffold';
 import { useOnboardingStepView } from './useOnboardingStepView';
 import { useNavigateOnce } from './useNavigateOnce';
+import {
+  WelcomeShowBackdrop,
+  WelcomeShowStage,
+  useWelcomeShow,
+} from './welcome/WelcomeShow';
 
 const APP_VERSION =
   Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? '';
-
-/** Labels shown under each font-size tile (mirrors Settings → Typography). */
-const SIZE_LABELS: Record<BodyFontSize, TranslationKey> = {
-  small: 'typography.small',
-  default: 'typography.default',
-  large: 'typography.large',
-};
-
-const TILE_PREVIEW_SIZE: Record<BodyFontSize, number> = {
-  small: 16,
-  default: 20,
-  large: 24,
-};
 
 function ImportSourceSheet({
   onSelectSource,
@@ -156,8 +154,28 @@ function ImportSourceSheet({
 export default function OnboardingWelcomeScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const bodyFontSize = useSettingsStore((s) => s.bodyFontSize);
-  const setBodyFontSize = useSettingsStore((s) => s.setBodyFontSize);
+  const show = useWelcomeShow();
+  const logoCenter = useSharedValue<[number, number]>([0, 0]);
+  const taglineRef = useRef<ComponentRef<typeof View>>(null);
+  const footerRef = useRef<ComponentRef<typeof View>>(null);
+  const { finish: finishShow, veilTop, wordIndex } = show;
+
+  // The fade behind the footer text starts at the tagline, or at the footer if
+  // that is higher (large text scrolls the tagline under it). Measured again on
+  // every greeting: the first layout can land mid screen transition, and the
+  // content can scroll.
+  const measureVeil = useCallback(() => {
+    taglineRef.current?.measureInWindow((_x, taglineY) => {
+      footerRef.current?.measureInWindow((_fx, footerY) => {
+        veilTop.set(Math.min(taglineY, footerY));
+      });
+    });
+  }, [veilTop]);
+  useEffect(measureVeil, [measureVeil, wordIndex]);
+
+  // Leaving Welcome (Get started, a restore) ends the show rather than running
+  // it behind the next screen.
+  useFocusEffect(useCallback(() => finishShow, [finishShow]));
   const reopenImportSheet = useRef(false);
   const navigateOnce = useNavigateOnce();
 
@@ -241,9 +259,28 @@ export default function OnboardingWelcomeScreen() {
 
   return (
     <OnboardingScaffold
+      backdrop={<WelcomeShowBackdrop show={show} logoCenter={logoCenter} />}
+      // The corner controls and the footer take the colours of the theme on screen.
+      topBarEnd={
+        <ScopedTheme theme={show.shownThemeId}>
+          <View className="flex-row items-center gap-2">
+            <Button
+              variant="ghost"
+              size="none"
+              className="size-9 rounded-full border border-border bg-card"
+              hitSlop={6}
+              accessibilityLabel={t('appearance.theme')}
+              onPress={() => TrueSheet.present(SHEET_NAMES.WELCOME_THEME_PICKER)}>
+              <Icon as={Palette} className="size-[18px] text-foreground" />
+            </Button>
+            <LanguageSelectControl variant="chip" />
+          </View>
+        </ScopedTheme>
+      }
       overlays={
         <>
           <ImportSourceSheet onSelectSource={handleSelectImportSource} />
+          <ThemePickerSheet name={SHEET_NAMES.WELCOME_THEME_PICKER} />
 
           <SettingsImportModeModal
             visible={askModeFor !== null && askModeFor === pendingImportSelection}
@@ -263,99 +300,40 @@ export default function OnboardingWelcomeScreen() {
         </>
       }
       footer={
-        <View className="gap-1">
-          <Button
-            variant="primary"
-            size="lg"
-            onPress={() => navigateOnce(() => router.push('/onboarding/name'))}>
-            <Text className="text-lg">{t('onboarding.getStarted')}</Text>
-          </Button>
-          <Button
-            variant="link"
-            onPress={() => TrueSheet.present(SHEET_NAMES.ONBOARDING_IMPORT)}>
-            <Text className="text-sm text-muted-foreground">
-              {t('onboarding.alreadyHaveAJournalImportIt')}
-            </Text>
-          </Button>
-          {APP_VERSION !== '' && (
-            <Text className="text-xs text-muted-foreground text-center">
-              {t('onboarding.welcome.version', { version: APP_VERSION })}
-            </Text>
-          )}
-        </View>
-      }>
-      {/* Logo + value prop */}
-      <View className="items-center pt-6 pb-2">
-        <TackbokLogoThemed />
-        <Text variant="h1" className="text-foreground mt-4">
-          {t('common.tackbok')}
-        </Text>
-        <Text className="text-base text-muted-foreground text-center mt-2 px-4">
-          {t('onboarding.aPrivatePlaceForYourGratitudeFreeOfflineYours')}
-        </Text>
-        <View className="flex-row items-center gap-1.5 mt-3 px-4">
-          <Icon as={ShieldCheck} className="text-muted-foreground size-4" />
-          <Text className="shrink text-sm text-muted-foreground">
-            {t('cloud.yourJournalStaysOnYourDeviceCloudBackupIsOptional')}
-          </Text>
-        </View>
-      </View>
-
-      {/* "Make it readable for me" controls */}
-      <View className="mt-6 gap-5">
-        <View className="flex-row items-center justify-between">
-          <Text className="text-base font-body-medium text-foreground">
-            {t('settings.language')}
-          </Text>
-          <LanguageSelectControl triggerClassName="min-w-[160px]" />
-        </View>
-
-        <View>
-          <Text className="text-base font-body-medium text-foreground mb-2">
-            {t('typography.fontSize')}
-          </Text>
-          <View
-            className="flex-row gap-3 justify-start"
-            accessibilityRole="radiogroup"
-            accessibilityLabel={t('typography.fontSize')}>
-            {BODY_FONT_SIZES.map((size) => {
-              const isActive = bodyFontSize === size;
-              return (
-                <Button
-                  key={size}
-                  variant="ghost"
-                  size="none"
-                  onPress={() => setBodyFontSize(size)}
-                  role="radio"
-                  accessibilityRole="radio"
-                  accessibilityLabel={t(SIZE_LABELS[size])}
-                  accessibilityState={{ checked: isActive }}
-                  className={cn(
-                    'flex-1 flex-col items-center justify-center rounded-lg py-2.5',
-                    isActive
-                      ? 'bg-primary/15 border-2 border-ring'
-                      : 'bg-card border-2 border-transparent',
-                  )}>
-                  <Text
-                    className="text-foreground mb-0.5 font-body-semibold"
-                    style={{ fontSize: TILE_PREVIEW_SIZE[size] }}>
-                    Aa
-                  </Text>
-                  <Text className="text-xs text-muted-foreground font-body-medium">
-                    {t(SIZE_LABELS[size])}
-                  </Text>
-                </Button>
-              );
-            })}
+        <ScopedTheme theme={show.shownThemeId}>
+          <View ref={footerRef} className="gap-1" onLayout={measureVeil}>
+            <Button
+              variant="primary"
+              size="lg"
+              // Grows with large text instead of clipping the label.
+              className="h-auto min-h-11 py-2"
+              onPress={() => navigateOnce(() => router.push('/onboarding/name'))}>
+              <Text className="text-lg">{t('onboarding.getStarted')}</Text>
+            </Button>
+            <Button
+              variant="link"
+              className="h-auto min-h-10 py-1"
+              onPress={() => TrueSheet.present(SHEET_NAMES.ONBOARDING_IMPORT)}>
+              <Text className="text-sm text-muted-foreground underline text-center">
+                {t('onboarding.alreadyHaveAJournalImportIt')}
+              </Text>
+            </Button>
+            {APP_VERSION !== '' && (
+              <Text className="text-xs text-muted-foreground text-center">
+                {t('onboarding.welcome.version', { version: APP_VERSION })}
+              </Text>
+            )}
           </View>
+        </ScopedTheme>
+      }>
+      <WelcomeShowStage show={show} logoCenter={logoCenter} />
+      <ScopedTheme theme={show.shownThemeId}>
+        <View ref={taglineRef} onLayout={measureVeil}>
+          <Text className="text-base text-foreground text-center">
+            {t('onboarding.aPrivatePlaceForYourGratitudeFreeOfflineYours')}
+          </Text>
         </View>
-      </View>
+      </ScopedTheme>
     </OnboardingScaffold>
   );
-}
-
-/** Logo tinted with the current theme's foreground color. */
-function TackbokLogoThemed() {
-  const [colorForeground] = useCSSVariable(['--color-foreground']);
-  return <TackbokLogo size={88} color={colorForeground as string} />;
 }

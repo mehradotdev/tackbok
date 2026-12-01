@@ -1,0 +1,473 @@
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentRef,
+} from 'react';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import Animated, {
+  Easing,
+  FadeIn,
+  interpolateColor,
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useDerivedValue,
+  useReducedMotion,
+  useSharedValue,
+  type SharedValue,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
+import {
+  AlphaType,
+  Canvas,
+  ColorType,
+  Fill,
+  Group,
+  ImageShader,
+  LinearGradient,
+  Path,
+  Rect,
+  Shader,
+  Skia,
+  rect,
+  vec,
+  type SkImage,
+} from 'react-native-skia';
+import { useTranslation } from '~/lib/i18n';
+import { useSettingsStore } from '~/lib/settings';
+import { useSplashActive } from '~/lib/splash';
+import {
+  getTitleFont,
+  getTitleFontPreviewStyle,
+  resolveTitleFontId,
+} from '~/lib/theme/typography';
+import { ThemeBackdrop } from '~/components/backdrops/ThemeBackdrop';
+import { TACKBOK_LOGO_PATHS } from '~/components/TackbokLogo';
+import { Text } from '~/components/ui/text';
+import {
+  GREETING_COUNT,
+  RHYTHM,
+  TIMING,
+  orderGreetings,
+  showLength,
+  showStops,
+} from './show-data';
+import { canShowStills } from './show-stills';
+import { useShowClock } from './useShowClock';
+import { useStills } from './useStills';
+import { WIPE_SKSL } from './wipe-shader';
+
+const COUNT = GREETING_COUNT;
+const { start: START, beat: BEAT, wipe: WIPE, hold: HOLD, grow: GROW } = TIMING;
+const { finalEnd: FINAL_END, total: TOTAL } = showLength(COUNT);
+/** `wordIndex` once the last wipe is done. */
+const DONE = COUNT + 1;
+/** Words swap once the old one has faded (40% into a wipe); the new one fades
+ *  in from 60%, leaving the JS thread time to render the swap. */
+const SWAP = 0.4;
+const FADE_IN = 0.6;
+/** Strength of the theme-colour fade behind the footer text (contrast, see #304). */
+const VEIL = 0.85;
+const VEIL_ABOVE = 150;
+const VEIL_BELOW = 10;
+const WORD_SIZE = 46;
+const LOGO = 92;
+const LOGO_BOX = 150;
+const LOGO_BOX_H = LOGO_BOX * 0.8;
+/** Peak wing angle of the logo's flutter, in degrees. */
+const FLAP = 58;
+
+// Built on first use: expo-router evaluates every route module at launch.
+let wipeEffect: ReturnType<typeof Skia.RuntimeEffect.Make> | undefined;
+let logoPaths: ReturnType<typeof Skia.Path.MakeFromSVGString>[] | undefined;
+let blankImage: SkImage | null | undefined;
+function skiaAssets() {
+  wipeEffect ??= Skia.RuntimeEffect.Make(WIPE_SKSL);
+  logoPaths ??= TACKBOK_LOGO_PATHS.map((d) => Skia.Path.MakeFromSVGString(d));
+  // Stands in for a side drawn as plain colour; the shader never reads it.
+  blankImage ??= Skia.Image.MakeRaster(
+    { width: 1, height: 1, alphaType: AlphaType.Opaque, colorType: ColorType.RGBA_8888 },
+    Skia.Data.fromBytes(new Uint8Array([0, 0, 0, 255])),
+    4,
+  );
+  return { wipeEffect, logoPaths, blankImage };
+}
+
+/** Title-font text at the greeting size. The line height is always set, so the
+ *  Text's own text-size class can't shrink it and clip the glyphs. */
+function wordFont(fontFamily: string) {
+  const style = getTitleFontPreviewStyle(fontFamily, WORD_SIZE);
+  return { ...style, lineHeight: style.lineHeight ?? Math.ceil(WORD_SIZE * 1.3) };
+}
+
+function toRgb(hex: string) {
+  const c = Skia.Color(hex);
+  return [c[0]!, c[1]!, c[2]!];
+}
+
+export type WelcomeShow = ReturnType<typeof useWelcomeShow>;
+
+/**
+ * The welcome show: "thank you" in several languages, each on a different
+ * theme frozen as a still, joined by brush wipes, while the logo flutters once
+ * per greeting. It ends on "Tack" growing into "Tackbok" on the person's own
+ * theme, whose live art then fades in. It runs once, under five seconds.
+ */
+export function useWelcomeShow() {
+  const { locale } = useTranslation();
+  const themeId = useSettingsStore((s) => s.theme);
+  const { width, height } = useWindowDimensions();
+  const stillsOn = canShowStills(width, height);
+
+  const words = useMemo(() => orderGreetings(locale), [locale]);
+  const stops = useMemo(() => showStops(themeId), [themeId]);
+  const themeIds = useMemo(() => stops.map((s) => s.themeId), [stops]);
+
+  // Index of the greeting on screen: -1 before the first, COUNT for "Tack"
+  // while the last wipe runs, DONE after it. Reduce Motion opens on the
+  // settled frame.
+  const reduceMotion = useReducedMotion();
+  const [wordIndex, setWordIndex] = useState(reduceMotion ? DONE : -1);
+  const { loaded, ready } = useStills(themeIds, wordIndex, stillsOn);
+  // On a first launch the screen mounts under the launch animation; the show
+  // waits until that animation has handed over to the theme's background.
+  const splashOver = useSplashActive((s) => s.revealed || !s.active);
+  const {
+    clock,
+    settled,
+    finish: finishClock,
+  } = useShowClock(TOTAL, ready && splashOver);
+  // Jumping to the end moves the word in the same render, so the old
+  // greeting never shows on the settled frame.
+  const finish = useCallback(() => {
+    finishClock();
+    setWordIndex(DONE);
+  }, [finishClock]);
+
+  // A theme or language picked mid-show ends the show (a new language would
+  // otherwise swap the greeting in place), and so does Reduce Motion.
+  const startTheme = useRef(themeId);
+  const startLocale = useRef(locale);
+  useEffect(() => {
+    if (
+      themeId !== startTheme.current ||
+      locale !== startLocale.current ||
+      reduceMotion
+    ) {
+      finish();
+    }
+  }, [themeId, locale, reduceMotion, finish]);
+
+  useAnimatedReaction(
+    () => {
+      if (clock.value >= FINAL_END) return DONE;
+      if (clock.value < START) return -1;
+      const segment = Math.floor((clock.value - START) / BEAT);
+      const local = clock.value - START - segment * BEAT;
+      return local >= WIPE * SWAP ? segment : segment - 1;
+    },
+    (next, prev) => {
+      if (next !== prev) scheduleOnRN(setWordIndex, next);
+    },
+  );
+
+  const shownStop =
+    wordIndex < 0
+      ? stops[0]!
+      : wordIndex >= COUNT
+        ? stops[COUNT + 1]!
+        : stops[wordIndex + 1]!;
+  const veilTop = useSharedValue(height * 0.7);
+
+  return {
+    clock,
+    settled,
+    finish,
+    words,
+    stops,
+    images: themeIds.map((id) => loaded[id] ?? null),
+    wordIndex,
+    /** Theme on screen now; the corner controls and footer take its colours. */
+    shownThemeId: shownStop.themeId,
+    /** Window y where the footer text starts; the fade sits behind it. */
+    veilTop,
+  };
+}
+
+/** Full-screen pictures behind the screen; the live art fades in once settled. */
+export function WelcomeShowBackdrop({
+  show,
+  logoCenter,
+}: {
+  show: WelcomeShow;
+  logoCenter: SharedValue<[number, number]>;
+}) {
+  const { isRTL } = useTranslation();
+  const { width, height } = useWindowDimensions();
+  const { clock, settled, stops, images, veilTop } = show;
+  const { wipeEffect: effect, blankImage: blank } = skiaAssets();
+
+  const bg = useMemo(() => stops.map((s) => toRgb(s.background)), [stops]);
+  const plain = useMemo(() => images.map((image) => (image ? 0 : 1)), [images]);
+
+  const segment = useDerivedValue(() =>
+    Math.min(COUNT, Math.max(0, Math.floor((clock.value - START) / BEAT))),
+  );
+  const progress = useDerivedValue(() => {
+    if (clock.value < START) return 0;
+    if (clock.value >= TOTAL) return 1;
+    const local = clock.value - START - segment.value * BEAT;
+    return Easing.inOut(Easing.cubic)(Math.min(1, Math.max(0, local / WIPE)));
+  });
+  const fromImage = useDerivedValue(() => images[segment.value] ?? blank);
+  const toImage = useDerivedValue(() => images[segment.value + 1] ?? blank);
+  const uniforms = useDerivedValue(() => {
+    const k = segment.value;
+    const last = k >= COUNT;
+    const spec = RHYTHM[k % RHYTHM.length]!;
+    const flip = isRTL ? -1 : 1;
+    return {
+      progress: progress.value,
+      kind: last ? 2 : spec.kind,
+      dirv: [spec.dir[0] * flip, spec.dir[1]],
+      center: last ? logoCenter.value : [width / 2, height],
+      spin: spec.spin * flip,
+      size: [width, height],
+      seed: k * 13.7 + 1.3,
+      plain: [plain[k]!, plain[k + 1]!],
+      bgFrom: bg[k]!,
+      bgTo: bg[k + 1]!,
+      veil: [veilTop.value - VEIL_ABOVE, veilTop.value + VEIL_BELOW, VEIL],
+    };
+  });
+
+  const screen = rect(0, 0, width, height);
+  const finalBg = stops[stops.length - 1]!.background;
+  const veilStart = useDerivedValue(() => vec(0, veilTop.value - VEIL_ABOVE));
+  const veilEnd = useDerivedValue(() => vec(0, veilTop.value + VEIL_BELOW));
+
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      {effect && blank && (
+        <Canvas style={StyleSheet.absoluteFill}>
+          <Fill>
+            <Shader source={effect} uniforms={uniforms}>
+              <ImageShader image={fromImage} fit="cover" rect={screen} />
+              <ImageShader image={toImage} fit="cover" rect={screen} />
+            </Shader>
+          </Fill>
+        </Canvas>
+      )}
+      {settled && (
+        <Animated.View entering={FadeIn.duration(600)} style={StyleSheet.absoluteFill}>
+          <ThemeBackdrop />
+          <Canvas style={StyleSheet.absoluteFill}>
+            <Rect x={0} y={0} width={width} height={height}>
+              <LinearGradient
+                start={veilStart}
+                end={veilEnd}
+                colors={[
+                  `${finalBg}00`,
+                  `${finalBg}${Math.round(VEIL * 255).toString(16)}`,
+                ]}
+              />
+            </Rect>
+          </Canvas>
+        </Animated.View>
+      )}
+    </View>
+  );
+}
+
+/**
+ * The logo and the greeting. One element for screen readers, read as
+ * "Tackbok" once; a tap skips to the end.
+ */
+export function WelcomeShowStage({
+  show,
+  logoCenter,
+}: {
+  show: WelcomeShow;
+  logoCenter: SharedValue<[number, number]>;
+}) {
+  const { t } = useTranslation();
+  const themeId = useSettingsStore((s) => s.theme);
+  const titleFont = useSettingsStore((s) => s.titleFont);
+  const { clock, finish, words, stops, wordIndex } = show;
+  const { logoPaths: paths } = skiaAssets();
+  const logoRef = useRef<ComponentRef<typeof View>>(null);
+  // The final circle opens from the logo. Measured again on every greeting:
+  // the first layout can land mid screen transition (a replay) or the content
+  // can scroll (large text).
+  const measureLogo = useCallback(() => {
+    logoRef.current?.measureInWindow((x, y, w, h) => {
+      logoCenter.set([x + w / 2, y + h / 2]);
+    });
+  }, [logoCenter]);
+  useEffect(measureLogo, [measureLogo, wordIndex]);
+
+  const segment = useDerivedValue(() =>
+    Math.min(COUNT, Math.max(0, Math.floor((clock.value - START) / BEAT))),
+  );
+  const progress = useDerivedValue(() => {
+    if (clock.value < START) return 0;
+    if (clock.value >= TOTAL) return 1;
+    const local = clock.value - START - segment.value * BEAT;
+    return Easing.inOut(Easing.cubic)(Math.min(1, Math.max(0, local / WIPE)));
+  });
+
+  // The old word lifts away in the first 40% of the wipe; the new one settles in from 60%.
+  const wordStyle = useAnimatedStyle(() => {
+    if (clock.value < START) return { opacity: 0 };
+    if (clock.value >= FINAL_END) return { opacity: 1 };
+    const local = clock.value - START - segment.value * BEAT;
+    const out = WIPE * SWAP;
+    const inStart = WIPE * FADE_IN;
+    if (local < out) {
+      const u = local / out;
+      return {
+        opacity: segment.value === 0 ? 0 : 1 - u,
+        transform: [{ translateY: -8 * u }],
+      };
+    }
+    if (local < inStart) return { opacity: 0 };
+    const u = Math.min(1, (local - inStart) / (WIPE * 0.5));
+    return { opacity: u, transform: [{ translateY: 10 * (1 - u) }] };
+  });
+
+  // "Tack" grows into "Tackbok".
+  const [bokWidth, setBokWidth] = useState(0);
+  const bokStyle = useAnimatedStyle(() => {
+    const u = Math.min(1, Math.max(0, (clock.value - FINAL_END - HOLD) / GROW));
+    const grow = Easing.inOut(Easing.cubic)(u);
+    return { width: bokWidth * grow, opacity: grow };
+  });
+
+  // Butterfly wings: one flap per greeting, a softer one as "bok" grows.
+  const wing = useDerivedValue(() => {
+    const c = clock.value;
+    let u = -1;
+    let amp = FLAP;
+    if (c >= START && c < FINAL_END) {
+      u = (c - START - segment.value * BEAT) / (WIPE * 0.95);
+    } else if (c >= FINAL_END + HOLD) {
+      u = (c - FINAL_END - HOLD) / (GROW * 1.1);
+      amp = FLAP * 0.6;
+    }
+    if (u < 0 || u > 1) return 0;
+    // Quick lift, slower settle.
+    const s =
+      u < 0.35
+        ? Math.sin((u / 0.35) * (Math.PI / 2))
+        : Math.cos(((u - 0.35) / 0.65) * (Math.PI / 2));
+    return ((amp * Math.PI) / 180) * s * s;
+  });
+  const leftWing = useDerivedValue(() => [{ perspective: 260 }, { rotateY: wing.value }]);
+  const rightWing = useDerivedValue(() => [
+    { perspective: 260 },
+    { rotateY: -wing.value },
+  ]);
+  const lift = useDerivedValue(() => [{ translateY: -5 * Math.sin(wing.value) }]);
+  const foregrounds = useMemo(() => stops.map((s) => s.foreground), [stops]);
+  const logoColor = useDerivedValue(() =>
+    interpolateColor(
+      progress.value,
+      [0, 1],
+      [foregrounds[segment.value]!, foregrounds[segment.value + 1]!],
+    ),
+  );
+
+  const isFinal = wordIndex >= COUNT;
+  const greeting = wordIndex >= 0 && wordIndex < COUNT ? words[wordIndex] : undefined;
+  const greetingStop = stops[wordIndex + 1] ?? stops[0]!;
+  const finalStop = stops[stops.length - 1]!;
+  const finalFamily = getTitleFont(resolveTitleFontId(themeId, titleFont)).fontFamily;
+  const finalTextStyle = {
+    ...wordFont(finalFamily),
+    color: finalStop.foreground,
+  };
+
+  return (
+    <Pressable
+      onPress={finish}
+      className="flex-grow items-center justify-center py-6"
+      accessible
+      accessibilityRole="header"
+      accessibilityLabel={t('common.tackbok')}>
+      <View ref={logoRef} onLayout={measureLogo}>
+        <Canvas style={{ width: LOGO_BOX, height: LOGO_BOX_H }}>
+          <Group transform={lift}>
+            {[
+              { clip: rect(0, 0, LOGO_BOX / 2, LOGO_BOX_H), transform: leftWing },
+              {
+                clip: rect(LOGO_BOX / 2, 0, LOGO_BOX / 2, LOGO_BOX_H),
+                transform: rightWing,
+              },
+            ].map((half, i) => (
+              <Group
+                key={i}
+                origin={vec(LOGO_BOX / 2, LOGO_BOX_H / 2)}
+                transform={half.transform}
+                clip={half.clip}>
+                <Group
+                  transform={[
+                    { translateX: (LOGO_BOX - LOGO) / 2 },
+                    { translateY: (LOGO_BOX_H - LOGO) / 2 },
+                    { scale: LOGO / 250 },
+                  ]}>
+                  {paths.map((p, j) => p && <Path key={j} path={p} color={logoColor} />)}
+                </Group>
+              </Group>
+            ))}
+          </Group>
+        </Canvas>
+      </View>
+      <View className="min-h-20 mt-2 items-center justify-center px-6">
+        {isFinal ? (
+          // "Tackbok" reads left to right in every language.
+          <Animated.View style={[wordStyle, { flexDirection: 'row', direction: 'ltr' }]}>
+            <Text maxFontSizeMultiplier={1.15} style={finalTextStyle}>
+              Tack
+            </Text>
+            <Animated.View style={[{ overflow: 'hidden' }, bokStyle]}>
+              <Text
+                maxFontSizeMultiplier={1.15}
+                numberOfLines={1}
+                style={[finalTextStyle, bokWidth ? { width: bokWidth } : null]}>
+                bok
+              </Text>
+            </Animated.View>
+          </Animated.View>
+        ) : (
+          greeting && (
+            <Animated.Text
+              maxFontSizeMultiplier={1.15}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={[
+                wordStyle,
+                greeting.latin
+                  ? wordFont(greetingStop.titleFamily)
+                  : { fontSize: WORD_SIZE, lineHeight: 64, fontWeight: '700' },
+                {
+                  color: greetingStop.foreground,
+                  writingDirection: greeting.rtl ? 'rtl' : 'ltr',
+                },
+              ]}>
+              {greeting.word}
+            </Animated.Text>
+          )
+        )}
+        {/* Measures "bok" for the grow. */}
+        <Text
+          maxFontSizeMultiplier={1.15}
+          style={[finalTextStyle, { position: 'absolute', opacity: 0 }]}
+          onLayout={(e) => setBokWidth(Math.ceil(e.nativeEvent.layout.width))}>
+          bok
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
