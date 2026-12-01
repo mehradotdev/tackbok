@@ -146,12 +146,19 @@ export function useWelcomeShow() {
     setWordIndex(DONE);
   }, [finishClock]);
 
-  // A theme picked from the palette mid-show ends the show on that theme, and
-  // Reduce Motion turned on mid-show ends it too.
+  // A theme or language picked mid-show ends the show (a new language would
+  // otherwise swap the greeting in place), and so does Reduce Motion.
   const startTheme = useRef(themeId);
+  const startLocale = useRef(locale);
   useEffect(() => {
-    if (themeId !== startTheme.current || reduceMotion) finish();
-  }, [themeId, reduceMotion, finish]);
+    if (
+      themeId !== startTheme.current ||
+      locale !== startLocale.current ||
+      reduceMotion
+    ) {
+      finish();
+    }
+  }, [themeId, locale, reduceMotion, finish]);
 
   useAnimatedReaction(
     () => {
