@@ -552,7 +552,7 @@ export const pluralMessages = {
     'insights.countYearsAgoToday_other': '{count}년 전 오늘',
     'milestone.daysOfGratitude_other': '감사한 날 {count}일',
     'sharing.countDaysOfGratitude_other': '감사한 날 {count}일!',
-    'sharing.openCountDayAchievement_other': '달성 보기: {count}일',
+    'sharing.openCountDayAchievement_other': '{count}일 달성 보기',
     'cloud.countChangesSafelyQueued_other': '변경 사항 {count}개 저장됨, 동기화 대기 중',
     'cloud.countChangesRemaining_other': '남은 변경 사항 {count}개',
     'cloud.conflicts.entriesEdited_other':

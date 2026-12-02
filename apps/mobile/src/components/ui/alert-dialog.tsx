@@ -126,6 +126,7 @@ function AlertDialogTitle({
   return (
     <AlertDialogPrimitive.Title
       className={cn('text-foreground text-lg font-body-semibold text-left', className)}
+      lineBreakStrategyIOS="hangul-word"
       {...props}
     />
   );
@@ -138,6 +139,8 @@ function AlertDialogDescription({
   return (
     <AlertDialogPrimitive.Description
       className={cn('text-foreground text-base text-left', className)}
+      // Same Korean word-wrapping default as ~/components/ui/text.
+      lineBreakStrategyIOS="hangul-word"
       {...props}
     />
   );

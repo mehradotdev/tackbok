@@ -3,8 +3,8 @@ import type { Translations } from '../types';
 export const ko = {
   'greeting.welcomeBack': '다시 만나서 반가워요',
   'greeting.goodMorning': '좋은 아침이에요',
-  'greeting.goodAfternoon': '좋은 오후예요',
-  'greeting.goodEvening': '좋은 저녁이에요',
+  'greeting.goodAfternoon': '즐거운 오후 보내세요',
+  'greeting.goodEvening': '편안한 저녁 보내세요',
   'greeting.goodNight': '편안한 밤 보내세요',
   'greeting.happySunday': '즐거운 일요일 보내세요',
   'greeting.happyMonday': '즐거운 월요일 보내세요',
@@ -16,7 +16,7 @@ export const ko = {
   'greeting.withName': '{name}님, {greeting}',
   'greeting.christmasEve': '즐거운 크리스마스이브 보내세요',
   'greeting.merryChristmas': '메리 크리스마스',
-  'greeting.newYearsEve': '한 해 마무리 잘하세요',
+  'greeting.newYearsEve': '한 해 잘 마무리하세요',
   'greeting.happyNewYear': '새해 복 많이 받으세요',
 
   'common.tackbok': 'Tackbok',
@@ -81,7 +81,7 @@ export const ko = {
   'entry.photo': '사진',
   'entry.addPhoto': '사진 추가',
   'entry.takePhoto': '사진 찍기',
-  'entry.chooseFromLibrary': '보관함에서 선택',
+  'entry.chooseFromLibrary': '사진 보관함에서 선택',
   'entry.pasteFromClipboard': '클립보드에서 붙여넣기',
   'entry.clipboardHasNoImage': '클립보드에 이미지가 없어요',
   'entry.clipboardImageInvalid': '클립보드의 이미지를 추가할 수 없어요',
@@ -106,7 +106,7 @@ export const ko = {
   'entry.recordingVoiceNote': '음성 메모 녹음 중…',
   'entry.stopRecording': '녹음 중지',
   'entry.voiceNoteRecorded': '음성 메모를 녹음했어요',
-  'entry.tapOnThePlayButtonToListen': '재생을 탭해서 들어 보세요.',
+  'entry.tapOnThePlayButtonToListen': '재생 버튼을 탭해서 들어 보세요.',
   'entry.saveRecording': '녹음 저장',
   'entry.discardRecording': '녹음 버리기',
   'entry.voiceNotesSaveAutomaticallyAt3000':
@@ -162,7 +162,7 @@ export const ko = {
   prompt_health_2: '요즘 휴식이 어떻게 도움이 되었나요?',
   prompt_health_3: '꾸준히 지켜 와서 자랑스러운 건강 습관은 무엇인가요?',
   prompt_health_4: '먹으면 늘 기분이 좋아지는 든든한 식사는 무엇인가요?',
-  prompt_health_5: '의무처럼 느껴지지 않고 즐거움을 주는 신체 활동을 소개해 보세요.',
+  prompt_health_5: '의무처럼 느껴지지 않고 즐거움을 주는 신체 활동에 대해 써 보세요.',
   prompt_health_6: '몸은 속도를 늦추거나 쉬어야 할 때 어떤 신호를 보내나요?',
   prompt_health_7: '오늘 마음 건강을 위해 무엇을 하고 있나요?',
   prompt_health_8: '신체적 어려움이나 부상을 이겨 낸 경험에 대해 써 보세요.',
@@ -184,8 +184,8 @@ export const ko = {
   prompt_family_3: '기억하고 싶은 가족과의 작은 순간은 무엇인가요?',
   prompt_family_4: '가족의 역사에서 영감을 주는 이야기는 무엇인가요?',
   prompt_family_5: '가족 중 한 사람과의 관계는 시간이 지나며 어떻게 달라졌나요?',
-  prompt_family_6: '가족에게 대대로 전해 내려온 솜씨나 요리법에 대해 써 보세요.',
-  prompt_family_7: '부모님이나 형제자매와 닮은 성격은 무엇인가요?',
+  prompt_family_6: '집안에 대대로 전해 내려온 솜씨나 요리법에 대해 써 보세요.',
+  prompt_family_7: '부모님이나 형제자매와 닮은 성격 한 가지는 무엇인가요?',
   prompt_family_8: '지금도 큰 기쁨을 주는 어린 시절의 추억을 들려주세요.',
   prompt_family_9: '힘든 시기에 가족은 서로를 어떻게 돕나요?',
 
@@ -212,7 +212,7 @@ export const ko = {
   'mood.feelingAmazing': '기분 최고',
   'mood.feelingHappy': '기분 좋음',
   'mood.feelingOkay': '기분 그럭저럭',
-  'mood.feelingSad': '기분 슬픔',
+  'mood.feelingSad': '슬픈 기분',
   'mood.feelingAwful': '기분 최악',
   'mood.entrySavedSuccessfully': '기록을 저장했어요',
   'mood.failedToSaveEntry': '기록을 저장하지 못했어요',
@@ -275,7 +275,7 @@ export const ko = {
   'appearance.dateIncludesDayOfTheWeek': '날짜에 요일 포함',
   'appearance.firstDayOfWeek': '한 주의 시작 요일',
   'appearance.appIcon': '앱 아이콘',
-  'appearance.festiveTouches': '시즌 장식',
+  'appearance.festiveTouches': '연말 분위기',
   'appearance.festiveTouchesDescription': '연말연시 인사와 추천',
   'appearance.changeAppIconTitle': '앱 아이콘을 바꿀까요?',
   'appearance.changeAppIconMessage': '새 아이콘을 적용하려면 Tackbok이 종료돼요.',
@@ -327,14 +327,14 @@ export const ko = {
   'journaling.focusareaSelfDesc': '취미, 관심사, 경험, 그리고 삶 전반을 돌아봐요.',
   'journaling.focusareaLittlethingsDesc':
     '일상에서 지나치기 쉬운 작은 축복을 소중히 여겨요.',
-  'journaling.focusareaHealthDesc': '몸과 몸이 해내는 많은 일에 감사해요.',
-  'journaling.focusareaFamilyDesc': '가족과 가족이 함께한 순간에 감사해요.',
+  'journaling.focusareaHealthDesc': '몸이 해내는 많은 일에 감사해요.',
+  'journaling.focusareaFamilyDesc': '가족, 그리고 가족과 함께한 순간에 감사해요.',
   'journaling.focusareaFriendsDesc':
     '사랑으로 응원하고 이해해 주는 친구들을 소중히 여겨요.',
   'journaling.focusareaFaithDesc': '신앙과 영성, 내면의 평화에 감사해요.',
 
   'security.security': '보안',
-  'security.lockAfter': '잠금 시간',
+  'security.lockAfter': '자동 잠금',
   'security.timeAwayFromTheAppBeforeRequiringAnUnlock':
     '앱을 떠난 뒤 잠금 해제가 필요해질 때까지의 시간이에요.',
   'security.0Seconds': '0초',
@@ -366,7 +366,7 @@ export const ko = {
   'backup.howShouldThisImportHandleEntriesThatAlreadyExistIn':
     'Tackbok에 이미 있는 기록은 어떻게 처리할까요?',
   'backup.skipExistingEntriesRecommended': '기존 기록 건너뛰기(권장)',
-  'backup.onlyImportEntriesWithNewNoteIds': '노트 ID가 새로운 기록만 가져와요',
+  'backup.onlyImportEntriesWithNewNoteIds': '노트 ID가 겹치지 않는 기록만 가져와요',
   'backup.overwriteMatchingEntries': '일치하는 기록 덮어쓰기',
   'backup.replaceExistingEntriesWhenNoteIdsMatch': '노트 ID가 같으면 기존 기록을 바꿔요',
   'backup.importFromPresentlyApp': 'Presently 앱에서 가져오기',
@@ -433,11 +433,12 @@ export const ko = {
   'appInfo.tackbokIsFreeToUseAndThatsNotChangingIf':
     'Tackbok은 무료이고, 앞으로도 그럴 거예요. 하루에 감사가 조금 더 늘었다면 후원해 주셔도 좋아요. 다만 후원으로 열리는 기능은 없어요. 모두가 같은 앱을 써요.',
   'appInfo.keepingTackbokRunningCurrentlyCostsAboutUs3325Per':
-    '현재 Tackbok을 운영하는 데 세금, 수수료, 사용량 초과 비용을 빼고도 한 달에 약 US$33.25가 들어요. 쓸모 있었다면 작은 후원도 모두가 계속 무료로 쓰는 데 도움이 돼요.',
+    '현재 Tackbok을 운영하는 데 세금, 수수료, 사용량 초과 비용을 제외하고도 한 달에 약 US$33.25가 들어요. 유용했다면 작은 후원도 모두가 계속 무료로 쓰는 데 도움이 돼요.',
   'appInfo.waysToSupport': '후원 방법',
   'appInfo.free': '무료',
   'appInfo.smallThanks': '작은 감사',
-  'appInfo.helpsMeFinishWork10MinutesEarlier': '일을 10분 일찍 끝내는 데 도움이 돼요',
+  'appInfo.helpsMeFinishWork10MinutesEarlier':
+    '개발자가 일을 10분 일찍 끝내는 데 도움이 돼요',
   'appInfo.heartfeltThanks': '진심 어린 감사',
   'appInfo.helpsPayForHostingAndOnlineServices':
     '호스팅과 온라인 서비스 비용에 도움이 돼요',
@@ -465,7 +466,7 @@ export const ko = {
   'appInfo.whereYourSupportHelps': '후원금이 쓰이는 곳',
   'support.note.title': '메모 추가(선택)',
   'support.note.message': '메시지',
-  'support.note.email': '답장을 원하면 이메일',
+  'support.note.email': '이메일 주소(답장을 원하면)',
   'support.note.emailInvalid': '올바른 이메일 주소를 입력하거나 비워 두세요.',
   'appInfo.cloudflareWorkers': 'Cloudflare Workers',
   'appInfo.expoEas': 'Expo EAS',
@@ -599,7 +600,7 @@ export const ko = {
     '오픈 소스예요. 정확한 이벤트 목록은 저장소에 공개되어 있어요.',
   'onboarding.seeExactlyWhatWeCollect': '수집하는 항목 자세히 보기',
   'onboarding.shareAnonymousStats': '익명 통계 공유',
-  'onboarding.noThanks': '괜찮아요',
+  'onboarding.noThanks': '공유 안 함',
   'onboarding.whatWeCollect': '수집하는 항목',
   'onboarding.withYourPermissionTackbokRecordsLimitedAnonymousUsageInformationThis':
     '동의하면 Tackbok은 제한된 익명 사용 정보를 기록해요. 방문한 화면, 사용한 기능, 선택 작업의 성공 여부 등이 포함될 수 있어요. 일기 내용이나 입력한 내용은 절대 포함되지 않아요.',
@@ -619,7 +620,7 @@ export const ko = {
     '사진, 음성 메모, 기분, 태그를 어떻게 쓰는지 보여 주는 예시 기록이에요. 언제든 한 번에 지울 수 있어요.',
   'onboarding.remindMeDaily': '매일 쓰기 알림 받기',
   'onboarding.aGentleNudgeToWriteNeverYourJournalContent':
-    '가볍게 쓰기를 알려 드려요. 일기 내용은 알림에 담기지 않아요.',
+    '가볍게 쓰도록 알려 드려요. 일기 내용은 알림에 담기지 않아요.',
   'onboarding.remindMeAtTime': '{time}에 쓰기 알림 받기',
   'onboarding.settingThingsUp': '준비하는 중…',
   'onboarding.startJournaling': '일기 쓰기 시작',
@@ -647,7 +648,7 @@ export const ko = {
   sample_entry_photos_body: '추억에 사진을 첨부할 수 있어요. 사진을 탭하면 확대돼요.',
   sample_entry_voice_title: '내 목소리로',
   sample_entry_voice_body:
-    '가끔은 소리 내어 말하는 게 더 쉬워요. 재생을 탭해서 짧은 음성 메모를 들어 보세요.',
+    '가끔은 소리 내어 말하는 게 더 쉬워요. 재생 버튼을 탭해서 짧은 음성 메모를 들어 보세요.',
   sample_entry_tags_body:
     '이 기록은 글감 하나에 답하고 태그 두 개가 달려 있어요. 위쪽 검색에서 태그로 필터링해 다시 찾아보세요.',
 
@@ -754,7 +755,7 @@ export const ko = {
   'cloud.connectGoogleDrive': 'Google Drive 연결',
   'cloud.connecting': '연결 중…',
   'cloud.createCloudBackup': '클라우드 백업 만들기',
-  'cloud.deleteCloudAndLocalJournalData': '클라우드와 이 기기의 일기 데이터 삭제',
+  'cloud.deleteCloudAndLocalJournalData': '클라우드 백업과 이 기기의 일기 데이터 삭제',
   'cloud.deleteCloudBackup': '클라우드 백업 삭제',
   'cloud.deleteCloudBackup2': '클라우드 백업을 삭제할까요?',
   'cloud.deleteJournalEverywhere': '모든 곳에서 일기 삭제',
@@ -767,7 +768,7 @@ export const ko = {
   'cloud.disconnecting': '연결 해제 중…',
   'cloud.disconnectedYourJournalStaysOnThisPhone':
     '연결을 해제했어요. 일기는 이 휴대폰에, 백업은 Google Drive에 그대로 남아 있어요.',
-  'cloud.couldNotDisconnectTryAgain': '연결을 해제하지 못했어요. 다시 시도하세요.',
+  'cloud.couldNotDisconnectTryAgain': '연결을 해제하지 못했어요. 다시 시도해 주세요.',
   'cloud.pausing': '일시정지하는 중…',
   'cloud.disconnectProvider': '{provider} 연결 해제',
   'cloud.disconnectProviderFromThisDevice': '이 기기에서 {provider} 연결을 해제할까요?',
@@ -789,7 +790,7 @@ export const ko = {
   'cloud.googleDriveDisconnectedOnThisDevice':
     '이 기기에서 Google Drive 연결이 해제됐어요',
   'cloud.googleDriveIsBusyTryAgainShortly':
-    'Google Drive가 바빠요. 잠시 후 다시 시도하세요.',
+    'Google Drive 사용량이 많아요. 잠시 후 다시 시도해 주세요.',
   'cloud.googleDriveNeedsToBeReconnected': 'Google Drive를 다시 연결해야 해요.',
   'cloud.googleDriveReconnected': 'Google Drive가 다시 연결됐어요',
   'cloud.googleDriveStorageIsFull': 'Google Drive 저장 공간이 가득 찼어요.',
@@ -845,7 +846,7 @@ export const ko = {
   'cloud.conflicts.homeNoticeEntries':
     '기록 {count}개가 두 기기에서 동시에 수정됐어요. 잃어버린 것은 없어요. 모든 버전이 일기에 있어요.',
   'cloud.conflicts.compareVersions': '버전 비교',
-  'cloud.conflicts.hideNotice': '이 알림 숨기기',
+  'cloud.conflicts.hideNotice': '이 안내 숨기기',
   'cloud.conflicts.hideNoticeHint':
     '모든 기기에서 숨겨져요. 두 기기에서 동시에 또 변경이 생기면 다시 나타나요.',
   'cloud.conflicts.otherVersionsRow': '두 가지 버전으로 보관된 기록',
@@ -853,7 +854,7 @@ export const ko = {
   'cloud.conflicts.otherVersionsLoadFailed': '다른 버전을 불러오지 못했어요.',
   'cloud.conflicts.versionsOf': '{date} 기록의 버전',
   'cloud.conflicts.original': '원본',
-  'cloud.conflicts.keepThisOne': '이걸로 유지',
+  'cloud.conflicts.keepThisOne': '이 버전으로 유지',
   'cloud.conflicts.keepOriginal': '원본 유지',
   'cloud.conflicts.keepOtherVersion': '이 다른 버전 유지',
   'cloud.conflicts.keepThisOneTitle': '이 버전을 유지할까요?',
@@ -879,8 +880,8 @@ export const ko = {
   'cloud.conflicts.moodDiffers': '기분이 달라요',
   'cloud.conflicts.dateDiffers': '날짜가 달라요',
   'cloud.conflicts.timeDiffers': '시간이 달라요',
-  'cloud.resetThisDeviceOnly': '이 기기만 초기화',
-  'cloud.resetThisDeviceOnly2': '이 기기만 초기화할까요?',
+  'cloud.resetThisDeviceOnly': '이 기기의 일기만 초기화',
+  'cloud.resetThisDeviceOnly2': '이 기기의 일기만 초기화할까요?',
   'cloud.merge': '병합',
   'cloud.restoreCloudBackup': '클라우드 백업 복원',
   'cloud.restoreFromYourCloudBackup': 'Google Drive 백업에서 복원',
@@ -931,15 +932,15 @@ export const ko = {
     '이 클라우드 백업이 삭제됐어요. 이 기기의 일기 데이터는 남아 있어요.',
   'cloud.thisCloudBackupContainsDataTackbokCannotRead':
     '이 클라우드 백업에는 Tackbok이 읽을 수 없는 데이터가 있어요.',
-  'cloud.finishDeletingThisJournal': '이 일기 삭제를 마칠까요?',
+  'cloud.finishDeletingThisJournal': '이 일기 삭제를 마무리할까요?',
   'cloud.cloudDeletionIsAlreadyRecordedEraseTheRemainingJournalData':
-    '클라우드 삭제는 이미 기록됐어요. 이 기기에 남은 일기 데이터를 지우세요.',
+    '클라우드 삭제는 이미 처리됐어요. 이 기기에 남은 일기 데이터를 지우세요.',
   'cloud.finishDeletion': '삭제 마치기',
   'cloud.yourGoogleEmailIsStoredSecurelyOnThisDeviceTo':
     'Google 이메일은 어떤 계정이 연결됐는지 보여 주려고 이 휴대폰에만 저장되고, 연결을 해제하면 삭제돼요.',
   'cloud.thisDeviceDisconnectsFirstThenDeletesItsLocalJournalThe':
     '이 기기는 먼저 연결을 해제한 다음 이 기기의 일기를 삭제해요. 클라우드 백업과 다른 기기는 그대로 남아요.',
-  'cloud.thisDeviceWasReset': '이 기기를 초기화했어요',
+  'cloud.thisDeviceWasReset': '이 기기의 일기를 초기화했어요',
   'cloud.thisJournalWasDeletedEverywhereThisDeviceIsDisconnected':
     '이 일기는 모든 곳에서 삭제됐어요. 이 기기는 연결이 해제됐어요.',
   'cloud.upToDate': '최신 상태',
@@ -956,7 +957,7 @@ export const ko = {
   'cloud.thisBackupBelongsToADifferentConnectedGoogleAccount':
     '이 백업은 다른 Google 계정의 것이에요. 동기화가 중지됐어요.',
   'cloud.googleDrivePermissionWasNotFullyGranted':
-    'Tackbok에 Google Drive 전체 접근 권한이 주어지지 않았어요. 동기화가 중지됐어요.',
+    'Tackbok이 필요한 Google Drive 권한을 모두 받지 못했어요. 동기화가 중지됐어요.',
   'cloud.theConnectedCloudBackupDoesNotMatchThisJournal':
     '연결된 백업은 다른 일기의 것이에요. 동기화가 중지됐어요.',
   'cloud.thisBackupWasCreatedByANewerTackbokVersion':
@@ -997,26 +998,26 @@ export const ko = {
   'cloud.thisCloudBackupWasDeletedFromAnotherDevice':
     '이 백업이 삭제됐어요. 이미 이 기기에 있는 기록은 삭제되지 않았어요.',
   'cloud.thisJournalWasDeletedEverywhereFromAnotherDevice':
-    '일기와 백업이 모든 곳에서 삭제됐어요. 마무리하려면 이 기기를 지우세요.',
+    '일기와 백업이 모든 곳에서 삭제됐어요. 마무리하려면 이 기기의 일기도 지우세요.',
   'cloud.cloudDeletionStoppedBeforeEveryBackupObjectWasRemoved':
     '백업 삭제가 끝나지 않았어요. 일부가 아직 Google Drive에 남아 있을 수 있어요. 다시 시도하려면 ‘삭제 다시 시작’을 탭하세요. 계속 멈추면 모든 기기의 Tackbok에서 Google Drive 연결을 해제한 다음, 웹에서 Google Drive를 열고 설정 › 앱 관리 › Tackbok › 옵션 › 숨겨진 앱 데이터 삭제로 이동하세요.',
   'cloud.skippedHeads.unreadable':
     'Tackbok이 하나 이상의 기기 백업을 읽을 수 없어서, 해당 기기의 변경 사항은 포함되지 않아요. 다른 기기와는 계속 동기화돼요.',
   'cloud.skippedHeads.clockAhead':
     '하나 이상의 기기에서 날짜와 시간이 먼 미래로 설정되어 있어 그 기기의 변경 사항이 대기 중이에요. 해당 기기에서 날짜와 시간을 자동으로 설정한 다음 Tackbok을 여세요.',
-  'cloud.replaceBackup.action': '이 기기의 일기로 이 백업 바꾸기',
+  'cloud.replaceBackup.action': '이 백업을 이 기기의 일기로 바꾸기',
   'cloud.replaceBackup.title': '이 백업을 바꿀까요?',
   'cloud.replaceBackup.confirm': '백업 바꾸기',
   'cloud.replaceBackup.description':
     'Tackbok이 읽을 수 없는 기기 백업은 Google Drive에서 삭제되고, 그 자리에 이 기기의 일기가 백업돼요. 읽을 수 있는 다른 기기의 백업은 유지되어 평소처럼 합쳐져요. 읽을 수 없는 백업에만 있던 내용은 복구할 수 없어요.',
   'cloud.replaceBackup.done': '읽을 수 없는 백업을 삭제했어요.',
   'cloud.history.title': '백업 내역',
-  'cloud.history.row': '이전 날짜의 일기를 내보내거나 복원하세요',
+  'cloud.history.row': '이전 날짜의 일기를 내보내거나 복원할 수 있어요',
   'cloud.history.description':
     'Google Drive는 최근 30일 동안 하루에 하나씩 백업을 보관해요. ZIP 파일로 내보내거나, 복원해서 그날의 기록을 되살리세요.',
   'cloud.history.empty': '아직 이전 백업이 없어요.',
   'cloud.history.loadFailed':
-    '백업 내역을 불러오지 못했어요. 연결을 확인하고 다시 시도하세요.',
+    '백업 내역을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.',
   'cloud.history.savedAt': '{time}에 저장됨',
   'cloud.history.export': '내보내기',
   'cloud.history.restore': '복원',
@@ -1031,18 +1032,19 @@ export const ko = {
   'cloud.history.gone':
     '이 백업은 더 이상 Google Drive에 없어요. 다른 백업을 선택하세요.',
   'cloud.history.unreadable': '이 백업을 읽을 수 없어요. 다른 백업을 선택하세요.',
-  'cloud.history.failed': '이 백업을 준비하지 못했어요. 연결을 확인하고 다시 시도하세요.',
+  'cloud.history.failed':
+    '이 백업을 준비하지 못했어요. 연결을 확인하고 다시 시도해 주세요.',
   'cloud.chooseAGoogleAccountToReconnect': '다시 연결할 Google 계정을 선택하세요',
   'cloud.updateTackbok': 'Tackbok 업데이트',
   'cloud.manageGoogleDriveStorage': 'Google Drive 저장 공간 관리',
-  'cloud.reviewDeletionAndEraseThisDevice': '삭제 내용 확인 후 이 기기 지우기',
+  'cloud.reviewDeletionAndEraseThisDevice': '삭제 내용 확인 후 이 기기의 일기 지우기',
   'cloud.resumeDeletion': '삭제 다시 시작',
   'cloud.syncAgain': '다시 동기화',
   'cloud.disconnectAndSetUpAgain': '연결 해제 후 다시 설정',
   'cloud.openSettingsToExport': '설정에서 내보내기',
   'cloud.openDeviceSettings': '기기 설정 열기',
   'cloud.toKeepACopyUseExportInSettings':
-    '일기 사본을 남기려면 ‘{section}’에서 ‘{action}’ 버튼을 탭하세요.',
+    '일기 사본을 남기려면 ‘{section}’에서 ‘{action}’ 항목을 탭하세요.',
   'cloud.backupFoundButCouldNotBeRead':
     '이 Google 계정에서 백업을 찾았지만 Tackbok이 읽을 수 없어요. Tackbok을 업데이트하면 도움이 될 수 있어요.',
   'cloud.backupFoundButCouldNotBeReadCreateNew':

@@ -260,6 +260,8 @@ function Text({
       role={variant ? ROLE[variant] : undefined}
       aria-level={variant ? ARIA_LEVEL[variant] : undefined}
       style={mergedStyle}
+      // React Native defaults to `none`, which wraps Korean mid-word on iOS.
+      lineBreakStrategyIOS="hangul-word"
       {...props}
     />
   );

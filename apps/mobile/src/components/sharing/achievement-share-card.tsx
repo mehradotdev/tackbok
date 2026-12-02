@@ -77,6 +77,7 @@ export const AchievementShareCard = React.forwardRef<
         )}
         <Text
           allowFontScaling={false}
+          lineBreakStrategyIOS="hangul-word"
           style={{
             color: palette.foreground,
             ...titleTextStyle,
@@ -87,6 +88,7 @@ export const AchievementShareCard = React.forwardRef<
         </Text>
         <Text
           allowFontScaling={false}
+          lineBreakStrategyIOS="hangul-word"
           style={{
             color: palette.foreground,
             fontFamily: 'Inter_400Regular',
