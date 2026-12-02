@@ -32,10 +32,10 @@ export const fr = {
   'common.play': 'Lire',
   'common.pause': 'Pause',
   'common.settings': 'Réglages',
-  'common.notNow': 'Plus tard',
+  'common.notNow': 'Pas maintenant',
   'common.continue': 'Continuer',
   'common.new': 'Nouveau',
-  'common.shareFeedback': 'Donner son avis',
+  'common.shareFeedback': 'Donner ton avis',
   'common.contactUs': 'Nous contacter',
   'common.unknownError': 'Erreur inconnue',
   'common.retry': 'Réessayer',
@@ -128,7 +128,7 @@ export const fr = {
   'entry.promptDeleted': 'Suggestion supprimée',
   'entry.failedToDeletePrompt': 'Impossible de supprimer la suggestion',
   'entry.faith': 'Foi',
-  'entry.self': 'Soi',
+  'entry.self': 'Moi',
   'entry.health': 'Santé',
   'entry.friends': 'Amis',
   'entry.family': 'Famille',
@@ -142,13 +142,13 @@ export const fr = {
   'entry.noPromptsYet': 'Aucune suggestion pour l’instant',
   'entry.createYourFirstPrompt': 'Crée ta première suggestion',
 
-  prompt_faith_1: 'Quel est ton plus ancien souvenir d’avoir senti la présence de Dieu ?',
+  prompt_faith_1: 'Quel est ton plus ancien souvenir de la présence de Dieu ?',
   prompt_faith_2: 'Où as-tu vu la grâce à l’œuvre dans ta vie récemment ?',
   prompt_faith_3: 'Quelle prière t’a donné de la force dans un moment difficile ?',
   prompt_faith_4: 'Comment ta foi a-t-elle changé ta façon de voir les difficultés ?',
   prompt_faith_5: 'Quelle pratique ou habitude spirituelle t’apporte le plus de paix ?',
   prompt_faith_6:
-    'Raconte un moment où tu as clairement ressenti la guidance d’une puissance supérieure.',
+    'Raconte un moment où tu as clairement senti qu’une puissance supérieure te guidait.',
   prompt_faith_7: 'Quel enseignement ou quelle citation inspire ton quotidien ?',
   prompt_faith_8:
     'Comment trouves-tu un lien spirituel au milieu d’une semaine chargée ?',
@@ -185,7 +185,7 @@ export const fr = {
   prompt_friends_3: 'Qui as-tu envie d’encourager cette semaine ?',
   prompt_friends_4:
     'Quelle qualité apprécies-tu le plus dans tes amitiés les plus proches ?',
-  prompt_friends_5: 'Parle d’une amitié qui t’a ouvert à un autre point de vue.',
+  prompt_friends_5: 'Parle d’une amitié qui t’a fait voir les choses autrement.',
   prompt_friends_6:
     'Comment préfères-tu montrer ta reconnaissance et ton affection à tes amis ?',
   prompt_friends_7:
@@ -287,7 +287,7 @@ export const fr = {
   'appearance.appearance': 'Apparence',
   'appearance.theme': 'Thème',
   'appearance.selectATheme': 'Choisir un thème',
-  'appearance.newThemes': 'Nouveaux',
+  'appearance.newThemes': 'Nouveautés',
   'appearance.moreThemes': 'Autres thèmes',
   'appearance.countThemesAndColorSchemes': '{count} thèmes et palettes de couleurs',
   'appearance.timelineEntryLength': 'Longueur des entrées dans le fil',
@@ -296,7 +296,7 @@ export const fr = {
   'appearance.timelineAndCalendar': 'Fil et calendrier',
   'appearance.showTimelineBorders': 'Afficher les bordures du fil',
   'appearance.dateStyle': 'Format de la date',
-  'appearance.dateIncludesDayOfTheWeek': 'Afficher le jour de la semaine',
+  'appearance.dateIncludesDayOfTheWeek': 'La date inclut le jour de la semaine',
   'appearance.firstDayOfWeek': 'Premier jour de la semaine',
   'appearance.appIcon': 'Icône de l’app',
   'appearance.festiveTouches': 'Touches festives',
@@ -305,7 +305,7 @@ export const fr = {
   'appearance.changeAppIconMessage':
     'Tackbok va se fermer pour appliquer la nouvelle icône.',
   'appearance.changeIcon': 'Changer l’icône',
-  'festive.promptTitle': 'Envie de fêtes ?',
+  'festive.promptTitle': 'Envie d’un air de fête ?',
   'festive.promptMessage':
     'Tackbok a une icône et un thème spécial fêtes pour la saison.',
   'festive.takeALook': 'Jeter un œil',
@@ -376,7 +376,7 @@ export const fr = {
   'security.2Minutes': '2 minutes',
   'security.unlockTackbok': 'Déverrouiller Tackbok',
   'security.lockWithYourDeviceScreenLock':
-    'Tackbok peut se verrouiller avec le verrouillage d’écran de ton appareil : biométrie, code PIN, schéma ou code',
+    'Tackbok peut se verrouiller avec le verrouillage d’écran de ton appareil : biométrie, code PIN, schéma ou code d’accès',
   'security.unlock': 'Déverrouiller',
   'security.appLockUnavailable': 'Verrouillage indisponible',
   'security.setUpAScreenLockPinPatternOrBiometricsIn':
@@ -388,7 +388,7 @@ export const fr = {
   'backup.movingPhonesAndroid':
     'Tu changes de téléphone ? Active la sauvegarde cloud et laisse-la se terminer, ou exporte d’abord un ZIP. Android ne transfère pas ton journal de lui-même.',
   'backup.allOfYourDataInAFormatThatYouCan':
-    'Toutes tes données, dans un format que tu pourras restaurer plus tard dans l’app',
+    'Toutes tes données, dans un format qui te permet de les restaurer plus tard dans l’app',
   'backup.importAsZip': 'Importer depuis un ZIP',
   'backup.restoreYourDataFromAZipFile': 'Restaure tes données à partir d’un fichier .zip',
   'backup.importFromGratitudeApp': 'Importer depuis l’app Gratitude',
@@ -607,7 +607,7 @@ export const fr = {
   'onboarding.stepCurrentOfTotal': 'Étape {current} sur {total}',
   'onboarding.getStarted': 'Commencer',
   'onboarding.alreadyHaveAJournalImportIt':
-    'Tu as déjà un journal ? Restaure-le ou importe-le',
+    'Déjà un journal ? Tu peux le restaurer ou l’importer',
   'onboarding.welcome.version': 'Version {version}',
   'onboarding.aPrivatePlaceForYourGratitudeFreeOfflineYours':
     'Un espace privé pour ta gratitude. Gratuit, hors ligne, rien qu’à toi.',
@@ -642,7 +642,7 @@ export const fr = {
   'onboarding.openSourceTheExactEventListIsPublicInThe':
     'Open source. La liste exacte des événements est publique dans le dépôt.',
   'onboarding.seeExactlyWhatWeCollect': 'Voir exactement ce que nous collectons',
-  'onboarding.shareAnonymousStats': 'Partager des statistiques anonymes',
+  'onboarding.shareAnonymousStats': 'Partager des stats anonymes',
   'onboarding.noThanks': 'Non merci',
   'onboarding.whatWeCollect': 'Ce que nous collectons',
   'onboarding.withYourPermissionTackbokRecordsLimitedAnonymousUsageInformationThis':
@@ -655,18 +655,17 @@ export const fr = {
   'onboarding.youreAllSetName': 'Tout est prêt, {name} !',
   'onboarding.youreAllSet': 'Tout est prêt !',
   'onboarding.twoLastThingsYouCanTurnOnBothAreOptional':
-    'Deux dernières options à activer si tu veux. Elles sont facultatives.',
+    'Deux dernières options, toutes deux facultatives.',
   'onboarding.appIconAppearsAfterLeaving':
     'Ta nouvelle icône apparaîtra quand tu quitteras Tackbok.',
-  'onboarding.finish.oneOptionalThing':
-    'Une dernière option à activer si tu veux. Elle est facultative.',
+  'onboarding.finish.oneOptionalThing': 'Une dernière option, facultative.',
   'onboarding.addExampleEntries': 'Ajouter des exemples d’entrées',
   'onboarding.aFewSampleEntriesShowHowPhotosVoiceMemosMoods':
-    'Quelques exemples d’entrées montrent comment fonctionnent les photos, les notes vocales, les humeurs et les étiquettes. Tu peux les supprimer à tout moment en une seule touche.',
-  'onboarding.remindMeDaily': 'Me le rappeler chaque jour',
+    'Quelques exemples d’entrées montrent comment fonctionnent les photos, les notes vocales, les humeurs et les étiquettes. Tu peux les supprimer à tout moment, en un geste.',
+  'onboarding.remindMeDaily': 'Me rappeler d’écrire chaque jour',
   'onboarding.aGentleNudgeToWriteNeverYourJournalContent':
     'Un petit rappel pour écrire. Jamais le contenu de ton journal.',
-  'onboarding.remindMeAtTime': 'Me le rappeler à {time}',
+  'onboarding.remindMeAtTime': 'Me rappeler d’écrire à {time}',
   'onboarding.settingThingsUp': 'Préparation…',
   'onboarding.startJournaling': 'Commencer mon journal',
   'onboarding.showingExampleEntries': 'Exemples d’entrées affichés',
@@ -710,7 +709,7 @@ export const fr = {
   'insights.entries': 'Entrées',
   'insights.less': 'Moins',
   'insights.more': 'Plus',
-  'insights.yourHappiestDayIsWeekday': 'Ton jour le plus heureux : {weekday}',
+  'insights.yourHappiestDayIsWeekday': '{weekday} est ton jour le plus heureux',
   'insights.moodOverTime': 'Humeur au fil du temps',
   'insights.writingHabits': 'Habitudes d’écriture',
   'insights.morning': 'Matin',
@@ -739,7 +738,7 @@ export const fr = {
     'Écris quelques entrées et tes statistiques apparaîtront ici.',
 
   'sharing.shareYourGratitude': 'Partager ta gratitude',
-  'sharing.iWasGratefulFor': 'Ma gratitude',
+  'sharing.iWasGratefulFor': 'J’ai éprouvé de la gratitude pour',
   'sharing.shareImage': 'Partager l’image',
   'sharing.shareEntry': 'Partager l’entrée',
   'sharing.includeMood': 'Inclure l’humeur',
@@ -766,7 +765,7 @@ export const fr = {
     'Un beau début. Continue à remarquer ce qui est bon.',
   'sharing.countDaysOfGratitude': '{count} jours de gratitude !',
   'sharing.congratulationsOnMakingGratitudePartOfYourJourney':
-    'Bravo d’avoir fait de la gratitude une partie de ton chemin.',
+    'Bravo d’avoir fait une place à la gratitude dans ton parcours.',
   'sharing.shareAchievement': 'Partager la réussite',
   'sharing.openCountDayAchievement': 'Voir la réussite : {count} jours',
 
@@ -808,7 +807,7 @@ export const fr = {
   'cloud.connecting': 'Connexion…',
   'cloud.createCloudBackup': 'Créer une sauvegarde cloud',
   'cloud.deleteCloudAndLocalJournalData':
-    'Supprimer les données du journal, cloud et locales',
+    'Supprimer les données du journal dans le cloud et sur cet appareil',
   'cloud.deleteCloudBackup': 'Supprimer la sauvegarde cloud',
   'cloud.deleteCloudBackup2': 'Supprimer la sauvegarde cloud ?',
   'cloud.deleteJournalEverywhere': 'Supprimer le journal partout',
@@ -869,7 +868,7 @@ export const fr = {
   'cloud.noExistingTackbokBackupWasFoundCreateOneForThis':
     'Aucune sauvegarde Tackbok existante n’a été trouvée. Crées-en une pour ce journal.',
   'cloud.optionalCloudBackup': 'Sauvegarde cloud facultative',
-  'cloud.pauseSync': 'Mettre en pause',
+  'cloud.pauseSync': 'Suspendre la synchronisation',
   'cloud.preparingYourChanges': 'Préparation de tes modifications…',
   'cloud.restoringYourJournalFromGoogleDrive':
     'Restauration de ton journal depuis Google Drive…',
@@ -900,13 +899,13 @@ export const fr = {
     'Ces entrées ont été modifiées sur deux appareils en même temps, alors les deux versions ont été conservées. Choisis celle à garder, ou garde les deux comme entrées séparées.',
   'cloud.conflicts.noOtherVersions': 'Aucune entrée n’a d’autre version.',
   'cloud.conflicts.homeNotice':
-    'Des modifications ont été faites sur deux appareils en même temps. Vois ce qui a été conservé.',
+    'Des modifications ont été faites sur deux appareils en même temps. Regarde ce qui a été conservé.',
   'cloud.conflicts.homeNoticeEntries':
     '{count} entrées ont été modifiées sur deux appareils en même temps. Rien n’a été perdu : toutes les versions sont dans ton journal.',
   'cloud.conflicts.compareVersions': 'Comparer les versions',
   'cloud.conflicts.hideNotice': 'Masquer cet avis',
   'cloud.conflicts.hideNoticeHint':
-    'Le masque sur tous tes appareils. Il réapparaît si d’autres modifications sont faites sur deux appareils en même temps.',
+    'Masque cet avis sur tous tes appareils. Il réapparaît si d’autres modifications sont faites sur deux appareils en même temps.',
   'cloud.conflicts.otherVersionsRow': 'Entrées conservées en deux versions',
   'cloud.conflicts.loadFailed': 'Impossible de charger ces choix.',
   'cloud.conflicts.otherVersionsLoadFailed': 'Impossible de charger les autres versions.',
@@ -999,7 +998,7 @@ export const fr = {
     'Cette sauvegarde cloud contient des données que Tackbok ne peut pas lire.',
   'cloud.finishDeletingThisJournal': 'Terminer la suppression de ce journal ?',
   'cloud.cloudDeletionIsAlreadyRecordedEraseTheRemainingJournalData':
-    'La suppression dans le cloud est déjà enregistrée. Efface les données du journal restantes sur cet appareil.',
+    'La suppression dans le cloud est déjà enregistrée. Efface les données restantes du journal sur cet appareil.',
   'cloud.finishDeletion': 'Terminer la suppression',
   'cloud.yourGoogleEmailIsStoredSecurelyOnThisDeviceTo':
     'Ton adresse e-mail Google reste sur ce téléphone pour indiquer quel compte est connecté. Elle est retirée quand tu te déconnectes.',
@@ -1034,19 +1033,19 @@ export const fr = {
   'cloud.aDeviceBackupPointsToAMissingSnapshot':
     'Une partie de ta sauvegarde manque dans Google Drive. La synchronisation est arrêtée.',
   'cloud.anotherPhoneBacksUpAsThisDevice':
-    'Un autre téléphone se sauvegarde en tant que cet appareil, par exemple après la restauration d’une sauvegarde de téléphone. La synchronisation est arrêtée sur celui-ci. Continue en tant que nouvel appareil pour synchroniser à nouveau. Rien n’est perdu dans ton journal.',
+    'Un autre téléphone fait ses sauvegardes sous l’identité de cet appareil, par exemple après la restauration d’une sauvegarde de téléphone. La synchronisation est arrêtée sur celui-ci. Continue en tant que nouvel appareil pour synchroniser à nouveau. Rien n’est perdu dans ton journal.',
   'cloud.thisDeviceClockWasFarAhead':
     'La date et l’heure de cet appareil étaient réglées loin dans le futur, donc tes autres appareils ne peuvent pas intégrer ses modifications. Continue en tant que nouvel appareil pour corriger cela. Rien n’est perdu dans ton journal.',
   'cloud.continueAsNewDevice': 'Continuer en tant que nouvel appareil',
   'cloud.continuedAsNewDevice':
     'Cet appareil se synchronise maintenant comme un nouvel appareil.',
   'cloud.massDeletion.message':
-    'Les modifications d’un autre appareil supprimeraient une grande partie de ton journal sur cet appareil. Rien n’a été supprimé. Garde tes entrées, ou supprime-les ici aussi si c’était voulu.',
+    'Les modifications d’un autre appareil supprimeraient une grande partie de ton journal sur cet appareil. Rien n’a été supprimé. Garde tes entrées, ou supprime-les ici aussi si c’était bien ton intention.',
   'cloud.massDeletion.keep': 'Garder mes entrées',
   'cloud.massDeletion.apply': 'Les supprimer ici aussi',
   'cloud.massDeletion.applyTitle': 'Supprimer ces entrées ici aussi ?',
   'cloud.massDeletion.applyDescription':
-    'Les entrées supprimées sur ton autre appareil sont aussi supprimées sur celui-ci. Tackbok ne pourra pas les récupérer.',
+    'Les entrées supprimées sur ton autre appareil seront aussi supprimées sur cet appareil. Tackbok ne pourra pas les récupérer.',
   'cloud.massDeletion.kept':
     'Tes entrées ont été conservées. Elles reviennent aussi sur tes autres appareils.',
   'cloud.massDeletion.applied': 'Les entrées ont aussi été supprimées ici.',
@@ -1079,13 +1078,13 @@ export const fr = {
   'cloud.replaceBackup.title': 'Remplacer cette sauvegarde ?',
   'cloud.replaceBackup.confirm': 'Remplacer la sauvegarde',
   'cloud.replaceBackup.description':
-    'Les sauvegardes d’appareils que Tackbok ne peut pas lire sont retirées de Google Drive, et le journal de cet appareil est sauvegardé à leur place. Les sauvegardes lisibles de tes autres appareils sont conservées et fusionnées comme d’habitude. Ce qui se trouvait uniquement dans les sauvegardes illisibles ne peut pas être récupéré.',
+    'Les sauvegardes d’appareils que Tackbok ne peut pas lire seront retirées de Google Drive, et le journal de cet appareil sera sauvegardé à leur place. Les sauvegardes lisibles de tes autres appareils sont conservées et fusionnées comme d’habitude. Ce qui se trouvait uniquement dans les sauvegardes illisibles ne peut pas être récupéré.',
   'cloud.replaceBackup.done': 'Les sauvegardes illisibles ont été retirées.',
   'cloud.history.title': 'Historique des sauvegardes',
   'cloud.history.row':
     'Exporte ou restaure ton journal tel qu’il était un jour précédent',
   'cloud.history.description':
-    'Google Drive garde une sauvegarde pour chacun des 30 derniers jours. Exporte-en une en fichier ZIP, ou restaure-la pour retrouver les entrées telles qu’elles étaient ce jour-là.',
+    'Google Drive garde une sauvegarde pour chacun des 30 derniers jours. Exporte l’une d’elles en ZIP, ou restaure-la pour retrouver les entrées telles qu’elles étaient ce jour-là.',
   'cloud.history.empty': 'Pas encore de sauvegardes précédentes.',
   'cloud.history.loadFailed':
     'Impossible de charger l’historique des sauvegardes. Vérifie ta connexion et réessaie.',
@@ -1116,7 +1115,7 @@ export const fr = {
   'cloud.openSettingsToExport': 'Ouvrir les Réglages pour exporter',
   'cloud.openDeviceSettings': 'Ouvrir les réglages de l’appareil',
   'cloud.toKeepACopyUseExportInSettings':
-    'Pour garder une copie de ton journal, touche {action} dans {section}.',
+    'Pour garder une copie de ton journal, touche « {action} » dans « {section} ».',
   'cloud.backupFoundButCouldNotBeRead':
     'Tackbok a trouvé une sauvegarde dans ce compte Google, mais n’a pas pu la lire. Mettre à jour Tackbok peut aider.',
   'cloud.backupFoundButCouldNotBeReadCreateNew':

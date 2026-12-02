@@ -305,7 +305,7 @@ export const pluralMessages = {
     'cloud.conflicts.keepThisOneMessage_one':
       'Cette version sera conservée sur tous tes appareils, à la place de l’autre.',
     'cloud.conflicts.keepThisOneMessage_many':
-      'Cette version sera conservée sur tous tes appareils, à la place des {count} autres.',
+      'Cette version sera conservée sur tous tes appareils, à la place des {count} d’autres.',
     'cloud.conflicts.keepThisOneMessage_other':
       'Cette version sera conservée sur tous tes appareils, à la place des {count} autres.',
     'cloud.conflicts.entriesReturned_one':
