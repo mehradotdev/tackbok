@@ -1,6 +1,6 @@
 import { parseVersion } from '~/lib/appVersion';
 import { activeSeasonalEvent } from '~/lib/seasonal/events';
-import type { ThemeConfig, ThemeId } from './registry';
+import type { ThemeConfig, ThemeId } from './themes';
 
 /**
  * Themes the theme picker shows in its "New" section. The section shows while
