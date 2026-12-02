@@ -3,6 +3,12 @@ import Constants from 'expo-constants';
 import Purchases from 'react-native-purchases';
 
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'note-id' }));
+let mockApplicationId: string | null = 'dev.mehra.tackbok.beta';
+jest.mock('expo-application', () => ({
+  get applicationId() {
+    return mockApplicationId;
+  },
+}));
 jest.mock('expo-constants', () => ({ expoConfig: { extra: {} } }));
 jest.mock('react-native', () => ({ Platform: { OS: 'android' } }));
 jest.mock('~/lib/kvStorage', () => ({ kvStorage: {} }));
@@ -31,6 +37,7 @@ beforeEach(() => {
   process.env.EXPO_PUBLIC_REVENUECAT_GALAXY_API_KEY = 'galx_test';
   process.env.EXPO_PUBLIC_REVENUECAT_TEST_API_KEY = 'test_test';
   testGlobal.__DEV__ = false;
+  mockApplicationId = 'dev.mehra.tackbok.beta';
 });
 
 afterAll(() => {
@@ -66,6 +73,15 @@ test.each([
     true,
     { apiKey: 'galx_test', store: 'GALAXY', galaxyBillingMode: 'TEST' },
   ],
+  // Galaxy uses Samsung IAP, never the Test Store, so it needs no override.
+  [
+    'samsung',
+    'android',
+    'beta',
+    'TEST',
+    false,
+    { apiKey: 'galx_test', store: 'GALAXY', galaxyBillingMode: 'TEST' },
+  ],
   // A beta release build keeps the Test Store, which RevenueCat only allows
   // in release builds when told to.
   [
@@ -94,6 +110,15 @@ test.each([
   ['google', 'android', 'beta', 'PRODUCTION', true, { apiKey: 'test_test' }],
   ['google', 'android', 'production', 'PRODUCTION', true, { apiKey: 'test_test' }],
   ['samsung', 'ios', 'production', 'PRODUCTION', false, { apiKey: 'appl_test' }],
+  // The galaxy-test profile: production variant, release build, Samsung test billing.
+  [
+    'samsung',
+    'android',
+    'production',
+    'TEST',
+    false,
+    { apiKey: 'galx_test', store: 'GALAXY', galaxyBillingMode: 'TEST' },
+  ],
 ] as const)(
   'configures %s on %s (%s, %s, dev=%s)',
   async (androidStore, platform, appVariant, galaxyBillingMode, dev, expected) => {
@@ -104,6 +129,14 @@ test.each([
     expect(Purchases.configure).toHaveBeenCalledWith(expected);
   },
 );
+
+test('a store binary given the beta variant by an update keeps the safeguard', async () => {
+  // Only the native app ID tells the binaries apart; an update cannot change it.
+  mockApplicationId = 'dev.mehra.tackbok';
+  Constants.expoConfig!.extra = { androidStore: 'google', appVariant: 'beta' };
+  await initialize();
+  expect(Purchases.configure).toHaveBeenCalledWith({ apiKey: 'test_test' });
+});
 
 test('missing Samsung key fails rather than falling back to Google or Test Store', async () => {
   Constants.expoConfig!.extra = { androidStore: 'samsung' };

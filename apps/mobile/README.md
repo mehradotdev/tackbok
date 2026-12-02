@@ -179,12 +179,12 @@ EAS environment, so updates match the intended binary:
 
 Keep these public SDK keys in the EAS dashboard with plain-text visibility:
 
-| Variable                                 | Environments            |
-| ---------------------------------------- | ----------------------- |
-| `EXPO_PUBLIC_REVENUECAT_TEST_API_KEY`    | `development`           |
-| `EXPO_PUBLIC_REVENUECAT_IOS_API_KEY`     | `preview`, `production` |
-| `EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY` | `preview`, `production` |
-| `EXPO_PUBLIC_REVENUECAT_GALAXY_API_KEY`  | `preview`, `production` |
+| Variable                                 | Environments             |
+| ---------------------------------------- | ------------------------ |
+| `EXPO_PUBLIC_REVENUECAT_TEST_API_KEY`    | `development`, `preview` |
+| `EXPO_PUBLIC_REVENUECAT_IOS_API_KEY`     | `preview`, `production`  |
+| `EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY` | `preview`, `production`  |
+| `EXPO_PUBLIC_REVENUECAT_GALAXY_API_KEY`  | `preview`, `production`  |
 
 Local development reads the keys from gitignored `.env.local`. EAS builds and
 updates read them from the selected dashboard environment. Keep `APP_VARIANT`,

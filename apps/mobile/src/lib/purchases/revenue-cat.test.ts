@@ -26,6 +26,7 @@ const originalTestApiKey = process.env.EXPO_PUBLIC_REVENUECAT_TEST_API_KEY;
 
 let mockUuid = 0;
 
+jest.mock('expo-application', () => ({ applicationId: 'dev.mehra.tackbok.beta' }));
 jest.mock('react-native');
 jest.mock('expo-crypto', () => ({ randomUUID: () => `note-${++mockUuid}` }));
 jest.mock('~/lib/kvStorage', () => ({

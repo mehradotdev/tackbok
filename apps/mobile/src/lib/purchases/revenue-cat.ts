@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import * as Application from 'expo-application';
 import Constants from 'expo-constants';
 import { randomUUID } from 'expo-crypto';
 // Type augmentation only: Google/iOS builds do not link the Galaxy native module.
@@ -61,10 +62,16 @@ function isBetaVariant(): boolean {
  * RevenueCat crashes a release build that is configured with a Test Store key.
  * Beta release builds (the internal `preview-beta` APK and local release
  * checks) use that key on purpose and never go to a store: the `production`
- * variant always picks a real store key.
+ * variant always picks a real store key. The native beta app ID is checked as
+ * well, because an update could carry the wrong variant into a store binary.
  */
 function allowsTestStoreInRelease(): boolean {
-  return !isGalaxyStore() && isBetaVariant() && !__DEV__;
+  return (
+    !isGalaxyStore() &&
+    isBetaVariant() &&
+    !__DEV__ &&
+    Boolean(Application.applicationId?.endsWith('.beta'))
+  );
 }
 
 function getRevenueCatApiKey(): string | undefined {
