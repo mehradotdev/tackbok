@@ -283,6 +283,8 @@ export const zhCN: Translations = {
   'appearance.appearance': '外观',
   'appearance.theme': '主题',
   'appearance.selectATheme': '选择主题',
+  'appearance.newThemes': '新增',
+  'appearance.moreThemes': '更多主题',
   'appearance.countThemesAndColorSchemes': '{count} 种主题和配色方案',
   'appearance.timelineEntryLength': '时间线条目长度',
   'appearance.numberOfLinesShownInTheTimeline':

@@ -55,6 +55,9 @@ That split is intentional. The source of truth is now centralized in TypeScript,
 4. Run `bun run test:theme`.
 5. If you added, removed, or renamed a theme id, run Metro once so Uniwind refreshes `src/uniwind-types.d.ts`.
 6. If you want one command for both steps, run `bun run generate:themes:verify`.
+7. To show it in the theme picker's "New" section, list its id in `newThemes.ts`.
+   The section shows only while the app's MAJOR.MINOR matches that list's
+   `version`, so a new release replaces the list and its version.
 
 ## How To Update An Existing Theme
 

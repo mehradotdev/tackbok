@@ -256,6 +256,8 @@ export const sv = {
   'appearance.appearance': 'Utseende',
   'appearance.theme': 'Tema',
   'appearance.selectATheme': 'Välj ett tema',
+  'appearance.newThemes': 'Nya',
+  'appearance.moreThemes': 'Fler teman',
   'appearance.countThemesAndColorSchemes': '{count} teman och färgscheman',
   'appearance.timelineEntryLength': 'Tidslinjepostens längd',
   'appearance.numberOfLinesShownInTheTimeline':

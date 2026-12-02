@@ -287,6 +287,8 @@ export const he: Translations = {
   'appearance.appearance': 'מראה',
   'appearance.theme': 'ערכת נושא',
   'appearance.selectATheme': 'בחר ערכת נושא',
+  'appearance.newThemes': 'חדשות',
+  'appearance.moreThemes': 'עוד ערכות נושא',
   'appearance.countThemesAndColorSchemes': '{count} ערכות נושא וסכמות צבע',
   'appearance.timelineEntryLength': 'אורך רשומה בציר הזמן',
   'appearance.numberOfLinesShownInTheTimeline':

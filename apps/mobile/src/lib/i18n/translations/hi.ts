@@ -252,6 +252,8 @@ export const hi = {
   'appearance.appearance': 'उपस्थिति',
   'appearance.theme': 'विषय',
   'appearance.selectATheme': 'एक विषय का चयन करें',
+  'appearance.newThemes': 'नई',
+  'appearance.moreThemes': 'अधिक थीम',
   'appearance.countThemesAndColorSchemes': '{count} थीम और रंग योजनाएं',
   'appearance.timelineEntryLength': 'समयरेखा प्रविष्टि लंबाई',
   'appearance.numberOfLinesShownInTheTimeline':
