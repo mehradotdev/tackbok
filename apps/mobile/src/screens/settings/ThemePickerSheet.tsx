@@ -18,9 +18,12 @@ import {
 import { getThemeDefaultTitleFontId, getTitleFont } from '~/lib/theme/typography';
 import { Icon } from '~/components/ui/icon';
 import { Text } from '~/components/ui/text';
+import { Badge } from '~/components/ui/badge';
 import { Button } from '~/components/ui/button';
 import { TackbokLogo } from '~/components/TackbokLogo';
 import { BACKDROPS } from '~/components/backdrops/ThemeBackdrop';
+import { currentAppVersion } from '~/lib/appVersion';
+import { groupThemes } from '~/lib/theme/newThemes';
 
 /** Rendered inside ScopedTheme so useCSSVariable resolves per-theme. */
 function ThemeCardContent({
@@ -129,6 +132,47 @@ function ThemeCard({
   );
 }
 
+/** The "New" section's heading, drawn like the "New" pills that lead here. */
+function NewHeading() {
+  const { t } = useTranslation();
+  return (
+    <Badge className="self-start ml-1 px-3 py-1 bg-foreground">
+      <Text role="heading" className="text-sm font-body-semibold text-background">
+        {t('common.new')}
+      </Text>
+    </Badge>
+  );
+}
+
+function ThemeGrid({
+  themes,
+  currentTheme,
+  onSelect,
+}: {
+  themes: readonly ThemeConfig[];
+  currentTheme: string;
+  onSelect: (theme: ThemeConfig) => void;
+}) {
+  return (
+    <View className="gap-3">
+      {Array.from({ length: Math.ceil(themes.length / 2) }, (_, rowIndex) => (
+        <View
+          key={themes[rowIndex * 2].id}
+          className="flex-row items-stretch gap-3 justify-between">
+          {themes.slice(rowIndex * 2, rowIndex * 2 + 2).map((theme) => (
+            <ThemeCard
+              key={theme.id}
+              theme={theme}
+              isActive={currentTheme === theme.id}
+              onSelect={() => onSelect(theme)}
+            />
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export function ThemePickerSheet({
   name = SHEET_NAMES.THEME_PICKER,
 }: {
@@ -148,6 +192,15 @@ export function ThemePickerSheet({
   const sheetRadius = String(themeRadiusStr) === '0' ? 0 : DEFAULT_THEME_SHEET_RADIUS;
 
   const scrollViewRef = useRef<ScrollViewInstance>(null);
+  const festive = useSettingsStore((s) => s.festiveTouchesEnabled);
+  const { newThemes, otherThemes } = groupThemes(THEMES, currentAppVersion(), {
+    festive,
+  });
+  const selectTheme = (theme: ThemeConfig) => {
+    setTheme(theme.id);
+    setShowTimelineBorders(theme.enableTimelineBorders);
+    track('theme_changed', { theme: theme.id });
+  };
 
   return (
     <TrueSheet
@@ -197,24 +250,26 @@ export function ThemePickerSheet({
             className="gap-3"
             accessibilityRole="radiogroup"
             accessibilityLabel={t('appearance.selectATheme')}>
-            {Array.from({ length: Math.ceil(THEMES.length / 2) }, (_, rowIndex) => (
-              <View
-                key={THEMES[rowIndex * 2].id}
-                className="flex-row items-stretch gap-3 justify-between">
-                {THEMES.slice(rowIndex * 2, rowIndex * 2 + 2).map((theme) => (
-                  <ThemeCard
-                    key={theme.id}
-                    theme={theme}
-                    isActive={currentTheme === theme.id}
-                    onSelect={() => {
-                      setTheme(theme.id);
-                      setShowTimelineBorders(theme.enableTimelineBorders);
-                      track('theme_changed', { theme: theme.id });
-                    }}
-                  />
-                ))}
-              </View>
-            ))}
+            {newThemes.length > 0 && (
+              <>
+                <NewHeading />
+                <ThemeGrid
+                  themes={newThemes}
+                  currentTheme={currentTheme}
+                  onSelect={selectTheme}
+                />
+                <Text
+                  role="heading"
+                  className="mt-3 px-1 text-base font-body-semibold text-foreground">
+                  {t('appearance.moreThemes')}
+                </Text>
+              </>
+            )}
+            <ThemeGrid
+              themes={otherThemes}
+              currentTheme={currentTheme}
+              onSelect={selectTheme}
+            />
           </View>
         </ScrollView>
       </View>

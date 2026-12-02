@@ -318,6 +318,7 @@ export const de: Translations = {
   'appearance.appearance': 'Darstellung',
   'appearance.theme': 'Design',
   'appearance.selectATheme': 'Design auswählen',
+  'appearance.moreThemes': 'Weitere Designs',
   'appearance.countThemesAndColorSchemes': '{count} Designs und Farbschemata',
   'appearance.timelineEntryLength': 'Länge der Zeitleisteneinträge',
   'appearance.numberOfLinesShownInTheTimeline':

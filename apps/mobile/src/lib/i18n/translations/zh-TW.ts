@@ -283,6 +283,7 @@ export const zhTW: Translations = {
   'appearance.appearance': '外觀',
   'appearance.theme': '主題',
   'appearance.selectATheme': '選擇主題',
+  'appearance.moreThemes': '更多主題',
   'appearance.countThemesAndColorSchemes': '{count} 種主題和配色方案',
   'appearance.timelineEntryLength': '時間軸紀錄長度',
   'appearance.numberOfLinesShownInTheTimeline':

@@ -283,6 +283,7 @@ export const it = {
   'appearance.appearance': 'Aspetto',
   'appearance.theme': 'Tema',
   'appearance.selectATheme': 'Scegli un tema',
+  'appearance.moreThemes': 'Altri temi',
   'appearance.countThemesAndColorSchemes': '{count} temi e combinazioni di colori',
   'appearance.timelineEntryLength': 'Lunghezza note in cronologia',
   'appearance.numberOfLinesShownInTheTimeline':

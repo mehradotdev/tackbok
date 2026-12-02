@@ -264,6 +264,7 @@ export const es = {
   'appearance.appearance': 'Apariencia',
   'appearance.theme': 'Tema',
   'appearance.selectATheme': 'Selecciona un tema',
+  'appearance.moreThemes': 'Más temas',
   'appearance.countThemesAndColorSchemes': 'Temas y combinaciones de colores {count}',
   'appearance.timelineEntryLength': 'Longitud de la entrada de la línea de tiempo',
   'appearance.numberOfLinesShownInTheTimeline':

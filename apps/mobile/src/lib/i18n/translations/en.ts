@@ -304,6 +304,8 @@ export const en = {
   'appearance.appearance': 'Appearance',
   'appearance.theme': 'Theme',
   'appearance.selectATheme': 'Select a theme',
+  // Theme picker heading above the themes that aren't in its "New" section
+  'appearance.moreThemes': 'More themes',
   'appearance.countThemesAndColorSchemes': '{count} themes and color schemes',
   'appearance.timelineEntryLength': 'Timeline entry length',
   'appearance.numberOfLinesShownInTheTimeline':
