@@ -16,8 +16,11 @@ export interface MonthSwipeLimits {
 export const SWIPE_COMMIT_DISTANCE = 50;
 /** Release speed (px/s) that changes the month after a short flick. */
 export const SWIPE_COMMIT_VELOCITY = 600;
-/** A flick must still travel this far (px), so a fast tap never counts. */
-export const SWIPE_MIN_FLICK_DISTANCE = 12;
+/**
+ * A flick must still travel this far (px), so a fast tap never counts. Keep it
+ * above the pan's 15 px activation offset in datepicker.tsx.
+ */
+export const SWIPE_MIN_FLICK_DISTANCE = 20;
 /** How far (px) a drag past a min/max limit may stretch the grid. */
 export const RUBBER_BAND_MAX = 24;
 
