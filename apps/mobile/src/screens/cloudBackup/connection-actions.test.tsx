@@ -94,7 +94,7 @@ const mockSnapshot = {
   conflictCount: 0,
   lastSuccessAt: null,
   lastVerifiedAt: null,
-  revocationKind: null,
+  revocationKind: null as string | null,
   attentionReason: null as string | null,
   recoveryAction: null as string | null,
   skippedHeads: { unreadable: 0, clockAhead: 0 },
@@ -210,6 +210,7 @@ beforeEach(() => {
   mockSnapshot.initialRestore = false;
   mockSnapshot.failureCategory = null;
   mockSnapshot.attentionReason = null;
+  mockSnapshot.revocationKind = null;
   mockSnapshot.recoveryAction = null;
   mockSnapshot.skippedHeads = { unreadable: 0, clockAhead: 0 };
 });
@@ -481,6 +482,28 @@ test.each(
     ['cloud_sync_attention_shown', { reason }],
     ...(opensConfirmation ? [] : [['cloud_sync_attention_action', { reason, action }]]),
   ]);
+});
+
+test('finishing a deletion leaves through Home, so no old Home stays under onboarding', async () => {
+  const [reason] = (
+    Object.entries(ATTENTION_RECOVERY_ACTION) as [
+      SyncAttentionReason,
+      SyncRecoveryAction,
+    ][]
+  ).find(([, action]) => action === 'resume-deletion')!;
+  mockSnapshot.status = 'warning';
+  mockSnapshot.attentionReason = reason;
+  mockSnapshot.recoveryAction = 'resume-deletion';
+  mockSnapshot.revocationKind = 'journal-deleted';
+  await render();
+  const label = recoveryActionLabel('resume-deletion', t);
+  const [button] = root.root
+    .findAllByType('Button' as never)
+    .filter((candidate) => candidate.props.accessibilityLabel === label);
+  await act(async () => button.props.onPress());
+  // Home's gate redirects into onboarding once Home has focus again.
+  expect(mockDismissTo.mock.calls).toEqual([['/']]);
+  expect(mockRouterReplace).not.toHaveBeenCalled();
 });
 
 test('merge errors never offer a button that runs the same merge again', () => {

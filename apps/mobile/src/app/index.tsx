@@ -22,6 +22,12 @@ export default function Home() {
   useEffect(() => {
     indexMounted = true;
   }, []);
+  // 2.0 brought new Home tips, so they play once more after the greeting. Set
+  // as it shows, not on Continue: closing the app mid-greeting still leaves
+  // them due, while Home (and so the tips) can't open before Continue.
+  useEffect(() => {
+    if (welcomeBack) useSettingsStore.getState().setHasSeenHomeCoachMarks(false);
+  }, [welcomeBack]);
 
   if (!hasCompletedOnboarding) {
     return <Redirect href="/onboarding/welcome" />;

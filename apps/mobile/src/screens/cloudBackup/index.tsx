@@ -318,7 +318,8 @@ export default function CloudBackupScreen() {
   const clearLocalPresentation = useCallback(async () => {
     resetSettings();
     queryClient.clear();
-    router.replace('/onboarding/welcome');
+    // Through Home's gate, as Delete All does, so no old Home stays underneath.
+    router.dismissTo('/');
   }, [queryClient, resetSettings, router]);
 
   const completeJournalDeletion = useCallback(async () => {
