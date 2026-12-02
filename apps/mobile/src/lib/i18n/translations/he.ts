@@ -977,7 +977,7 @@ export const he: Translations = {
   'cloud.youCanLeaveThisScreenSyncingResumesWhenTackbokIs':
     'אפשר לצאת מהמסך; הסנכרון יתחדש כאשר Tackbok פעיל.',
   'cloud.yourJournalStaysOnYourDeviceCloudBackupIsOptional':
-    'היומן שלך נשאר בטלפון. אם מפעילים גיבוי, עותק נשלח רק ל-Google Drive שלך.',
+    'היומן שלך נשאר בטלפון. הגיבוי האופציונלי נשלח רק ל-Google Drive שלך.',
   'cloud.countChangesSafelyQueued': '{count} שינויים ממתינים בבטחה',
   'cloud.countChangesRemaining': 'נותרו {count} שינויים',
   'cloud.photosAndVoiceNotesToDownloadCount': 'תמונות והקלטות קוליות להורדה: {number}',

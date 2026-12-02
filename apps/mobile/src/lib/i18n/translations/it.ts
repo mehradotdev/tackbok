@@ -997,7 +997,7 @@ export const it = {
   'cloud.youCanLeaveThisScreenSyncingResumesWhenTackbokIs':
     'Puoi lasciare questa schermata: la sincronizzazione riprende quando Tackbok è attivo.',
   'cloud.yourJournalStaysOnYourDeviceCloudBackupIsOptional':
-    'Il diario resta sul tuo telefono. Se attivi il backup, una copia va solo nel tuo Google Drive.',
+    'Il diario resta sul tuo telefono. Il backup facoltativo va solo nel tuo Google Drive.',
   'cloud.countChangesSafelyQueued':
     '{count} modifiche salvate, in attesa di sincronizzazione',
   'cloud.countChangesRemaining': '{count} modifiche rimanenti',

@@ -952,7 +952,7 @@ export const sv = {
   'cloud.youCanLeaveThisScreenSyncingResumesWhenTackbokIs':
     'Du kan lämna den här skärmen; synkroniseringen återupptas när Tackbok är aktiv.',
   'cloud.yourJournalStaysOnYourDeviceCloudBackupIsOptional':
-    'Din dagbok stannar på din telefon. Om du slår på säkerhetskopiering går en kopia bara till din egen Google Drive.',
+    'Din dagbok stannar på din telefon. Den valfria säkerhetskopian går bara till din Google Drive.',
   'cloud.countChangesSafelyQueued': '{count} ändringar säkert i kö',
   'cloud.countChangesRemaining': '{count} ändringar kvar',
   'cloud.photosAndVoiceNotesToDownloadCount':

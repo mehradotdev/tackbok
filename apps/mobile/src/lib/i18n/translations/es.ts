@@ -972,7 +972,7 @@ export const es = {
   'cloud.youCanLeaveThisScreenSyncingResumesWhenTackbokIs':
     'Puedes salir de esta pantalla; la sincronización se reanuda cuando Tackbok está activo.',
   'cloud.yourJournalStaysOnYourDeviceCloudBackupIsOptional':
-    'Tu diario se queda en tu teléfono. Si activas la copia de seguridad, una copia va solo a tu propio Google Drive.',
+    'Tu diario se queda en tu teléfono. La copia de seguridad opcional va solo a tu Google Drive.',
   'cloud.countChangesSafelyQueued': 'Cambios {count} en cola de forma segura',
   'cloud.countChangesRemaining': '{count} cambios restantes',
   'cloud.photosAndVoiceNotesToDownloadCount':

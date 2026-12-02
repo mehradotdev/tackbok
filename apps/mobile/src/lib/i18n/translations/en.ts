@@ -1048,7 +1048,7 @@ export const en = {
   'cloud.youCanLeaveThisScreenSyncingResumesWhenTackbokIs':
     'You can leave this screen; syncing resumes when Tackbok is active.',
   'cloud.yourJournalStaysOnYourDeviceCloudBackupIsOptional':
-    'Your journal stays on your phone. If you turn on backup, a copy goes only to your own Google Drive.',
+    'Your journal stays on your phone. Optional backup goes only to your Google Drive.',
   'cloud.countChangesSafelyQueued': '{count} changes safely queued',
   'cloud.countChangesRemaining': '{count} changes remaining',
   'cloud.photosAndVoiceNotesToDownloadCount':

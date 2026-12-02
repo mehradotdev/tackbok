@@ -124,6 +124,10 @@ export default function OnboardingPrivacyScreen() {
       icon: Code,
       text: t('onboarding.openSourceTheExactEventListIsPublicInThe'),
     },
+    {
+      icon: ShieldCheck,
+      text: t('cloud.yourJournalStaysOnYourDeviceCloudBackupIsOptional'),
+    },
   ];
 
   return (
@@ -147,14 +151,7 @@ export default function OnboardingPrivacyScreen() {
         <Text className="text-base text-muted-foreground mt-2">
           {t('onboarding.tackbokIsFreeAndOpenSourceAnonymousStatsHelpUs')}
         </Text>
-        <View className="flex-row items-center gap-1.5 mt-3 mb-6">
-          <Icon as={ShieldCheck} className="text-muted-foreground size-4" />
-          <Text className="shrink text-sm text-muted-foreground">
-            {t('cloud.yourJournalStaysOnYourDeviceCloudBackupIsOptional')}
-          </Text>
-        </View>
-
-        <View className="gap-4">
+        <View className="gap-4 mt-6">
           {bullets.map((bullet, index) => (
             <View key={index} className="flex-row items-start gap-3">
               <Icon as={bullet.icon} className="text-foreground size-5 mt-0.5" />
