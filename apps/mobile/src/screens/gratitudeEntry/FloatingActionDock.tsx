@@ -53,7 +53,8 @@ function DockButton({
       // accessibility text sizes shows the label in the iOS large content viewer.
       accessibilityShowsLargeContentViewer
       accessibilityLargeContentTitle={label}
-      className={cn('flex-1 flex-col h-auto', showLabel ? 'pt-1 pb-1' : 'py-1.5')}>
+      // px-1: the default px-4 leaves too little room for longer labels (ru "Эмоции").
+      className={cn('flex-1 flex-col h-auto px-1', showLabel ? 'pt-1 pb-1' : 'py-1.5')}>
       <Icon as={icon} className="text-foreground/70" size={22} />
       {showLabel && (
         <Text

@@ -1,3 +1,5 @@
+// Must run before i18next resolves any plural rule.
+import '../pluralRules';
 import { getIntlLanguageTag } from '../languageTag';
 import { pluralMessages } from './plurals';
 import { formatLocalizedNumber } from '../numberFormatting';
@@ -21,7 +23,7 @@ import { es } from './es';
 import { fr } from './fr';
 // import { nl } from './nl';
 // import { pl } from './pl';
-// import { ru } from './ru';
+import { ru } from './ru';
 // import { pt } from './pt';
 import { it } from './it';
 import { hi } from './hi';
@@ -51,7 +53,7 @@ export const translations: Record<SupportedLocale, Translations> = {
   fr,
   // nl,
   // pl,
-  // ru,
+  ru,
   // pt,
   it,
   hi,
@@ -104,7 +106,7 @@ export const languages: LanguageInfo[] = [
   // { code: 'mr', displayName: 'Marathi', nativeName: 'मराठी', isRTL: false },
   // { code: 'pl', displayName: 'Polish', nativeName: 'Polski', isRTL: false },
   // { code: 'pt', displayName: 'Portuguese', nativeName: 'Português', isRTL: false },
-  // { code: 'ru', displayName: 'Russian', nativeName: 'Русский', isRTL: false },
+  { code: 'ru', displayName: 'Russian', nativeName: 'Русский', isRTL: false },
   { code: 'es', displayName: 'Spanish', nativeName: 'Español', isRTL: false },
   { code: 'sv', displayName: 'Swedish', nativeName: 'Svenska', isRTL: false },
   // { code: 'ta', displayName: 'Tamil', nativeName: 'தமிழ்', isRTL: false },

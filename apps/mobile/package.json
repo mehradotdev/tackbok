@@ -36,6 +36,7 @@
     "@expo-google-fonts/lora": "^0.4.2",
     "@expo-google-fonts/space-mono": "^0.4.2",
     "@expo/ui": "~58.0.27",
+    "@formatjs/intl-pluralrules": "^7.1.0",
     "@legendapp/list": "^3.7.1",
     "@lodev09/react-native-true-sheet": "^4.0.1",
     "@tanstack/react-query": "^5.105.3",
@@ -134,7 +135,7 @@
       "<rootDir>/scripts/db/"
     ],
     "transformIgnorePatterns": [
-      "node_modules/(?!.*((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg))"
+      "node_modules/(?!.*((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg|@formatjs/.*))"
     ]
   },
   "trustedDependencies": [
