@@ -1,6 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, Platform, type ViewInstance } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import { playSuccessHaptic } from '~/lib/haptics';
 import { X } from 'lucide-react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useTranslation, formatLocalizedNumber } from '~/lib/i18n';
@@ -83,14 +83,9 @@ export function AchievementDialogHost() {
 
   React.useEffect(() => {
     if (!visible) return;
-    if (
-      Platform.OS === 'ios' &&
-      !isManual &&
-      achievement &&
-      lastHapticAchievement.current !== achievement.id
-    ) {
+    if (!isManual && achievement && lastHapticAchievement.current !== achievement.id) {
       lastHapticAchievement.current = achievement.id;
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      playSuccessHaptic();
     }
   }, [achievement, isManual, visible]);
 

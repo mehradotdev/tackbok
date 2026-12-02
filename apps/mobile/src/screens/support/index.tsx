@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, ScrollView, View } from 'react-native';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import * as Haptics from 'expo-haptics';
+import { playSuccessHaptic } from '~/lib/haptics';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCSSVariable } from 'uniwind';
 import {
@@ -223,9 +223,7 @@ export default function SupportScreen() {
         toast.success(t('appInfo.paymentSuccessful'), {
           description: t('appInfo.thankYouForSupportingTackbokItGenuinelyMeansALot'),
         });
-        if (process.env.EXPO_OS === 'ios') {
-          void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        }
+        playSuccessHaptic();
         setSuccessfulTier(tier);
       } else if (result === 'pending') {
         track('support_purchase_pending', { tier: tier.id });
