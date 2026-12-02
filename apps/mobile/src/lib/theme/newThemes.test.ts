@@ -1,4 +1,4 @@
-import { THEMES, THEME_IDS } from './registry';
+import { THEMES, THEME_IDS } from './themes';
 import { NEW_THEMES, groupThemes } from './newThemes';
 
 // appVersion imports the settings store and Constants, which grouping never reads.

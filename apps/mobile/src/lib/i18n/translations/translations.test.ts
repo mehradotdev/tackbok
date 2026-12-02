@@ -118,6 +118,9 @@ describe('Translations', () => {
     const intendedDuplicates = [
       // Full vs. abbreviated month name, e.g. Italian "Maggio" / "Mag".
       ['calendar.may', 'calendar.may2'],
+      // A tag on one feature vs. a heading over several themes, e.g. Spanish
+      // "Nuevo" / "Nuevos".
+      ['appearance.newThemes', 'common.new'],
     ];
     const allowed = new Set(
       intendedDuplicates.map((keys) => [...keys].sort().join(' + ')),

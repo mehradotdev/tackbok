@@ -286,6 +286,7 @@ export const ar: Translations = {
   'appearance.appearance': 'المظهر',
   'appearance.theme': 'السمة',
   'appearance.selectATheme': 'اختر سمة',
+  'appearance.newThemes': 'جديدة',
   'appearance.moreThemes': 'مزيد من السمات',
   'appearance.countThemesAndColorSchemes': '{count} سمة ونظام ألوان',
   'appearance.timelineEntryLength': 'طول سجل الجدول الزمني',

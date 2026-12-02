@@ -136,9 +136,9 @@ function ThemeCard({
 function NewHeading() {
   const { t } = useTranslation();
   return (
-    <Badge className="self-start ml-1 px-3 py-1 bg-foreground">
+    <Badge className="self-start ms-1 px-3 py-1 bg-foreground">
       <Text role="heading" className="text-sm font-body-semibold text-background">
-        {t('common.new')}
+        {t('appearance.newThemes')}
       </Text>
     </Badge>
   );
@@ -228,7 +228,7 @@ export function ThemePickerSheet({
         }}>
         {/* Header */}
         <View className="flex-row items-center justify-between px-5 pt-4 pb-3">
-          <Text className="text-xl font-body-bold text-foreground">
+          <Text role="heading" className="text-xl font-body-bold text-foreground">
             {t('appearance.selectATheme')}
           </Text>
           <Button
@@ -258,11 +258,13 @@ export function ThemePickerSheet({
                   currentTheme={currentTheme}
                   onSelect={selectTheme}
                 />
-                <Text
-                  role="heading"
-                  className="mt-3 px-1 text-base font-body-semibold text-foreground">
-                  {t('appearance.moreThemes')}
-                </Text>
+                {otherThemes.length > 0 && (
+                  <Text
+                    role="heading"
+                    className="mt-3 px-1 text-base font-body-semibold text-foreground">
+                    {t('appearance.moreThemes')}
+                  </Text>
+                )}
               </>
             )}
             <ThemeGrid
