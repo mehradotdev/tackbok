@@ -53,11 +53,24 @@ function isGalaxyStore(): boolean {
   );
 }
 
+function isBetaVariant(): boolean {
+  return Constants.expoConfig?.extra?.appVariant === 'beta';
+}
+
+/**
+ * RevenueCat crashes a release build that is configured with a Test Store key.
+ * Beta release builds (the internal `preview-beta` APK and local release
+ * checks) use that key on purpose and never go to a store: the `production`
+ * variant always picks a real store key.
+ */
+function allowsTestStoreInRelease(): boolean {
+  return !isGalaxyStore() && isBetaVariant() && !__DEV__;
+}
+
 function getRevenueCatApiKey(): string | undefined {
   // Galaxy TEST mode exercises Samsung IAP, not RevenueCat's simulated Test Store.
   if (isGalaxyStore()) return process.env.EXPO_PUBLIC_REVENUECAT_GALAXY_API_KEY;
-  const appVariant = Constants.expoConfig?.extra?.appVariant;
-  const isTestBuild = appVariant === 'beta' || __DEV__;
+  const isTestBuild = isBetaVariant() || __DEV__;
   if (isTestBuild) return process.env.EXPO_PUBLIC_REVENUECAT_TEST_API_KEY;
 
   const platform = Platform.OS;
@@ -95,6 +108,11 @@ export function initializeRevenueCat(): Promise<void> {
           throw new SupportPurchaseError('configuration', 'Invalid Galaxy billing mode.');
         }
         Purchases.configure({ apiKey, store: 'GALAXY', galaxyBillingMode: mode });
+      } else if (allowsTestStoreInRelease()) {
+        Purchases.configure({
+          apiKey,
+          dangerousSettings: { forceAllowTestStoreInReleaseBuilds: true },
+        });
       } else {
         Purchases.configure({ apiKey });
       }

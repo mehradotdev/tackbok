@@ -66,7 +66,32 @@ test.each([
     true,
     { apiKey: 'galx_test', store: 'GALAXY', galaxyBillingMode: 'TEST' },
   ],
-  ['google', 'android', 'beta', 'PRODUCTION', false, { apiKey: 'test_test' }],
+  // A beta release build keeps the Test Store, which RevenueCat only allows
+  // in release builds when told to.
+  [
+    'google',
+    'android',
+    'beta',
+    'PRODUCTION',
+    false,
+    {
+      apiKey: 'test_test',
+      dangerousSettings: { forceAllowTestStoreInReleaseBuilds: true },
+    },
+  ],
+  [
+    'google',
+    'ios',
+    'beta',
+    'PRODUCTION',
+    false,
+    {
+      apiKey: 'test_test',
+      dangerousSettings: { forceAllowTestStoreInReleaseBuilds: true },
+    },
+  ],
+  // Debug builds are not release builds: no override needed.
+  ['google', 'android', 'beta', 'PRODUCTION', true, { apiKey: 'test_test' }],
   ['google', 'android', 'production', 'PRODUCTION', true, { apiKey: 'test_test' }],
   ['samsung', 'ios', 'production', 'PRODUCTION', false, { apiKey: 'appl_test' }],
 ] as const)(
