@@ -1,7 +1,7 @@
 # Mobile localization
 
 This guide applies to `apps/mobile`. English is the source language; current
-catalogs are English, Arabic, French, German, Hebrew, Hindi, Italian, Spanish, Swedish,
+catalogs are English, Arabic, French, German, Hebrew, Hindi, Italian, Korean, Spanish, Swedish,
 Simplified Chinese, and Traditional Chinese.
 
 ## Voice and meaning
@@ -37,6 +37,7 @@ collect a gender preference for localization.
 | Hebrew              | Everyday singular address; natural infinitive/noun action labels where appropriate, masculine when necessary                                                        |
 | Hindi               | Everyday respectful `आप`; natural neutral constructions where possible, masculine when necessary                                                                    |
 | Italian             | Everyday, respectful informal `tu`; iOS/Android Italian action verbs; neutral phrasing first, masculine when necessary                                              |
+| Korean              | Polite `해요체` throughout; noun action labels; avoid particles right after placeholders; “님” after the person’s name                                              |
 | Spanish             | International, widely understood Spanish; informal singular `tú`; avoid region-specific slang                                                                       |
 | Swedish             | Everyday, respectful `du/din`; concise Swedish product language                                                                                                     |
 | Simplified Chinese  | Everyday respectful `你` or natural pronoun omission; Simplified script                                                                                             |
@@ -56,13 +57,13 @@ GitHub, and other third-party names recognizable.
 
 ## Glossary
 
-| Meaning                     | English    | French      | German        | Arabic        | Hebrew      | Hindi    | Italian     | Spanish       | Swedish        | Simplified Chinese | Traditional Chinese |
-| --------------------------- | ---------- | ----------- | ------------- | ------------- | ----------- | -------- | ----------- | ------------- | -------------- | ------------------ | ------------------- |
-| Individual journal record   | entry      | entrée      | Eintrag       | سجل           | רשומה       | प्रविष्टि  | nota        | entrada       | anteckning     | 条目               | 紀錄                |
-| Collection of entries       | journal    | journal     | Tagebuch      | دفتر اليوميات | יומן        | डायरी    | diario      | diario        | dagbok         | 日记               | 日記                |
-| Audio attachment            | voice note | note vocale | Sprachnotiz   | ملاحظة صوتية   | הקלטה קולית | वॉइस नोट | memo vocale | nota de voz   | röstanteckning | 语音笔记           | 語音筆記            |
-| Writing question/suggestion | prompt     | suggestion  | Schreibimpuls | سؤال          | הנחיה       | लेखन संकेत  | spunto      | pregunta guía | skrivfråga     | 提示               | 提示                |
-| Organizing label            | tag        | étiquette   | Tag           | وسم           | תגית        | टैग       | tag         | etiqueta      | etikett        | 标签               | 標籤                |
+| Meaning                     | English    | French      | German        | Arabic        | Hebrew      | Hindi    | Italian     | Korean    | Spanish       | Swedish        | Simplified Chinese | Traditional Chinese |
+| --------------------------- | ---------- | ----------- | ------------- | ------------- | ----------- | -------- | ----------- | --------- | ------------- | -------------- | ------------------ | ------------------- |
+| Individual journal record   | entry      | entrée      | Eintrag       | سجل           | רשומה       | प्रविष्टि  | nota        | 기록      | entrada       | anteckning     | 条目               | 紀錄                |
+| Collection of entries       | journal    | journal     | Tagebuch      | دفتر اليوميات | יומן        | डायरी    | diario      | 일기      | diario        | dagbok         | 日记               | 日記                |
+| Audio attachment            | voice note | note vocale | Sprachnotiz   | ملاحظة صوتية   | הקלטה קולית | वॉइस नोट | memo vocale | 음성 메모 | nota de voz   | röstanteckning | 语音笔记           | 語音筆記            |
+| Writing question/suggestion | prompt     | suggestion  | Schreibimpuls | سؤال          | הנחיה       | लेखन संकेत  | spunto      | 글감      | pregunta guía | skrivfråga     | 提示               | 提示                |
+| Organizing label            | tag        | étiquette   | Tag           | وسم           | תגית        | टैग       | tag         | 태그      | etiqueta      | etikett        | 标签               | 標籤                |
 
 Inflect terms naturally; consistency does not mean pasting the same grammatical
 form into every sentence. Existing stored user content, example entries, and

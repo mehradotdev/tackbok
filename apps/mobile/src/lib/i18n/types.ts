@@ -19,7 +19,7 @@ export const SUPPORTED_LANG_CODES = [
   // 'pt',
   'it',
   'hi',
-  // 'ko',
+  'ko',
   // 'ja',
   // 'tr',
   // 'ta',

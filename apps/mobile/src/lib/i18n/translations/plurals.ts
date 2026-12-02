@@ -545,6 +545,27 @@ export const pluralMessages = {
     'cloud.progress.filesDownloaded_many': 'تم تنزيل {done} من {count} ملفًا',
     'cloud.progress.filesDownloaded_other': 'الملفات التي تم تنزيلها: {done} من {count}',
   },
+  ko: {
+    'appearance.countThemesAndColorSchemes_other': '테마와 색 구성 {count}개',
+    'entry.maximumCountPhotosPerEntry_other': '기록당 사진 최대 {count}장',
+    'entry.maximumCountVoiceMemosPerEntry_other': '기록당 음성 메모 최대 {count}개',
+    'insights.countYearsAgoToday_other': '{count}년 전 오늘',
+    'milestone.daysOfGratitude_other': '감사한 날 {count}일',
+    'sharing.countDaysOfGratitude_other': '감사한 날 {count}일!',
+    'sharing.openCountDayAchievement_other': '{count}일 달성 보기',
+    'cloud.countChangesSafelyQueued_other': '변경 사항 {count}개 저장됨, 동기화 대기 중',
+    'cloud.countChangesRemaining_other': '남은 변경 사항 {count}개',
+    'cloud.conflicts.entriesEdited_other':
+      '기록 {count}개가 두 기기에서 동시에 수정됐어요. 두 버전 모두 일기에 있어요.',
+    'cloud.conflicts.homeNoticeEntries_other':
+      '기록 {count}개가 두 기기에서 동시에 수정됐어요. 잃어버린 것은 없어요. 모든 버전이 일기에 있어요.',
+    'cloud.conflicts.keepThisOneMessage_other':
+      '모든 기기에서 다른 버전 {count}개 대신 이 버전이 유지돼요.',
+    'cloud.conflicts.entriesReturned_other':
+      '한 기기에서 삭제한 기록 {count}개가 다른 기기에서 수정되어, 수정된 버전이 유지됐어요.',
+    'cloud.progress.devicesChecked_other': '기기 {count}대 중 {done}대 확인됨',
+    'cloud.progress.filesDownloaded_other': '파일 {count}개 중 {done}개 다운로드됨',
+  },
   'zh-CN': {
     'appearance.countThemesAndColorSchemes_other': '{count} 种主题和配色',
     'entry.maximumCountPhotosPerEntry_other': '每个条目最多 {count} 张照片',

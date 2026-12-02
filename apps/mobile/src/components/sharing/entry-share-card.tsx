@@ -220,6 +220,7 @@ export const EntryShareCard = React.forwardRef<ViewInstance, EntryShareCardProps
             {title ? (
               <Text
                 allowFontScaling={false}
+                lineBreakStrategyIOS="hangul-word"
                 numberOfLines={candidate.finalFallback ? 3 : undefined}
                 ellipsizeMode="tail"
                 style={{
@@ -239,6 +240,7 @@ export const EntryShareCard = React.forwardRef<ViewInstance, EntryShareCardProps
             {body ? (
               <Text
                 allowFontScaling={false}
+                lineBreakStrategyIOS="hangul-word"
                 numberOfLines={candidate.finalFallback ? finalBodyLineLimit : undefined}
                 ellipsizeMode="tail"
                 style={{

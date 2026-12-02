@@ -25,7 +25,7 @@ import { fr } from './fr';
 // import { pt } from './pt';
 import { it } from './it';
 import { hi } from './hi';
-// import { ko } from './ko';
+import { ko } from './ko';
 // import { ja } from './ja';
 // import { zhHK } from './zh-HK';
 // import { tr } from './tr';
@@ -55,7 +55,7 @@ export const translations: Record<SupportedLocale, Translations> = {
   // pt,
   it,
   hi,
-  // ko,
+  ko,
   // ja,
   'zh-CN': zhCN,
   'zh-TW': zhTW,
@@ -99,7 +99,7 @@ export const languages: LanguageInfo[] = [
   { code: 'it', displayName: 'Italian', nativeName: 'Italiano', isRTL: false },
   // { code: 'ja', displayName: 'Japanese', nativeName: '日本語', isRTL: false },
   // { code: 'kn', displayName: 'Kannada', nativeName: 'ಕನ್ನಡ', isRTL: false },
-  // { code: 'ko', displayName: 'Korean', nativeName: '한국어', isRTL: false },
+  { code: 'ko', displayName: 'Korean', nativeName: '한국어', isRTL: false },
   // { code: 'ml', displayName: 'Malayalam', nativeName: 'മലയാളം', isRTL: false },
   // { code: 'mr', displayName: 'Marathi', nativeName: 'मराठी', isRTL: false },
   // { code: 'pl', displayName: 'Polish', nativeName: 'Polski', isRTL: false },
