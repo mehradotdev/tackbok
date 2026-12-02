@@ -22,6 +22,8 @@ export function currentAppVersion(): string | null {
 }
 
 let updatedThisLaunch: boolean | undefined;
+/** Major version this launch updated from: 1 when none was recorded (1.x). */
+let updatedFromMajor: number | null = null;
 
 /**
  * Whether this is the first launch after an update: onboarding was already done
@@ -41,13 +43,20 @@ export function appUpdatedThisLaunch(): boolean {
       (lastSeenAppVersion === null ||
         // An unreadable record is not a reason to interrupt.
         (lastSeen !== null && compareVersions(lastSeen, current) < 0));
+    updatedFromMajor = updatedThisLaunch ? (lastSeen?.[0] ?? 1) : null;
   }
   return updatedThisLaunch;
+}
+
+/** Whether this launch is the first after updating from a version before `major`. */
+export function appUpdatedFromBefore(major: number): boolean {
+  return appUpdatedThisLaunch() && updatedFromMajor !== null && updatedFromMajor < major;
 }
 
 /** For tests, which stand in for separate launches. */
 export function resetAppUpdatedThisLaunch() {
   updatedThisLaunch = undefined;
+  updatedFromMajor = null;
 }
 
 /** Records this launch's version; see `lastSeenAppVersion` in the settings store. */
