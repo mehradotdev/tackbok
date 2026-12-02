@@ -8,9 +8,9 @@ const ANDROID_CONFIRM_MIN_SDK = 30;
  * A short "it worked" tap for milestones and completed purchases.
  *
  * Android gets the system CONFIRM haptic (View.performHapticFeedback), not
- * `notificationAsync`, which there plays a long Vibrator buzz. It honours the
- * system touch-feedback setting and needs no permission. Android 8–10 have
- * no CONFIRM, so they stay silent as before.
+ * `notificationAsync`, which there plays a raw Vibrator pattern that ignores
+ * the touch-feedback setting. CONFIRM honours that setting and needs no
+ * permission. Android 8–10 have no CONFIRM, so they stay silent as before.
  */
 export function playSuccessHaptic(): void {
   if (Platform.OS === 'ios') {

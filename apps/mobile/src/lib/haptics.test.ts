@@ -38,18 +38,29 @@ test('Android 8–10 have no confirm haptic and stay silent', () => {
   expect(Haptics.notificationAsync).not.toHaveBeenCalled();
 });
 
-test('a failed haptic never surfaces as an error', async () => {
-  platform.OS = 'android';
-  platform.Version = 34;
-  jest
-    .mocked(Haptics.performAndroidHapticsAsync)
-    .mockRejectedValueOnce(new Error('unsupported'));
-  expect(() => playSuccessHaptic()).not.toThrow();
-  await Promise.resolve();
+test.each([
+  ['ios', '18.0', Haptics.notificationAsync],
+  ['android', 34, Haptics.performAndroidHapticsAsync],
+] as const)('a failed %s haptic never surfaces as an error', async (os, version, api) => {
+  platform.OS = os;
+  platform.Version = version;
+  const unhandled = jest.fn();
+  process.on('unhandledRejection', unhandled);
+  try {
+    jest.mocked(api).mockRejectedValueOnce(new Error('unsupported'));
+    expect(() => playSuccessHaptic()).not.toThrow();
+    // Let the rejection settle so an uncaught one would be reported.
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(api).toHaveBeenCalledTimes(1);
+    expect(unhandled).not.toHaveBeenCalled();
+  } finally {
+    process.off('unhandledRejection', unhandled);
+  }
 });
 
 test('web does nothing', () => {
   platform.OS = 'web';
+  platform.Version = 34;
   playSuccessHaptic();
   expect(Haptics.notificationAsync).not.toHaveBeenCalled();
   expect(Haptics.performAndroidHapticsAsync).not.toHaveBeenCalled();
