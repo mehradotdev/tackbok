@@ -1,9 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Redirect } from 'expo-router';
 import HomeScreen from '~/screens/home';
 import { WelcomeBackScreen } from '~/screens/onboarding/WelcomeBackScreen';
 import { appUpdatedFromBefore } from '~/lib/appVersion';
 import { useSettingsStore } from '~/lib/settings';
+
+/**
+ * Whether this launch already mounted the index. Only the first may greet:
+ * replaying onboarding (or Delete All) mounts it again on the same launch.
+ */
+let indexMounted = false;
 
 export default function Home() {
   const hasCompletedOnboarding = useSettingsStore((s) => s.hasCompletedOnboarding);
@@ -11,8 +17,11 @@ export default function Home() {
   // so Home still opens as the launch's first Home (its "What's new" sheet
   // only appears there).
   const [welcomeBack, setWelcomeBack] = useState(
-    () => hasCompletedOnboarding && appUpdatedFromBefore(2),
+    () => !indexMounted && hasCompletedOnboarding && appUpdatedFromBefore(2),
   );
+  useEffect(() => {
+    indexMounted = true;
+  }, []);
 
   if (!hasCompletedOnboarding) {
     return <Redirect href="/onboarding/welcome" />;

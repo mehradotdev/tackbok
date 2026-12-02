@@ -21,6 +21,10 @@ jest.mock('expo-constants', () => ({
   },
 }));
 
+beforeEach(() => {
+  mockVersion = '2.0.0';
+});
+
 function launch(hasCompletedOnboarding: boolean, lastSeenAppVersion: string | null) {
   mockSettings = { hasCompletedOnboarding, lastSeenAppVersion };
   resetAppUpdatedThisLaunch();
@@ -69,5 +73,4 @@ test('an update within 2.x is not an update from before 2', () => {
   launch(true, '2.0.0');
   expect(appUpdatedThisLaunch()).toBe(true);
   expect(appUpdatedFromBefore(2)).toBe(false);
-  mockVersion = '2.0.0';
 });
