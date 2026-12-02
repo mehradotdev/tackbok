@@ -22,7 +22,7 @@ journal.
 | `app-icon`     | Classic → Ocean → Christmas → Classic, at 1.6× speed                                      | `app-icon-poster.webp` (first frame)                                              |
 | `welcome`      | A fresh install's first launch: the splash, then the thank-you show over the themes       | `welcome-poster.webp` (a mid-wipe frame)                                          |
 
-The hero clip (about 34 seconds, 1.1 MB) is mostly cut from one long take, with
+The hero clip (about 34 seconds, 1.2 MB) is mostly cut from one long take, with
 the confetti laid over its ending (below). In that take, the demo
 journal was built with `--live-entry`, so saving the entry was the 100th day and
 showed the achievement dialog. Typing plays at 12×, and the voice note was the
@@ -36,12 +36,12 @@ That take predates the milestone confetti, so the burst comes from a second
 take on 2026-12-02: the same journal restored on a newer Release build,
 reopening the dialog from the timeline's milestone row (which celebrates again).
 The dialog sits at the same place in both, so the second take replaces the
-original's still dialog hold. Each frame of the second take is compared with its
-own last frame before the burst, and only the pixels that differ (the confetti)
+original's still dialog hold. Each frame of the second take is compared with the
+take's last frame before the burst, and only the pixels that differ (the confetti)
 are laid over the original's held frame, which keeps the "Entry saved" toast and
 the original date labels. The re-encode gives
-the confetti frames a lower bitrate (`-x264-params zones=<first>,<last>,b=0.4`),
-since fast-moving confetti costs a lot and hides the softness.
+the confetti frames a lower bitrate (`-x264-params zones=<first>,<last>,b=0.6`),
+since fast-moving confetti costs a lot; at `b=0.4` the pieces smeared visibly.
 
 The welcome clip is a fresh install opened from the home screen (opening it
 from another app adds a back link to the status bar). The simulator holds the
@@ -87,6 +87,6 @@ other clips use the Light theme.
 3. Export the first frame as the poster (`ffmpeg -i <clip>.mp4 -frames:v 1`)
    and convert it to WebP with sharp, quality 80.
 
-Each file should stay around 1 MB or less; the current ones are 60 KB to 1.1 MB
+Each file should stay around 1 MB or less; the current ones are 60 KB to 1.2 MB
 (the hero clip). Scrolling and snowfall compress poorly, so `themes` and
 `festive` use CRF 31–32 (`<crf>` above); the others use 27, the hero 28.
