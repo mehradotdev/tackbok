@@ -360,6 +360,14 @@ export function DatePicker({
     isSwitching.value = false;
   }, [slideIn, gridOffset, gridOpacity, isSwitching]);
 
+  // A drag cut short by leaving the days view never reaches onEnd; start the
+  // grid centred when it comes back.
+  useEffect(() => {
+    if (viewMode === 'days') return;
+    gridOffset.value = 0;
+    gridOpacity.value = 1;
+  }, [viewMode, gridOffset, gridOpacity]);
+
   const swipeGesture = useMemo(() => {
     const limits = { isRTL, canGoBack, canGoForward };
     return Gesture.Pan()
