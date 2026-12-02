@@ -19,6 +19,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
+import { useFocusEffect } from 'expo-router';
 import {
   AlphaType,
   Canvas,
@@ -194,6 +195,35 @@ export function useWelcomeShow() {
     /** Window y where the footer text starts; the fade sits behind it. */
     veilTop,
   };
+}
+
+/**
+ * Layout ties for a screen that hosts the show: where the logo sits (the final
+ * circle opens from it) and where the footer text starts (the veil fades in
+ * behind it). Attach `taglineRef` and `footerRef`, with `onLayout={measureVeil}`.
+ * Leaving the screen ends the show rather than running it behind the next one.
+ */
+export function useWelcomeShowLayout(show: WelcomeShow) {
+  const logoCenter = useSharedValue<[number, number]>([0, 0]);
+  const taglineRef = useRef<ComponentRef<typeof View>>(null);
+  const footerRef = useRef<ComponentRef<typeof View>>(null);
+  const { finish, veilTop, wordIndex } = show;
+
+  // The veil starts at the tagline, or at the footer if that is higher (large
+  // text scrolls the tagline under it). Measured again on every greeting: the
+  // first layout can land mid screen transition, and the content can scroll.
+  const measureVeil = useCallback(() => {
+    taglineRef.current?.measureInWindow((_x, taglineY) => {
+      footerRef.current?.measureInWindow((_fx, footerY) => {
+        veilTop.set(Math.min(taglineY, footerY));
+      });
+    });
+  }, [veilTop]);
+  useEffect(measureVeil, [measureVeil, wordIndex]);
+
+  useFocusEffect(useCallback(() => finish, [finish]));
+
+  return { logoCenter, taglineRef, footerRef, measureVeil };
 }
 
 /** Full-screen pictures behind the screen; the live art fades in once settled. */

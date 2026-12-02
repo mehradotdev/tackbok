@@ -1,13 +1,5 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ComponentRef,
-  type ComponentType,
-} from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
 import { View } from 'react-native';
-import { useSharedValue } from 'react-native-reanimated';
 import * as Application from 'expo-application';
 import Constants from 'expo-constants';
 import { useFocusEffect, useRouter, type Href } from 'expo-router';
@@ -44,6 +36,7 @@ import {
   WelcomeShowBackdrop,
   WelcomeShowStage,
   useWelcomeShow,
+  useWelcomeShowLayout,
 } from './welcome/WelcomeShow';
 
 const APP_VERSION =
@@ -155,27 +148,7 @@ export default function OnboardingWelcomeScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const show = useWelcomeShow();
-  const logoCenter = useSharedValue<[number, number]>([0, 0]);
-  const taglineRef = useRef<ComponentRef<typeof View>>(null);
-  const footerRef = useRef<ComponentRef<typeof View>>(null);
-  const { finish: finishShow, veilTop, wordIndex } = show;
-
-  // The fade behind the footer text starts at the tagline, or at the footer if
-  // that is higher (large text scrolls the tagline under it). Measured again on
-  // every greeting: the first layout can land mid screen transition, and the
-  // content can scroll.
-  const measureVeil = useCallback(() => {
-    taglineRef.current?.measureInWindow((_x, taglineY) => {
-      footerRef.current?.measureInWindow((_fx, footerY) => {
-        veilTop.set(Math.min(taglineY, footerY));
-      });
-    });
-  }, [veilTop]);
-  useEffect(measureVeil, [measureVeil, wordIndex]);
-
-  // Leaving Welcome (Get started, a restore) ends the show rather than running
-  // it behind the next screen.
-  useFocusEffect(useCallback(() => finishShow, [finishShow]));
+  const { logoCenter, taglineRef, footerRef, measureVeil } = useWelcomeShowLayout(show);
   const reopenImportSheet = useRef(false);
   const navigateOnce = useNavigateOnce();
 

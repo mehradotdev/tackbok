@@ -1,4 +1,5 @@
 import {
+  appUpdatedFromBefore,
   appUpdatedThisLaunch,
   recordLastSeenAppVersion,
   resetAppUpdatedThisLaunch,
@@ -13,7 +14,16 @@ jest.mock('~/lib/settings', () => ({
     getState: () => ({ ...mockSettings, setLastSeenAppVersion: mockSetLastSeen }),
   },
 }));
-jest.mock('expo-constants', () => ({ expoConfig: { version: '2.0.0' } }));
+let mockVersion = '2.0.0';
+jest.mock('expo-constants', () => ({
+  get expoConfig() {
+    return { version: mockVersion };
+  },
+}));
+
+beforeEach(() => {
+  mockVersion = '2.0.0';
+});
 
 function launch(hasCompletedOnboarding: boolean, lastSeenAppVersion: string | null) {
   mockSettings = { hasCompletedOnboarding, lastSeenAppVersion };
@@ -46,4 +56,21 @@ test('a fresh install that finishes onboarding this launch still does not count'
   recordLastSeenAppVersion();
   mockSettings.hasCompletedOnboarding = true;
   expect(appUpdatedThisLaunch()).toBe(false);
+});
+
+test.each([
+  ['an update from 1.x, which stored no version', true, null, true],
+  ['an update from a recorded 1.x', true, '1.9.9', true],
+  ['the same version again', true, '2.0.0', false],
+  ['a fresh install', false, null, false],
+] as const)('updated from before 2: %s', (_name, onboarded, lastSeen, expected) => {
+  launch(onboarded, lastSeen);
+  expect(appUpdatedFromBefore(2)).toBe(expected);
+});
+
+test('an update within 2.x is not an update from before 2', () => {
+  mockVersion = '2.1.0';
+  launch(true, '2.0.0');
+  expect(appUpdatedThisLaunch()).toBe(true);
+  expect(appUpdatedFromBefore(2)).toBe(false);
 });

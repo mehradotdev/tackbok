@@ -24,11 +24,14 @@ const mockSettings = {
 };
 
 jest.mock('react-native', () => ({ View: 'View' }));
-jest.mock('react-native-reanimated', () => ({
-  useSharedValue: (value: unknown) => ({ value }),
-}));
 jest.mock('./welcome/WelcomeShow', () => ({
   useWelcomeShow: () => mockShow,
+  useWelcomeShowLayout: () => ({
+    logoCenter: { value: [0, 0] },
+    taglineRef: { current: null },
+    footerRef: { current: null },
+    measureVeil: () => {},
+  }),
   WelcomeShowBackdrop: 'WelcomeShowBackdrop',
   WelcomeShowStage: 'WelcomeShowStage',
 }));
