@@ -446,8 +446,9 @@ function GratitudeEntryEditForm({
       };
       // The create path also evaluates and enqueues achievements; edits and
       // other passive writes must keep using the plain upsert.
+      let reachedMilestone = false;
       if (isNewEntry) {
-        await createEntryMutation.mutateAsync(entryToSave);
+        reachedMilestone = Boolean(await createEntryMutation.mutateAsync(entryToSave));
       } else {
         await upsertEntryMutation.mutateAsync(entryToSave);
       }
@@ -466,7 +467,9 @@ function GratitudeEntryEditForm({
           tag_count: selectedTagIds.length,
           char_bucket: toCharBucket(title.trim().length + content.trim().length),
         });
-        toast.success(t('mood.entrySavedSuccessfully'));
+        // The milestone card already confirms the save; a toast would sit on
+        // top of its confetti.
+        if (!reachedMilestone) toast.success(t('mood.entrySavedSuccessfully'));
       }
       disableRemovePrevention();
       onSaveSuccess();
