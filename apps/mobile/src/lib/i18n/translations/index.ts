@@ -1,3 +1,5 @@
+// Must run before i18next resolves any plural rule.
+import '../pluralRules';
 import { getIntlLanguageTag } from '../languageTag';
 import { pluralMessages } from './plurals';
 import { formatLocalizedNumber } from '../numberFormatting';
