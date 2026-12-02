@@ -27,7 +27,15 @@ export default function Home() {
     return <Redirect href="/onboarding/welcome" />;
   }
   if (welcomeBack) {
-    return <WelcomeBackScreen onContinue={() => setWelcomeBack(false)} />;
+    return (
+      <WelcomeBackScreen
+        onContinue={() => {
+          // 2.0 brought new Home tips, so they play once more after the greeting.
+          useSettingsStore.getState().setHasSeenHomeCoachMarks(false);
+          setWelcomeBack(false);
+        }}
+      />
+    );
   }
   return <HomeScreen />;
 }

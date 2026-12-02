@@ -70,9 +70,11 @@ export function DangerZoneSection() {
           ),
         );
       }
-      // A device-only reset returns to onboarding, matching the cloud-backup
-      // screen and making the restore entry point immediately available.
-      router.replace('/onboarding/welcome');
+      // A device-only reset returns to onboarding, making the restore entry
+      // point immediately available. Back to Home first, whose gate redirects
+      // into the flow: replacing only Settings would leave the old Home mounted
+      // underneath, and it would run the Home tips unseen once onboarding ends.
+      router.dismissTo('/');
     } catch (error) {
       const message =
         error instanceof Error ? error.message : t('dangerZone.deleteFailed');
