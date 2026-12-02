@@ -15,8 +15,8 @@ export const ru = {
   'greeting.happyFriday': 'Хорошей пятницы',
   'greeting.happySaturday': 'Хорошей субботы',
   'greeting.withName': '{greeting}, {name}',
-  'greeting.christmasEve': 'Счастливого сочельника',
-  'greeting.merryChristmas': 'Счастливого Рождества',
+  'greeting.christmasEve': 'С сочельником',
+  'greeting.merryChristmas': 'С Рождеством',
   'greeting.newYearsEve': 'С наступающим Новым годом',
   'greeting.happyNewYear': 'С Новым годом',
 
@@ -36,7 +36,7 @@ export const ru = {
   'common.settings': 'Настройки',
   'common.notNow': 'Не сейчас',
   'common.continue': 'Продолжить',
-  'common.new': 'Новое',
+  'common.new': 'Новинка',
   'common.shareFeedback': 'Оставить отзыв',
   'common.contactUs': 'Написать нам',
   'common.unknownError': 'Неизвестная ошибка',
@@ -72,7 +72,7 @@ export const ru = {
   'entry.otherVersion': 'Другая версия',
   'entry.otherVersionBanner': 'У этой записи есть другая версия.',
   'entry.compareVersions': 'Сравнить',
-  'entry.compareVersionsHint': 'Открывает другие версии, начиная с этой записи.',
+  'entry.compareVersionsHint': 'Открывает экран «Другие версии», начиная с этой записи.',
   'entry.editEntry': 'Изменить запись',
   'entry.deleteEntryLabel': 'Удалить запись',
   'entry.deleteEntry': 'Удалить запись?',
@@ -84,7 +84,7 @@ export const ru = {
   'entry.keepEditing': 'Продолжить редактирование',
 
   'entry.pickAnyDate': 'Выбрать любую дату',
-  'entry.mood': 'Настроение',
+  'entry.mood': 'Эмоции',
   'entry.photo': 'Фото',
   'entry.addPhoto': 'Добавить фото',
   'entry.takePhoto': 'Сделать фото',
@@ -115,8 +115,8 @@ export const ru = {
   'entry.stopRecording': 'Остановить запись',
   'entry.voiceNoteRecorded': 'Голосовая заметка записана',
   'entry.tapOnThePlayButtonToListen': 'Нажми «Воспроизвести», чтобы послушать.',
-  'entry.saveRecording': 'Сохранить запись',
-  'entry.discardRecording': 'Удалить запись',
+  'entry.saveRecording': 'Сохранить заметку',
+  'entry.discardRecording': 'Удалить заметку',
   'entry.voiceNotesSaveAutomaticallyAt3000':
     'Голосовые заметки сохраняются автоматически через 30 минут.',
   'entry.titleOptional': 'Заголовок (необязательно)',
@@ -155,13 +155,13 @@ export const ru = {
     'Какая духовная практика или привычка приносит тебе больше всего покоя?',
   prompt_faith_6: 'Напиши о случае, когда тебя ясно вела высшая сила.',
   prompt_faith_7: 'Какое учение или изречение вдохновляет тебя каждый день?',
-  prompt_faith_8: 'Как ты находишь духовную связь посреди занятой недели?',
+  prompt_faith_8: 'Как ты находишь духовную связь посреди насыщенной недели?',
   prompt_faith_9: 'Вспомни момент, когда вера утешила тебя во время неопределённости.',
 
   // Prompts - Self
   prompt_self_1: 'Чего тебе хочется больше в жизни?',
   prompt_self_2: 'Что было трудно сделать, но тебе всё же удалось?',
-  prompt_self_3: 'Что тебе хочется сегодня сказать себе в юности?',
+  prompt_self_3: 'Что тебе хотелось бы сказать себе в юности?',
   prompt_self_4: 'Какое недавнее достижение стоит отпраздновать как следует?',
   prompt_self_5: 'Напиши три вещи, которые ты любишь в своём характере.',
   prompt_self_6: 'Чему тебя научила недавняя ошибка?',
@@ -174,7 +174,7 @@ export const ru = {
     'Какую часть своего тела тебе сегодня хочется поблагодарить больше всего?',
   prompt_health_2: 'Как отдых помог тебе в последнее время?',
   prompt_health_3: 'Какой полезной привычкой ты гордишься?',
-  prompt_health_4: 'Какая сытная еда всегда поднимает тебе настроение?',
+  prompt_health_4: 'Какая полезная еда всегда помогает тебе чувствовать себя хорошо?',
   prompt_health_5:
     'Опиши физическую активность, которая приносит тебе радость, а не кажется обязанностью.',
   prompt_health_6: 'Как твоё тело подсказывает, что пора замедлиться или отдохнуть?',
@@ -193,9 +193,9 @@ export const ru = {
   prompt_friends_6:
     'Как ты больше всего любишь выражать друзьям свою признательность и любовь?',
   prompt_friends_7:
-    'С каким другом вы давно не говорили и что тебе хотелось бы ему сказать?',
+    'С кем из друзей ты давно не общаешься и что тебе хотелось бы ему сказать?',
   prompt_friends_8: 'Опиши весёлое или неожиданное приключение с другом.',
-  prompt_friends_9: 'Какой урок тебе дала одна из твоих дружб?',
+  prompt_friends_9: 'Чему тебя научила дружба с кем-то из близких?',
 
   // Prompts - Family
   prompt_family_1: 'Какую семейную традицию ты особенно ценишь?',
@@ -208,7 +208,7 @@ export const ru = {
   prompt_family_7: 'Какая черта характера у тебя общая с родителем, братом или сестрой?',
   prompt_family_8:
     'Опиши воспоминание из детства, которое до сих пор приносит тебе огромную радость.',
-  prompt_family_9: 'Как твоя семья поддерживает друг друга в трудные времена?',
+  prompt_family_9: 'Как в твоей семье поддерживают друг друга в трудные времена?',
 
   // Prompts - Little Things
   prompt_littleThings_1: 'Что вызвало у тебя улыбку сегодня?',
@@ -317,14 +317,14 @@ export const ru = {
   'festive.promptMessage': 'Для этого сезона у Tackbok есть праздничный значок и тема.',
   'festive.takeALook': 'Посмотреть',
   'festive.switchBackTitle': 'Вернуть привычный вид?',
-  'festive.switchBackMessage': 'Верни тему и значок, которые были до праздников.',
+  'festive.switchBackMessage': 'Тема и значок станут такими, как до праздников.',
   'festive.switchBack': 'Вернуть',
   'festive.keepIt': 'Оставить',
   'storeUpdate.title': 'Доступна новая версия Tackbok',
   'storeUpdate.message':
     'Tackbok {version} уже в магазине приложений, с последними исправлениями и улучшениями.',
   'storeUpdate.requiredMessage':
-    'Эта версия Tackbok устарела. Обнови до {version}, чтобы всё работало как надо.',
+    'Эта версия Tackbok устарела. Обнови приложение до {version}, чтобы всё работало как надо.',
   'storeUpdate.update': 'Обновить',
   'whatsNew.title': 'Tackbok обновлён',
   'whatsNew.message':
@@ -374,14 +374,14 @@ export const ru = {
   'security.security': 'Безопасность',
   'security.lockAfter': 'Блокировать через',
   'security.timeAwayFromTheAppBeforeRequiringAnUnlock':
-    'Сколько времени вне приложения пройдёт, прежде чем понадобится разблокировка.',
+    'Через сколько времени вне приложения потребуется разблокировка.',
   'security.0Seconds': '0 секунд',
   'security.30Seconds': '30 секунд',
   'security.1Minute': '1 минута',
   'security.2Minutes': '2 минуты',
-  'security.unlockTackbok': 'Блокировка Tackbok',
+  'security.unlockTackbok': 'Разблокировка Tackbok',
   'security.lockWithYourDeviceScreenLock':
-    'Tackbok может блокироваться так же, как экран устройства: биометрия, PIN-код, графический ключ или пароль',
+    'Tackbok может использовать блокировку экрана устройства: биометрию, PIN-код, графический ключ или пароль',
   'security.unlock': 'Разблокировать',
   'security.appLockUnavailable': 'Блокировка недоступна',
   'security.setUpAScreenLockPinPatternOrBiometricsIn':
@@ -433,7 +433,7 @@ export const ru = {
   'backup.addingTagsAndPromptsBeforeEntriesAreRestored':
     'Добавляем теги и подсказки перед восстановлением записей.',
   'backup.processingProcessedOfTotalJournalEntriesAndAttachedMedia':
-    'Обработано записей с медиафайлами: {processed} из {total}.',
+    'Обработка записей и прикреплённых медиафайлов: {processed} из {total}.',
   'backup.noJournalEntriesFoundInThisBackup': 'В этой резервной копии нет записей.',
   'backup.entriesProcessed': 'Обработано записей',
   'backup.entriesSkippedDueToErrors': 'Пропущено из-за ошибок',
@@ -474,7 +474,7 @@ export const ru = {
   'appInfo.tackbokIsFreeToUseAndThatsNotChangingIf':
     'Tackbok бесплатный и останется таким. Если он добавил в твои дни немного больше благодарности, его можно поддержать, но открывать за деньги здесь нечего. У всех одно и то же приложение.',
   'appInfo.keepingTackbokRunningCurrentlyCostsAboutUs3325Per':
-    'Сейчас работа Tackbok стоит около 33,25 US$ в месяц без учёта налогов, комиссий и перерасхода. Если приложение тебе пригодилось, даже небольшая поддержка помогает сохранить его бесплатным для всех.',
+    'Сейчас работа Tackbok стоит около 33,25 US$ в месяц без учёта налогов, комиссий и перерасхода. Если приложение тебе пригодилось, даже небольшая поддержка помогает сохранить его бесплатным для всех.',
   'appInfo.waysToSupport': 'Как поддержать',
   'appInfo.free': 'Бесплатно',
   'appInfo.smallThanks': 'Маленькое спасибо',
@@ -515,12 +515,12 @@ export const ru = {
   'appInfo.tackbokOrgDomain': 'Домен tackbok.org',
   'appInfo.googlePlayRegistration': 'Регистрация в Google Play',
   'appInfo.monthlyBaseline': 'Базовые расходы в месяц',
-  'appInfo.us5Month': '5 US$ в месяц',
-  'appInfo.us19Month': '19 US$ в месяц',
-  'appInfo.us99Year': '99 US$ в год',
-  'appInfo.us12Year': '12 US$ в год',
-  'appInfo.us25OneTime': '25 US$ единоразово',
-  'appInfo.aboutUs3325': 'Около 33,25 US$',
+  'appInfo.us5Month': '5 US$ в месяц',
+  'appInfo.us19Month': '19 US$ в месяц',
+  'appInfo.us99Year': '99 US$ в год',
+  'appInfo.us12Year': '12 US$ в год',
+  'appInfo.us25OneTime': '25 US$ единовременно',
+  'appInfo.aboutUs3325': 'Около 33,25 US$',
   'appInfo.rateTackbok': 'Оценить Tackbok',
   'appInfo.leaveAnHonestRatingInTheAppStore':
     'Оставь честную оценку в магазине приложений',
@@ -535,7 +535,7 @@ export const ru = {
   'appInfo.lastCheckedTime': 'Последняя проверка: {time}',
   'appInfo.never': 'Никогда',
   'appInfo.restart': 'Перезапустить',
-  'appInfo.restartToApply': 'Перезапусти, чтобы применить',
+  'appInfo.restartToApply': 'Перезапустить, чтобы применить',
   'appInfo.updateDownloadedRestartToApplyIt':
     'Обновление загружено. Перезапусти приложение, чтобы применить его.',
   'appInfo.youAlreadyHaveTheLatestVersion': 'У тебя уже последняя версия',
@@ -625,7 +625,7 @@ export const ru = {
     'Имя нужно только для приветствия в приложении.',
   'onboarding.yourNameOptional': 'Твоё имя (необязательно)',
   'onboarding.staysOnYourDevice': 'Остаётся на твоём устройстве.',
-  'onboarding.makeItYours': 'Сделай по-своему',
+  'onboarding.makeItYours': 'Настрой под себя',
   'onboarding.pickALookYouCanChangeEverythingLaterInSettings':
     'Выбери оформление. Всё можно изменить позже в настройках.',
   'onboarding.aWalkInTheMorningSun': 'Прогулка под утренним солнцем',
@@ -643,11 +643,11 @@ export const ru = {
   'onboarding.anonymousUsageStatsOnlyIncludingWhichScreensAndFeaturesGet':
     'Только анонимная статистика использования, в том числе какие экраны и функции используются.',
   'onboarding.neverYourJournalContentPhotosVoiceMemosOrAnythingYou':
-    'Никогда — содержимое дневника, фото, голосовые заметки или что-либо из того, что ты вводишь.',
+    'Никогда не собираем содержимое дневника, фото, голосовые заметки и то, что ты вводишь.',
   'onboarding.openSourceTheExactEventListIsPublicInThe':
     'Открытый исходный код. Точный список событий опубликован в репозитории.',
   'onboarding.seeExactlyWhatWeCollect': 'Что именно мы собираем',
-  'onboarding.shareAnonymousStats': 'Делиться анонимной статистикой',
+  'onboarding.shareAnonymousStats': 'Делиться статистикой',
   'onboarding.noThanks': 'Не делиться',
   'onboarding.whatWeCollect': 'Что мы собираем',
   'onboarding.withYourPermissionTackbokRecordsLimitedAnonymousUsageInformationThis':
@@ -669,7 +669,7 @@ export const ru = {
     'Несколько примеров покажут, как работают фото, голосовые заметки, настроение и теги. Их можно убрать в любой момент одним нажатием.',
   'onboarding.remindMeDaily': 'Напоминать каждый день',
   'onboarding.aGentleNudgeToWriteNeverYourJournalContent':
-    'Мягкое напоминание написать запись. Без содержимого дневника.',
+    'Мягкое напоминание написать в дневник. Без содержимого дневника.',
   'onboarding.remindMeAtTime': 'Напоминать в {time}',
   'onboarding.settingThingsUp': 'Настраиваем…',
   'onboarding.startJournaling': 'Начать вести дневник',
@@ -716,8 +716,8 @@ export const ru = {
   'insights.less': 'Меньше',
   'insights.more': 'Больше',
   'insights.yourHappiestDayIsWeekday': '{weekday} — твой самый счастливый день',
-  'insights.moodOverTime': 'Настроение со временем',
-  'insights.writingHabits': 'Привычки письма',
+  'insights.moodOverTime': 'Динамика настроения',
+  'insights.writingHabits': 'Когда ты пишешь',
   'insights.morning': 'Утро',
   'insights.afternoon': 'День',
   'insights.evening': 'Вечер',
@@ -748,7 +748,7 @@ export const ru = {
   'sharing.iWasGratefulFor': 'Моя благодарность',
   'sharing.shareImage': 'Поделиться картинкой',
   'sharing.shareEntry': 'Поделиться записью',
-  'sharing.includeMood': 'Показать настроение',
+  'sharing.includeMood': 'Добавить настроение',
   'sharing.moodIsHiddenUnlessYouIncludeIt': 'Настроение скрыто, пока ты его не добавишь',
   'sharing.includePhotos': 'Добавить фото',
   'sharing.upToTheFirstFivePhotosWillBeShared':
@@ -773,7 +773,7 @@ export const ru = {
   'sharing.congratulationsOnMakingGratitudePartOfYourJourney':
     'Поздравляем: благодарность стала частью твоего пути.',
   'sharing.shareAchievement': 'Поделиться достижением',
-  'sharing.openCountDayAchievement': 'Открыть достижение: дней — {count}',
+  'sharing.openCountDayAchievement': 'Посмотреть достижение (дней: {count})',
 
   // Date Format Patterns (placeholders: {weekday}, {month}, {day}, {year})
   'dateFormat.timeLabel': '{weekday}, {time}',
@@ -855,13 +855,15 @@ export const ru = {
   'cloud.googleDriveStorageIsFull': 'Хранилище Google Диска заполнено.',
   'cloud.googleDriveStatus': 'Google Диск — {status}',
   'cloud.ifGoogleShowsADriveAccessCheckboxSelectItBackup':
-    'Если Google попросит разрешить Tackbok пользоваться своей папкой на твоём Диске, разреши, чтобы резервное копирование могло подключиться.',
+    'Если Google попросит разрешить Tackbok пользоваться своей папкой на твоём Диске, разреши, чтобы подключить резервное копирование.',
   'cloud.journalDeletionReceived': 'Получен запрос на удаление дневника',
   'cloud.photosAndVoiceNotesSyncOnlyOnWiFi':
     'Фото и голосовые заметки загружаются и скачиваются только по Wi-Fi. Остальной дневник копируется и через мобильный интернет, если только новое фото профиля не ждёт Wi-Fi.',
-  'cloud.keepLocalDataAndTheCloudCopy': 'Оставить данные на устройстве и копию в облаке',
-  'cloud.keepLocalJournalData': 'Оставить данные дневника на устройстве',
-  'cloud.keepTheCloudCopyAndOtherDevices': 'Оставить копию в облаке и другие устройства',
+  'cloud.keepLocalDataAndTheCloudCopy':
+    'Данные на устройстве и копия в облаке сохранятся',
+  'cloud.keepLocalJournalData': 'Данные дневника на устройстве сохранятся',
+  'cloud.keepTheCloudCopyAndOtherDevices':
+    'Облачная копия сохранится, другие устройства останутся подключены',
   'cloud.lastSuccessfulSyncDate': 'Последняя успешная синхронизация: {date}',
   'cloud.localDataAndTheCloudBackupWillBothRemainOther':
     'Останутся и данные на устройстве, и облачная копия. Другие устройства останутся подключены.',
@@ -882,7 +884,7 @@ export const ru = {
   'cloud.conflicts.nameChanged':
     'Имя изменили на двух устройствах. Текущее: «{current}». Другая версия: «{other}».',
   'cloud.conflicts.nameChangedNoCurrent':
-    'Имя изменили на двух устройствах. Текущая версия: без имени. Другая версия: «{other}».',
+    'Имя изменили на двух устройствах. Текущее: без имени. Другая версия: «{other}».',
   'cloud.conflicts.nameRemoved':
     'Имя изменили на двух устройствах. Текущее: «{current}». Другая версия: без имени.',
   'cloud.conflicts.useName': 'Выбрать «{name}»',
@@ -924,7 +926,7 @@ export const ru = {
   // Screen reader label of "Keep this one" under the original.
   'cloud.conflicts.keepOriginal': 'Оставить оригинал',
   // Screen reader label of "Keep this one" under another version.
-  'cloud.conflicts.keepOtherVersion': 'Оставить эту другую версию',
+  'cloud.conflicts.keepOtherVersion': 'Оставить другую версию',
   'cloud.conflicts.keepThisOneTitle': 'Оставить эту версию?',
   'cloud.conflicts.keepThisOneMessage':
     'Эта версия останется на всех твоих устройствах вместо остальных (их {count}).',
@@ -961,7 +963,7 @@ export const ru = {
   'cloud.resetThisDeviceOnly2': 'Сбросить дневник только на этом устройстве?',
   'cloud.merge': 'Объединить',
   'cloud.restoreCloudBackup': 'Восстановить облачную копию',
-  'cloud.restoreFromYourCloudBackup': 'Восстановить из резервной копии на Google Диске',
+  'cloud.restoreFromYourCloudBackup': 'Восстановить из облачной копии на Google Диске',
   'cloud.restoring': 'Восстановление…',
   'cloud.safelyQueued': 'Надёжно в очереди',
   'cloud.gettingChangesFromYourOtherDevices': 'Получаем изменения с других устройств…',
@@ -1022,7 +1024,7 @@ export const ru = {
     'Удаление в облаке уже зафиксировано. Сотри оставшиеся данные дневника с этого устройства.',
   'cloud.finishDeletion': 'Завершить удаление',
   'cloud.yourGoogleEmailIsStoredSecurelyOnThisDeviceTo':
-    'Адрес Google хранится на этом телефоне, чтобы показывать, какой аккаунт подключён, и удаляется при отключении.',
+    'Адрес почты твоего аккаунта Google хранится на этом телефоне, чтобы показывать, какой аккаунт подключён, и удаляется при отключении.',
   'cloud.thisDeviceDisconnectsFirstThenDeletesItsLocalJournalThe':
     'Сначала устройство отключится, затем удалит свой дневник. Облачная копия и другие устройства останутся.',
   'cloud.thisDeviceWasReset': 'Дневник на этом устройстве сброшен',
@@ -1037,7 +1039,7 @@ export const ru = {
   'cloud.countChangesSafelyQueued': 'Изменений надёжно в очереди: {count}',
   'cloud.countChangesRemaining': 'Осталось изменений: {count}',
   'cloud.photosAndVoiceNotesToDownloadCount':
-    'Фото и голосовых заметок к скачиванию: {number}',
+    'Фото и голосовые заметки к скачиванию: {number}',
   'cloud.googleDriveAuthorizationNeedsAttention':
     'Google Диск просит войти снова. Синхронизация остановлена.',
   'cloud.thisBackupBelongsToADifferentConnectedGoogleAccount':
@@ -1053,7 +1055,7 @@ export const ru = {
   'cloud.aDeviceBackupPointsToAMissingSnapshot':
     'Части резервной копии нет на Google Диске. Синхронизация остановлена.',
   'cloud.anotherPhoneBacksUpAsThisDevice':
-    'Другой телефон создаёт резервные копии под именем этого устройства, например после того, как на нём восстановили резервную копию телефона. На этом телефоне синхронизация остановлена. Продолжи как новое устройство, чтобы снова синхронизировать. Из дневника ничего не потеряно.',
+    'Другой телефон создаёт резервные копии под именем этого устройства, например после того, как на нём восстановили резервную копию телефона. На этом телефоне синхронизация остановлена. Продолжи как новое устройство, чтобы синхронизация снова заработала. Из дневника ничего не потеряно.',
   'cloud.thisDeviceClockWasFarAhead':
     'Дата и время на этом устройстве были установлены далеко в будущем, поэтому другие устройства не могут принять его изменения. Продолжи как новое устройство, чтобы это исправить. Из дневника ничего не потеряно.',
   'cloud.continueAsNewDevice': 'Продолжить как новое устройство',
@@ -1109,13 +1111,13 @@ export const ru = {
   'cloud.history.loadFailed':
     'Не удалось загрузить историю резервных копий. Проверь подключение и попробуй ещё раз.',
   'cloud.history.savedAt': 'Сохранено в {time}',
-  'cloud.history.export': 'Экспорт',
+  'cloud.history.export': 'Экспортировать',
   'cloud.history.restore': 'Восстановить',
   'cloud.history.exportLabel': 'Экспортировать резервную копию от {date}',
   'cloud.history.restoreLabel': 'Восстановить резервную копию от {date}',
   'cloud.history.exported': 'Резервная копия экспортирована',
   'cloud.history.missingMedia':
-    'Некоторые фото или голосовые заметки из этой копии больше нигде не хранятся, поэтому их нет.',
+    'Некоторые фото или голосовые заметки из этой копии больше нигде не хранятся, поэтому они пропущены.',
   'cloud.history.restoreTitle': 'Восстановить резервную копию от {date}?',
   'cloud.history.restoreDescription':
     'Записи из этой копии вернутся, включая удалённые после неё, а записи, написанные позже, останутся. Затем ты выберешь, что делать с записями, которые есть и там, и там: оставить их как есть или заменить версией из копии вместе с фото и тегами. Имя и фото профиля заполнятся, только если они пустые. Чтобы сохранить копию дневника в текущем виде, сначала экспортируй его в настройках.',
@@ -1126,7 +1128,7 @@ export const ru = {
   'cloud.chooseAGoogleAccountToReconnect':
     'Выбери аккаунт Google для повторного подключения',
   'cloud.updateTackbok': 'Обновить Tackbok',
-  'cloud.manageGoogleDriveStorage': 'Управление хранилищем Google Диска',
+  'cloud.manageGoogleDriveStorage': 'Управлять хранилищем Google Диска',
   'cloud.reviewDeletionAndEraseThisDevice':
     'Проверить удаление и стереть дневник на этом устройстве',
   'cloud.resumeDeletion': 'Продолжить удаление',

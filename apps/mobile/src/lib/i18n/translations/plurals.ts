@@ -604,7 +604,7 @@ export const pluralMessages = {
     'cloud.countChangesSafelyQueued_few':
       '{count} изменения сохранены и ждут синхронизации',
     'cloud.countChangesSafelyQueued_many':
-      '{count} изменений сохранены и ждут синхронизации',
+      '{count} изменений сохранено и ждёт синхронизации',
     'cloud.countChangesSafelyQueued_other':
       '{count} изменения сохранены и ждут синхронизации',
     'cloud.countChangesRemaining_one': 'Осталось {count} изменение',
