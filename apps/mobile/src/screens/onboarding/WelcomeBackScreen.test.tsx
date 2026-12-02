@@ -55,7 +55,8 @@ test('people updating from 1.x see the welcome show, then Home and its tips on C
   const { open, act } = launch();
   const root = open();
   const welcomeBack = root.root.findByType('WelcomeBackScreen' as never);
-  expect(mockSetHasSeenHomeCoachMarks).not.toHaveBeenCalled();
+  // Due as soon as the greeting shows, so closing the app there keeps them due.
+  expect(mockSetHasSeenHomeCoachMarks.mock.calls).toEqual([[false]]);
   act(() => {
     (welcomeBack.props as { onContinue: () => void }).onContinue();
   });
