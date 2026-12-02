@@ -32,12 +32,13 @@ straight after), then fades back to its first frame. The clock in the entry
 reads the real capture time, not the status bar's 9:41.
 
 That take predates the milestone confetti, so the burst comes from a second
-take: the same journal restored on a Release build, reopening the dialog from
-the timeline's milestone row (which celebrates again). The dialog sits at the
-same place in both, so the second take replaces the original's still dialog
-hold. Each new frame is compared with its own confetti-free frame, and only the
-pixels that differ (the confetti) are laid over the original's held frame, which
-keeps the "Entry saved" toast and the original date labels. The re-encode gives
+take on 2026-12-02: the same journal restored on a newer Release build,
+reopening the dialog from the timeline's milestone row (which celebrates again).
+The dialog sits at the same place in both, so the second take replaces the
+original's still dialog hold. Each frame of the second take is compared with its
+own last frame before the burst, and only the pixels that differ (the confetti)
+are laid over the original's held frame, which keeps the "Entry saved" toast and
+the original date labels. The re-encode gives
 the confetti frames a lower bitrate (`-x264-params zones=<first>,<last>,b=0.4`),
 since fast-moving confetti costs a lot and hides the softness.
 
