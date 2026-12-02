@@ -114,7 +114,7 @@ export const ru = {
   'entry.recordingVoiceNote': 'Идёт запись…',
   'entry.stopRecording': 'Остановить запись',
   'entry.voiceNoteRecorded': 'Голосовая заметка записана',
-  'entry.tapOnThePlayButtonToListen': 'Нажми «Воспроизвести», чтобы послушать.',
+  'entry.tapOnThePlayButtonToListen': 'Нажми кнопку воспроизведения, чтобы послушать.',
   'entry.saveRecording': 'Сохранить заметку',
   'entry.discardRecording': 'Удалить заметку',
   'entry.voiceNotesSaveAutomaticallyAt3000':
@@ -219,7 +219,7 @@ export const ru = {
   prompt_littleThings_5:
     'Какой звук ты больше всего любишь слышать, когда просыпаешься утром?',
   prompt_littleThings_6: 'Напиши о простой радости, которую ты ждёшь каждый день.',
-  prompt_littleThings_7: 'Что было самым приятным в твоём утре сегодня?',
+  prompt_littleThings_7: 'Что было самым приятным в твоих утренних делах сегодня?',
   prompt_littleThings_8: 'Опиши короткую встречу с незнакомцем, которая тебя порадовала.',
   prompt_littleThings_9: 'Какая недорогая вещь приносит много пользы в твоей жизни?',
 
@@ -388,7 +388,7 @@ export const ru = {
     'Сначала настрой блокировку экрана (PIN-код, графический ключ или биометрию) в настройках устройства.',
 
   // Settings - Backup & Restore
-  'backup.backupRestore': 'Резервное копирование',
+  'backup.backupRestore': 'Резервное копирование и восстановление',
   'backup.googleDriveBackup': 'Резервная копия на Google Диске',
   'backup.exportAsZip': 'Экспорт в ZIP',
   'backup.movingPhonesAndroid':
@@ -459,7 +459,7 @@ export const ru = {
   'backup.thisImportFinishedSuccessfully': 'Импорт успешно завершён.',
   'backup.newEntries': 'Новые записи',
   'backup.updatedEntries': 'Обновлённые записи',
-  'backup.skippedDuplicates': 'Пропущенные повторы',
+  'backup.skippedDuplicates': 'Пропущенные дубликаты',
   'backup.import': 'Импортировать',
 
   // Settings - App Information
@@ -472,7 +472,7 @@ export const ru = {
     'Практикуй благодарность с Tackbok — простым, бесплатным и приватным дневником благодарности',
   'appInfo.supportTackbok': 'Поддержать Tackbok',
   'appInfo.tackbokIsFreeToUseAndThatsNotChangingIf':
-    'Tackbok бесплатный и останется таким. Если он добавил в твои дни немного больше благодарности, его можно поддержать, но открывать за деньги здесь нечего. У всех одно и то же приложение.',
+    'Tackbok бесплатный и останется таким. Если он добавил в твои дни немного больше благодарности, его можно поддержать, но платных функций здесь нет. У всех одно и то же приложение.',
   'appInfo.keepingTackbokRunningCurrentlyCostsAboutUs3325Per':
     'Сейчас работа Tackbok стоит около 33,25 US$ в месяц без учёта налогов, комиссий и перерасхода. Если приложение тебе пригодилось, даже небольшая поддержка помогает сохранить его бесплатным для всех.',
   'appInfo.waysToSupport': 'Как поддержать',
@@ -752,7 +752,7 @@ export const ru = {
   'sharing.moodIsHiddenUnlessYouIncludeIt': 'Настроение скрыто, пока ты его не добавишь',
   'sharing.includePhotos': 'Добавить фото',
   'sharing.upToTheFirstFivePhotosWillBeShared':
-    'Будут отправлены первые фото, не больше пяти',
+    'Будут отправлены первые фото — не больше пяти',
   'sharing.chooseAStyle': 'Выбери стиль',
   'sharing.sharingIsNotAvailableOnThisDevice': 'На этом устройстве нельзя поделиться',
   'sharing.couldNotShareImagePleaseTryAgain':
@@ -874,7 +874,7 @@ export const ru = {
     'Нет подключения к интернету. Изменения надёжно сохранены в очереди.',
   'cloud.noExistingTackbokBackupWasFoundCreateOneForThis':
     'Резервная копия Tackbok не найдена. Создай её для этого дневника.',
-  'cloud.optionalCloudBackup': 'Облачная копия по желанию',
+  'cloud.optionalCloudBackup': 'Необязательная облачная копия',
   'cloud.pauseSync': 'Приостановить синхронизацию',
   'cloud.preparingYourChanges': 'Готовим изменения…',
   'cloud.restoringYourJournalFromGoogleDrive': 'Восстанавливаем дневник с Google Диска…',
@@ -965,7 +965,7 @@ export const ru = {
   'cloud.restoreCloudBackup': 'Восстановить облачную копию',
   'cloud.restoreFromYourCloudBackup': 'Восстановить из облачной копии на Google Диске',
   'cloud.restoring': 'Восстановление…',
-  'cloud.safelyQueued': 'Надёжно в очереди',
+  'cloud.safelyQueued': 'Сохранено и ждёт синхронизации',
   'cloud.gettingChangesFromYourOtherDevices': 'Получаем изменения с других устройств…',
   'cloud.setupElapsedSeconds': 'Прошло времени: {seconds} с',
   'cloud.setupProgressHelp':
@@ -1035,8 +1035,8 @@ export const ru = {
   'cloud.youCanLeaveThisScreenSyncingResumesWhenTackbokIs':
     'С этого экрана можно уйти: синхронизация продолжится, когда Tackbok будет активен.',
   'cloud.yourJournalStaysOnYourDeviceCloudBackupIsOptional':
-    'Дневник остаётся на твоём телефоне. Резервная копия по желанию попадает только на твой Google Диск.',
-  'cloud.countChangesSafelyQueued': 'Изменений надёжно в очереди: {count}',
+    'Дневник остаётся на твоём телефоне. Резервная копия создаётся по желанию и попадает только на твой Google Диск.',
+  'cloud.countChangesSafelyQueued': 'Изменения сохранены и ждут синхронизации: {count}',
   'cloud.countChangesRemaining': 'Осталось изменений: {count}',
   'cloud.photosAndVoiceNotesToDownloadCount':
     'Фото и голосовые заметки к скачиванию: {number}',
