@@ -208,7 +208,7 @@ export const fr = {
     'Comment les membres de ta famille se soutiennent-ils dans les moments difficiles ?',
 
   prompt_littleThings_1: 'Qu’est-ce qui t’a fait sourire aujourd’hui ?',
-  prompt_littleThings_2: 'Quel petit moment t’a fait marquer une pause aujourd’hui ?',
+  prompt_littleThings_2: 'Quel petit moment t’a fait t’arrêter un instant aujourd’hui ?',
   prompt_littleThings_3: 'Quel petit confort du quotidien te manquerait le plus ?',
   prompt_littleThings_4:
     'Décris un petit détail du quotidien autour de toi que tu trouves beau.',
@@ -339,7 +339,7 @@ export const fr = {
 
   'journaling.journaling': 'Écriture',
   'journaling.editWorksheetTemplate': 'Modifier le modèle de page',
-  'journaling.resetToDefault': 'Rétablir par défaut',
+  'journaling.resetToDefault': 'Réinitialiser',
   'journaling.journalingWorksheet': 'Modèle de page',
   'journaling.startWriting': 'Commencer à écrire',
   'journaling.journalFocusAreas': 'Sujets du journal',
@@ -924,7 +924,7 @@ export const fr = {
   'cloud.conflicts.keptBoth': 'Enregistrée comme nouvelle entrée.',
   'cloud.conflicts.attachmentCount': 'Pièces jointes : {count}',
   'cloud.conflicts.entryReturned':
-    'Tu as supprimé cette entrée sur un appareil alors qu’elle était modifiée sur un autre, donc la version modifiée a été conservée.',
+    'Tu as supprimé cette entrée sur un appareil alors qu’elle avait été modifiée sur un autre, donc la version modifiée a été conservée.',
   'cloud.conflicts.entriesReturned':
     '{count} entrées que tu avais supprimées sur un appareil ont été modifiées sur un autre, donc les versions modifiées ont été conservées.',
   'cloud.conflicts.openEntry': 'Ouvrir l’entrée',
@@ -950,7 +950,7 @@ export const fr = {
   'cloud.setupProgressHelp':
     'Tackbok connecte cet appareil et lance la première synchronisation. Les grosses sauvegardes, les photos et les notes vocales peuvent prendre plus de temps.',
   'cloud.setupTakingLonger':
-    'Cela prend plus de temps que d’habitude. Vérifie ta connexion Internet. Si tu quittes Tackbok, il reprendra là où il s’est arrêté.',
+    'Cela prend plus de temps que d’habitude. Vérifie ta connexion Internet. Si tu quittes Tackbok, la synchronisation reprendra là où elle s’est arrêtée.',
   'cloud.settingUpCloudSync': 'Configuration de la synchronisation cloud…',
   'cloud.downloadingPhotosAndVoiceNotes':
     'Téléchargement des photos et des notes vocales…',
@@ -963,7 +963,7 @@ export const fr = {
   'cloud.syncPaused': 'Synchronisation en pause',
   'cloud.syncResumed': 'Synchronisation reprise',
   'cloud.syncIsFasterWithTackbokOpen':
-    'C’est plus rapide quand Tackbok est ouvert. Si tu le quittes, il reprendra là où il s’est arrêté.',
+    'C’est plus rapide quand Tackbok est ouvert. Si tu le quittes, la synchronisation reprendra là où elle s’est arrêtée.',
   'cloud.progress.combiningChanges': 'Fusion des modifications…',
   'cloud.progress.checkingDownload': 'Vérification du téléchargement…',
   'cloud.progress.confirmingUpload': 'Confirmation de l’envoi…',
@@ -977,8 +977,8 @@ export const fr = {
     '{done} sur {total} ({doneAmount} sur {totalAmount})',
   'cloud.progress.stepOfTotal': 'Étape {step} sur {total}',
   'cloud.progress.stepOfTotalWithTimeLeft': 'Étape {step} sur {total} · {timeLeft}',
-  'cloud.progress.aboutMinutesLeft': 'environ {minutes} min restantes',
-  'cloud.progress.lessThanAMinuteLeft': 'moins d’une minute restante',
+  'cloud.progress.aboutMinutesLeft': 'il reste environ {minutes} min',
+  'cloud.progress.lessThanAMinuteLeft': 'il reste moins d’une minute',
   'cloud.progress.rateLimitedRetryingInSeconds':
     'Google nous a demandé de ralentir. Nouvel essai dans {seconds} s',
   'cloud.progress.connectionProblemRetryingInSeconds':
@@ -1052,7 +1052,7 @@ export const fr = {
   'cloud.changesFromAnotherDeviceCouldNotBeCombined':
     'Tackbok n’a pas pu fusionner les modifications d’un autre appareil avec celui-ci. Rien n’a été changé sur cet appareil. La synchronisation est arrêtée. Mettre à jour Tackbok sur tes appareils peut aider. Tu peux exporter une copie depuis les Réglages.',
   'cloud.tackbokCouldNotSafelyStageBackupDataOnThisDevice':
-    'Tackbok n’a pas pu enregistrer les données de synchronisation sur cet appareil. Son espace de stockage est peut-être presque plein. La synchronisation est arrêtée.',
+    'Tackbok n’a pas pu enregistrer les données de synchronisation sur cet appareil. L’espace de stockage de cet appareil est peut-être presque plein. La synchronisation est arrêtée.',
   'cloud.googleDriveDoesNotHaveEnoughFreeStorage':
     'Ton espace de stockage Google Drive est plein. La synchronisation est arrêtée.',
   'cloud.googleDriveDeniedAccessToTheAppBackupFolder':
