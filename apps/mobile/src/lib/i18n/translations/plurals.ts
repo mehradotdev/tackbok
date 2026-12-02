@@ -255,6 +255,72 @@ export const pluralMessages = {
     'cloud.progress.filesDownloaded_many': 'File scaricati: {done} di {count}',
     'cloud.progress.filesDownloaded_other': 'File scaricati: {done} di {count}',
   },
+  fr: {
+    'appearance.countThemesAndColorSchemes_one': '{count} thème et palette de couleurs',
+    'appearance.countThemesAndColorSchemes_many':
+      '{count} de thèmes et palettes de couleurs',
+    'appearance.countThemesAndColorSchemes_other':
+      '{count} thèmes et palettes de couleurs',
+    'entry.maximumCountPhotosPerEntry_one': '{count} photo maximum par entrée',
+    'entry.maximumCountPhotosPerEntry_many': '{count} de photos maximum par entrée',
+    'entry.maximumCountPhotosPerEntry_other': '{count} photos maximum par entrée',
+    'entry.maximumCountVoiceMemosPerEntry_one': '{count} note vocale maximum par entrée',
+    'entry.maximumCountVoiceMemosPerEntry_many':
+      '{count} de notes vocales maximum par entrée',
+    'entry.maximumCountVoiceMemosPerEntry_other':
+      '{count} notes vocales maximum par entrée',
+    'insights.countYearsAgoToday_one': 'Il y a {count} an, jour pour jour',
+    'insights.countYearsAgoToday_many': 'Il y a {count} d’années, jour pour jour',
+    'insights.countYearsAgoToday_other': 'Il y a {count} ans, jour pour jour',
+    'milestone.daysOfGratitude_one': '{count} jour de gratitude',
+    'milestone.daysOfGratitude_many': '{count} de jours de gratitude',
+    'milestone.daysOfGratitude_other': '{count} jours de gratitude',
+    'sharing.countDaysOfGratitude_one': '{count} jour de gratitude !',
+    'sharing.countDaysOfGratitude_many': '{count} de jours de gratitude !',
+    'sharing.countDaysOfGratitude_other': '{count} jours de gratitude !',
+    'sharing.openCountDayAchievement_one': 'Voir la réussite : {count} jour',
+    'sharing.openCountDayAchievement_many': 'Voir la réussite : {count} de jours',
+    'sharing.openCountDayAchievement_other': 'Voir la réussite : {count} jours',
+    'cloud.countChangesSafelyQueued_one':
+      '{count} modification enregistrée, en attente de synchronisation',
+    'cloud.countChangesSafelyQueued_many':
+      '{count} de modifications enregistrées, en attente de synchronisation',
+    'cloud.countChangesSafelyQueued_other':
+      '{count} modifications enregistrées, en attente de synchronisation',
+    'cloud.countChangesRemaining_one': '{count} modification restante',
+    'cloud.countChangesRemaining_many': '{count} de modifications restantes',
+    'cloud.countChangesRemaining_other': '{count} modifications restantes',
+    'cloud.conflicts.entriesEdited_one':
+      'Une entrée a été modifiée sur deux appareils en même temps. Les deux versions sont dans ton journal.',
+    'cloud.conflicts.entriesEdited_many':
+      '{count} d’entrées ont été modifiées sur deux appareils en même temps. Les deux versions sont dans ton journal.',
+    'cloud.conflicts.entriesEdited_other':
+      '{count} entrées ont été modifiées sur deux appareils en même temps. Les deux versions sont dans ton journal.',
+    'cloud.conflicts.homeNoticeEntries_one':
+      'Une entrée a été modifiée sur deux appareils en même temps. Rien n’a été perdu : toutes les versions sont dans ton journal.',
+    'cloud.conflicts.homeNoticeEntries_many':
+      '{count} d’entrées ont été modifiées sur deux appareils en même temps. Rien n’a été perdu : toutes les versions sont dans ton journal.',
+    'cloud.conflicts.homeNoticeEntries_other':
+      '{count} entrées ont été modifiées sur deux appareils en même temps. Rien n’a été perdu : toutes les versions sont dans ton journal.',
+    'cloud.conflicts.keepThisOneMessage_one':
+      'Cette version sera conservée sur tous tes appareils, à la place de l’autre.',
+    'cloud.conflicts.keepThisOneMessage_many':
+      'Cette version sera conservée sur tous tes appareils, à la place des {count} d’autres.',
+    'cloud.conflicts.keepThisOneMessage_other':
+      'Cette version sera conservée sur tous tes appareils, à la place des {count} autres.',
+    'cloud.conflicts.entriesReturned_one':
+      'Une entrée que tu avais supprimée sur un appareil a été modifiée sur un autre, donc la version modifiée a été conservée.',
+    'cloud.conflicts.entriesReturned_many':
+      '{count} d’entrées que tu avais supprimées sur un appareil ont été modifiées sur un autre, donc les versions modifiées ont été conservées.',
+    'cloud.conflicts.entriesReturned_other':
+      '{count} entrées que tu avais supprimées sur un appareil ont été modifiées sur un autre, donc les versions modifiées ont été conservées.',
+    'cloud.progress.devicesChecked_one': 'Appareil vérifié : {done} sur {count}',
+    'cloud.progress.devicesChecked_many': 'Appareils vérifiés : {done} sur {count}',
+    'cloud.progress.devicesChecked_other': 'Appareils vérifiés : {done} sur {count}',
+    'cloud.progress.filesDownloaded_one': 'Fichier téléchargé : {done} sur {count}',
+    'cloud.progress.filesDownloaded_many': 'Fichiers téléchargés : {done} sur {count}',
+    'cloud.progress.filesDownloaded_other': 'Fichiers téléchargés : {done} sur {count}',
+  },
   de: {
     'appearance.countThemesAndColorSchemes_one': '{count} Design und Farbschema',
     'appearance.countThemesAndColorSchemes_other': '{count} Designs und Farbschemata',

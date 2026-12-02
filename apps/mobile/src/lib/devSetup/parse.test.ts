@@ -40,7 +40,7 @@ describe('parseDevSetup', () => {
 
   test('reports unknown keys and values instead of guessing', () => {
     const { setup, errors } = parseDevSetup(
-      'theme=nope,fontSize=huge,titleFont=comic,locale=fr,onboarding=skip,greeting=no,' +
+      'theme=nope,fontSize=huge,titleFont=comic,locale=pt,onboarding=skip,greeting=no,' +
         'restore=../secret.zip,restore=notes.txt,screen=insights,screen=/,reset=0,' +
         'run=a b,coachMarks=constructor,colour=red',
     );
