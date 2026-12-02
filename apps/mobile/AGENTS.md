@@ -8,6 +8,9 @@
 - Use `bun expo install <package>` for Expo/React Native packages so versions match
   the SDK. Run commands from `apps/mobile` and preserve the beta development
   identity; see [README.md](README.md) before native setup or rebuilds.
+- For Android test builds, build only arm64: use `bun run build:beta:android`, or
+  pass `-PreactNativeArchitectures=arm64-v8a` to Gradle. The QA emulators and
+  test phone are arm64; a plain `./gradlew assembleRelease` packs four ABIs.
 - Generated theme artifacts come from `src/lib/theme/theme-tokens.ts`; read
   [the theme guide](src/lib/theme/README.md) before changing them.
 
