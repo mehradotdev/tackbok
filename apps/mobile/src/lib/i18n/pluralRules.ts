@@ -5,7 +5,6 @@ import type { PluralRules } from '@formatjs/intl-pluralrules';
 // polyfill installs itself only where the native implementation is missing or
 // incomplete. Keep the locale data in sync with the app languages in ./types.
 import '@formatjs/intl-pluralrules/polyfill.js';
-// The first locale loaded becomes the polyfill's default for unmatched tags.
 import '@formatjs/intl-pluralrules/locale-data/en.js';
 import '@formatjs/intl-pluralrules/locale-data/ar.js';
 import '@formatjs/intl-pluralrules/locale-data/de.js';
@@ -20,9 +19,13 @@ import '@formatjs/intl-pluralrules/locale-data/sv.js';
 import '@formatjs/intl-pluralrules/locale-data/zh.js';
 
 const Polyfill = Intl.PluralRules as unknown as Partial<typeof PluralRules>;
-// The locale matcher does not fall back from zh-TW (zh-Hant) to zh, so register
-// the shared Chinese rules for Traditional Chinese too.
+// i18next asks for zh-Hans and zh-Hant (see ../languageTag). Matching those to zh
+// needs the polyfill's best-fit matcher, which calls Intl.Locale, also missing on
+// Hermes (it throws), so register the shared Chinese rules under both tags.
 const chinese = Polyfill.localeData?.zh;
 if (Polyfill.__addLocaleData && chinese) {
-  Polyfill.__addLocaleData({ locale: 'zh-Hant', data: chinese });
+  Polyfill.__addLocaleData(
+    { locale: 'zh-Hans', data: chinese },
+    { locale: 'zh-Hant', data: chinese },
+  );
 }
