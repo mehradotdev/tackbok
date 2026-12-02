@@ -984,7 +984,7 @@ export const ar: Translations = {
   'cloud.youCanLeaveThisScreenSyncingResumesWhenTackbokIs':
     'يمكنك مغادرة هذه الشاشة؛ تستأنف المزامنة عندما يكون Tackbok نشطًا.',
   'cloud.yourJournalStaysOnYourDeviceCloudBackupIsOptional':
-    'تبقى يومياتك على هاتفك. وإذا فعّلت النسخ الاحتياطي، تذهب نسخة منها إلى Google Drive الخاص بك فقط.',
+    'تبقى يومياتك على هاتفك. والنسخ الاحتياطي الاختياري يذهب إلى Google Drive الخاص بك فقط.',
   'cloud.countChangesSafelyQueued': '{count} تغييرات في قائمة انتظار آمنة',
   'cloud.countChangesRemaining': 'متبقٍ {count} تغييرات',
   'cloud.photosAndVoiceNotesToDownloadCount':

@@ -930,7 +930,7 @@ export const hi = {
   'cloud.youCanLeaveThisScreenSyncingResumesWhenTackbokIs':
     'आप इस स्क्रीन को छोड़ सकते हैं; ताकबूक सक्रिय होने पर सिंकिंग फिर से शुरू हो जाती है।',
   'cloud.yourJournalStaysOnYourDeviceCloudBackupIsOptional':
-    'आपकी डायरी आपके फ़ोन पर ही रहती है। अगर आप बैकअप चालू करते हैं, तो उसकी एक कॉपी सिर्फ़ आपके अपने Google Drive में जाती है।',
+    'आपकी डायरी आपके फ़ोन पर ही रहती है। वैकल्पिक बैकअप सिर्फ़ आपके Google Drive में जाता है।',
   'cloud.countChangesSafelyQueued': '{count} परिवर्तन सुरक्षित रूप से कतारबद्ध हैं',
   'cloud.countChangesRemaining': '{count} परिवर्तन शेष',
   'cloud.photosAndVoiceNotesToDownloadCount':

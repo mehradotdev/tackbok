@@ -953,7 +953,7 @@ export const zhTW: Translations = {
   'cloud.youCanLeaveThisScreenSyncingResumesWhenTackbokIs':
     '你可以離開此畫面；塔克布克處於使用中時會繼續同步。',
   'cloud.yourJournalStaysOnYourDeviceCloudBackupIsOptional':
-    '你的日記會留在手機上。如果開啟備份，副本只會存到你自己的 Google Drive。',
+    '你的日記會留在手機上。可選的備份只會存到你的 Google Drive。',
   'cloud.countChangesSafelyQueued': '{count} 項變更已安全排隊',
   'cloud.countChangesRemaining': '剩餘 {count} 項變更',
   'cloud.photosAndVoiceNotesToDownloadCount': '待下載的照片和語音筆記：{number}',

@@ -950,7 +950,7 @@ export const zhCN: Translations = {
   'cloud.youCanLeaveThisScreenSyncingResumesWhenTackbokIs':
     '你可以离开此页面；塔克布克处于活动状态时会继续同步。',
   'cloud.yourJournalStaysOnYourDeviceCloudBackupIsOptional':
-    '你的日记保留在手机上。如果开启备份，副本只会存到你自己的 Google Drive。',
+    '你的日记保留在手机上。可选的备份只会存到你的 Google Drive。',
   'cloud.countChangesSafelyQueued': '{count} 项更改已安全排队',
   'cloud.countChangesRemaining': '剩余 {count} 项更改',
   'cloud.photosAndVoiceNotesToDownloadCount': '待下载的照片和语音笔记：{number}',

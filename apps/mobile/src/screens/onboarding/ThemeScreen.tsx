@@ -272,7 +272,7 @@ function AppIconRow() {
               onPress={() => {
                 if (!isActive) void choose(name);
               }}
-              className="flex-col items-center gap-1 px-1"
+              className="px-1"
               role="radio"
               accessibilityRole="radio"
               accessibilityLabel={label}
@@ -284,9 +284,6 @@ function AppIconRow() {
                 )}>
                 <AppIconTile name={name} size={48} />
               </View>
-              <Text className="text-[10px] text-muted-foreground" numberOfLines={1}>
-                {label}
-              </Text>
             </Button>
           );
         })}
@@ -397,6 +394,10 @@ export default function OnboardingThemeScreen() {
               isActive={titleFont === font.id}
               onSelect={() => setTitleFont(font.id as TitleFontSelection)}
             />
+          ))}
+          {/* Fill the last row so its chips line up left, not spread apart. */}
+          {Array.from({ length: (3 - ((TITLE_FONTS.length + 1) % 3)) % 3 }, (_, i) => (
+            <View key={`gap-${i}`} className="w-[31%]" />
           ))}
         </View>
 

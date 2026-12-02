@@ -1062,7 +1062,7 @@ export const de: Translations = {
   'cloud.youCanLeaveThisScreenSyncingResumesWhenTackbokIs':
     'Du kannst diesen Bildschirm verlassen; die Synchronisierung wird fortgesetzt, wenn Tackbok aktiv ist.',
   'cloud.yourJournalStaysOnYourDeviceCloudBackupIsOptional':
-    'Dein Tagebuch bleibt auf deinem Handy. Wenn du die Sicherung einschaltest, geht eine Kopie nur in dein eigenes Google Drive.',
+    'Dein Tagebuch bleibt auf deinem Handy. Die optionale Sicherung geht nur in dein Google Drive.',
   'cloud.countChangesSafelyQueued': '{count} Änderungen sicher vorgemerkt',
   'cloud.countChangesRemaining': '{count} Änderungen verbleiben',
   'cloud.photosAndVoiceNotesToDownloadCount':
