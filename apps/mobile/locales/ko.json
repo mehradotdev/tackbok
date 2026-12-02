@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Tackbok",
+    "NSPhotoLibraryUsageDescription": "감사 기록에 사진을 첨부하려면 Tackbok이 사진에 접근해야 해요.",
+    "NSCameraUsageDescription": "감사 기록에 넣을 사진을 찍으려면 Tackbok이 카메라에 접근해야 해요.",
+    "NSMicrophoneUsageDescription": "감사 기록에 넣을 음성 메모를 녹음하려면 Tackbok이 마이크에 접근해야 해요.",
+    "NSFaceIDUsageDescription": "일기를 보호하기 위해 Tackbok이 Face ID를 사용하도록 허용해 주세요.",
+    "NSLocalNetworkUsageDescription": "Expo Dev Launcher는 컴퓨터에서 실행 중인 개발 서버를 찾고 연결하기 위해 로컬 네트워크를 사용해요."
+  }
+}

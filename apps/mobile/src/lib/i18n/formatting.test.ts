@@ -96,6 +96,7 @@ it.each([
   ['hi-IN', 'hi'],
   ['it-IT', 'it'],
   ['it-CH', 'it'],
+  ['ko-KR', 'ko'],
   ['sv-SE', 'sv'],
 ])('matches %s to %s', (device, expected) =>
   expect(getEffectiveLocale(device)).toBe(expected),

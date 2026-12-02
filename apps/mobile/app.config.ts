@@ -25,6 +25,7 @@ const nativeLocales = [
   'de',
   'it',
   'hi',
+  'ko',
   'sv',
   'zh-Hans',
   'zh-Hant',
