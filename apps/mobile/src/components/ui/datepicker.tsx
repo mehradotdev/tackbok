@@ -61,7 +61,6 @@ import {
 const DEFAULT_MIN_YEAR_OFFSET = 100;
 /** Default maximum year when maxDate is not provided */
 const DEFAULT_MAX_YEAR_OFFSET = 10;
-/** Maps firstDayOfWeek to date-fns weekStartsOn value */
 /** How far (px) the day grid slides out and in when a swipe changes the month. */
 const MONTH_SLIDE_DISTANCE = 48;
 const MONTH_SLIDE_OUT_MS = 120;
@@ -309,21 +308,25 @@ export function DatePicker({
     if (canGoBack) {
       setViewDate((prev) => {
         const newDate = subMonths(prev, 1);
+        // Re-check against the latest month: a quick second swipe can run with
+        // limits captured before the first one rendered.
+        if (minDate && isBefore(endOfMonth(newDate), minDate)) return prev;
         onMonthYearChange?.(newDate);
         return newDate;
       });
     }
-  }, [canGoBack, onMonthYearChange]);
+  }, [canGoBack, minDate, onMonthYearChange]);
 
   const handleNextMonth = useCallback(() => {
     if (canGoForward) {
       setViewDate((prev) => {
         const newDate = addMonths(prev, 1);
+        if (maxDate && isAfter(startOfMonth(newDate), maxDate)) return prev;
         onMonthYearChange?.(newDate);
         return newDate;
       });
     }
-  }, [canGoForward, onMonthYearChange]);
+  }, [canGoForward, maxDate, onMonthYearChange]);
 
   // ---- Swipe between months -------------------------------------------------
   // The arrow buttons stay the accessible path; the swipe is a shortcut on the
@@ -331,16 +334,18 @@ export function DatePicker({
   const reduceMotion = useReducedMotion();
   const gridOffset = useSharedValue(0);
   const gridOpacity = useSharedValue(1);
+  // True from release until the new month renders; swipes that start then are
+  // ignored, so none acts on the old month's limits.
+  const isSwitching = useSharedValue(false);
+  const ignoreSwipe = useSharedValue(false);
   const [slideIn, setSlideIn] = useState<{ from: number; id: number } | null>(null);
 
   const commitSwipe = useCallback(
-    (step: MonthStep, slideFrom: number | null) => {
+    (step: MonthStep, slideFrom: number) => {
       if (step === 1) handleNextMonth();
       else if (step === -1) handlePrevMonth();
-      if (slideFrom !== null) {
-        // Runs after the new month renders, so the old grid never slides back in.
-        setSlideIn((prev) => ({ from: slideFrom, id: (prev?.id ?? 0) + 1 }));
-      }
+      // Runs after the new month renders, so the old grid never slides back in.
+      setSlideIn((prev) => ({ from: slideFrom, id: (prev?.id ?? 0) + 1 }));
     },
     [handleNextMonth, handlePrevMonth],
   );
@@ -348,10 +353,12 @@ export function DatePicker({
   useEffect(() => {
     if (!slideIn) return;
     const timing = { duration: MONTH_SLIDE_IN_MS, easing: Easing.out(Easing.cubic) };
+    // With Reduce Motion, from is 0 and withTiming jumps straight to the end.
     gridOffset.value = slideIn.from;
     gridOffset.value = withTiming(0, timing);
     gridOpacity.value = withTiming(1, timing);
-  }, [slideIn, gridOffset, gridOpacity]);
+    isSwitching.value = false;
+  }, [slideIn, gridOffset, gridOpacity, isSwitching]);
 
   const swipeGesture = useMemo(() => {
     const limits = { isRTL, canGoBack, canGoForward };
@@ -360,13 +367,14 @@ export function DatePicker({
       .activeOffsetX([-15, 15])
       .failOffsetY([-12, 12])
       .onStart(() => {
-        gridOpacity.value = 1;
+        ignoreSwipe.value = isSwitching.value;
       })
       .onUpdate((e) => {
-        if (reduceMotion) return;
+        if (reduceMotion || ignoreSwipe.value) return;
         gridOffset.value = getSwipeDragOffset(e.translationX, limits);
       })
       .onEnd((e, success) => {
+        if (ignoreSwipe.value) return;
         const step = success
           ? resolveSwipeMonthStep(e.translationX, e.velocityX, limits)
           : 0;
@@ -374,13 +382,16 @@ export function DatePicker({
           gridOffset.value = withTiming(0, { duration: MONTH_SLIDE_OUT_MS });
           return;
         }
+        isSwitching.value = true;
         if (reduceMotion) {
-          scheduleOnRN(commitSwipe, step, null);
+          gridOffset.value = 0;
+          scheduleOnRN(commitSwipe, step, 0);
           return;
         }
         const direction = Math.sign(e.translationX);
         const timing = { duration: MONTH_SLIDE_OUT_MS, easing: Easing.in(Easing.quad) };
         gridOffset.value = withTiming(direction * MONTH_SLIDE_DISTANCE, timing);
+        // Commits even if interrupted, so the month change is never lost.
         gridOpacity.value = withTiming(0, timing, () => {
           scheduleOnRN(commitSwipe, step, -direction * MONTH_SLIDE_DISTANCE);
         });
@@ -394,6 +405,8 @@ export function DatePicker({
     commitSwipe,
     gridOffset,
     gridOpacity,
+    isSwitching,
+    ignoreSwipe,
   ]);
 
   const gridAnimatedStyle = useAnimatedStyle(() => ({
