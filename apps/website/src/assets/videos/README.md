@@ -22,7 +22,8 @@ journal.
 | `app-icon`     | Classic → Ocean → Christmas → Classic, at 1.6× speed                                      | `app-icon-poster.webp` (first frame)                                              |
 | `welcome`      | A fresh install's first launch: the splash, then the thank-you show over the themes       | `welcome-poster.webp` (a mid-wipe frame)                                          |
 
-The hero clip (about 34 seconds, 1.1 MB) is cut from one long take: the demo
+The hero clip (about 34 seconds, 1.1 MB) is mostly cut from one long take, with
+the confetti laid over its ending (below). In that take, the demo
 journal was built with `--live-entry`, so saving the entry was the 100th day and
 showed the achievement dialog. Typing plays at 12×, and the voice note was the
 `say` voice played through the Mac's speakers into a webcam microphone, because
