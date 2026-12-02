@@ -20,6 +20,7 @@ journal.
 | `festive`      | The Christmas theme's snowfall, cross-fading to the New Year theme                           | `festive-poster.webp` (first frame)                                               |
 | `themes`       | Picking Camino Night, then Bubblegum, in the theme picker, then Light again                  | `themes-poster.webp` (first frame)                                                |
 | `app-icon`     | Classic → Ocean → Christmas → Classic, at 1.6× speed                                         | `app-icon-poster.webp` (first frame)                                              |
+| `welcome`      | A fresh install's first launch: the splash, then the thank-you show over the themes          | `welcome-poster.webp` (a mid-wipe frame)                                          |
 
 The hero clip (about 32 seconds, 1.1 MB) is cut from one long take: the demo
 journal was built with `--live-entry`, so saving the entry was the 100th day and
@@ -30,7 +31,13 @@ dialog closed, so the clip ends on a cross-fade to the poster screenshot (taken
 straight after), then fades back to its first frame. The clock in the entry
 reads the real capture time, not the status bar's 9:41.
 
-The festive and hero clips also fade from their last frame back to their first
+The welcome clip is a fresh install opened from the home screen (opening it
+from another app adds a back link to the status bar). The simulator holds the
+native splash for about three seconds, so the clip starts on its last 0.7 s.
+Its poster is a frame from the middle of a brush wipe rather than the first
+frame, to show the transition; the video fades in over it.
+
+The festive, welcome and hero clips also fade from their last frame back to their first
 so the loop has no visible jump. The theme clip needs no fade: it ends where it
 starts, with Light picked again. It plays at real speed so the scrolling looks
 human; only idle waits are cut, and the still frame after picking Camino Night
