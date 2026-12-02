@@ -18,7 +18,7 @@ import { zhTW } from './zh-TW';
 import { es } from './es';
 // import { ur } from './ur';
 // import { fa } from './fa';
-// import { fr } from './fr';
+import { fr } from './fr';
 // import { nl } from './nl';
 // import { pl } from './pl';
 // import { ru } from './ru';
@@ -48,7 +48,7 @@ export const translations: Record<SupportedLocale, Translations> = {
   de,
   // fa,
   he,
-  // fr,
+  fr,
   // nl,
   // pl,
   // ru,
@@ -92,7 +92,7 @@ export const languages: LanguageInfo[] = [
   // { code: 'nl', displayName: 'Dutch', nativeName: 'Nederlands', isRTL: false },
   { code: 'en', displayName: 'English', nativeName: 'English', isRTL: false },
   // { code: 'fa', displayName: 'Farsi', nativeName: 'فارسی', isRTL: true },
-  // { code: 'fr', displayName: 'French', nativeName: 'Français', isRTL: false },
+  { code: 'fr', displayName: 'French', nativeName: 'Français', isRTL: false },
   { code: 'de', displayName: 'German', nativeName: 'Deutsch', isRTL: false },
   { code: 'he', displayName: 'Hebrew', nativeName: 'עברית', isRTL: true },
   { code: 'hi', displayName: 'Hindi', nativeName: 'हिन्दी', isRTL: false },

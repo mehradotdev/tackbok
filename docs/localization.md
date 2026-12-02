@@ -1,7 +1,7 @@
 # Mobile localization
 
 This guide applies to `apps/mobile`. English is the source language; current
-catalogs are English, Arabic, German, Hebrew, Hindi, Italian, Spanish, Swedish,
+catalogs are English, Arabic, French, German, Hebrew, Hindi, Italian, Spanish, Swedish,
 Simplified Chinese, and Traditional Chinese.
 
 ## Voice and meaning
@@ -28,18 +28,19 @@ collect a gender preference for localization.
 
 ## Register and regional variants
 
-| Catalog             | Address and conventions                                                                                                       |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| English             | Everyday, respectful “you”; sentence case                                                                                     |
-| German              | Informal singular `du/dein`; normal German noun capitalization                                                                |
-| Arabic              | Modern Standard Arabic, broadly understood vocabulary; natural neutral constructions where possible, masculine when necessary |
-| Hebrew              | Everyday singular address; natural infinitive/noun action labels where appropriate, masculine when necessary                  |
-| Hindi               | Everyday respectful `आप`; natural neutral constructions where possible, masculine when necessary                              |
-| Italian             | Everyday, respectful informal `tu`; iOS/Android Italian action verbs; neutral phrasing first, masculine when necessary        |
-| Spanish             | International, widely understood Spanish; informal singular `tú`; avoid region-specific slang                                 |
-| Swedish             | Everyday, respectful `du/din`; concise Swedish product language                                                               |
-| Simplified Chinese  | Everyday respectful `你` or natural pronoun omission; Simplified script                                                       |
-| Traditional Chinese | Everyday respectful `你` or natural pronoun omission; Traditional script; retain established catalog vocabulary               |
+| Catalog             | Address and conventions                                                                                                                                             |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| English             | Everyday, respectful “you”; sentence case                                                                                                                           |
+| German              | Informal singular `du/dein`; normal German noun capitalization                                                                                                      |
+| French              | Everyday, respectful informal `tu`; infinitive action labels; narrow no-break space before ; : ! ? and inside « »; neutral phrasing first, masculine when necessary |
+| Arabic              | Modern Standard Arabic, broadly understood vocabulary; natural neutral constructions where possible, masculine when necessary                                       |
+| Hebrew              | Everyday singular address; natural infinitive/noun action labels where appropriate, masculine when necessary                                                        |
+| Hindi               | Everyday respectful `आप`; natural neutral constructions where possible, masculine when necessary                                                                    |
+| Italian             | Everyday, respectful informal `tu`; iOS/Android Italian action verbs; neutral phrasing first, masculine when necessary                                              |
+| Spanish             | International, widely understood Spanish; informal singular `tú`; avoid region-specific slang                                                                       |
+| Swedish             | Everyday, respectful `du/din`; concise Swedish product language                                                                                                     |
+| Simplified Chinese  | Everyday respectful `你` or natural pronoun omission; Simplified script                                                                                             |
+| Traditional Chinese | Everyday respectful `你` or natural pronoun omission; Traditional script; retain established catalog vocabulary                                                     |
 
 These are this app's editorial choices, not claims that every speaker prefers the
 same register. Research established product-writing conventions before adding a
@@ -55,13 +56,13 @@ GitHub, and other third-party names recognizable.
 
 ## Glossary
 
-| Meaning                     | English    | German        | Arabic        | Hebrew      | Hindi    | Italian     | Spanish       | Swedish        | Simplified Chinese | Traditional Chinese |
-| --------------------------- | ---------- | ------------- | ------------- | ----------- | -------- | ----------- | ------------- | -------------- | ------------------ | ------------------- |
-| Individual journal record   | entry      | Eintrag       | سجل           | רשומה       | प्रविष्टि  | nota        | entrada       | anteckning     | 条目               | 紀錄                |
-| Collection of entries       | journal    | Tagebuch      | دفتر اليوميات | יומן        | डायरी    | diario      | diario        | dagbok         | 日记               | 日記                |
-| Audio attachment            | voice note | Sprachnotiz   | ملاحظة صوتية   | הקלטה קולית | वॉइस नोट | memo vocale | nota de voz   | röstanteckning | 语音笔记           | 語音筆記            |
-| Writing question/suggestion | prompt     | Schreibimpuls | سؤال          | הנחיה       | लेखन संकेत  | spunto      | pregunta guía | skrivfråga     | 提示               | 提示                |
-| Organizing label            | tag        | Tag           | وسم           | תגית        | टैग       | tag         | etiqueta      | etikett        | 标签               | 標籤                |
+| Meaning                     | English    | French      | German        | Arabic        | Hebrew      | Hindi    | Italian     | Spanish       | Swedish        | Simplified Chinese | Traditional Chinese |
+| --------------------------- | ---------- | ----------- | ------------- | ------------- | ----------- | -------- | ----------- | ------------- | -------------- | ------------------ | ------------------- |
+| Individual journal record   | entry      | entrée      | Eintrag       | سجل           | רשומה       | प्रविष्टि  | nota        | entrada       | anteckning     | 条目               | 紀錄                |
+| Collection of entries       | journal    | journal     | Tagebuch      | دفتر اليوميات | יומן        | डायरी    | diario      | diario        | dagbok         | 日记               | 日記                |
+| Audio attachment            | voice note | note vocale | Sprachnotiz   | ملاحظة صوتية   | הקלטה קולית | वॉइस नोट | memo vocale | nota de voz   | röstanteckning | 语音笔记           | 語音筆記            |
+| Writing question/suggestion | prompt     | suggestion  | Schreibimpuls | سؤال          | הנחיה       | लेखन संकेत  | spunto      | pregunta guía | skrivfråga     | 提示               | 提示                |
+| Organizing label            | tag        | étiquette   | Tag           | وسم           | תגית        | टैग       | tag         | etiqueta      | etikett        | 标签               | 標籤                |
 
 Inflect terms naturally; consistency does not mean pasting the same grammatical
 form into every sentence. Existing stored user content, example entries, and

@@ -11,7 +11,7 @@ export const SUPPORTED_LANG_CODES = [
   'ar',
   // 'fa',
   'he',
-  // 'fr',
+  'fr',
   'de',
   // 'nl',
   // 'pl',
