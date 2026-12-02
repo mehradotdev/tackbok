@@ -18,7 +18,26 @@ import {
   getMonth,
   addDays,
 } from 'date-fns';
-import { View, Pressable, ScrollView, type ScrollViewInstance } from 'react-native';
+import {
+  View,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  type ScrollViewInstance,
+} from 'react-native';
+import {
+  Gesture,
+  GestureDetector,
+  GestureHandlerRootView,
+} from 'react-native-gesture-handler';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { cn } from 'tailwind-variants';
 import { FirstDay, type FirstDayOfWeek } from '~/types';
@@ -28,6 +47,11 @@ import { formatLocalizedDate } from '~/lib/i18n/dateFormatting';
 import { Icon } from '~/components/ui/icon';
 import { Text } from '~/components/ui/text';
 import { Button } from '~/components/ui/button';
+import {
+  getSwipeDragOffset,
+  resolveSwipeMonthStep,
+  type MonthStep,
+} from '~/components/ui/datepicker-swipe';
 
 // ============================================================================
 // Constants
@@ -37,6 +61,11 @@ import { Button } from '~/components/ui/button';
 const DEFAULT_MIN_YEAR_OFFSET = 100;
 /** Default maximum year when maxDate is not provided */
 const DEFAULT_MAX_YEAR_OFFSET = 10;
+/** Maps firstDayOfWeek to date-fns weekStartsOn value */
+/** How far (px) the day grid slides out and in when a swipe changes the month. */
+const MONTH_SLIDE_DISTANCE = 48;
+const MONTH_SLIDE_OUT_MS = 120;
+const MONTH_SLIDE_IN_MS = 180;
 /** Maps firstDayOfWeek to date-fns weekStartsOn value */
 const WEEK_STARTS_ON_MAP: Record<FirstDayOfWeek, 0 | 1 | 6> = {
   [FirstDay.SUNDAY]: 0,
@@ -296,6 +325,82 @@ export function DatePicker({
     }
   }, [canGoForward, onMonthYearChange]);
 
+  // ---- Swipe between months -------------------------------------------------
+  // The arrow buttons stay the accessible path; the swipe is a shortcut on the
+  // day grid only, so it never competes with the month/year lists.
+  const reduceMotion = useReducedMotion();
+  const gridOffset = useSharedValue(0);
+  const gridOpacity = useSharedValue(1);
+  const [slideIn, setSlideIn] = useState<{ from: number; id: number } | null>(null);
+
+  const commitSwipe = useCallback(
+    (step: MonthStep, slideFrom: number | null) => {
+      if (step === 1) handleNextMonth();
+      else if (step === -1) handlePrevMonth();
+      if (slideFrom !== null) {
+        // Runs after the new month renders, so the old grid never slides back in.
+        setSlideIn((prev) => ({ from: slideFrom, id: (prev?.id ?? 0) + 1 }));
+      }
+    },
+    [handleNextMonth, handlePrevMonth],
+  );
+
+  useEffect(() => {
+    if (!slideIn) return;
+    const timing = { duration: MONTH_SLIDE_IN_MS, easing: Easing.out(Easing.cubic) };
+    gridOffset.value = slideIn.from;
+    gridOffset.value = withTiming(0, timing);
+    gridOpacity.value = withTiming(1, timing);
+  }, [slideIn, gridOffset, gridOpacity]);
+
+  const swipeGesture = useMemo(() => {
+    const limits = { isRTL, canGoBack, canGoForward };
+    return Gesture.Pan()
+      .enabled(viewMode === 'days')
+      .activeOffsetX([-15, 15])
+      .failOffsetY([-12, 12])
+      .onStart(() => {
+        gridOpacity.value = 1;
+      })
+      .onUpdate((e) => {
+        if (reduceMotion) return;
+        gridOffset.value = getSwipeDragOffset(e.translationX, limits);
+      })
+      .onEnd((e, success) => {
+        const step = success
+          ? resolveSwipeMonthStep(e.translationX, e.velocityX, limits)
+          : 0;
+        if (step === 0) {
+          gridOffset.value = withTiming(0, { duration: MONTH_SLIDE_OUT_MS });
+          return;
+        }
+        if (reduceMotion) {
+          scheduleOnRN(commitSwipe, step, null);
+          return;
+        }
+        const direction = Math.sign(e.translationX);
+        const timing = { duration: MONTH_SLIDE_OUT_MS, easing: Easing.in(Easing.quad) };
+        gridOffset.value = withTiming(direction * MONTH_SLIDE_DISTANCE, timing);
+        gridOpacity.value = withTiming(0, timing, () => {
+          scheduleOnRN(commitSwipe, step, -direction * MONTH_SLIDE_DISTANCE);
+        });
+      });
+  }, [
+    isRTL,
+    canGoBack,
+    canGoForward,
+    viewMode,
+    reduceMotion,
+    commitSwipe,
+    gridOffset,
+    gridOpacity,
+  ]);
+
+  const gridAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: gridOpacity.value,
+    transform: [{ translateX: gridOffset.value }],
+  }));
+
   const handleDayPress = useCallback(
     (date: Date) => {
       onChange(date);
@@ -442,36 +547,47 @@ export function DatePicker({
     return (
       <View>
         {renderWeekdayLabels()}
-        {weeks.map((week, weekIndex) => (
-          <View key={weekIndex} className="flex-row">
-            {week.map((date) => {
-              const isSelected = isSameDay(date, value);
-              const isCurrentMonth = isSameMonth(date, viewDate);
-              const isDisabled = isDateDisabled(date) || !isCurrentMonth;
-              const marker = getMarkerForDate(date);
+        {/* Own root view: the dialog renders in a separate iOS window
+            (FullWindowOverlay) or an Android Modal, outside the app's root. */}
+        <GestureHandlerRootView style={styles.gestureRoot}>
+          <GestureDetector gesture={swipeGesture}>
+            {/* Clips the sliding grid to the card and keeps the touch area still. */}
+            <View className="overflow-hidden">
+              <Animated.View style={gridAnimatedStyle}>
+                {weeks.map((week, weekIndex) => (
+                  <View key={weekIndex} className="flex-row">
+                    {week.map((date) => {
+                      const isSelected = isSameDay(date, value);
+                      const isCurrentMonth = isSameMonth(date, viewDate);
+                      const isDisabled = isDateDisabled(date) || !isCurrentMonth;
+                      const marker = getMarkerForDate(date);
 
-              const accessibilityLabel = formatLocalizedDate(date, t, {
-                includeWeekday: true,
-              });
+                      const accessibilityLabel = formatLocalizedDate(date, t, {
+                        includeWeekday: true,
+                      });
 
-              return (
-                <View key={date.toISOString()} className="flex-1 items-center">
-                  <DayCell
-                    date={date}
-                    isSelected={isSelected}
-                    isDisabled={isDisabled}
-                    isCurrentMonth={isCurrentMonth}
-                    marker={marker}
-                    themeColor={themeColor}
-                    onPress={() => handleDayPress(date)}
-                    renderDay={renderDay}
-                    accessibilityLabel={accessibilityLabel}
-                  />
-                </View>
-              );
-            })}
-          </View>
-        ))}
+                      return (
+                        <View key={date.toISOString()} className="flex-1 items-center">
+                          <DayCell
+                            date={date}
+                            isSelected={isSelected}
+                            isDisabled={isDisabled}
+                            isCurrentMonth={isCurrentMonth}
+                            marker={marker}
+                            themeColor={themeColor}
+                            onPress={() => handleDayPress(date)}
+                            renderDay={renderDay}
+                            accessibilityLabel={accessibilityLabel}
+                          />
+                        </View>
+                      );
+                    })}
+                  </View>
+                ))}
+              </Animated.View>
+            </View>
+          </GestureDetector>
+        </GestureHandlerRootView>
       </View>
     );
   };
@@ -570,5 +686,11 @@ export function DatePicker({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  // GestureHandlerRootView defaults to flex: 1, which would collapse the grid
+  // inside the auto-height card.
+  gestureRoot: { flexGrow: 0 },
+});
 
 export default DatePicker;
