@@ -13,16 +13,17 @@ made-up demo journal as the screenshots (see
 [`../screenshots/README.md`](../screenshots/README.md)). Never record a real
 journal.
 
-| Clip           | Shows                                                                                        | Poster                                                                            |
-| -------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `hero-journal` | Writing the 100th entry: built-in prompt, mood, text, two photos, voice note, 100-day dialog | `../screenshots/ios/timeline-100-light.webp` (the end state, also the hero image) |
-| `voice-note`   | Playing the 7-second voice note on the timeline                                              | `../screenshots/ios/timeline-light.webp`                                          |
-| `festive`      | The Christmas theme's snowfall, cross-fading to the New Year theme                           | `festive-poster.webp` (first frame)                                               |
-| `themes`       | Picking Camino Night, then Bubblegum, in the theme picker, then Light again                  | `themes-poster.webp` (first frame)                                                |
-| `app-icon`     | Classic → Ocean → Christmas → Classic, at 1.6× speed                                         | `app-icon-poster.webp` (first frame)                                              |
-| `welcome`      | A fresh install's first launch: the splash, then the thank-you show over the themes          | `welcome-poster.webp` (a mid-wipe frame)                                          |
+| Clip           | Shows                                                                                     | Poster                                                                            |
+| -------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `hero-journal` | Writing the 100th entry: prompt, mood, text, photos, voice note, 100-day dialog, confetti | `../screenshots/ios/timeline-100-light.webp` (the end state, also the hero image) |
+| `voice-note`   | Playing the 7-second voice note on the timeline                                           | `../screenshots/ios/timeline-light.webp`                                          |
+| `festive`      | The Christmas theme's snowfall, cross-fading to the New Year theme                        | `festive-poster.webp` (first frame)                                               |
+| `themes`       | Picking Camino Night, then Bubblegum, in the theme picker, then Light again               | `themes-poster.webp` (first frame)                                                |
+| `app-icon`     | Classic → Ocean → Christmas → Classic, at 1.6× speed                                      | `app-icon-poster.webp` (first frame)                                              |
+| `welcome`      | A fresh install's first launch: the splash, then the thank-you show over the themes       | `welcome-poster.webp` (a mid-wipe frame)                                          |
 
-The hero clip (about 32 seconds, 1.1 MB) is cut from one long take: the demo
+The hero clip (about 34 seconds, 1.2 MB) is mostly cut from one long take, with
+the confetti laid over its ending (below). In that take, the demo
 journal was built with `--live-entry`, so saving the entry was the 100th day and
 showed the achievement dialog. Typing plays at 12×, and the voice note was the
 `say` voice played through the Mac's speakers into a webcam microphone, because
@@ -30,6 +31,17 @@ the simulator records from the Mac's default input. The take ended before the
 dialog closed, so the clip ends on a cross-fade to the poster screenshot (taken
 straight after), then fades back to its first frame. The clock in the entry
 reads the real capture time, not the status bar's 9:41.
+
+That take predates the milestone confetti, so the burst comes from a second
+take on 2026-12-02: the same journal restored on a newer Release build,
+reopening the dialog from the timeline's milestone row (which celebrates again).
+The dialog sits at the same place in both, so the second take replaces the
+original's still dialog hold. Each frame of the second take is compared with the
+take's last frame before the burst, and only the pixels that differ (the confetti)
+are laid over the original's held frame, which keeps the "Entry saved" toast and
+the original date labels. The re-encode gives
+the confetti frames a lower bitrate (`-x264-params zones=<first>,<last>,b=0.6`),
+since fast-moving confetti costs a lot; at `b=0.4` the pieces smeared visibly.
 
 The welcome clip is a fresh install opened from the home screen (opening it
 from another app adds a back link to the status bar). The simulator holds the
@@ -75,6 +87,6 @@ other clips use the Light theme.
 3. Export the first frame as the poster (`ffmpeg -i <clip>.mp4 -frames:v 1`)
    and convert it to WebP with sharp, quality 80.
 
-Each file should stay around 1 MB or less; the current ones are 60 KB to 1.1 MB
+Each file should stay around 1 MB or less; the current ones are 60 KB to 1.2 MB
 (the hero clip). Scrolling and snowfall compress poorly, so `themes` and
 `festive` use CRF 31–32 (`<crf>` above); the others use 27, the hero 28.
