@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import * as Application from 'expo-application';
 import Constants from 'expo-constants';
 import { randomUUID } from 'expo-crypto';
 // Type augmentation only: Google/iOS builds do not link the Galaxy native module.
@@ -53,11 +54,31 @@ function isGalaxyStore(): boolean {
   );
 }
 
+/**
+ * The beta app: the beta variant and the native beta app ID. An update can
+ * carry the wrong variant into a store binary, but it cannot change the app
+ * ID, so a store binary always keeps its real store key.
+ */
+function isBetaApp(): boolean {
+  return (
+    Constants.expoConfig?.extra?.appVariant === 'beta' &&
+    Boolean(Application.applicationId?.endsWith('.beta'))
+  );
+}
+
+/**
+ * RevenueCat crashes a release build that is configured with a Test Store key.
+ * Beta release builds (the internal `preview-beta` APK and local release
+ * checks) use that key on purpose and never go to a store.
+ */
+function allowsTestStoreInRelease(): boolean {
+  return !isGalaxyStore() && isBetaApp() && !__DEV__;
+}
+
 function getRevenueCatApiKey(): string | undefined {
   // Galaxy TEST mode exercises Samsung IAP, not RevenueCat's simulated Test Store.
   if (isGalaxyStore()) return process.env.EXPO_PUBLIC_REVENUECAT_GALAXY_API_KEY;
-  const appVariant = Constants.expoConfig?.extra?.appVariant;
-  const isTestBuild = appVariant === 'beta' || __DEV__;
+  const isTestBuild = isBetaApp() || __DEV__;
   if (isTestBuild) return process.env.EXPO_PUBLIC_REVENUECAT_TEST_API_KEY;
 
   const platform = Platform.OS;
@@ -95,6 +116,11 @@ export function initializeRevenueCat(): Promise<void> {
           throw new SupportPurchaseError('configuration', 'Invalid Galaxy billing mode.');
         }
         Purchases.configure({ apiKey, store: 'GALAXY', galaxyBillingMode: mode });
+      } else if (allowsTestStoreInRelease()) {
+        Purchases.configure({
+          apiKey,
+          dangerousSettings: { forceAllowTestStoreInReleaseBuilds: true },
+        });
       } else {
         Purchases.configure({ apiKey });
       }
