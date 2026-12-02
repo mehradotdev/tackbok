@@ -13,6 +13,8 @@ interface DialogOverlayFrameProps {
   children?: React.ReactNode;
   contentContainerClassName?: string;
   contentContainerStyle?: StyleProp<ViewStyle>;
+  /** Layer drawn over the content; it must not take touches. */
+  decoration?: React.ReactNode;
   onRequestClose: () => void;
   overlay: React.ReactNode;
 }
@@ -70,6 +72,7 @@ export function DialogOverlayFrame({
   children,
   contentContainerClassName,
   contentContainerStyle,
+  decoration,
   onRequestClose,
   overlay,
 }: DialogOverlayFrameProps) {
@@ -97,6 +100,7 @@ export function DialogOverlayFrame({
             {children}
           </View>
         ) : null}
+        {decoration}
       </NativeOnlyAnimatedView>
     </OverlayHost>
   );

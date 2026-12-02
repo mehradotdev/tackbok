@@ -1,7 +1,8 @@
 import React from 'react';
-import { ActivityIndicator, Platform, View, type ViewInstance } from 'react-native';
+import { ActivityIndicator, Platform, type ViewInstance } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { X } from 'lucide-react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { useTranslation, formatLocalizedNumber } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
 import { getTitleFont, resolveTitleFontId } from '~/lib/theme/typography';
@@ -10,6 +11,9 @@ import { getSharePalette } from '~/lib/sharing/share-palettes';
 import { ACHIEVEMENT_SHARE_OUTPUT } from '~/lib/sharing/share-layouts';
 import { useShareImage } from '~/lib/sharing/use-share-image';
 import { AchievementShareCard } from '~/components/sharing/achievement-share-card';
+import { MilestoneConfetti } from '~/components/milestone-confetti';
+import type { Achievement } from '~/lib/achievements';
+import type { Rect } from '~/lib/milestone-confetti';
 import { Button } from '~/components/ui/button';
 import { Icon } from '~/components/ui/icon';
 import { Text } from '~/components/ui/text';
@@ -41,6 +45,11 @@ export function AchievementDialogHost() {
   const [visible, setVisible] = React.useState(false);
   const [captureReady, setCaptureReady] = React.useState(false);
   const lastHapticAchievement = React.useRef<string | null>(null);
+  const reduceMotion = useReducedMotion();
+  const [dialogRect, setDialogRect] = React.useState<Rect | null>(null);
+  // The burst plays once per opening: a dialog that comes back after a failed
+  // share does not replay it.
+  const [celebrated, setCelebrated] = React.useState<Achievement | null>(null);
   // The host is mounted for the whole session; only probe once it has something
   // to show.
   const {
@@ -92,6 +101,10 @@ export function AchievementDialogHost() {
     [clearAchievement, visible],
   );
 
+  const handleConfettiFinish = React.useCallback(() => {
+    setCelebrated(achievement);
+  }, [achievement]);
+
   const handleReadyChange = React.useCallback((ready: boolean) => {
     setCaptureReady(ready);
   }, []);
@@ -128,6 +141,18 @@ export function AchievementDialogHost() {
 
   if (!achievement) return null;
 
+  const confetti =
+    dialogRect && (reduceMotion || celebrated !== achievement) ? (
+      <MilestoneConfetti
+        key={achievement.id}
+        card={dialogRect}
+        themeId={theme}
+        journaledDays={achievement.journaledDays}
+        still={reduceMotion}
+        onFinish={handleConfettiFinish}
+      />
+    ) : null;
+
   const isFirstDay = achievement.variant === 'first-day';
   const numberLabel = formatLocalizedNumber(achievement.journaledDays, locale);
   const title = isFirstDay
@@ -139,7 +164,11 @@ export function AchievementDialogHost() {
 
   return (
     <Dialog open={visible} onOpenChange={handleOpenChange}>
-      <DialogContent showCloseButton={false} className="w-[92%] max-w-sm gap-4 p-4">
+      <DialogContent
+        showCloseButton={false}
+        decoration={confetti}
+        onLayout={({ nativeEvent: { layout } }) => setDialogRect(layout)}
+        className="w-[92%] max-w-sm gap-4 p-4">
         <DialogTitle className="sr-only">{title}</DialogTitle>
         <DialogDescription className="sr-only">{message}</DialogDescription>
         <Button

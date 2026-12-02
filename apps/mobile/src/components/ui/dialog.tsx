@@ -20,17 +20,20 @@ function DialogOverlay({
   androidOverlayStrategy = 'portal',
   className,
   children,
+  decoration,
   ...props
 }: Omit<React.ComponentProps<typeof DialogPrimitive.Overlay>, 'asChild'> & {
   androidOverlayStrategy?: AndroidOverlayStrategy;
 } & {
   children?: React.ReactNode;
+  decoration?: React.ReactNode;
 }) {
   const { dismissible = true, onOpenChange } = DialogPrimitive.useRootContext();
 
   return (
     <DialogOverlayFrame
       androidOverlayStrategy={androidOverlayStrategy}
+      decoration={decoration}
       onRequestClose={() => {
         if (dismissible) {
           onOpenChange(false);
@@ -54,17 +57,22 @@ function DialogContent({
   className,
   portalHost,
   children,
+  decoration,
   showCloseButton = true,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   androidOverlayStrategy?: AndroidOverlayStrategy;
+  /** Layer drawn over this content; it must not take touches. */
+  decoration?: React.ReactNode;
   portalHost?: string;
   showCloseButton?: boolean;
 }) {
   const { t } = useTranslation();
   return (
     <DialogPortal hostName={portalHost}>
-      <DialogOverlay androidOverlayStrategy={androidOverlayStrategy}>
+      <DialogOverlay
+        androidOverlayStrategy={androidOverlayStrategy}
+        decoration={decoration}>
         <DialogPrimitive.Content
           className={cn(
             'bg-background border-border z-50 mx-auto flex w-full flex-col',
