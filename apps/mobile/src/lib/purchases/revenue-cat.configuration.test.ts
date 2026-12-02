@@ -130,13 +130,20 @@ test.each([
   },
 );
 
-test('a store binary given the beta variant by an update keeps the safeguard', async () => {
-  // Only the native app ID tells the binaries apart; an update cannot change it.
-  mockApplicationId = 'dev.mehra.tackbok';
-  Constants.expoConfig!.extra = { androidStore: 'google', appVariant: 'beta' };
-  await initialize();
-  expect(Purchases.configure).toHaveBeenCalledWith({ apiKey: 'test_test' });
-});
+test.each([
+  ['android', { apiKey: 'goog_test' }],
+  ['ios', { apiKey: 'appl_test' }],
+] as const)(
+  'a %s store binary given the beta variant by an update keeps its store key',
+  async (platform, expected) => {
+    // Only the native app ID tells the binaries apart; an update cannot change it.
+    mockApplicationId = 'dev.mehra.tackbok';
+    Platform.OS = platform;
+    Constants.expoConfig!.extra = { androidStore: 'google', appVariant: 'beta' };
+    await initialize();
+    expect(Purchases.configure).toHaveBeenCalledWith(expected);
+  },
+);
 
 test('missing Samsung key fails rather than falling back to Google or Test Store', async () => {
   Constants.expoConfig!.extra = { androidStore: 'samsung' };

@@ -54,30 +54,31 @@ function isGalaxyStore(): boolean {
   );
 }
 
-function isBetaVariant(): boolean {
-  return Constants.expoConfig?.extra?.appVariant === 'beta';
+/**
+ * The beta app: the beta variant and the native beta app ID. An update can
+ * carry the wrong variant into a store binary, but it cannot change the app
+ * ID, so a store binary always keeps its real store key.
+ */
+function isBetaApp(): boolean {
+  return (
+    Constants.expoConfig?.extra?.appVariant === 'beta' &&
+    Boolean(Application.applicationId?.endsWith('.beta'))
+  );
 }
 
 /**
  * RevenueCat crashes a release build that is configured with a Test Store key.
  * Beta release builds (the internal `preview-beta` APK and local release
- * checks) use that key on purpose and never go to a store: the `production`
- * variant always picks a real store key. The native beta app ID is checked as
- * well, because an update could carry the wrong variant into a store binary.
+ * checks) use that key on purpose and never go to a store.
  */
 function allowsTestStoreInRelease(): boolean {
-  return (
-    !isGalaxyStore() &&
-    isBetaVariant() &&
-    !__DEV__ &&
-    Boolean(Application.applicationId?.endsWith('.beta'))
-  );
+  return !isGalaxyStore() && isBetaApp() && !__DEV__;
 }
 
 function getRevenueCatApiKey(): string | undefined {
   // Galaxy TEST mode exercises Samsung IAP, not RevenueCat's simulated Test Store.
   if (isGalaxyStore()) return process.env.EXPO_PUBLIC_REVENUECAT_GALAXY_API_KEY;
-  const isTestBuild = isBetaVariant() || __DEV__;
+  const isTestBuild = isBetaApp() || __DEV__;
   if (isTestBuild) return process.env.EXPO_PUBLIC_REVENUECAT_TEST_API_KEY;
 
   const platform = Platform.OS;
