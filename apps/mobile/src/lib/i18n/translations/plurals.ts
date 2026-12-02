@@ -566,6 +566,92 @@ export const pluralMessages = {
     'cloud.progress.devicesChecked_other': '기기 {count}대 중 {done}대 확인됨',
     'cloud.progress.filesDownloaded_other': '파일 {count}개 중 {done}개 다운로드됨',
   },
+  ru: {
+    'appearance.countThemesAndColorSchemes_one': '{count} тема и цветовая схема',
+    'appearance.countThemesAndColorSchemes_few': '{count} темы и цветовые схемы',
+    'appearance.countThemesAndColorSchemes_many': '{count} тем и цветовых схем',
+    'appearance.countThemesAndColorSchemes_other': '{count} темы и цветовой схемы',
+    'entry.maximumCountPhotosPerEntry_one': 'Не больше {count} фото в одной записи',
+    'entry.maximumCountPhotosPerEntry_few': 'Не больше {count} фото в одной записи',
+    'entry.maximumCountPhotosPerEntry_many': 'Не больше {count} фото в одной записи',
+    'entry.maximumCountPhotosPerEntry_other': 'Не больше {count} фото в одной записи',
+    'entry.maximumCountVoiceMemosPerEntry_one':
+      'Не больше {count} голосовой заметки в одной записи',
+    'entry.maximumCountVoiceMemosPerEntry_few':
+      'Не больше {count} голосовых заметок в одной записи',
+    'entry.maximumCountVoiceMemosPerEntry_many':
+      'Не больше {count} голосовых заметок в одной записи',
+    'entry.maximumCountVoiceMemosPerEntry_other':
+      'Не больше {count} голосовой заметки в одной записи',
+    'insights.countYearsAgoToday_one': '{count} год назад в этот день',
+    'insights.countYearsAgoToday_few': '{count} года назад в этот день',
+    'insights.countYearsAgoToday_many': '{count} лет назад в этот день',
+    'insights.countYearsAgoToday_other': '{count} года назад в этот день',
+    'milestone.daysOfGratitude_one': '{count} день благодарности',
+    'milestone.daysOfGratitude_few': '{count} дня благодарности',
+    'milestone.daysOfGratitude_many': '{count} дней благодарности',
+    'milestone.daysOfGratitude_other': '{count} дня благодарности',
+    'sharing.countDaysOfGratitude_one': '{count} день благодарности!',
+    'sharing.countDaysOfGratitude_few': '{count} дня благодарности!',
+    'sharing.countDaysOfGratitude_many': '{count} дней благодарности!',
+    'sharing.countDaysOfGratitude_other': '{count} дня благодарности!',
+    'sharing.openCountDayAchievement_one': 'Посмотреть достижение: {count} день',
+    'sharing.openCountDayAchievement_few': 'Посмотреть достижение: {count} дня',
+    'sharing.openCountDayAchievement_many': 'Посмотреть достижение: {count} дней',
+    'sharing.openCountDayAchievement_other': 'Посмотреть достижение: {count} дня',
+    'cloud.countChangesSafelyQueued_one':
+      '{count} изменение сохранено и ждёт синхронизации',
+    'cloud.countChangesSafelyQueued_few':
+      '{count} изменения сохранены и ждут синхронизации',
+    'cloud.countChangesSafelyQueued_many':
+      '{count} изменений сохранены и ждут синхронизации',
+    'cloud.countChangesSafelyQueued_other':
+      '{count} изменения сохранены и ждут синхронизации',
+    'cloud.countChangesRemaining_one': 'Осталось {count} изменение',
+    'cloud.countChangesRemaining_few': 'Осталось {count} изменения',
+    'cloud.countChangesRemaining_many': 'Осталось {count} изменений',
+    'cloud.countChangesRemaining_other': 'Осталось {count} изменения',
+    'cloud.conflicts.entriesEdited_one':
+      '{count} запись изменили одновременно на двух устройствах. Обе версии есть в дневнике.',
+    'cloud.conflicts.entriesEdited_few':
+      '{count} записи изменили одновременно на двух устройствах. Обе версии каждой есть в дневнике.',
+    'cloud.conflicts.entriesEdited_many':
+      '{count} записей изменили одновременно на двух устройствах. Обе версии каждой есть в дневнике.',
+    'cloud.conflicts.entriesEdited_other':
+      '{count} записи изменили одновременно на двух устройствах. Обе версии каждой есть в дневнике.',
+    'cloud.conflicts.homeNoticeEntries_one':
+      '{count} запись изменили одновременно на двух устройствах. Ничего не потерялось: все версии есть в дневнике.',
+    'cloud.conflicts.homeNoticeEntries_few':
+      '{count} записи изменили одновременно на двух устройствах. Ничего не потерялось: все версии есть в дневнике.',
+    'cloud.conflicts.homeNoticeEntries_many':
+      '{count} записей изменили одновременно на двух устройствах. Ничего не потерялось: все версии есть в дневнике.',
+    'cloud.conflicts.homeNoticeEntries_other':
+      '{count} записи изменили одновременно на двух устройствах. Ничего не потерялось: все версии есть в дневнике.',
+    'cloud.conflicts.keepThisOneMessage_one':
+      'Эта версия останется на всех твоих устройствах вместо {count} другой.',
+    'cloud.conflicts.keepThisOneMessage_few':
+      'Эта версия останется на всех твоих устройствах вместо {count} других.',
+    'cloud.conflicts.keepThisOneMessage_many':
+      'Эта версия останется на всех твоих устройствах вместо {count} других.',
+    'cloud.conflicts.keepThisOneMessage_other':
+      'Эта версия останется на всех твоих устройствах вместо {count} других.',
+    'cloud.conflicts.entriesReturned_one':
+      '{count} запись, удалённую на одном устройстве, изменили на другом, поэтому изменённая версия сохранилась.',
+    'cloud.conflicts.entriesReturned_few':
+      '{count} записи, удалённые на одном устройстве, изменили на другом, поэтому изменённые версии сохранились.',
+    'cloud.conflicts.entriesReturned_many':
+      '{count} записей, удалённых на одном устройстве, изменили на другом, поэтому изменённые версии сохранились.',
+    'cloud.conflicts.entriesReturned_other':
+      '{count} записи, удалённые на одном устройстве, изменили на другом, поэтому изменённые версии сохранились.',
+    'cloud.progress.devicesChecked_one': 'Проверено {done} из {count} устройства',
+    'cloud.progress.devicesChecked_few': 'Проверено {done} из {count} устройств',
+    'cloud.progress.devicesChecked_many': 'Проверено {done} из {count} устройств',
+    'cloud.progress.devicesChecked_other': 'Проверено {done} из {count} устройства',
+    'cloud.progress.filesDownloaded_one': 'Скачано {done} из {count} файла',
+    'cloud.progress.filesDownloaded_few': 'Скачано {done} из {count} файлов',
+    'cloud.progress.filesDownloaded_many': 'Скачано {done} из {count} файлов',
+    'cloud.progress.filesDownloaded_other': 'Скачано {done} из {count} файла',
+  },
   'zh-CN': {
     'appearance.countThemesAndColorSchemes_other': '{count} 种主题和配色',
     'entry.maximumCountPhotosPerEntry_other': '每个条目最多 {count} 张照片',

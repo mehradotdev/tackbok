@@ -23,6 +23,7 @@ const nativeLocales = [
   'he',
   'fr',
   'de',
+  'ru',
   'it',
   'hi',
   'ko',

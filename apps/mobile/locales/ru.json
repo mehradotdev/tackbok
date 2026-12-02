@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Tackbok",
+    "NSPhotoLibraryUsageDescription": "Tackbok нужен доступ к фото, чтобы прикреплять их к записям благодарности.",
+    "NSCameraUsageDescription": "Tackbok нужен доступ к камере, чтобы снимать фото для записей благодарности.",
+    "NSMicrophoneUsageDescription": "Tackbok нужен доступ к микрофону, чтобы записывать голосовые заметки для записей благодарности.",
+    "NSFaceIDUsageDescription": "Разреши Tackbok использовать Face ID для защиты дневника.",
+    "NSLocalNetworkUsageDescription": "Expo Dev Launcher использует локальную сеть, чтобы находить серверы разработки на твоём компьютере и подключаться к ним."
+  }
+}
