@@ -18,7 +18,6 @@ import worksheetSrc from '~/assets/screenshots/ios/worksheet-light.webp';
 import insightsSrc from '~/assets/screenshots/ios/insights-light.webp';
 import themesSrc from '~/assets/screenshots/ios/themes-light.webp';
 import cloudBackupSrc from '~/assets/screenshots/ios/cloud-backup-light.webp';
-import appearanceNewSrc from '~/assets/screenshots/ios/appearance-new-light.webp';
 import languageArSrc from '~/assets/screenshots/ios/language-ar.webp';
 import appIconPoster from '~/assets/videos/app-icon-poster.webp';
 import appIconMp4 from '~/assets/videos/app-icon.mp4';
@@ -28,6 +27,8 @@ import heroJournalMp4 from '~/assets/videos/hero-journal.mp4';
 import themesPoster from '~/assets/videos/themes-poster.webp';
 import themesMp4 from '~/assets/videos/themes.mp4';
 import voiceNoteMp4 from '~/assets/videos/voice-note.mp4';
+import welcomePoster from '~/assets/videos/welcome-poster.webp';
+import welcomeMp4 from '~/assets/videos/welcome.mp4';
 import FeatureCard, {
   type Props as FeatureCardProps,
 } from '~/components/FeatureCard.astro';
@@ -77,12 +78,12 @@ const principles = [
 
 const newCards: FeatureCardProps[] = [
   {
-    eyebrow: 'Christmas & New Year',
-    title: 'Made for the season.',
-    copy: 'Festive themes with falling snow, plus a Christmas app icon. Switch back whenever you like.',
-    src: festivePoster,
-    video: festiveMp4,
-    alt: 'Tackbok’s timeline in the Christmas theme, with snow falling over a pine forest and a lit Christmas tree',
+    eyebrow: 'First launch',
+    title: 'A warm welcome.',
+    copy: 'Tackbok now opens with a thank-you in many languages, painted across its illustrated themes.',
+    src: welcomePoster,
+    video: welcomeMp4,
+    alt: 'Tackbok’s welcome screen mid-transition, as a brush-stroke edge sweeps a pale lavender theme over a purple forest theme, above a Get started button',
   },
   {
     eyebrow: 'Cloud backup & sync',
@@ -92,11 +93,12 @@ const newCards: FeatureCardProps[] = [
     alt: 'The Cloud backup & sync screen offering optional backup to your own Google Drive, with a Connect Google Drive button',
   },
   {
-    eyebrow: 'What’s new',
-    title: 'Spot what’s fresh.',
-    copy: 'New labels point you to features and themes you haven’t tried yet, and disappear once you’ve used them.',
-    src: appearanceNewSrc,
-    alt: 'Appearance settings with New labels on Theme and App icon',
+    eyebrow: 'Christmas & New Year',
+    title: 'Made for the season.',
+    copy: 'Festive themes with falling snow, plus a Christmas app icon. Switch back whenever you like.',
+    src: festivePoster,
+    video: festiveMp4,
+    alt: 'Tackbok’s timeline in the Christmas theme, with snow falling over a pine forest and a lit Christmas tree',
   },
 ];
 
@@ -226,10 +228,6 @@ const structuredData = {
             <span class="sm:hidden">Tackbok 2.0 is here</span>
             <span aria-hidden="true">→</span>
           </a>
-          <!-- On phones the pill above takes this line's place. -->
-          <p class="mb-4 text-[0.76rem] font-extrabold tracking-[0.16em] text-sage-deep uppercase max-sm:hidden">
-            The private, open-source gratitude journal
-          </p>
           <h1 class="mb-[1.4rem] max-w-[760px] text-[clamp(3.4rem,4.2vw+1.4rem,6.1rem)] leading-[0.96] font-[720] tracking-[-0.065em] [text-wrap:balance] max-sm:mb-3 max-sm:text-[clamp(2.2rem,8.5vw,3.2rem)] max-sm:leading-[1.02]">
             <span class="inline-block">A quieter place</span>
             <span class="inline-block">
@@ -327,15 +325,11 @@ const structuredData = {
         id="new"
         class="mx-auto w-full max-w-[1240px] scroll-mt-24 px-6 sm:px-8 lg:px-12">
         <div class="mx-auto mb-[clamp(2.8rem,6vw,5rem)] max-w-[690px] text-center">
-          <p class="mb-4 text-[0.76rem] font-extrabold tracking-[0.16em] text-sage-deep uppercase">
-            New in Tackbok 2.0
-          </p>
           <h2 class="mb-5 text-[clamp(2.35rem,4.6vw,4.2rem)] leading-[1.03] font-[690] tracking-[-0.055em] [text-wrap:balance] max-sm:text-[clamp(1.85rem,7.5vw,2.5rem)]">
-            Fresh for 2.0.
+            New in Tackbok 2.0
           </h2>
           <p class="text-[1.08rem] leading-[1.7] text-ink-soft max-sm:text-[0.98rem] max-sm:leading-[1.6]">
-            Festive themes for the holidays, a much faster backup, and labels that point
-            you to what’s new.
+            A warmer welcome, a much faster backup, and festive themes for the holidays.
           </p>
         </div>
 
@@ -568,9 +562,6 @@ const structuredData = {
     <section class="bg-paper py-[clamp(5rem,10vw,8.5rem)]">
       <div class="mx-auto grid w-full max-w-[1240px] grid-cols-[1.1fr_0.9fr] items-end gap-[clamp(3rem,9vw,8rem)] px-6 max-[900px]:grid-cols-1 sm:px-8 lg:px-12">
         <div>
-          <p class="mb-4 text-[0.76rem] font-extrabold tracking-[0.16em] text-sage uppercase">
-            Open by nature
-          </p>
           <h2 class="m-0 max-w-[650px] text-[clamp(2.35rem,4.6vw,4.2rem)] leading-[1.03] font-[690] tracking-[-0.055em] [text-wrap:balance] max-sm:text-[clamp(1.85rem,7.5vw,2.5rem)]">
             Built in public. Free to inspect.
           </h2>
@@ -604,9 +595,6 @@ const structuredData = {
       <div
         id="download"
         class="relative z-[2] mx-auto w-full max-w-[1240px] scroll-mt-24 px-6 sm:px-8 lg:px-12">
-        <p class="mb-4 text-[0.76rem] font-extrabold tracking-[0.16em] text-[#e4ead4] uppercase">
-          A small practice, made personal
-        </p>
         <h2 class="mx-auto mb-5 max-w-[780px] text-[clamp(2.35rem,4.6vw,4.2rem)] leading-[1.03] font-[690] tracking-[-0.055em] [text-wrap:balance] max-sm:text-[clamp(1.85rem,7.5vw,2.5rem)]">
           Make a little room for gratitude.
         </h2>

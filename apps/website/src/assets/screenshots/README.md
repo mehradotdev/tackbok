@@ -151,13 +151,12 @@ The website uses only light captures. The dark ones feed the README's light/dark
 | `ios/settings-import-light.webp`       | Settings: Backup & restore with both import rows           | `/import/presently`, `/import/gratitude-app`         |
 | `ios/import-mode-light.webp`           | Choose import mode dialog                                  | `/import/gratitude-app`                              |
 | `ios/cloud-backup-light.webp`          | Cloud backup & sync, signed out                            | Home "New in 2.0"                                    |
-| `ios/appearance-new-light.webp`        | Appearance with New labels on Theme and App icon (2.0.0)   | Home "New in 2.0"                                    |
 | `ios/onboarding-theme-light.webp`      | Onboarding "Make it yours" step                            | —                                                    |
 | `ios/welcome-dark.webp`                | Older welcome screen (2026-09), Dark theme                 | Stores (logo crop only)                              |
 | `ipad/*.webp`                          | Timeline (light, dark), entry, Insights, worksheet, themes | Stores (tablet)                                      |
 | `android/timeline-light.webp`, `-dark` | Timeline on Android                                        | —                                                    |
 
-The 2.0.0 files (`timeline-100-light`, `appearance-new-light`, `language-ar`) were captured on 2026-11-30 the
+The 2.0.0 files (`timeline-100-light`, `language-ar`) were captured on 2026-11-30 the
 same way, from a production Release build on a throwaway iPhone 18 Pro simulator,
 with the demo journal built with `--live-entry` (99 days, no featured entry) so
 the home page's hero recording could write the 100th entry live.
