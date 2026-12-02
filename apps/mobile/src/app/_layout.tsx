@@ -2,7 +2,7 @@ import '../global.css';
 
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, View } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import { playSuccessHaptic } from '~/lib/haptics';
 import * as Linking from 'expo-linking';
 import * as Notifications from 'expo-notifications';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -260,9 +260,7 @@ export default function Layout() {
         toast.success(t('appInfo.paymentSuccessful'), {
           description: t('appInfo.thankYouForSupportingTackbokItGenuinelyMeansALot'),
         });
-        if (process.env.EXPO_OS === 'ios') {
-          void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        }
+        playSuccessHaptic();
       }),
     [t],
   );
