@@ -2,6 +2,7 @@ import { THEME_IDS } from '~/lib/theme/themes';
 import { getThemeDefinition } from '~/lib/theme/theme-tokens';
 import {
   CONFETTI_MIN_CONTRAST,
+  CONFETTI_PIECE_RADIUS,
   CONFETTI_SECONDS,
   contrastRatio,
   createConfetti,
@@ -113,8 +114,9 @@ describe('Reduce Motion still scatter', () => {
   test('never sits on the card or under the status bar', () => {
     for (const particle of still) {
       const pose = getConfettiPose(particle, STILL_SCATTER_SECONDS);
-      expect(isOnCard(pose.x, pose.y, CARD)).toBe(false);
-      expect(pose.y).toBeGreaterThan(47);
+      // Whole shapes, not just their centres, stay clear.
+      expect(isOnCard(pose.x, pose.y, CARD, CONFETTI_PIECE_RADIUS)).toBe(false);
+      expect(pose.y - CONFETTI_PIECE_RADIUS).toBeGreaterThan(47);
       expect(pose.alpha).toBeGreaterThan(0);
     }
   });

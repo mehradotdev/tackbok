@@ -46,9 +46,16 @@ export function AchievementDialogHost() {
   const [captureReady, setCaptureReady] = React.useState(false);
   const lastHapticAchievement = React.useRef<string | null>(null);
   const reduceMotion = useReducedMotion();
-  const [dialogRect, setDialogRect] = React.useState<Rect | null>(null);
+  // Each opening waits for its own layout, so a new milestone never bursts
+  // from the previous dialog's rect.
+  const [dialogLayout, setDialogLayout] = React.useState<{
+    achievement: Achievement;
+    rect: Rect;
+  } | null>(null);
   // The burst plays once per opening: a dialog that comes back after a failed
-  // share does not replay it.
+  // share does not replay it. This compares the achievement object, not its
+  // id, on purpose: reopening the same milestone from the timeline creates a
+  // new object and should celebrate again.
   const [celebrated, setCelebrated] = React.useState<Achievement | null>(null);
   // The host is mounted for the whole session; only probe once it has something
   // to show.
@@ -127,6 +134,8 @@ export function AchievementDialogHost() {
               // The activity controller would otherwise present behind this
               // dialog's full-window overlay.
               hiddenForNativeShare = true;
+              // Hiding cuts the burst short; it should not replay on return.
+              setCelebrated(achievement);
               setVisible(false);
               await new Promise<void>((resolve) => setTimeout(resolve, OVERLAY_EXIT_MS));
             }
@@ -141,10 +150,13 @@ export function AchievementDialogHost() {
 
   if (!achievement) return null;
 
+  const dialogRect = dialogLayout?.achievement === achievement ? dialogLayout.rect : null;
   const confetti =
     dialogRect && (reduceMotion || celebrated !== achievement) ? (
       <MilestoneConfetti
-        key={achievement.id}
+        // Reduce Motion is read at launch today; keying on it means a still
+        // scatter could never reuse a burst's clock if that changes.
+        key={`${achievement.id}:${reduceMotion}`}
         card={dialogRect}
         themeId={theme}
         journaledDays={achievement.journaledDays}
@@ -167,7 +179,9 @@ export function AchievementDialogHost() {
       <DialogContent
         showCloseButton={false}
         decoration={confetti}
-        onLayout={({ nativeEvent: { layout } }) => setDialogRect(layout)}
+        onLayout={({ nativeEvent: { layout } }) =>
+          setDialogLayout({ achievement, rect: layout })
+        }
         className="w-[92%] max-w-sm gap-4 p-4">
         <DialogTitle className="sr-only">{title}</DialogTitle>
         <DialogDescription className="sr-only">{message}</DialogDescription>

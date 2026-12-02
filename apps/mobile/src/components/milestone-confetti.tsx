@@ -51,9 +51,11 @@ function makeShapePath(shape: ConfettiShape): SkPath {
         .addRect(Skia.XYWHRect(-3.3, -3.3, 6.6, 6.6))
         .build();
     case 'heart':
-      return Skia.Path.MakeFromSVGString(
-        'M0 4.5C-7 -0.5 -4.5 -6.5 0 -3C4.5 -6.5 7 -0.5 0 4.5Z',
-      )!;
+      return (
+        Skia.Path.MakeFromSVGString(
+          'M0 4.5C-7 -0.5 -4.5 -6.5 0 -3C4.5 -6.5 7 -0.5 0 4.5Z',
+        ) ?? makeShapePath('circle')
+      );
     case 'snowflake': {
       const builder = Skia.PathBuilder.Make();
       for (let i = 0; i < 3; i++) {
@@ -116,8 +118,10 @@ export function MilestoneConfetti({
   const { width, height } = useWindowDimensions();
   const { top } = useSafeAreaInsets();
   // A burst keeps the card it started from: a later layout change (such as
-  // the "sharing is not available" note) must not make pieces jump.
-  const [origin] = React.useState(card);
+  // the "sharing is not available" note) must not make pieces jump. A still
+  // scatter follows the card so it never ends up on a card that grew.
+  const [burstOrigin] = React.useState(card);
+  const origin = still ? card : burstOrigin;
   const bounds = React.useMemo(() => ({ width, height }), [width, height]);
   const shapes = React.useMemo(() => getConfettiShapes(themeId), [themeId]);
   const colors = React.useMemo(() => getConfettiColors(themeId), [themeId]);

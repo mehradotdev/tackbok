@@ -220,13 +220,23 @@ export function isOnCard(x: number, y: number, card: Rect, margin = 8): boolean 
 }
 
 /**
+ * Farthest a drawn piece reaches from its centre: the 5.5 pt snowflake arm or
+ * strip corner at the largest size (1.75x), rounded up.
+ */
+export const CONFETTI_PIECE_RADIUS = 12;
+
+/**
  * Reduce Motion: the burst frozen just after launch, keeping only pieces that
- * landed around the card, never on it, and below `top` (the status bar).
+ * landed wholly around the card, never on it, and below `top` (the status bar).
  */
 export function getStillConfetti(particles: ConfettiParticle[], card: Rect, top = 0) {
   return particles.filter((particle) => {
     const pose = getConfettiPose(particle, STILL_SCATTER_SECONDS);
-    return pose.alpha > 0 && pose.y > top && !isOnCard(pose.x, pose.y, card);
+    return (
+      pose.alpha > 0 &&
+      pose.y - CONFETTI_PIECE_RADIUS > top &&
+      !isOnCard(pose.x, pose.y, card, CONFETTI_PIECE_RADIUS)
+    );
   });
 }
 
