@@ -121,6 +121,17 @@ export type WelcomeShow = ReturnType<typeof useWelcomeShow>;
  * per greeting. It ends on "Tack" growing into "Tackbok" on the person's own
  * theme, whose live art then fades in. It runs once, under five seconds.
  */
+
+/**
+ * Where fan wipes turn: one screen height below the bottom, on the centre
+ * line. A pivot at the bottom edge sweeps the top of the screen several times
+ * faster than a straight wipe; from here the top moves about twice as fast.
+ */
+function fanPivot(width: number, height: number): [number, number] {
+  'worklet';
+  return [width / 2, height * 2];
+}
+
 export function useWelcomeShow() {
   const { locale } = useTranslation();
   const themeId = useSettingsStore((s) => s.theme);
@@ -272,7 +283,7 @@ export function WelcomeShowBackdrop({
       progress: progress.value,
       kind: last ? 2 : spec.kind,
       dirv: [spec.dir[0] * flip, spec.dir[1]],
-      center: last ? logoCenter.value : [width / 2, height],
+      center: last ? logoCenter.value : fanPivot(width, height),
       spin: spec.spin * flip,
       size: [width, height],
       seed: k * 13.7 + 1.3,
@@ -399,20 +410,21 @@ function CycleBackdrop({
   const bgFrom = useMemo(() => toRgb(stopFor(fromId).background), [fromId]);
   const bgTo = useMemo(() => toRgb(stopFor(toId).background), [toId]);
   const plain = [fromImage ? 0 : 1, toImage ? 0 : 1];
-  // The new theme comes in from the side its circle came from: forward, the
-  // circles move left, so the ink edge moves right to left (mirrored in RTL).
-  // Autoplay's run back to the first theme opens a circle from the logo.
+  // The backdrop turns with the dial, around a pivot far below it: forward,
+  // the circles move left, so the ink edge sweeps anticlockwise, right to
+  // left (mirrored in RTL). Autoplay's run back to the first theme opens a
+  // circle from the logo.
   const { wrap } = wipe;
-  const edge = wipe.to > wipe.from ? -1 : 1;
+  const turn = wipe.to > wipe.from ? -1 : 1;
 
   const uniforms = useDerivedValue(() => {
     const flip = isRTL ? -1 : 1;
     return {
       progress: wipeProgress.value,
-      kind: wrap ? 2 : 0,
-      dirv: [edge * flip, 0],
-      center: wrap ? logoCenter.value : [width / 2, height],
-      spin: 0,
+      kind: wrap ? 2 : 1,
+      dirv: [0, 0],
+      center: wrap ? logoCenter.value : fanPivot(width, height),
+      spin: turn * flip,
       size: [width, height],
       seed: wipe.step * 13.7 + 1.3,
       plain,
