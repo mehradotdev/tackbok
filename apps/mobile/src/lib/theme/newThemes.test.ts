@@ -19,11 +19,11 @@ describe('NEW_THEMES', () => {
 });
 
 describe('groupThemes', () => {
-  it('moves the new themes into their own group, keeping registry order', () => {
+  it('moves the new themes into their own group, in listed order', () => {
     const { newThemes, otherThemes } = groupThemes(THEMES, NEW_THEMES.version, {
       date: JULY,
     });
-    expect(ids(newThemes)).toEqual(ids(THEMES).filter((id) => listed.has(id)));
+    expect(ids(newThemes)).toEqual([...NEW_THEMES.ids]);
     expect(ids(otherThemes)).toEqual(ids(THEMES).filter((id) => !listed.has(id)));
     // Every theme appears exactly once, so the radio group has no duplicates.
     expect([...ids(newThemes), ...ids(otherThemes)].sort()).toEqual(ids(THEMES).sort());
@@ -52,7 +52,7 @@ describe('groupThemes', () => {
     },
   );
 
-  it('keeps registry order in the holidays when festive touches are off', () => {
+  it('keeps listed order in the holidays when festive touches are off', () => {
     const inJuly = groupThemes(THEMES, '2.0.0', { date: JULY });
     const offInDecember = groupThemes(THEMES, '2.0.0', {
       date: DECEMBER,

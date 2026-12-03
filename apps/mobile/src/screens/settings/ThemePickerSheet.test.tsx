@@ -98,9 +98,7 @@ const names = (ids: readonly string[]) =>
 
 test('opens with the new themes, then the rest, each once', () => {
   const { outline, checked } = render();
-  const newNames = names(
-    THEMES.map((t) => t.id).filter((id) => NEW_THEMES.ids.includes(id)),
-  );
+  const newNames = names(NEW_THEMES.ids);
   const otherNames = names(
     THEMES.map((t) => t.id).filter((id) => !NEW_THEMES.ids.includes(id)),
   );
