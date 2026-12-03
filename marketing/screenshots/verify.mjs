@@ -39,6 +39,7 @@ try {
     'inputs.json',
     'panels.json',
     'fonts.conf',
+    'captions',
   ]) {
     await cp(resolve(source, name), resolve(fixture, name), { recursive: true });
   }
@@ -48,6 +49,10 @@ try {
     { recursive: true },
   );
   await mkdir(resolve(temp, 'apps/mobile/assets'), { recursive: true });
+  await symlink(
+    resolve(root, 'apps/mobile/assets/icons'),
+    resolve(temp, 'apps/mobile/assets/icons'),
+  );
   await mkdir(resolve(temp, 'apps/website'), { recursive: true });
   await writeFile(resolve(temp, 'apps/website/package.json'), '{}');
   await symlink(resolve(root, 'node_modules'), resolve(temp, 'node_modules'));
@@ -57,48 +62,68 @@ try {
   );
 
   failed(run('--target=unknown'), /Usage:/);
+  failed(run('--locale=xx'), /No captions/);
   succeeded(run('--check'));
   await assert.rejects(readdir(resolve(fixture, 'output')), { code: 'ENOENT' });
-  succeeded(run());
+  succeeded(run('--locale=en'));
+  const output = resolve(fixture, 'output');
+  const panelCount = JSON.parse(
+    await readFile(resolve(fixture, 'panels.json'), 'utf8'),
+  ).length;
+  const pngs = async (folder) =>
+    (await readdir(resolve(output, folder)))
+      .filter((file) => file.endsWith('.png'))
+      .sort();
   for (const [name, size] of Object.entries(presets)) {
-    const folder = resolve(fixture, 'output', name);
-    const files = await readdir(folder);
-    assert.equal(files.length, 8);
-    assert(files.includes('contact-sheet.png'));
-    for (const file of files.filter((file) => /^\d/.test(file))) {
-      const metadata = await sharp(resolve(folder, file)).metadata();
-      assert.equal(metadata.width, size.width);
-      assert.equal(metadata.height, size.height);
-      assert.equal(metadata.hasAlpha, false);
+    for (const folder of size.folders) {
+      const path = `${size.store}/en-US/${folder}`;
+      const files = await pngs(path);
+      assert.equal(files.length, panelCount, path);
+      assert.match(files[0], /^01-/);
+      for (const file of files) {
+        const metadata = await sharp(resolve(output, path, file)).metadata();
+        assert.equal(metadata.width, size.width, file);
+        assert.equal(metadata.height, size.height, file);
+        assert.equal(metadata.hasAlpha, false, file);
+      }
     }
+    await readFile(resolve(output, `contact-sheets/en-${name}.png`));
   }
   const inputPath = resolve(fixture, 'inputs.json');
   const original = await readFile(inputPath, 'utf8');
   // A sentinel shows whether a failing run wrote anything: a real rewrite would
   // replace it, even with identical panel bytes.
-  const sentinelPath = resolve(fixture, 'output/iphone/01-moments.png');
+  const sentinelPath = resolve(
+    output,
+    'app-store/en-US/iphone-6.9',
+    (await pngs('app-store/en-US/iphone-6.9'))[0],
+  );
   await writeFile(sentinelPath, 'sentinel');
   const inputs = JSON.parse(original);
   inputs.tablet.revisit.file = 'ipad/missing.webp';
   await writeFile(inputPath, JSON.stringify(inputs));
   failed(run(), /missing\.webp/);
   assert.equal(await readFile(sentinelPath, 'utf8'), 'sentinel');
-  inputs.phone.timeline.file = '../../../package.json';
+  inputs.ios.timeline.file = '../../../package.json';
   await writeFile(inputPath, JSON.stringify(inputs));
-  failed(run('--target=iphone'), /Input escapes/);
-  await writeFile(inputPath, original);
+  failed(run('--target=iphone-69'), /Input escapes/);
   const cropInputs = JSON.parse(original);
-  cropInputs.phone.timeline.crop.width = 99999;
+  cropInputs.android.timeline.crop = { left: 0, top: 0, width: 99999, height: 10 };
   await writeFile(inputPath, JSON.stringify(cropInputs));
-  failed(run('--target=android-phone'), /Invalid capture crop/);
+  failed(run('--target=play-phone'), /Invalid capture crop/);
   await writeFile(inputPath, original);
-  const panelsPath = resolve(fixture, 'panels.json');
-  const panels = JSON.parse(await readFile(panelsPath, 'utf8'));
-  panels[0].title = 'Very long headline '.repeat(100);
-  await writeFile(panelsPath, JSON.stringify(panels));
-  failed(run('--target=iphone'), /overflows/);
+  const captionsPath = resolve(fixture, 'captions/en.json');
+  const captions = JSON.parse(await readFile(captionsPath, 'utf8'));
+  const firstId = Object.keys(captions)[0];
+  captions[firstId].title = 'Very long headline '.repeat(100);
+  await writeFile(captionsPath, JSON.stringify(captions));
+  failed(run('--target=iphone-69'), /overflows/);
+  delete captions[firstId];
+  await writeFile(captionsPath, JSON.stringify(captions));
+  failed(run('--target=iphone-69'), /Missing caption/);
+  assert.equal(await readFile(sentinelPath, 'utf8'), 'sentinel');
   console.log(
-    'Passed: four export sizes, opaque PNGs, check-only mode, invalid target, missing input, path bounds, crop bounds, text overflow, and validation failures preserving exports.',
+    'Passed: every export size and store folder, opaque PNGs, check-only mode, invalid target and locale, missing input, path bounds, crop bounds, text overflow, missing caption, and validation failures preserving exports.',
   );
 } finally {
   await rm(temp, { recursive: true, force: true });

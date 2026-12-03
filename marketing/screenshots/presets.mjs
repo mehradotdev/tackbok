@@ -1,9 +1,55 @@
-// Output names and pixel dimensions. Both stores share the same raw inputs.
-// Tablet sets are portrait because Xcode 27 simulators can't be rotated from a
-// script; the renderer still has a landscape layout for wider presets.
+// Store screenshot sizes. `input` picks the capture set in inputs.json and
+// `device` the frame. App Store sizes are the 2026 required ones: 6.9" and
+// 6.3" iPhone and 13" iPad. Tablet sets are portrait because Xcode 27
+// simulators can't be rotated from a script.
 export const presets = {
-  iphone: { width: 1242, height: 2688, input: 'phone' },
-  'android-phone': { width: 1080, height: 1920, input: 'phone' },
-  ipad: { width: 2064, height: 2752, input: 'tablet' },
-  'android-tablet': { width: 1600, height: 2560, input: 'tablet' },
+  'iphone-69': {
+    width: 1320,
+    height: 2868,
+    input: 'ios',
+    device: 'phone',
+    store: 'app-store',
+    folders: ['iphone-6.9'],
+  },
+  'iphone-63': {
+    width: 1206,
+    height: 2622,
+    input: 'ios',
+    device: 'phone',
+    store: 'app-store',
+    folders: ['iphone-6.3'],
+  },
+  'ipad-13': {
+    width: 2064,
+    height: 2752,
+    input: 'tablet',
+    device: 'tablet',
+    store: 'app-store',
+    folders: ['ipad-13'],
+  },
+  'play-phone': {
+    width: 1080,
+    height: 1920,
+    input: 'android',
+    device: 'phone',
+    store: 'google-play',
+    folders: ['phone'],
+  },
+  'play-tablet': {
+    width: 1600,
+    height: 2560,
+    input: 'tablet',
+    device: 'tablet',
+    store: 'google-play',
+    folders: ['tablet-7in', 'tablet-10in'],
+  },
+};
+
+// Caption language → store listing locales that get the same files.
+export const storeLocales = {
+  en: { 'app-store': ['en-US'], 'google-play': ['en-US'] },
+  sv: { 'app-store': ['sv'], 'google-play': ['sv-SE'] },
+  es: { 'app-store': ['es-ES', 'es-MX'], 'google-play': ['es-ES', 'es-419'] },
+  it: { 'app-store': ['it'], 'google-play': ['it-IT'] },
+  fr: { 'app-store': ['fr-FR', 'fr-CA'], 'google-play': ['fr-FR', 'fr-CA'] },
 };

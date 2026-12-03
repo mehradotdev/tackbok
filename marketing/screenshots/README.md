@@ -1,52 +1,79 @@
 # Store screenshots
 
-One English seven-panel design, exported at four sizes for the App Store and
-Google Play. The panels use the raw app captures in
+An eight-panel design with a title and subtitle over a phone or tablet frame,
+exported for the App Store and Google Play. Only the captions are translated: the
+app content stays English. The panels use the raw app captures in
 [`apps/website/src/assets/screenshots/`](../../apps/website/src/assets/screenshots/README.md),
-the same folder the website uses. The Android exports reuse the iOS captures at
-Android listing sizes; check that the visible UI matches the shipping Android app.
+the same folder the website uses. iPhone panels use the iOS captures, Play phone
+panels the Android captures, and every tablet set the iPad captures.
 
 ## Render
 
 From the repository root, with dependencies installed using Bun:
 
 ```sh
-# Create all four sets
+# Render every caption language and target into output/
 bun marketing/screenshots/render.mjs
 
-# Create just one set
-bun marketing/screenshots/render.mjs --target=android-phone
+# One language and/or target, written to another folder
+bun marketing/screenshots/render.mjs --locale=en --target=play-phone --out=/path/to/2.0.0
 
-# Validate all inputs and layouts without writing exports
+# Validate all inputs, captions and layouts without writing exports
 bun marketing/screenshots/render.mjs --check
 
 # Run the renderer's checks in a temporary folder
 bun marketing/screenshots/verify.mjs
 ```
 
-| Target           | Size                 | Output folder            |
-| ---------------- | -------------------- | ------------------------ |
-| `iphone`         | 1242×2688 (6.5-inch) | `output/iphone/`         |
-| `android-phone`  | 1080×1920            | `output/android-phone/`  |
-| `ipad`           | 2064×2752 (13-inch)  | `output/ipad/`           |
-| `android-tablet` | 1600×2560 (10-inch)  | `output/android-tablet/` |
+| Target        | Size                | Store folders                                    |
+| ------------- | ------------------- | ------------------------------------------------ |
+| `iphone-69`   | 1320×2868 (6.9")    | `app-store/<locale>/iphone-6.9`                  |
+| `iphone-63`   | 1206×2622 (6.3")    | `app-store/<locale>/iphone-6.3`                  |
+| `ipad-13`     | 2064×2752 (13")     | `app-store/<locale>/ipad-13`                     |
+| `play-phone`  | 1080×1920           | `google-play/<locale>/phone`                     |
+| `play-tablet` | 1600×2560, portrait | `google-play/<locale>/tablet-7in`, `tablet-10in` |
 
-Each folder contains seven numbered PNGs and `contact-sheet.png`. Upload only
-the numbered PNGs. Exports have no alpha channel. These commands create files
-locally; they do not upload or publish anything. `output/` is ignored by Git.
+Each folder gets numbered PNGs (`01-journal.png` …) in display order, ready to
+drag into App Store Connect or Play Console, and `contact-sheets/` gets one
+overview per language and target for review. Exports have no alpha channel. A
+caption language can fill several store locales (Spanish goes to es-ES and es-MX
+on the App Store, es-ES and es-419 on Play); `storeLocales` in `presets.mjs` lists
+them. These commands create files locally; they never upload or publish anything.
+
+Keep each release in its own folder: render with
+`--out=marketing/screenshots/output/<version>` (for example `output/2.0.0/`) and
+add the upload checklist and preview videos there. `output/` is ignored by Git, so
+it exists only in that checkout: it is not backed up, and `git clean -fdx` deletes
+it. Copy anything you need to keep elsewhere.
 
 The tablet sets are portrait: Xcode 27 simulators can't be rotated from a script.
-The renderer keeps a landscape layout for presets wider than they are tall, but
-`capture()` only accepts portrait sources today; relax its size check before
-adding landscape tablet captures.
+`capture()` only accepts portrait sources.
+
+## Layouts and captions
+
+`panels.json` sets each panel's order, background (`paper`, `rose`, `ink`,
+`sage`), layout and captures:
+
+| Layout   | Shows                                                                                             |
+| -------- | ------------------------------------------------------------------------------------------------- |
+| `bottom` | Caption at the top; the device bleeds off the bottom                                              |
+| `top`    | The device bleeds off the top; caption at the bottom                                              |
+| `dual`   | Two phones, one off the top and one off the bottom, caption between (tablets show the first only) |
+| `card`   | Caption over the app icon and name, no device                                                     |
+
+`captions/<language>.json` holds a `title` and `subtitle` for every panel ID.
+`\n` in a title sets an intentional line break; subtitles wrap on their own into
+even lines. Text never shrinks to fit: a caption that overflows its layout fails
+the render, so shorten it.
 
 ## What belongs where
 
 | Path            | Purpose                                                            |
 | --------------- | ------------------------------------------------------------------ |
-| `inputs.json`   | The capture file and crop rectangle for each screenshot slot       |
-| `panels.json`   | English headlines, panel order and layout choices                  |
-| `presets.mjs`   | The four output sizes and which inputs (phone or tablet) each uses |
+| `inputs.json`   | The capture file (and optional crop) for each slot, per device set |
+| `panels.json`   | Panel order, background, layout and captures                       |
+| `captions/`     | Titles and subtitles, one file per caption language                |
+| `presets.mjs`   | Output sizes, store folders, and caption language → store locales  |
 | `render.mjs`    | Composes the panels and contact sheets                             |
 | `verify.mjs`    | Checks exports and rejection of invalid inputs                     |
 | `fonts.conf`    | Uses the repository's bundled fonts                                |
@@ -54,8 +81,6 @@ adding landscape tablet captures.
 | `.cache/fonts/` | Disposable font cache, recreated automatically and ignored by Git  |
 
 `inputs.json` paths are relative to `apps/website/src/assets/screenshots/`.
-Phone light-theme and timeline slots intentionally share one image. The closing
-card uses the logo cropped from `ios/welcome-dark.webp` for all four targets.
 
 ## Demo journal
 
@@ -94,16 +119,16 @@ steps are in the screenshots README linked above.
 ## Update screenshots or text
 
 1. Replace the capture in `apps/website/src/assets/screenshots/`. Keep its native
-   size. Phone sources must be at least 1179×2556 portrait; tablet sources at
+   size. Phone sources must be at least 1080×2340 portrait; tablet sources at
    least 1640×2360 portrait.
 2. Update its `file` and `crop` in `inputs.json` if the layout moved. Crop
    coordinates are pixels in the original image.
-3. Edit headlines in `panels.json` if needed. `\n` sets an intentional line break.
-   For another language, copy the panel set and captures per locale; the
-   renderer currently reads one English `panels.json`.
-4. Render and inspect every panel plus the contact sheets. Check text clipping,
-   image sharpness, system bars, private information and accurate feature claims.
+3. Edit captions in `captions/<language>.json`. For a new language, add its file
+   and its store locales in `presets.mjs`.
+4. Render and inspect every contact sheet. Check text clipping, image sharpness,
+   system bars, private information and accurate feature claims.
 
-The renderer fits images proportionally and validates inputs before writing any
-panels. A validation failure leaves existing exports untouched, so check the
-command's exit status before using them. The font cache can be deleted at any time.
+The renderer fits images proportionally and validates every input and caption
+before writing any panels. A validation failure leaves existing exports
+untouched, so check the command's exit status before using them. The font cache
+can be deleted at any time.
