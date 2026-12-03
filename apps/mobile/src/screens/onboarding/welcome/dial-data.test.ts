@@ -21,10 +21,10 @@ describe('dial order', () => {
     const ids = dialThemeIds(THEMES, '2.0.0', { date: MARCH });
     expect(ids.slice(0, 2)).toEqual(['light', 'dark']);
     expect(ids.slice(2, 8)).toEqual([
-      'erika',
-      'bea',
       'denise',
       'giuseppe',
+      'erika',
+      'bea',
       'kristen',
       'higa',
     ]);

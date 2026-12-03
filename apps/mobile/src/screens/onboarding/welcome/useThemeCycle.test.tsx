@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import { useThemeCycle } from './useThemeCycle';
+import { useThemeCycle, useWipeProgress } from './useThemeCycle';
 
 type Done = (finished: boolean) => void;
 const mockTimings: { target: number; duration: number; done?: Done }[] = [];
@@ -29,6 +29,11 @@ jest.mock('react-native-reanimated', () => {
           this.value = next;
         },
       }).current,
+    useDerivedValue: (compute: () => number) => ({
+      get value() {
+        return compute();
+      },
+    }),
     useAnimatedReaction: (_prepare: unknown, react: Reaction) => {
       mockReaction = react;
     },
@@ -387,4 +392,27 @@ test("autoplay's run back to the first theme is marked as a wrap; a pick back is
   act(() => cycle.pick(3));
   act(() => cycle.pick(1));
   expect(cycle.wipe).toMatchObject({ to: 1, wrap: false });
+});
+
+test('the screen holds the theme on it until the next wipe starts', async () => {
+  await render();
+  finish(ENTRANCE);
+  finish(STEP);
+  finishWipe();
+  const wipe = cycle.wipe;
+  let progress = { value: -1 };
+  function Shown({ step }: { step: number }) {
+    const shown = useWipeProgress({ ...cycle, wipe: { ...wipe, step } });
+    useEffect(() => {
+      progress = shown;
+    });
+    return null;
+  }
+  // The finished wipe's progress shows its end, the theme on screen.
+  act(() => root.update(<Shown step={wipe.step} />));
+  expect(progress.value).toBe(1);
+  // A new pair whose wipe has not started yet still shows that theme, its
+  // start, not the finished wipe's end (which would flash the theme before).
+  act(() => root.update(<Shown step={wipe.step + 1} />));
+  expect(progress.value).toBe(0);
 });
