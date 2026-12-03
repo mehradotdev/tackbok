@@ -62,7 +62,7 @@ import {
 import { canShowStills } from './show-stills';
 import { useShowClock } from './useShowClock';
 import { useStills } from './useStills';
-import type { ThemeCycle } from './useThemeCycle';
+import { type ThemeCycle, useWipeProgress } from './useThemeCycle';
 import { WIPE_SKSL } from './wipe-shader';
 
 const COUNT = GREETING_COUNT;
@@ -123,13 +123,14 @@ export type WelcomeShow = ReturnType<typeof useWelcomeShow>;
  */
 
 /**
- * Where fan wipes turn: one screen height below the bottom, on the centre
- * line. A pivot at the bottom edge sweeps the top of the screen several times
- * faster than a straight wipe; from here the top moves about twice as fast.
+ * Where fan wipes turn: half a screen height below the bottom, on the centre
+ * line. The edge visibly turns, leaning about 25 degrees at either side, while
+ * the top of the screen moves under three times as fast as a straight wipe
+ * (a pivot at the bottom edge sweeps it several times faster still).
  */
 function fanPivot(width: number, height: number): [number, number] {
   'worklet';
-  return [width / 2, height * 2];
+  return [width / 2, height * 1.5];
 }
 
 export function useWelcomeShow() {
@@ -404,7 +405,8 @@ function CycleBackdrop({
   const { isRTL } = useTranslation();
   const { width, height } = useWindowDimensions();
   const { wipeEffect: effect, blankImage: blank } = skiaAssets();
-  const { ids, wipe, wipeProgress, fromImage, toImage, liveThemeId } = cycle;
+  const { ids, wipe, fromImage, toImage, liveThemeId } = cycle;
+  const wipeProgress = useWipeProgress(cycle);
   const fromId = ids[wipe.from]!;
   const toId = ids[wipe.to]!;
   const bgFrom = useMemo(() => toRgb(stopFor(fromId).background), [fromId]);
@@ -549,8 +551,7 @@ export function WelcomeShowStage({
   const foregrounds = useMemo(() => stops.map((s) => s.foreground), [stops]);
   // After the show, a dial's wipes recolour the logo and dip "Tackbok" out and
   // back in its next theme's font.
-  const noWipe = useSharedValue(1);
-  const cycleProgress = cycle?.wipeProgress ?? noWipe;
+  const cycleProgress = useWipeProgress(cycle);
   const cycleFrom = cycle ? cycle.ids[cycle.wipe.from]! : undefined;
   const cycleTo = cycle ? cycle.ids[cycle.wipe.to]! : undefined;
   const cycleColors = useMemo(

@@ -5,6 +5,7 @@ import {
   ReduceMotion,
   cancelAnimation,
   useAnimatedReaction,
+  useDerivedValue,
   useReducedMotion,
   useSharedValue,
   withTiming,
@@ -39,6 +40,20 @@ export interface CycleWipe {
 }
 
 export type ThemeCycle = ReturnType<typeof useThemeCycle>;
+
+/**
+ * The progress of the wipe the screen draws: 0, its start, until that wipe has
+ * started. A new pair reaches the screen before its wipe starts (and may wait
+ * for its still); the last wipe's progress on it would flash a theme.
+ */
+export function useWipeProgress(cycle: ThemeCycle | undefined) {
+  const idle = useSharedValue(1);
+  const none = useSharedValue(0);
+  const progress = cycle?.wipeProgress ?? idle;
+  const started = cycle?.wipeStarted ?? none;
+  const step = cycle?.wipe.step ?? 0;
+  return useDerivedValue(() => (started.value === step ? progress.value : 0));
+}
 
 /**
  * The welcome screen's theme dial, once the intro has settled. Autoplay moves
@@ -94,6 +109,11 @@ export function useThemeCycle({
   /** Autoplay's progress through the current 4 s rest, 0–1. */
   const ring = useSharedValue(0);
   const wipeProgress = useSharedValue(1);
+  /**
+   * The wipe step `wipeProgress` belongs to. Until a new wipe starts, the
+   * backdrop holds the theme on screen (see useWipeProgress).
+   */
+  const wipeStarted = useSharedValue(0);
   /** The running wipe's target; a shared value, so the UI thread never reads a stale one. */
   const wipeTarget = useSharedValue(start);
   const entrance = useSharedValue(reduceMotion ? 1 : 0);
@@ -196,22 +216,19 @@ export function useThemeCycle({
       setIndex(target);
       const last = wipeRef.current;
       if (last.to === target) return;
-      // A wipe cut short before halfway still mostly shows where it came from.
-      const from = wipeProgress.get() < 0.5 ? last.from : last.to;
+      // A wipe cut short before halfway still mostly shows where it came from
+      // (one still waiting for its still shows its start).
+      const live = wipeStarted.get() === last.step ? wipeProgress.get() : 0;
+      const from = live < 0.5 ? last.from : last.to;
       const next = { from, to: target, step: last.step + 1, wrap };
       wipeRef.current = next;
       setWipe(next);
       if (reduceMotion) {
         setShownIndex(target);
         setDoneStep(next.step);
-      } else {
-        // The backdrop draws the new pair at once; at the last wipe's end
-        // (progress 1) that would flash the new theme while its still decodes.
-        cancelAnimation(wipeProgress);
-        wipeProgress.set(0);
       }
     },
-    [reduceMotion, wipeProgress],
+    [reduceMotion, wipeProgress, wipeStarted],
   );
 
   // A theme saved elsewhere (the Theme step, then Back) moves the dial to it,
@@ -288,6 +305,7 @@ export function useThemeCycle({
       startedStep.current = wipe.step;
       cancelAnimation(wipeProgress);
       wipeProgress.set(1);
+      wipeStarted.set(wipe.step);
       return;
     }
     if (!toReady) return;
@@ -295,6 +313,7 @@ export function useThemeCycle({
     const step = wipe.step;
     wipeTarget.set(wipe.to);
     wipeProgress.set(0);
+    wipeStarted.set(step);
     wipeProgress.set(
       withTiming(
         1,
@@ -308,7 +327,7 @@ export function useThemeCycle({
         },
       ),
     );
-  }, [wipe, toReady, reduceMotion, wipeProgress, wipeTarget]);
+  }, [wipe, toReady, reduceMotion, wipeProgress, wipeTarget, wipeStarted]);
 
   // Text and controls take the new theme halfway through the wipe.
   useAnimatedReaction(
@@ -418,6 +437,7 @@ export function useThemeCycle({
     playing,
     wipe,
     wipeProgress,
+    wipeStarted,
     /** Theme the screen wears: text, controls and status bar. */
     shownThemeId,
     /** Theme the dial points at. */
