@@ -96,6 +96,13 @@ const pngImage = (buffer, x, y, w, h) =>
 
 const fonts = {
   title: {
+    family: 'Figtree Ultra-Bold',
+    file: resolve(
+      root,
+      'node_modules/@expo-google-fonts/figtree/800ExtraBold/Figtree_800ExtraBold.ttf',
+    ),
+  },
+  name: {
     family: 'Figtree Bold',
     file: resolve(root, 'apps/mobile/assets/fonts/Figtree_700Bold.ttf'),
   },
@@ -147,16 +154,27 @@ async function shapeBalanced(text, font, size, color, maxWidth) {
   return best;
 }
 
-// Title over subtitle, centred on the canvas. Fails rather than shrinking text.
+// Title, with an optional subtitle under it, centred on the canvas. Fails
+// rather than shrinking text.
 async function caption(copy, colors, width, scale, maxHeight) {
-  const maxWidth = width - 140;
+  const maxWidth = width - 120;
   const title = await shapeText(
     copy.title,
     fonts.title,
-    Math.round(88 * scale),
+    Math.round(100 * scale),
     colors.fg,
     maxWidth,
   );
+  if (!copy.subtitle) {
+    if (title.height > maxHeight) {
+      throw new Error(
+        `Copy overflows its layout (${title.height}px > ${maxHeight}px): ${copy.title}`,
+      );
+    }
+    const place = (y) =>
+      pngImage(title.data, (width - title.width) / 2, y, title.width, title.height);
+    return { height: title.height, place };
+  }
   const subtitle = await shapeBalanced(
     copy.subtitle,
     fonts.subtitle,
@@ -183,7 +201,10 @@ async function caption(copy, colors, width, scale, maxHeight) {
   return { height, place };
 }
 
-async function capture(key, input) {
+// Status bar height in pixels per capture set; frameless cards crop it off.
+const statusBar = { ios: 162, android: 64, tablet: 52 };
+
+async function capture(key, input, frame) {
   const entry = inputs[input]?.[key];
   if (!entry || typeof entry.file !== 'string')
     throw new Error(`Missing input: ${input}/${key}`);
@@ -219,11 +240,22 @@ async function capture(key, input) {
     }
     image = image.extract(entry.crop);
   }
+  const card = frame === 'card';
+  if (card) {
+    // A frameless card shows no status bar: crop it off (after any entry crop).
+    const cropped = await image.png().toBuffer({ resolveWithObject: true });
+    image = sharp(cropped.data).extract({
+      left: 0,
+      top: statusBar[input],
+      width: cropped.info.width,
+      height: cropped.info.height - statusBar[input],
+    });
+  }
   const { data: png, info } = await image.png().toBuffer({ resolveWithObject: true });
   // The emulator's screen has square corners, so Android draws the clock right
   // in the corner; a tighter radius keeps it visible. Its status bar is also
   // shorter than iOS's, so the camera moves up to stay inside it.
-  const android = input === 'android';
+  const android = input === 'android' && !card;
   return {
     png,
     ratio: info.height / info.width,
@@ -233,18 +265,28 @@ async function capture(key, input) {
 }
 
 // A generic device drawn from plain shapes (no Apple or Samsung artwork), as in
-// apps/website/scripts/frame-screenshots.mjs. `screenWidth` is in canvas units.
+// apps/website/scripts/frame-screenshots.mjs, or (`kind` 'card') a frameless
+// rounded card. `screenWidth` is in canvas units.
+const bezelOf = (kind) => ({ phone: 0.03, tablet: 0.035, card: 0 })[kind];
 let clipId = 0;
 function device(shot, kind, x, y, screenWidth) {
   const phone = kind === 'phone';
-  const bezel = screenWidth * (phone ? 0.03 : 0.035);
-  const radius = screenWidth * (shot.corner ?? (phone ? 0.115 : 0.04));
+  const id = `screen-${clipId++}`;
   const screenHeight = screenWidth * shot.ratio;
+  if (kind === 'card') {
+    const r = screenWidth * 0.045;
+    let svg = `<rect x="${x + 10}" y="${y + 22}" width="${screenWidth}" height="${screenHeight}" rx="${r}" fill="#000" opacity=".14"/>`;
+    svg += `<defs><clipPath id="${id}"><rect x="${x}" y="${y}" width="${screenWidth}" height="${screenHeight}" rx="${r}"/></clipPath></defs>`;
+    svg += `<g clip-path="url(#${id})">${pngImage(shot.png, x, y, screenWidth, screenHeight)}</g>`;
+    svg += `<rect x="${x + 1}" y="${y + 1}" width="${screenWidth - 2}" height="${screenHeight - 2}" rx="${r}" fill="none" stroke="#000" stroke-opacity=".1" stroke-width="2"/>`;
+    return { svg, width: screenWidth, height: screenHeight };
+  }
+  const bezel = screenWidth * bezelOf(kind);
+  const radius = screenWidth * (shot.corner ?? (phone ? 0.115 : 0.04));
   const bodyWidth = screenWidth + bezel * 2;
   const bodyHeight = screenHeight + bezel * 2;
   const outer = radius + bezel;
   const button = screenWidth * 0.008;
-  const id = `screen-${clipId++}`;
   let svg = `<rect x="${x + 14}" y="${y + 30}" width="${bodyWidth}" height="${bodyHeight}" rx="${outer}" fill="#000" opacity=".16"/>`;
   if (phone) {
     svg += `<rect x="${x + bodyWidth - 2}" y="${y + bodyHeight * 0.17}" width="${button + 2}" height="${bodyHeight * 0.12}" rx="${button}" fill="#3a3d42"/>`;
@@ -262,7 +304,7 @@ function device(shot, kind, x, y, screenWidth) {
   return { svg, width: bodyWidth, height: bodyHeight };
 }
 const deviceSize = (ratio, kind, screenWidth) => {
-  const bezel = screenWidth * (kind === 'phone' ? 0.03 : 0.035);
+  const bezel = screenWidth * bezelOf(kind);
   return { width: screenWidth + bezel * 2, height: screenWidth * ratio + bezel * 2 };
 };
 
@@ -274,8 +316,9 @@ async function compose(panel, copy, target) {
   const tablet = target.device === 'tablet';
   const scale = tablet ? 0.9 : 1;
   const shots = await Promise.all(
-    panel.captures.map((key) => capture(key, target.input)),
+    panel.captures.map((key) => capture(key, target.input, target.frame)),
   );
+  const card = target.frame === 'card';
   const margin = Math.round(height * 0.055);
   const gap = Math.round(height * 0.03);
   let content = `<circle cx="${width - 60}" cy="${height - 160}" r="${width * 0.42}" fill="${colors.wash}"/>`;
@@ -299,7 +342,7 @@ async function compose(panel, copy, target) {
     content += pngImage(icon, (width - iconSize) / 2, iconY, iconSize, iconSize);
     const name = await shapeText(
       'Tackbok',
-      fonts.title,
+      fonts.name,
       Math.round(96 * scale),
       '#1F1F1A',
       cardWidth - 80,
@@ -317,7 +360,7 @@ async function compose(panel, copy, target) {
     // tall canvases don't leave an empty gap under the caption.
     const text = await caption(copy, colors, width, scale, height * 0.25);
     const shot = shots[0];
-    const kind = tablet ? 'tablet' : 'phone';
+    const kind = card ? 'card' : tablet ? 'tablet' : 'phone';
     const [minWidth, maxWidth, bleed] = tablet ? [860, 960, 0.2] : [820, 940, 0.12];
     const room = height - margin - text.height - gap * 1.4;
     const unit = deviceSize(shot.ratio, kind, 1);
@@ -346,19 +389,20 @@ async function compose(panel, copy, target) {
     const text = await caption(copy, colors, width, scale, height * 0.22);
     const textY = (height - text.height) / 2;
     const screenWidth = 640;
-    const upper = deviceSize(shots[0].ratio, 'phone', screenWidth);
-    const lower = deviceSize(shots[1].ratio, 'phone', screenWidth);
+    const kind = card ? 'card' : 'phone';
+    const upper = deviceSize(shots[0].ratio, kind, screenWidth);
+    const lower = deviceSize(shots[1].ratio, kind, screenWidth);
     const offset = 70;
     content += device(
       shots[0],
-      'phone',
+      kind,
       (width - upper.width) / 2 - offset,
       textY - gap * 1.4 - upper.height,
       screenWidth,
     ).svg;
     content += device(
       shots[1],
-      'phone',
+      kind,
       (width - lower.width) / 2 + offset,
       textY + text.height + gap * 1.4,
       screenWidth,
@@ -385,7 +429,7 @@ for (const locale of locales) {
   );
   for (const panel of panels) {
     const text = copy[panel.id];
-    if (!text?.title || !text?.subtitle)
+    if (!text?.title || ('subtitle' in text && !text.subtitle))
       throw new Error(`Missing caption: ${locale}/${panel.id}`);
   }
   for (const name of targets) {

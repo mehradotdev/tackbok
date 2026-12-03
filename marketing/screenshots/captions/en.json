@@ -1,34 +1,26 @@
 {
   "01-journal": {
-    "title": "Your everyday\ngratitude journal",
-    "subtitle": "Notice the good moments, one day at a time."
+    "title": "Your everyday\ngratitude journal"
   },
   "02-memories": {
-    "title": "Keep the photo.\nSave the voice.",
-    "subtitle": "Words, photos, mood and voice notes in one entry."
+    "title": "Keep the photo.\nSave the voice."
   },
   "03-themes": {
-    "title": "Find the look\nthat feels like you",
-    "subtitle": "Choose from 25+ themes, right from the first screen."
+    "title": "Find the look\nthat feels like you"
   },
   "04-customize": {
-    "title": "Make every\ndetail yours",
-    "subtitle": "App icons, title fonts and text sizes to match."
+    "title": "Make every\ndetail yours"
   },
   "05-prompts": {
-    "title": "A little help\ngetting started",
-    "subtitle": "Gentle prompts for the days words don't come."
+    "title": "A little help\ngetting started"
   },
   "06-revisit": {
-    "title": "Rediscover your\ngood moments",
-    "subtitle": "See what you wrote on this day, years ago."
+    "title": "Rediscover your\ngood moments"
   },
   "07-backup": {
-    "title": "Back up to your\nown Google Drive",
-    "subtitle": "Optional sync between your devices. Never on our servers."
+    "title": "Back up to your\nown Google Drive"
   },
   "08-yours": {
-    "title": "No ads. No account.\nJust your journal.",
-    "subtitle": "Free, open source, and works offline."
+    "title": "No ads. No account.\nJust your journal."
   }
 }

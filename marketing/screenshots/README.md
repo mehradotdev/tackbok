@@ -1,7 +1,10 @@
 # Store screenshots
 
-An eight-panel design with a title and subtitle over a phone or tablet frame,
-exported for the App Store and Google Play. Only the captions are translated: the
+An eight-panel design with a bold title over the app's screens, exported for
+the App Store and Google Play. App Store panels draw the screens in a plain
+phone or tablet frame; Google Play panels show them as frameless rounded cards
+with the status bar cropped off (`frame` in `presets.mjs`; the crop heights are
+`statusBar` in `render.mjs`). Only the captions are translated: the
 app content stays English. The panels use the raw app captures in
 [`apps/website/src/assets/screenshots/`](../../apps/website/src/assets/screenshots/README.md),
 the same folder the website uses. iPhone panels use the iOS captures, Play phone
@@ -61,9 +64,10 @@ The tablet sets are portrait: Xcode 27 simulators can't be rotated from a script
 | `dual`   | Two phones, one off the top and one off the bottom, caption between (tablets show the first only) |
 | `card`   | Caption over the app icon and name, no device                                                     |
 
-`captions/<language>.json` holds a `title` and `subtitle` for every panel ID.
-`\n` in a title sets an intentional line break; subtitles wrap on their own into
-even lines. Text never shrinks to fit: a caption that overflows its layout fails
+`captions/<language>.json` holds a `title` for every panel ID, plus an optional
+`subtitle` under it (the 2.0.0 set uses titles only). `\n` in a title sets an
+intentional line break; subtitles wrap on their own into even lines. Text never
+shrinks to fit: a caption that overflows its layout fails
 the render, so shorten it.
 
 ## What belongs where
@@ -72,7 +76,7 @@ the render, so shorten it.
 | --------------- | ------------------------------------------------------------------ |
 | `inputs.json`   | The capture file (and optional crop) for each slot, per device set |
 | `panels.json`   | Panel order, background, layout and captures                       |
-| `captions/`     | Titles and subtitles, one file per caption language                |
+| `captions/`     | Titles (and optional subtitles), one file per caption language     |
 | `presets.mjs`   | Output sizes, store folders, and caption language → store locales  |
 | `render.mjs`    | Composes the panels and contact sheets                             |
 | `verify.mjs`    | Checks exports and rejection of invalid inputs                     |

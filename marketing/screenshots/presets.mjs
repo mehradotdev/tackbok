@@ -1,7 +1,8 @@
-// Store screenshot sizes. `input` picks the capture set in inputs.json and
-// `device` the frame. App Store sizes are the 2026 required ones: 6.9" and
-// 6.3" iPhone and 13" iPad. Tablet sets are portrait because Xcode 27
-// simulators can't be rotated from a script.
+// Store screenshot sizes. `input` picks the capture set in inputs.json, `device`
+// the device size, and `frame` either a drawn `device` or a frameless `card`
+// (the screenshot with rounded corners and no status bar). App Store sizes are
+// the 2026 required ones: 6.9" and 6.3" iPhone and 13" iPad. Tablet sets are
+// portrait because Xcode 27 simulators can't be rotated from a script.
 export const presets = {
   'iphone-69': {
     width: 1320,
@@ -9,6 +10,7 @@ export const presets = {
     input: 'ios',
     device: 'phone',
     store: 'app-store',
+    frame: 'device',
     folders: ['iphone-6.9'],
   },
   'iphone-63': {
@@ -17,6 +19,7 @@ export const presets = {
     input: 'ios',
     device: 'phone',
     store: 'app-store',
+    frame: 'device',
     folders: ['iphone-6.3'],
   },
   'ipad-13': {
@@ -25,6 +28,7 @@ export const presets = {
     input: 'tablet',
     device: 'tablet',
     store: 'app-store',
+    frame: 'device',
     folders: ['ipad-13'],
   },
   'play-phone': {
@@ -33,6 +37,7 @@ export const presets = {
     input: 'android',
     device: 'phone',
     store: 'google-play',
+    frame: 'card',
     folders: ['phone'],
   },
   'play-tablet': {
@@ -41,6 +46,7 @@ export const presets = {
     input: 'tablet',
     device: 'tablet',
     store: 'google-play',
+    frame: 'card',
     folders: ['tablet-7in', 'tablet-10in'],
   },
 };
