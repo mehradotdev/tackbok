@@ -1,0 +1,27 @@
+{
+  "01-journal": {
+    "title": "Il tuo diario\ndella gratitudine,\nogni giorno"
+  },
+  "02-memories": {
+    "title": "Tieni la foto.\nConserva la voce."
+  },
+  "03-themes": {
+    "title": "Trova lo stile\nche ti somiglia"
+  },
+  "04-customize": {
+    "title": "Personalizza\nogni dettaglio"
+  },
+  "05-prompts": {
+    "title": "Un piccolo aiuto\nper iniziare"
+  },
+  "06-revisit": {
+    "title": "Rivivi i tuoi\nmomenti belli"
+  },
+  "07-backup": {
+    "title": "Backup sul tuo\nGoogle Drive"
+  },
+  "08-yours": {
+    "title": "Niente pubblicità.\nSolo il tuo diario.",
+    "tagline": "Offline. Gratis. Privato."
+  }
+}

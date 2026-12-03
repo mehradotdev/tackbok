@@ -1,141 +1,80 @@
 {
-  "phone": {
+  "ios": {
     "timeline": {
-      "file": "ios/timeline-light.webp",
-      "crop": {
-        "left": 0,
-        "top": 170,
-        "width": 1206,
-        "height": 2452
-      }
+      "file": "ios/timeline-light.webp"
     },
-    "memory": {
-      "file": "ios/entry-light.webp",
-      "crop": {
-        "left": 0,
-        "top": 170,
-        "width": 1206,
-        "height": 2452
-      }
+    "entry": {
+      "file": "ios/entry-light.webp"
+    },
+    "dialA": {
+      "file": "ios/welcome-dial-a.webp"
+    },
+    "dialB": {
+      "file": "ios/welcome-dial-b.webp"
+    },
+    "appearance": {
+      "file": "ios/appearance-light.webp"
     },
     "worksheet": {
-      "file": "ios/worksheet-light.webp",
-      "crop": {
-        "left": 0,
-        "top": 1200,
-        "width": 1206,
-        "height": 1422
-      }
-    },
-    "themeLight": {
-      "file": "ios/timeline-light.webp",
-      "crop": {
-        "left": 0,
-        "top": 170,
-        "width": 1206,
-        "height": 2452
-      }
-    },
-    "themeDark": {
-      "file": "ios/timeline-dark.webp",
-      "crop": {
-        "left": 0,
-        "top": 170,
-        "width": 1206,
-        "height": 2452
-      }
+      "file": "ios/worksheet-light.webp"
     },
     "revisit": {
-      "file": "ios/insights-light.webp",
-      "crop": {
-        "left": 0,
-        "top": 170,
-        "width": 1206,
-        "height": 2452
-      }
+      "file": "ios/insights-light.webp"
     },
-    "customization": {
-      "file": "ios/themes-dark.webp",
-      "crop": {
-        "left": 0,
-        "top": 170,
-        "width": 1206,
-        "height": 2452
-      }
+    "backup": {
+      "file": "ios/cloud-backup-light.webp"
+    }
+  },
+  "android": {
+    "timeline": {
+      "file": "android/timeline-light.webp"
+    },
+    "entry": {
+      "file": "android/entry-light.webp"
+    },
+    "dialA": {
+      "file": "android/welcome-dial-a.webp"
+    },
+    "dialB": {
+      "file": "android/welcome-dial-b.webp"
+    },
+    "appearance": {
+      "file": "android/appearance-light.webp"
+    },
+    "worksheet": {
+      "file": "android/worksheet-light.webp"
+    },
+    "revisit": {
+      "file": "android/insights-light.webp"
+    },
+    "backup": {
+      "file": "android/cloud-backup-light.webp"
     }
   },
   "tablet": {
     "timeline": {
-      "file": "ipad/timeline-light.webp",
-      "crop": {
-        "left": 0,
-        "top": 60,
-        "width": 1640,
-        "height": 2250
-      }
+      "file": "ipad/timeline-light.webp"
     },
-    "memory": {
-      "file": "ipad/entry-light.webp",
-      "crop": {
-        "left": 0,
-        "top": 60,
-        "width": 1640,
-        "height": 2250
-      }
+    "entry": {
+      "file": "ipad/entry-light.webp"
+    },
+    "dialA": {
+      "file": "ipad/welcome-dial-a.webp"
+    },
+    "dialB": {
+      "file": "ipad/welcome-dial-b.webp"
+    },
+    "appearance": {
+      "file": "ipad/appearance-light.webp"
     },
     "worksheet": {
-      "file": "ipad/worksheet-light.webp",
-      "crop": {
-        "left": 0,
-        "top": 1440,
-        "width": 1640,
-        "height": 870
-      }
-    },
-    "themeLight": {
-      "file": "ipad/timeline-light.webp",
-      "crop": {
-        "left": 0,
-        "top": 60,
-        "width": 1640,
-        "height": 2250
-      }
-    },
-    "themeDark": {
-      "file": "ipad/timeline-dark.webp",
-      "crop": {
-        "left": 0,
-        "top": 60,
-        "width": 1640,
-        "height": 2250
-      }
+      "file": "ipad/worksheet-light.webp"
     },
     "revisit": {
-      "file": "ipad/insights-light.webp",
-      "crop": {
-        "left": 0,
-        "top": 60,
-        "width": 1640,
-        "height": 2250
-      }
+      "file": "ipad/insights-light.webp"
     },
-    "customization": {
-      "file": "ipad/themes-dark.webp",
-      "crop": {
-        "left": 0,
-        "top": 650,
-        "width": 1640,
-        "height": 1660
-      }
-    }
-  },
-  "logo": {
-    "file": "ios/welcome-dark.webp",
-    "crop": {
-      "left": 430,
-      "top": 410,
-      "width": 350,
-      "height": 240
+    "backup": {
+      "file": "ipad/cloud-backup-light.webp"
     }
   }
 }

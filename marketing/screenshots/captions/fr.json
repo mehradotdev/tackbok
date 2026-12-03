@@ -1,0 +1,27 @@
+{
+  "01-journal": {
+    "title": "Ton journal\nde gratitude\nau quotidien"
+  },
+  "02-memories": {
+    "title": "Garde la photo.\nEnregistre ta voix."
+  },
+  "03-themes": {
+    "title": "Trouve le style\nqui te ressemble"
+  },
+  "04-customize": {
+    "title": "Personnalise\nchaque détail"
+  },
+  "05-prompts": {
+    "title": "Un coup de pouce\npour commencer"
+  },
+  "06-revisit": {
+    "title": "Revis tes bons\nmoments"
+  },
+  "07-backup": {
+    "title": "Sauvegarde sur ton\npropre Google Drive"
+  },
+  "08-yours": {
+    "title": "Pas de pub.\nJuste ton journal.",
+    "tagline": "Hors ligne. Gratuit. Privé."
+  }
+}
