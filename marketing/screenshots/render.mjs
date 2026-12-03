@@ -348,13 +348,33 @@ async function compose(panel, copy, target) {
       '#1F1F1A',
       cardWidth - 80,
     );
+    const nameY = iconY + iconSize + cardHeight * 0.06;
     content += pngImage(
       name.data,
       (width - name.width) / 2,
-      iconY + iconSize + cardHeight * 0.06,
+      nameY,
       name.width,
       name.height,
     );
+    if (copy.tagline) {
+      const tagline = await shapeText(
+        copy.tagline,
+        fonts.subtitle,
+        Math.round(50 * scale),
+        '#6B5824',
+        cardWidth - 80,
+      );
+      const taglineY = nameY + name.height + cardHeight * 0.03;
+      if (taglineY + tagline.height > cardTop + cardHeight - 40)
+        throw new Error(`Tagline overflows the card: ${copy.tagline}`);
+      content += pngImage(
+        tagline.data,
+        (width - tagline.width) / 2,
+        taglineY,
+        tagline.width,
+        tagline.height,
+      );
+    }
   } else if (layout === 'whole') {
     const text = await caption(copy, colors, width, scale, height * 0.25);
     content += text.place(margin);
@@ -371,12 +391,11 @@ async function compose(panel, copy, target) {
     content += device(shot, kind, (width - frame.width) / 2, y, screenWidth).svg;
   } else if (layout === 'bottom' || layout === 'top') {
     // The device bleeds off one edge and the caption sits on the other. The
-    // device grows (within limits) until at least `bleed` of it runs off, so
-    // tall canvases don't leave an empty gap under the caption.
+    // device grows (within limits) until at least `bleed` of it runs off.
     const text = await caption(copy, colors, width, scale, height * 0.25);
     const shot = shots[0];
     const kind = card ? 'card' : 'phone';
-    const [minWidth, maxWidth, bleed] = [820, 940, 0.12];
+    const [minWidth, maxWidth, bleed] = [820, 1000, 0.12];
     const room = height - margin - text.height - gap * 1.4;
     const unit = deviceSize(shot.ratio, kind, 1);
     const screenWidth = Math.min(
@@ -385,16 +404,15 @@ async function compose(panel, copy, target) {
     );
     const frame = deviceSize(shot.ratio, kind, screenWidth);
     const x = (width - frame.width) / 2;
+    // It always sits one gap from the caption: on tall canvases (6.9"/6.3"
+    // iPhone) it hits `maxWidth` and bleeds less rather than leave a gap there.
     if (layout === 'bottom') {
       content += text.place(margin);
-      const y = Math.max(
-        margin + text.height + gap * 1.4,
-        height - frame.height * (1 - bleed),
-      );
+      const y = margin + text.height + gap * 1.4;
       content += device(shot, kind, x, y, screenWidth).svg;
     } else {
       const textY = height - margin - text.height;
-      const y = Math.min(textY - gap * 1.4 - frame.height, -frame.height * bleed);
+      const y = textY - gap * 1.4 - frame.height;
       content += device(shot, kind, x, y, screenWidth).svg;
       content += text.place(textY);
     }
@@ -444,7 +462,11 @@ for (const locale of locales) {
   );
   for (const panel of panels) {
     const text = copy[panel.id];
-    if (!text?.title || ('subtitle' in text && !text.subtitle))
+    if (
+      !text?.title ||
+      ('subtitle' in text && !text.subtitle) ||
+      ('tagline' in text && !text.tagline)
+    )
       throw new Error(`Missing caption: ${locale}/${panel.id}`);
   }
   for (const name of targets) {
