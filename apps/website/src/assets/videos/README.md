@@ -7,7 +7,7 @@ poster image, and only while they are on screen. Each has a pause button (WCAG
 only, and the clip is never downloaded for them. Nothing plays before the page's
 load event.
 
-Recorded on 2026-11-18 (#195) and 2026-11-30 (2.0.0) on an iPhone 18 Pro
+Recorded on 2026-11-18 (#195), 2026-11-30 and 2026-12-03 (2.0.0) on an iPhone 18 Pro
 simulator (iOS 27.0) with the same Release build, production app identity and
 made-up demo journal as the screenshots (see
 [`../screenshots/README.md`](../screenshots/README.md)). Never record a real
@@ -20,7 +20,7 @@ journal.
 | `festive`      | The Christmas theme's snowfall, cross-fading to the New Year theme                        | `festive-poster.webp` (first frame)                                               |
 | `themes`       | Picking Camino Night, then Bubblegum, in the theme picker, then Light again               | `themes-poster.webp` (first frame)                                                |
 | `app-icon`     | Classic → Ocean → Christmas → Classic, at 1.6× speed                                      | `app-icon-poster.webp` (first frame)                                              |
-| `welcome`      | A fresh install's first launch: the splash, then the thank-you show over the themes       | `welcome-poster.webp` (a mid-wipe frame)                                          |
+| `welcome`      | The thank-you show, then the theme dial cycling Light, Dark and Denise on its own         | `welcome-poster.webp` (a mid-wipe frame)                                          |
 
 The hero clip (about 34 seconds, 1.2 MB) is mostly cut from one long take, with
 the confetti laid over its ending (below). In that take, the demo
@@ -43,11 +43,14 @@ the original date labels. The re-encode gives
 the confetti frames a lower bitrate (`-x264-params zones=<first>,<last>,b=0.6`),
 since fast-moving confetti costs a lot; at `b=0.4` the pieces smeared visibly.
 
-The welcome clip is a fresh install opened from the home screen (opening it
-from another app adds a back link to the status bar). The simulator holds the
-native splash for about three seconds, so the clip starts on its last 0.7 s.
-Its poster is a frame from the middle of a brush wipe rather than the first
-frame, to show the transition; the video fades in over it.
+The welcome clip (16 seconds) comes from Settings → Replay onboarding with
+festive touches off, so the dial plays the everyday order (Light, Dark, Denise,
+Giuseppe, …) rather than leading with Christmas, and there is no splash. It
+starts on the first full frame of the thank-you show, after Replay's slide-in,
+and nothing touches the dial: interacting with it during a replay would adopt
+that theme. Its poster is a frame from the middle of a brush wipe (Dark to
+Denise) rather than the first frame, to show the transition; the video fades in
+over it.
 
 The festive, welcome and hero clips also fade from their last frame back to their first
 so the loop has no visible jump. The theme clip needs no fade: it ends where it
@@ -65,7 +68,7 @@ other clips use the Light theme.
    `agent-device record start --scope device --hide-touches`, or
    `xcrun simctl io <udid> recordVideo`), with the status bar overridden to 9:41
    as for the screenshots.
-2. Trim to 5–12 seconds (the hero clip is the exception), start and end on the same state or fade between them so the loop is seamless,
+2. Trim to 5–12 seconds (the hero and welcome clips are the exceptions), start and end on the same state or fade between them so the loop is seamless,
    drop audio, scale to 540px wide at 30 fps, and encode an H.264 MP4. Every
    current browser plays it, so there is no WebM copy: VP9 saved nothing (two
    of the three clips came out larger).
