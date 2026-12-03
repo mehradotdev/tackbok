@@ -84,10 +84,17 @@ export function releaseTarget(pos: number, velocity: number, count: number) {
   return Math.min(count - 1, Math.max(0, carried));
 }
 
-/** The slot under a tap `dx` points from the centre, along the arc. */
+/** How far off a circle's edge a tap still counts, in points. */
+const TAP_SLOP = 12;
+
+/**
+ * The slot under a tap `dx`, `dy` points from the centre circle's middle, or
+ * -1 when the tap is above or below the circles (the arc's empty corners).
+ */
 export function tappedSlot(
   pos: number,
   dx: number,
+  dy: number,
   radius: number,
   direction: 1 | -1,
   count: number,
@@ -95,5 +102,7 @@ export function tappedSlot(
   'worklet';
   const ratio = Math.min(1, Math.max(-1, (dx * direction) / radius));
   const distance = (Math.asin(ratio) * radius) / DIAL.slotArc;
-  return Math.min(count - 1, Math.max(0, Math.round(pos + distance)));
+  const slot = Math.min(count - 1, Math.max(0, Math.round(pos + distance)));
+  const circle = slotLayout(slot - pos, radius, direction);
+  return Math.abs(dy - circle.y) <= circle.size / 2 + TAP_SLOP ? slot : -1;
 }

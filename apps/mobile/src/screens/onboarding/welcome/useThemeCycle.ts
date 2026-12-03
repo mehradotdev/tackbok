@@ -94,7 +94,12 @@ export function useThemeCycle({
   const indexRef = useRef(start);
   const wipeRef = useRef(wipe);
   const runStartRef = useRef(start);
+  /** Bumped whenever a rest stops counting; a stale rest end must not move the dial. */
+  const restRef = useRef(0);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** A spun dial's rest target while it waits out SETTLE_MS. */
+  const landingRef = useRef<number | null>(null);
+  const focusedRef = useRef(true);
   useEffect(() => {
     indexRef.current = index;
   }, [index]);
@@ -104,7 +109,12 @@ export function useThemeCycle({
   const [motionWas, setMotionWas] = useState(reduceMotion);
   if (motionWas !== reduceMotion) {
     setMotionWas(reduceMotion);
-    if (reduceMotion) setPlaying(false);
+    if (reduceMotion) {
+      setPlaying(false);
+      // A wipe still waiting for its still becomes a swap now.
+      setShownIndex(wipe.to);
+      setDoneStep(wipe.step);
+    }
   }
   useEffect(() => {
     let alive = true;
@@ -124,8 +134,12 @@ export function useThemeCycle({
 
   useFocusEffect(
     useCallback(() => {
+      focusedRef.current = true;
       setFocused(true);
-      return () => setFocused(false);
+      return () => {
+        focusedRef.current = false;
+        setFocused(false);
+      };
     }, []),
   );
   useEffect(() => {
@@ -175,7 +189,9 @@ export function useThemeCycle({
       setIndex(target);
       const last = wipeRef.current;
       if (last.to === target) return;
-      const next = { from: last.to, to: target, step: last.step + 1 };
+      // A wipe cut short before halfway still mostly shows where it came from.
+      const from = wipeProgress.get() < 0.5 ? last.from : last.to;
+      const next = { from, to: target, step: last.step + 1 };
       wipeRef.current = next;
       setWipe(next);
       if (reduceMotion) {
@@ -191,12 +207,33 @@ export function useThemeCycle({
     [reduceMotion, wipeProgress],
   );
 
-  const advance = useCallback(() => {
-    const next = nextAutoplayIndex(indexRef.current, count);
-    glide(next);
-    show(next);
-    if (next === runStartRef.current) setPlaying(false);
-  }, [count, glide, show]);
+  // A theme saved elsewhere (the Theme step, then Back) moves the dial to it,
+  // so Get started never takes back a pick made after Welcome.
+  const followedTheme = useRef(savedTheme);
+  useEffect(() => {
+    if (followedTheme.current === savedTheme) return;
+    followedTheme.current = savedTheme;
+    const target = ids.findIndex((id) => id === savedTheme);
+    if (target < 0 || target === indexRef.current) return;
+    restRef.current += 1;
+    landingRef.current = null;
+    clearTimeout(settleTimer.current);
+    setPlaying(false);
+    glide(target);
+    show(target);
+  }, [savedTheme, ids, glide, show]);
+
+  const advance = useCallback(
+    (rest: number) => {
+      // The rest's end crossed a grab or tap on its way from the UI thread.
+      if (rest !== restRef.current) return;
+      const next = nextAutoplayIndex(indexRef.current, count);
+      glide(next);
+      show(next);
+      if (next === runStartRef.current) setPlaying(false);
+    },
+    [count, glide, show],
+  );
 
   // Autoplay: the ring fills over one rest, then the dial moves on.
   const running = playing && settled && entered && focused && appActive;
@@ -207,6 +244,7 @@ export function useThemeCycle({
       return;
     }
     ring.set(0);
+    const rest = restRef.current;
     ring.set(
       withTiming(
         1,
@@ -216,19 +254,24 @@ export function useThemeCycle({
           reduceMotion: ReduceMotion.Never,
         },
         (finished) => {
-          if (finished) scheduleOnRN(advance);
+          if (finished) scheduleOnRN(advance, rest);
         },
       ),
     );
-    return () => cancelAnimation(ring);
+    return () => {
+      // Blurred, backgrounded or paused: a rest end already on its way is stale.
+      restRef.current += 1;
+      cancelAnimation(ring);
+    };
   }, [running, index, advance, ring]);
 
   // The wipe starts once the new theme's still is decoded.
   const stillIds = useMemo(() => {
-    if (!stillsOn) return [];
+    // The intro holds its own stills until it is done.
+    if (!stillsOn || !settled) return [];
     const next = playing ? [ids[nextAutoplayIndex(index, count)]!] : [];
     return [...new Set([ids[wipe.from]!, ids[wipe.to]!, ...next])];
-  }, [stillsOn, playing, ids, index, count, wipe.from, wipe.to]);
+  }, [stillsOn, settled, playing, ids, index, count, wipe.from, wipe.to]);
   const loaded = useLoadedStills(stillIds);
   const toReady = !stillsOn || ids[wipe.to]! in loaded;
   const startedStep = useRef(0);
@@ -268,22 +311,44 @@ export function useThemeCycle({
     },
   );
 
+  /** Stops autoplay; a rest end already on its way is dropped. */
+  const stop = useCallback(() => {
+    restRef.current += 1;
+    setPlaying(false);
+  }, []);
+
   /** A finger landed on the dial: autoplay stops and a pending landing is dropped. */
   const grab = useCallback(() => {
     clearTimeout(settleTimer.current);
-    setPlaying(false);
-  }, []);
+    landingRef.current = null;
+    stop();
+  }, [stop]);
+
+  /** Shows and saves a spun dial's theme now, if it is waiting out its settle. */
+  const commitLanding = useCallback(() => {
+    const target = landingRef.current;
+    clearTimeout(settleTimer.current);
+    if (target === null) return;
+    landingRef.current = null;
+    show(target);
+    chooseTheme(ids[target]!);
+  }, [ids, show]);
 
   /** A spun dial came to rest on `target`. */
   const land = useCallback(
     (target: number) => {
       clearTimeout(settleTimer.current);
-      settleTimer.current = setTimeout(() => {
-        show(target);
-        chooseTheme(ids[target]!);
-      }, SETTLE_MS);
+      if (!focusedRef.current) {
+        // Get started went ahead mid-spin with the theme centred then; the
+        // dial goes back to it rather than saving another from behind.
+        landingRef.current = null;
+        glide(indexRef.current);
+        return;
+      }
+      landingRef.current = target;
+      settleTimer.current = setTimeout(commitLanding, SETTLE_MS);
     },
-    [ids, show],
+    [commitLanding, glide],
   );
 
   /** A tap on a circle, or a screen reader's adjust. */
@@ -291,23 +356,38 @@ export function useThemeCycle({
     (target: number) => {
       const clamped = Math.min(count - 1, Math.max(0, target));
       clearTimeout(settleTimer.current);
-      setPlaying(false);
+      landingRef.current = null;
+      stop();
       glide(clamped);
       show(clamped);
       chooseTheme(ids[clamped]!);
     },
-    [count, glide, ids, show],
+    [count, glide, ids, show, stop],
   );
 
+  /** A screen reader's adjust: from the latest pick, even before a re-render. */
+  const adjust = useCallback((delta: number) => pick(indexRef.current + delta), [pick]);
+
   const togglePlay = useCallback(() => {
-    clearTimeout(settleTimer.current);
     if (playing) {
-      setPlaying(false);
+      stop();
     } else {
+      // A spin still settling counts: the lap starts from where it rests.
+      commitLanding();
       runStartRef.current = indexRef.current;
       setPlaying(true);
     }
-  }, [playing]);
+  }, [commitLanding, playing, stop]);
+
+  /**
+   * The person is moving on (Get started, an import): autoplay stops and a
+   * spin still settling is taken. Returns the theme the dial points at.
+   */
+  const settle = useCallback(() => {
+    commitLanding();
+    stop();
+    return ids[indexRef.current]!;
+  }, [commitLanding, ids, stop]);
 
   const shownThemeId = ids[shownIndex]!;
   const resting = doneStep === wipe.step && wipe.to === shownIndex;
@@ -341,6 +421,8 @@ export function useThemeCycle({
     grab,
     land,
     pick,
+    adjust,
     togglePlay,
+    settle,
   };
 }

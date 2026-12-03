@@ -178,7 +178,8 @@ export function ThemeDial({ cycle }: { cycle: ThemeCycle }) {
   const fg = String(foreground ?? '#000');
   const radius = dialRadius(width);
   const direction: 1 | -1 = isRTL ? -1 : 1;
-  const { ids, pos, entrance, playing, index, grab, land, pick, togglePlay } = cycle;
+  const { ids, pos, entrance, playing, index, grab, land, pick, adjust, togglePlay } =
+    cycle;
   const count = ids.length;
 
   // The name follows the circle nearest the centre while the dial moves.
@@ -250,8 +251,17 @@ export function ThemeDial({ cycle }: { cycle: ThemeCycle }) {
     .enabled(cycle.active)
     .onEnd((e) => {
       driving.value = false;
-      const target = tappedSlot(pos.value, e.x - dialWidth / 2, radius, direction, count);
-      scheduleOnRN(pick, target);
+      // A tap mid-spring wins; the spring's rest must not land again.
+      landing.value = -1;
+      const target = tappedSlot(
+        pos.value,
+        e.x - dialWidth / 2,
+        e.y - CENTRE_Y,
+        radius,
+        direction,
+        count,
+      );
+      if (target >= 0) scheduleOnRN(pick, target);
     });
   const gesture = Gesture.Race(pan, tap);
 
@@ -268,14 +278,17 @@ export function ThemeDial({ cycle }: { cycle: ThemeCycle }) {
         <View
           style={{ height, alignSelf: 'stretch' }}
           onLayout={(e) => setDialWidth(e.nativeEvent.layout.width)}
-          accessible
+          accessible={cycle.active}
+          // Invisible until the intro is over, so out of reach until then too.
+          accessibilityElementsHidden={!cycle.active}
+          importantForAccessibility={cycle.active ? 'auto' : 'no-hide-descendants'}
           accessibilityRole="adjustable"
           accessibilityLabel={t('appearance.theme')}
           accessibilityValue={{ text: getThemeConfig(ids[index]!).name }}
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
           onAccessibilityAction={(e) => {
-            if (e.nativeEvent.actionName === 'increment') pick(index + 1);
-            if (e.nativeEvent.actionName === 'decrement') pick(index - 1);
+            if (e.nativeEvent.actionName === 'increment') adjust(1);
+            if (e.nativeEvent.actionName === 'decrement') adjust(-1);
           }}>
           {ids.map((id, i) => (
             <DialCircle
@@ -292,7 +305,12 @@ export function ThemeDial({ cycle }: { cycle: ThemeCycle }) {
           <CentreRing cycle={cycle} color={fg} direction={direction} />
         </View>
       </GestureDetector>
-      <Animated.View className="mt-1 flex-row items-center gap-1" style={rowStyle}>
+      <Animated.View
+        className="mt-1 flex-row items-center gap-1"
+        style={rowStyle}
+        pointerEvents={cycle.active ? 'auto' : 'none'}
+        accessibilityElementsHidden={!cycle.active}
+        importantForAccessibility={cycle.active ? 'auto' : 'no-hide-descendants'}>
         <Text
           className="text-sm font-body-semibold text-foreground"
           maxFontSizeMultiplier={1.4}
@@ -307,7 +325,15 @@ export function ThemeDial({ cycle }: { cycle: ThemeCycle }) {
           className="size-8 rounded-full"
           hitSlop={8}
           accessibilityLabel={playing ? t('common.pause') : t('common.play')}
-          onPress={togglePlay}>
+          onPress={() => {
+            // Play mid-spring: the spin lands now, and the lap starts from it.
+            const target = landing.get();
+            if (target >= 0) {
+              landing.set(-1);
+              land(target);
+            }
+            togglePlay();
+          }}>
           <Icon as={playing ? Pause : Play} className="size-4 text-foreground" />
         </Button>
       </Animated.View>

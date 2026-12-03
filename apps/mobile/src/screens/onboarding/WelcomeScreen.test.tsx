@@ -21,6 +21,7 @@ const mockCycle = {
   focused: true,
   shownThemeId: 'bea',
   centredThemeId: 'bea',
+  settle: () => 'bea',
 };
 const mockChooseTheme = jest.fn();
 const mockSettings = {

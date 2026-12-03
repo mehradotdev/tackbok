@@ -9,6 +9,8 @@ let mockScreenReader = false;
 let mockScreenReaderListener: ((on: boolean) => void) | undefined;
 let mockAppStateListener: ((state: string) => void) | undefined;
 let mockBlur: (() => void) | undefined;
+type Reaction = (now: boolean, before: boolean | null) => void;
+let mockReaction: Reaction | undefined;
 const mockChooseTheme = jest.fn();
 const mockSettings = { theme: 'dark', festiveTouchesEnabled: true };
 const IDS = ['light', 'dark', 'bea', 'shiro'];
@@ -27,7 +29,9 @@ jest.mock('react-native-reanimated', () => {
           this.value = next;
         },
       }).current,
-    useAnimatedReaction: () => {},
+    useAnimatedReaction: (_prepare: unknown, react: Reaction) => {
+      mockReaction = react;
+    },
     cancelAnimation: () => {},
     withTiming: (target: number, config: { duration: number }, done?: Done) => {
       mockTimings.push({ target, duration: config.duration, done });
@@ -79,11 +83,14 @@ jest.mock('./dial-data', () => ({
   ...jest.requireActual<typeof import('./dial-data')>('./dial-data'),
   dialThemeIds: () => IDS,
 }));
-jest.mock('./useStills', () => ({ useLoadedStills: () => ({}) }));
+// Every still is decoded at once.
+jest.mock('./useStills', () => ({
+  useLoadedStills: (ids: string[]) => Object.fromEntries(ids.map((id) => [id, {}])),
+}));
 
 let cycle: ReturnType<typeof useThemeCycle>;
-function Probe({ settled }: { settled: boolean }) {
-  const value = useThemeCycle({ settled, stillsOn: false });
+function Probe({ settled, stillsOn = false }: { settled: boolean; stillsOn?: boolean }) {
+  const value = useThemeCycle({ settled, stillsOn });
   useEffect(() => {
     cycle = value;
   });
@@ -91,10 +98,15 @@ function Probe({ settled }: { settled: boolean }) {
 }
 
 let root: ReactTestRenderer;
-async function render(settled = true) {
+async function render(settled = true, stillsOn = false) {
   await act(async () => {
-    root = create(<Probe settled={settled} />);
+    root = create(<Probe settled={settled} stillsOn={stillsOn} />);
   });
+}
+/** Runs the latest wipe through: text switches halfway, then it ends. */
+function finishWipe() {
+  act(() => mockReaction?.(true, false));
+  finish(WIPE);
 }
 /** Finishes the latest animation of `duration` ms. */
 function finish(duration: number) {
@@ -102,6 +114,7 @@ function finish(duration: number) {
   act(() => timing?.done?.(true));
 }
 const ENTRANCE = 450;
+const WIPE = 700;
 const STEP = 4000;
 const restsStarted = () => mockTimings.filter((t) => t.duration === STEP).length;
 
@@ -260,11 +273,105 @@ test('Reduce Motion: no autoplay, no fan-out, and wipes become instant swaps', a
   expect(cycle.liveThemeId).toBe('bea');
 });
 
-test('live art plays only on the saved theme on phones', async () => {
-  await render();
+test('phones: live art plays only on the saved theme, stills for previews', async () => {
+  await render(true, true);
   finish(ENTRANCE);
   expect(cycle.liveThemeId).toBe('dark');
   finish(STEP);
   // Wiping to a preview: no live art.
   expect(cycle.liveThemeId).toBeNull();
+  finishWipe();
+  expect(cycle.shownThemeId).toBe('bea');
+  expect(cycle.liveThemeId).toBeNull();
+});
+
+test('tablets (no stills): live art plays on each theme autoplay rests on', async () => {
+  await render(true, false);
+  finish(ENTRANCE);
+  finish(STEP);
+  expect(cycle.liveThemeId).toBeNull();
+  finishWipe();
+  expect(cycle.shownThemeId).toBe('bea');
+  expect(cycle.liveThemeId).toBe('bea');
+});
+
+test('a rest that ends as a finger lands does not move the dial', async () => {
+  await render();
+  finish(ENTRANCE);
+  const rest = [...mockTimings].reverse().find((t) => t.duration === STEP);
+  act(() => {
+    cycle.grab();
+    // Already queued on the UI thread before the grab arrived.
+    rest?.done?.(true);
+  });
+  expect(cycle.index).toBe(1);
+  expect(cycle.wipe.step).toBe(0);
+});
+
+test('quick screen reader adjusts each move one theme on', async () => {
+  await render();
+  act(() => {
+    cycle.adjust(1);
+    cycle.adjust(1);
+  });
+  expect(cycle.index).toBe(3);
+  expect(mockChooseTheme).toHaveBeenLastCalledWith('shiro');
+});
+
+test('a rest that ends as the app goes to the background does not move the dial', async () => {
+  await render();
+  finish(ENTRANCE);
+  const rest = [...mockTimings].reverse().find((t) => t.duration === STEP);
+  act(() => mockAppStateListener?.('background'));
+  act(() => rest?.done?.(true));
+  expect(cycle.index).toBe(1);
+});
+
+test('a theme saved on a later step moves the dial to it without saving again', async () => {
+  await render();
+  finish(ENTRANCE);
+  act(() => mockBlur?.());
+  mockSettings.theme = 'shiro';
+  act(() => root.update(<Probe settled />));
+  expect(cycle.index).toBe(3);
+  expect(cycle.playing).toBe(false);
+  expect(mockChooseTheme).not.toHaveBeenCalled();
+});
+
+test('moving on takes a spin that is still settling', async () => {
+  await render();
+  finish(ENTRANCE);
+  act(() => cycle.grab());
+  act(() => cycle.land(2));
+  let adopted = '';
+  act(() => {
+    adopted = cycle.settle();
+  });
+  expect(adopted).toBe('bea');
+  expect(mockChooseTheme).toHaveBeenCalledTimes(1);
+  act(() => jest.advanceTimersByTime(500));
+  expect(mockChooseTheme).toHaveBeenCalledTimes(1);
+});
+
+test('a spin that rests after Welcome is covered goes back, unsaved', async () => {
+  await render();
+  finish(ENTRANCE);
+  act(() => cycle.grab());
+  act(() => mockBlur?.());
+  act(() => cycle.land(3));
+  act(() => jest.advanceTimersByTime(500));
+  expect(cycle.index).toBe(1);
+  expect(mockChooseTheme).not.toHaveBeenCalled();
+});
+
+test('play right after a spin starts the lap from where it rests', async () => {
+  await render();
+  finish(ENTRANCE);
+  act(() => cycle.grab());
+  act(() => cycle.land(3));
+  act(() => cycle.togglePlay());
+  expect(cycle.index).toBe(3);
+  expect(mockChooseTheme).toHaveBeenCalledWith('shiro');
+  finish(STEP);
+  expect(cycle.index).toBe(0);
 });

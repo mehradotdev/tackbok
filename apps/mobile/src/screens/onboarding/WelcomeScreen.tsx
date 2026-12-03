@@ -167,11 +167,12 @@ export default function OnboardingWelcomeScreen() {
   // Moving on keeps the theme the dial shows. A replay from Settings keeps the
   // saved theme instead, unless the person picked one on the dial (a pick is
   // saved straight away).
-  const centredThemeId = cycle.centredThemeId;
+  const { settle } = cycle;
   const adoptShownTheme = useCallback(() => {
+    const centredThemeId = settle();
     const { isReplayingOnboarding, theme } = useSettingsStore.getState();
     if (!isReplayingOnboarding && centredThemeId !== theme) chooseTheme(centredThemeId);
-  }, [centredThemeId]);
+  }, [settle]);
 
   useFocusEffect(
     useCallback(() => {
@@ -308,7 +309,11 @@ export default function OnboardingWelcomeScreen() {
             <Button
               variant="link"
               className="h-auto min-h-10 py-1"
-              onPress={() => TrueSheet.present(SHEET_NAMES.ONBOARDING_IMPORT)}>
+              onPress={() => {
+                // Autoplay would move on unseen behind the sheet and the import.
+                settle();
+                void TrueSheet.present(SHEET_NAMES.ONBOARDING_IMPORT);
+              }}>
               <Text className="text-sm text-muted-foreground underline text-center">
                 {t('onboarding.alreadyHaveAJournalImportIt')}
               </Text>

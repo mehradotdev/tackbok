@@ -101,9 +101,16 @@ test('a fling carries further with speed and stops at the ends', () => {
 
 test('a tap picks the circle under the finger', () => {
   const radius = 360;
-  const one = slotLayout(1, radius, 1).x;
-  expect(tappedSlot(5, one, radius, 1, 10)).toBe(6);
-  expect(tappedSlot(5, -one, radius, 1, 10)).toBe(4);
-  expect(tappedSlot(5, one, radius, -1, 10)).toBe(4);
-  expect(tappedSlot(9, one, radius, 1, 10)).toBe(9);
+  const { x: one, y: down } = slotLayout(1, radius, 1);
+  expect(tappedSlot(5, one, down, radius, 1, 10)).toBe(6);
+  expect(tappedSlot(5, -one, down, radius, 1, 10)).toBe(4);
+  expect(tappedSlot(5, one, down, radius, -1, 10)).toBe(4);
+  expect(tappedSlot(9, one, 0, radius, 1, 10)).toBe(9);
+});
+
+test('a tap in the empty corners above the arc picks nothing', () => {
+  const radius = 360;
+  const two = slotLayout(2, radius, 1);
+  expect(tappedSlot(5, two.x, two.y - two.size, radius, 1, 10)).toBe(-1);
+  expect(tappedSlot(5, two.x, two.y, radius, 1, 10)).toBe(7);
 });
