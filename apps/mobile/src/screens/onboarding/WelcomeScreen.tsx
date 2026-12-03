@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
-import { View } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import * as Application from 'expo-application';
 import Constants from 'expo-constants';
 import { useFocusEffect, useRouter, type Href } from 'expo-router';
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
-import { Cloud, FileInput, Palette, X } from 'lucide-react-native';
+import { Cloud, FileInput, X } from 'lucide-react-native';
 import { cn } from 'tailwind-variants';
 import { ScopedTheme, useCSSVariable } from 'uniwind';
 import { SHEET_NAMES } from '~/constants';
 import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
 import { hasAnyEntries } from '~/db/queries';
-import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
+import { DEFAULT_THEME_SHEET_RADIUS, isThemeDark } from '~/lib/theme/themes';
+import { chooseTheme } from '~/lib/theme/chooseTheme';
 import {
   useBackupImportFlow,
   type PendingImportSelection,
@@ -21,6 +22,7 @@ import { Button } from '~/components/ui/button';
 import { Icon } from '~/components/ui/icon';
 import { Text } from '~/components/ui/text';
 import { LanguageSelectControl } from '~/components/LanguageSelectControl';
+import { ScreenStatusBar } from '~/components/AppStatusBar';
 import {
   GratitudeJournalLogoIcon,
   PresentlyLogoIcon,
@@ -28,7 +30,6 @@ import {
 import { SettingsImportModeModal } from '~/screens/settings/SettingsImportModeModal';
 import { SettingsImportProgressModal } from '~/screens/settings/SettingsImportProgressModal';
 import { SettingsImportSummaryModal } from '~/screens/settings/SettingsImportSummaryModal';
-import { ThemePickerSheet } from '~/screens/settings/ThemePickerSheet';
 import { OnboardingScaffold } from './OnboardingScaffold';
 import { useOnboardingStepView } from './useOnboardingStepView';
 import { useNavigateOnce } from './useNavigateOnce';
@@ -38,6 +39,9 @@ import {
   useWelcomeShow,
   useWelcomeShowLayout,
 } from './welcome/WelcomeShow';
+import { ThemeDial } from './welcome/ThemeDial';
+import { canShowStills } from './welcome/show-stills';
+import { useThemeCycle } from './welcome/useThemeCycle';
 
 const APP_VERSION =
   Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? '';
@@ -149,8 +153,25 @@ export default function OnboardingWelcomeScreen() {
   const { t } = useTranslation();
   const show = useWelcomeShow();
   const { logoCenter, taglineRef, footerRef, measureVeil } = useWelcomeShowLayout(show);
+  const { width, height } = useWindowDimensions();
+  const cycle = useThemeCycle({
+    settled: show.settled,
+    stillsOn: canShowStills(width, height),
+  });
+  // The show's themes until it settles, then the dial's.
+  const shownThemeId = show.settled ? cycle.shownThemeId : show.shownThemeId;
+  const savedTheme = useSettingsStore((s) => s.theme);
   const reopenImportSheet = useRef(false);
   const navigateOnce = useNavigateOnce();
+
+  // Moving on keeps the theme the dial shows. A replay from Settings keeps the
+  // saved theme instead, unless the person picked one on the dial (a pick is
+  // saved straight away).
+  const centredThemeId = cycle.centredThemeId;
+  const adoptShownTheme = useCallback(() => {
+    const { isReplayingOnboarding, theme } = useSettingsStore.getState();
+    if (!isReplayingOnboarding && centredThemeId !== theme) chooseTheme(centredThemeId);
+  }, [centredThemeId]);
 
   useFocusEffect(
     useCallback(() => {
@@ -166,6 +187,7 @@ export default function OnboardingWelcomeScreen() {
 
   const handleImportDone = useCallback(
     (source: BackupImportSource) => {
+      adoptShownTheme();
       if (source === 'tackbok') {
         // A Tackbok backup restores the profile (name, photo) but not
         // the theme or focus areas, so only the name step is skipped, and only
@@ -180,7 +202,7 @@ export default function OnboardingWelcomeScreen() {
         router.push('/onboarding/name');
       }
     },
-    [router],
+    [adoptShownTheme, router],
   );
 
   const {
@@ -219,6 +241,7 @@ export default function OnboardingWelcomeScreen() {
     async (source: BackupImportSource | 'google-drive') => {
       await TrueSheet.dismiss(SHEET_NAMES.ONBOARDING_IMPORT);
       if (source === 'google-drive') {
+        adoptShownTheme();
         reopenImportSheet.current = true;
         router.push('/cloud-backup?origin=onboarding' as Href);
       } else if (source === 'presently') {
@@ -227,33 +250,27 @@ export default function OnboardingWelcomeScreen() {
         await selectImportFile(source as PendingImportSelection['source']);
       }
     },
-    [router, selectImportFile, startPresentlyImport],
+    [adoptShownTheme, router, selectImportFile, startPresentlyImport],
   );
 
   return (
     <OnboardingScaffold
-      backdrop={<WelcomeShowBackdrop show={show} logoCenter={logoCenter} />}
-      // The corner controls and the footer take the colours of the theme on screen.
+      backdrop={<WelcomeShowBackdrop show={show} logoCenter={logoCenter} cycle={cycle} />}
+      // The corner control and the footer take the colours of the theme on screen.
       topBarEnd={
-        <ScopedTheme theme={show.shownThemeId}>
-          <View className="flex-row items-center gap-2">
-            <Button
-              variant="ghost"
-              size="none"
-              className="size-9 rounded-full border border-border bg-card"
-              hitSlop={6}
-              accessibilityLabel={t('appearance.theme')}
-              onPress={() => TrueSheet.present(SHEET_NAMES.WELCOME_THEME_PICKER)}>
-              <Icon as={Palette} className="size-[18px] text-foreground" />
-            </Button>
-            <LanguageSelectControl variant="chip" />
-          </View>
+        <ScopedTheme theme={shownThemeId}>
+          <LanguageSelectControl variant="chip" />
         </ScopedTheme>
       }
       overlays={
         <>
+          {cycle.active && cycle.focused && (
+            <ScreenStatusBar
+              style={isThemeDark(shownThemeId) ? 'light' : 'dark'}
+              appStyle={isThemeDark(savedTheme) ? 'light' : 'dark'}
+            />
+          )}
           <ImportSourceSheet onSelectSource={handleSelectImportSource} />
-          <ThemePickerSheet name={SHEET_NAMES.WELCOME_THEME_PICKER} />
 
           <SettingsImportModeModal
             visible={askModeFor !== null && askModeFor === pendingImportSelection}
@@ -273,14 +290,19 @@ export default function OnboardingWelcomeScreen() {
         </>
       }
       footer={
-        <ScopedTheme theme={show.shownThemeId}>
+        <ScopedTheme theme={shownThemeId}>
           <View ref={footerRef} className="gap-1" onLayout={measureVeil}>
             <Button
               variant="primary"
               size="lg"
               // Grows with large text instead of clipping the label.
               className="h-auto min-h-11 py-2"
-              onPress={() => navigateOnce(() => router.push('/onboarding/name'))}>
+              onPress={() =>
+                navigateOnce(() => {
+                  adoptShownTheme();
+                  router.push('/onboarding/name');
+                })
+              }>
               <Text className="text-lg">{t('onboarding.getStarted')}</Text>
             </Button>
             <Button
@@ -299,12 +321,11 @@ export default function OnboardingWelcomeScreen() {
           </View>
         </ScopedTheme>
       }>
-      <WelcomeShowStage show={show} logoCenter={logoCenter} />
-      <ScopedTheme theme={show.shownThemeId}>
+      <WelcomeShowStage show={show} logoCenter={logoCenter} cycle={cycle} />
+      {/* The dial sits just above Get started; the veil starts at its top. */}
+      <ScopedTheme theme={shownThemeId}>
         <View ref={taglineRef} onLayout={measureVeil}>
-          <Text className="text-base text-foreground text-center">
-            {t('onboarding.aPrivatePlaceForYourGratitudeFreeOfflineYours')}
-          </Text>
+          <ThemeDial cycle={cycle} />
         </View>
       </ScopedTheme>
     </OnboardingScaffold>

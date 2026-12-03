@@ -119,6 +119,7 @@ export function AppInfoSection() {
     setShowReplayOnboardingDialog(false);
     const settings = useSettingsStore.getState();
     settings.setHasCompletedOnboarding(false);
+    settings.setIsReplayingOnboarding(true);
     settings.setHasSeenHomeCoachMarks(false);
     // Home's gate sees the cleared flag and redirects into the flow.
     router.dismissTo('/');

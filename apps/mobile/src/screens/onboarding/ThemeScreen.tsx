@@ -17,6 +17,7 @@ import {
   type AppIconName,
 } from '~/lib/appIcon';
 import { getThemeConfig, type ThemeConfig, type ThemeId } from '~/lib/theme/themes';
+import { chooseTheme } from '~/lib/theme/chooseTheme';
 import {
   BODY_FONT_SIZES,
   DEFAULT_TITLE_FONT_SELECTION,
@@ -301,10 +302,8 @@ export default function OnboardingThemeScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const currentTheme = useSettingsStore((s) => s.theme);
-  const setTheme = useSettingsStore((s) => s.setTheme);
   const titleFont = useSettingsStore((s) => s.titleFont);
   const setTitleFont = useSettingsStore((s) => s.setTitleFont);
-  const setShowTimelineBorders = useSettingsStore((s) => s.setShowTimelineBorders);
 
   useOnboardingStepView('theme');
 
@@ -313,9 +312,7 @@ export default function OnboardingThemeScreen() {
 
   const handleSelectTheme = (theme: ThemeConfig) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setTheme(theme.id);
-    setShowTimelineBorders(theme.enableTimelineBorders);
-    track('theme_changed', { theme: theme.id });
+    chooseTheme(theme.id);
   };
 
   const navigateOnce = useNavigateOnce();

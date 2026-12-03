@@ -102,6 +102,11 @@ interface SettingsState {
 
   // Onboarding
   hasCompletedOnboarding: boolean;
+  /**
+   * Onboarding was restarted from Settings and has not finished yet. The welcome
+   * screen's theme dial then keeps the saved theme unless the person picks one.
+   */
+  isReplayingOnboarding: boolean;
   /** note_ids of seeded sample entries; non-empty while the removal banner should show. */
   sampleEntryIds: string[];
   /** Banner hidden without removing the entries — user chose to build over them. */
@@ -155,6 +160,7 @@ interface SettingsState {
   setJournalPromptsMode: (mode: JournalPromptsMode) => void;
   setActionDockY: (y: number | null) => void;
   setHasCompletedOnboarding: (completed: boolean) => void;
+  setIsReplayingOnboarding: (replaying: boolean) => void;
   setSampleEntryIds: (ids: string[]) => void;
   setSampleEntriesBannerDismissed: (dismissed: boolean) => void;
   setHasSeenHomeCoachMarks: (seen: boolean) => void;
@@ -193,6 +199,7 @@ const DEFAULT_SETTINGS_VALUES = {
   journalPromptsMode: 'off' as const,
   actionDockY: null,
   hasCompletedOnboarding: false,
+  isReplayingOnboarding: false,
   sampleEntryIds: [] as string[],
   sampleEntriesBannerDismissed: false,
   hasSeenHomeCoachMarks: false,
@@ -291,7 +298,12 @@ export const useSettingsStore = create<SettingsState>()(
       setJournalPromptsMode: (mode) => set({ journalPromptsMode: mode }),
       setActionDockY: (y) => set({ actionDockY: y }),
       setHasCompletedOnboarding: (completed) =>
-        set({ hasCompletedOnboarding: completed }),
+        set(
+          completed
+            ? { hasCompletedOnboarding: true, isReplayingOnboarding: false }
+            : { hasCompletedOnboarding: false },
+        ),
+      setIsReplayingOnboarding: (replaying) => set({ isReplayingOnboarding: replaying }),
       setSampleEntryIds: (ids) => set({ sampleEntryIds: ids }),
       setSampleEntriesBannerDismissed: (dismissed) =>
         set({ sampleEntriesBannerDismissed: dismissed }),
@@ -400,6 +412,7 @@ export const useSettingsStore = create<SettingsState>()(
         journalPromptsMode: state.journalPromptsMode,
         actionDockY: state.actionDockY,
         hasCompletedOnboarding: state.hasCompletedOnboarding,
+        isReplayingOnboarding: state.isReplayingOnboarding,
         sampleEntryIds: state.sampleEntryIds,
         sampleEntriesBannerDismissed: state.sampleEntriesBannerDismissed,
         hasSeenHomeCoachMarks: state.hasSeenHomeCoachMarks,

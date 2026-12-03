@@ -61,8 +61,6 @@ export const SHEET_NAMES = {
   PROMPT_FORM: 'prompt-form-sheet',
   WORKSHEET_TEMPLATE: 'worksheet-template-sheet',
   THEME_PICKER: 'theme-picker-sheet',
-  /** Welcome's own picker: Welcome stays mounted under the Theme step's one. */
-  WELCOME_THEME_PICKER: 'welcome-theme-picker-sheet',
   JOURNAL_FOCUS_AREAS: 'journal-focus-areas-sheet',
   FONT_PICKER: 'font-picker-sheet',
   APP_ICON_PICKER: 'app-icon-picker-sheet',

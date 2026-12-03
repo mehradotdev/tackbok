@@ -8,7 +8,6 @@ import { ScopedTheme, useCSSVariable } from 'uniwind';
 import { SHEET_NAMES } from '~/constants';
 import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
-import { track } from '~/lib/analytics';
 import {
   THEMES,
   DEFAULT_THEME_SHEET_RADIUS,
@@ -24,6 +23,7 @@ import { TackbokLogo } from '~/components/TackbokLogo';
 import { BACKDROPS } from '~/components/backdrops/ThemeBackdrop';
 import { currentAppVersion } from '~/lib/appVersion';
 import { groupThemes } from '~/lib/theme/newThemes';
+import { chooseTheme } from '~/lib/theme/chooseTheme';
 
 /** Rendered inside ScopedTheme so useCSSVariable resolves per-theme. */
 function ThemeCardContent({
@@ -181,9 +181,7 @@ export function ThemePickerSheet({
 } = {}) {
   const { t } = useTranslation();
   const currentTheme = useSettingsStore((s) => s.theme);
-  const setTheme = useSettingsStore((s) => s.setTheme);
   const isDark = isThemeDark(currentTheme);
-  const setShowTimelineBorders = useSettingsStore((s) => s.setShowTimelineBorders);
   const [backgroundColor, themeRadiusStr, mutedFgColor] = useCSSVariable([
     '--color-background',
     '--theme-radius',
@@ -196,11 +194,7 @@ export function ThemePickerSheet({
   const { newThemes, otherThemes } = groupThemes(THEMES, currentAppVersion(), {
     festive,
   });
-  const selectTheme = (theme: ThemeConfig) => {
-    setTheme(theme.id);
-    setShowTimelineBorders(theme.enableTimelineBorders);
-    track('theme_changed', { theme: theme.id });
-  };
+  const selectTheme = (theme: ThemeConfig) => chooseTheme(theme.id);
 
   return (
     <TrueSheet

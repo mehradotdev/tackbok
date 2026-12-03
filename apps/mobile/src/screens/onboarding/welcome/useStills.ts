@@ -16,10 +16,6 @@ export function useStills(
   wordIndex: number,
   enabled: boolean,
 ) {
-  const [loaded, setLoaded] = useState<Partial<Record<string, SkImage | null>>>({});
-  const requested = useRef(new Set<string>());
-  const wantedNow = useRef<readonly string[]>([]);
-  const mounted = useRef(true);
   // The greeting on screen and the next two; only the person's own theme once
   // the last wipe is done.
   const first = Math.max(0, wordIndex);
@@ -28,6 +24,20 @@ export function useStills(
     () => (enabled ? [...new Set([themeIds[0]!, ...themeIds.slice(first, last)])] : []),
     [enabled, themeIds, first, last],
   );
+  const loaded = useLoadedStills(wanted);
+  const ready = !enabled || (themeIds[0]! in loaded && themeIds[1]! in loaded);
+  return { loaded, ready };
+}
+
+/**
+ * Decodes the `wanted` stills and drops the rest. A theme is in the result
+ * once its load has finished (null when it has no still or failed).
+ */
+export function useLoadedStills(wanted: readonly string[]) {
+  const [loaded, setLoaded] = useState<Partial<Record<string, SkImage | null>>>({});
+  const requested = useRef(new Set<string>());
+  const wantedNow = useRef<readonly string[]>([]);
+  const mounted = useRef(true);
 
   useEffect(() => {
     mounted.current = true;
@@ -65,6 +75,5 @@ export function useStills(
     });
   }, [wanted]);
 
-  const ready = !enabled || (themeIds[0]! in loaded && themeIds[1]! in loaded);
-  return { loaded, ready };
+  return loaded;
 }
