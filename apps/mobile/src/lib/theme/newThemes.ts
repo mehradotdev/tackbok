@@ -3,13 +3,13 @@ import { activeSeasonalEvent } from '~/lib/seasonal/events';
 import type { ThemeConfig, ThemeId } from './themes';
 
 /**
- * Themes the theme picker shows in its "New" section. The section shows while
+ * Themes the theme picker shows in its "New" section, in display order. The section shows while
  * the app's MAJOR.MINOR matches `version`, so it disappears in the next minor
  * release unless that release lists its own themes here.
  */
 export const NEW_THEMES: { version: string; ids: readonly ThemeId[] } = {
   version: '2.0.0',
-  ids: ['bea', 'erika', 'denise', 'giuseppe', 'kristen', 'higa', 'christmas', 'new-year'],
+  ids: ['denise', 'giuseppe', 'erika', 'bea', 'kristen', 'higa', 'christmas', 'new-year'],
 };
 
 export interface ThemeGroups {
@@ -19,8 +19,8 @@ export interface ThemeGroups {
 }
 
 /**
- * Splits `themes` into the "New" section and the rest, each in registry order.
- * During a seasonal event with festive touches on, its suggested themes lead
+ * Splits `themes` into the "New" section, in listed order, and the rest, in
+ * registry order. During a seasonal event with festive touches on, its suggested themes lead
  * the "New" section.
  */
 export function groupThemes(
@@ -42,6 +42,9 @@ export function groupThemes(
     const index = seasonal.indexOf(theme.id);
     return index === -1 ? seasonal.length : index;
   };
-  const newThemes = themes.filter(isNew).sort((a, b) => rank(a) - rank(b));
+  const listedIndex = (theme: ThemeConfig) => listed.ids.indexOf(theme.id);
+  const newThemes = themes
+    .filter(isNew)
+    .sort((a, b) => rank(a) - rank(b) || listedIndex(a) - listedIndex(b));
   return { newThemes, otherThemes: themes.filter((theme) => !isNew(theme)) };
 }
