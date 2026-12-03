@@ -69,7 +69,8 @@ screen, top to bottom, under the caption.
 
 `captions/<language>.json` holds a `title` for every panel ID, plus an optional
 `subtitle` under it (the 2.0.0 set uses titles only). `\n` in a title sets an
-intentional line break; subtitles wrap on their own into even lines. Text never
+intentional line break; subtitles wrap on their own into even lines. A `card`
+panel also takes an optional `tagline`, shown under the app name. Text never
 shrinks to fit: a caption that overflows its layout fails
 the render, so shorten it.
 
