@@ -306,11 +306,14 @@ export function ThemeDial({ cycle }: { cycle: ThemeCycle }) {
         </View>
       </GestureDetector>
       <Animated.View
-        className="mt-1 flex-row items-center gap-1"
+        // The name sits on the screen's centre line, like the pointer above it:
+        // an empty slot as wide as the button balances it on the other side.
+        className="mt-1 flex-row items-center justify-center gap-1"
         style={rowStyle}
         pointerEvents={cycle.active ? 'auto' : 'none'}
         accessibilityElementsHidden={!cycle.active}
         importantForAccessibility={cycle.active ? 'auto' : 'no-hide-descendants'}>
+        <View className="size-8" />
         <Text
           className="text-sm font-body-semibold text-foreground"
           maxFontSizeMultiplier={1.4}

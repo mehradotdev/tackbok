@@ -34,6 +34,8 @@ export interface CycleWipe {
   to: number;
   /** Counts the wipes; 0 until the first. */
   step: number;
+  /** Autoplay's run from the last theme back to the first. */
+  wrap: boolean;
 }
 
 export type ThemeCycle = ReturnType<typeof useThemeCycle>;
@@ -73,7 +75,12 @@ export function useThemeCycle({
   );
 
   const [index, setIndex] = useState(start);
-  const [wipe, setWipe] = useState<CycleWipe>({ from: start, to: start, step: 0 });
+  const [wipe, setWipe] = useState<CycleWipe>({
+    from: start,
+    to: start,
+    step: 0,
+    wrap: false,
+  });
   const [shownIndex, setShownIndex] = useState(start);
   /** The last wipe that has finished; behind `wipe.step` while one is pending or runs. */
   const [doneStep, setDoneStep] = useState(0);
@@ -184,14 +191,14 @@ export function useThemeCycle({
 
   /** Puts `target` on screen: the backdrop wipes to it (Reduce Motion: swaps). */
   const show = useCallback(
-    (target: number) => {
+    (target: number, wrap = false) => {
       indexRef.current = target;
       setIndex(target);
       const last = wipeRef.current;
       if (last.to === target) return;
       // A wipe cut short before halfway still mostly shows where it came from.
       const from = wipeProgress.get() < 0.5 ? last.from : last.to;
-      const next = { from, to: target, step: last.step + 1 };
+      const next = { from, to: target, step: last.step + 1, wrap };
       wipeRef.current = next;
       setWipe(next);
       if (reduceMotion) {
@@ -229,7 +236,7 @@ export function useThemeCycle({
       if (rest !== restRef.current) return;
       const next = nextAutoplayIndex(indexRef.current, count);
       glide(next);
-      show(next);
+      show(next, next < indexRef.current);
       if (next === runStartRef.current) setPlaying(false);
     },
     [count, glide, show],

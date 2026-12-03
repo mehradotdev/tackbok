@@ -399,17 +399,20 @@ function CycleBackdrop({
   const bgFrom = useMemo(() => toRgb(stopFor(fromId).background), [fromId]);
   const bgTo = useMemo(() => toRgb(stopFor(toId).background), [toId]);
   const plain = [fromImage ? 0 : 1, toImage ? 0 : 1];
-  const back = wipe.to < wipe.from - 1;
-  const spec = RHYTHM[wipe.step % RHYTHM.length]!;
+  // The new theme comes in from the side its circle came from: forward, the
+  // circles move left, so the ink edge moves right to left (mirrored in RTL).
+  // Autoplay's run back to the first theme opens a circle from the logo.
+  const { wrap } = wipe;
+  const edge = wipe.to > wipe.from ? -1 : 1;
 
   const uniforms = useDerivedValue(() => {
     const flip = isRTL ? -1 : 1;
     return {
       progress: wipeProgress.value,
-      kind: back ? 2 : spec.kind,
-      dirv: [spec.dir[0] * flip, spec.dir[1]],
-      center: back ? logoCenter.value : [width / 2, height],
-      spin: spec.spin * flip,
+      kind: wrap ? 2 : 0,
+      dirv: [edge * flip, 0],
+      center: wrap ? logoCenter.value : [width / 2, height],
+      spin: 0,
       size: [width, height],
       seed: wipe.step * 13.7 + 1.3,
       plain,

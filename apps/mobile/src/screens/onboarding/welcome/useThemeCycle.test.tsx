@@ -148,7 +148,7 @@ test('after the fan-out, autoplay moves on one theme per rest without saving it'
   finish(STEP);
   expect(cycle.index).toBe(2);
   expect(cycle.centredThemeId).toBe('bea');
-  expect(cycle.wipe).toEqual({ from: 1, to: 2, step: 1 });
+  expect(cycle.wipe).toEqual({ from: 1, to: 2, step: 1, wrap: false });
   expect(restsStarted()).toBe(2);
   expect(mockChooseTheme).not.toHaveBeenCalled();
 });
@@ -163,6 +163,8 @@ test('one lap: past the last theme back to the first, then stops where it began'
   }
   expect(visited).toEqual([2, 3, 0, 1]);
   expect(cycle.playing).toBe(false);
+  // Only the run back to the first theme is a wrap; the rest go forward.
+  expect(cycle.wipe).toMatchObject({ from: 0, to: 1, wrap: false });
   expect(cycle.centredThemeId).toBe('dark');
 });
 
@@ -374,4 +376,15 @@ test('play right after a spin starts the lap from where it rests', async () => {
   expect(mockChooseTheme).toHaveBeenCalledWith('shiro');
   finish(STEP);
   expect(cycle.index).toBe(0);
+});
+
+test("autoplay's run back to the first theme is marked as a wrap; a pick back is not", async () => {
+  mockSettings.theme = 'shiro';
+  await render();
+  finish(ENTRANCE);
+  finish(STEP);
+  expect(cycle.wipe).toMatchObject({ from: 3, to: 0, wrap: true });
+  act(() => cycle.pick(3));
+  act(() => cycle.pick(1));
+  expect(cycle.wipe).toMatchObject({ to: 1, wrap: false });
 });
