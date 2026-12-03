@@ -138,14 +138,14 @@ appear in an alert and the rest still apply.
 
 ## Files
 
-The website uses only light captures. The dark ones feed the README's light/dark
-`<picture>` and the store panels.
+The website and the store panels use only light captures. The dark ones feed the
+README's light/dark `<picture>`.
 
 | File                                  | Screen                                                     | Used on                                              |
 | ------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------- |
 | `ios/timeline-light.webp`             | Timeline: yesterday's entry, photos, 175-day milestone     | Home voice-note video poster, README, stores         |
 | `ios/timeline-100-light.webp`         | Timeline: today's entry, photos, 100-day milestone (2.0.0) | Home hero poster (so also `og.png`), structured data |
-| `ios/timeline-dark.webp`              | Same, Dark theme                                           | README (dark mode), stores                           |
+| `ios/timeline-dark.webp`              | Same, Dark theme                                           | README (dark mode)                                   |
 | `ios/editor-light.webp`               | Editing that entry: mood, voice note, photos, tool bar     | Home structured data, README                         |
 | `ios/editor-dark.webp`                | Same, Dark theme                                           | README (dark mode)                                   |
 | `ios/entry-light.webp`                | Reading that entry                                         | Stores                                               |
@@ -155,14 +155,14 @@ The website uses only light captures. The dark ones feed the README's light/dark
 | `ios/insights-ar.webp`                | Insights in Arabic (right-to-left), example entries        | —                                                    |
 | `ios/language-ar.webp`                | Settings in Arabic (right-to-left), Language at the top    | Home "Yours, wherever you are"                       |
 | `ios/themes-light.webp`               | Theme picker                                               | Home structured data                                 |
-| `ios/themes-dark.webp`                | Same, Dark theme                                           | Stores                                               |
+| `ios/themes-dark.webp`                | Same, Dark theme                                           | —                                                    |
 | `ios/app-icon-light.webp`             | App icon picker                                            | —                                                    |
 | `ios/prompt-title-light.webp`         | New entry with a prompt as its title                       | `/gratitude-journal-prompts`                         |
 | `ios/prompt-library-light.webp`       | All prompts, Family tab                                    | `/gratitude-journal-prompts`                         |
 | `ios/settings-backup-light.webp`      | Settings: app lock on, Backup & restore                    | —                                                    |
 | `ios/settings-import-light.webp`      | Settings: Backup & restore with both import rows           | `/import/presently`, `/import/gratitude-app`         |
 | `ios/import-mode-light.webp`          | Choose import mode dialog                                  | `/import/gratitude-app`                              |
-| `ios/cloud-backup-light.webp`         | Cloud backup & sync, signed out                            | Home "New in 2.0"                                    |
+| `ios/cloud-backup-light.webp`         | Cloud backup & sync, signed out                            | Home "New in 2.0", stores                            |
 | `ios/onboarding-theme-light.webp`     | Onboarding "Make it yours" step                            | —                                                    |
 | `ios/welcome-dark.webp`               | Older welcome screen (2026-09), Dark theme                 | —                                                    |
 | `ios/appearance-light.webp`           | Appearance: app icon, title font, text size (2.0.0)        | Stores                                               |

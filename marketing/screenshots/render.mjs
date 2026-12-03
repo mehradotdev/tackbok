@@ -1,6 +1,6 @@
 import { presets, storeLocales } from './presets.mjs';
 import { createRequire } from 'node:module';
-import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir, rm } from 'node:fs/promises';
 import { dirname, resolve, relative, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -45,7 +45,7 @@ if (args.some((arg) => arg !== '--check' && !/^--(target|locale|out)=./.test(arg
 }
 const check = args.includes('--check');
 const targetName = option('target');
-if (targetName && !presets[targetName]) throw new Error(usage);
+if (targetName && !Object.hasOwn(presets, targetName)) throw new Error(usage);
 const targets = targetName ? [targetName] : Object.keys(presets);
 const outRoot = resolve(invocationDirectory, option('out') ?? resolve(here, 'output'));
 
@@ -58,8 +58,11 @@ if (localeArg && !captionFiles.includes(localeArg)) {
 }
 const locales = localeArg ? [localeArg] : captionFiles;
 for (const locale of locales) {
-  if (!storeLocales[locale])
-    throw new Error(`No store locales for ${locale} in presets.mjs`);
+  for (const name of targets) {
+    const store = presets[name].store;
+    if (!(storeLocales[locale]?.[store]?.length > 0))
+      throw new Error(`No ${store} locales for ${locale} in presets.mjs`);
+  }
 }
 
 const inputs = JSON.parse(await readFile(resolve(here, 'inputs.json'), 'utf8'));
@@ -72,10 +75,14 @@ const palette = {
   sage: { bg: '#E7EBDC', fg: '#303F34', sub: '#556453', wash: '#CED8BC' },
 };
 const layouts = ['bottom', 'top', 'dual', 'card'];
+// Google Play takes at most 8 screenshots per slot; file names drop the "NN-".
+if (panels.length < 1 || panels.length > 8) throw new Error('Expected 1–8 panels');
 if (new Set(panels.map((panel) => panel.id)).size !== panels.length) {
   throw new Error('Duplicate panel IDs');
 }
 for (const panel of panels) {
+  if (!/^\d{2}-[a-z0-9-]+$/.test(panel.id))
+    throw new Error(`Invalid panel ID: ${panel.id}`);
   if (!palette[panel.theme] || !layouts.includes(panel.layout)) {
     throw new Error(`Unknown theme/layout: ${panel.id}`);
   }
@@ -217,7 +224,7 @@ async function capture(key, input, frame) {
   ) {
     throw new Error(`Undersized or wrong orientation: ${entry.file}`);
   }
-  let image = sharp(data).rotate();
+  let region = { left: 0, top: 0, width: metadata.width, height: metadata.height };
   if (entry.crop) {
     const { left, top, width, height } = entry.crop;
     if (
@@ -231,19 +238,19 @@ async function capture(key, input, frame) {
     ) {
       throw new Error(`Invalid capture crop: ${input}/${key}`);
     }
-    image = image.extract(entry.crop);
+    region = { left, top, width, height };
   }
   const card = frame === 'card';
   if (card) {
-    // A frameless card shows no status bar: crop it off (after any entry crop).
-    const cropped = await image.png().toBuffer({ resolveWithObject: true });
-    image = sharp(cropped.data).extract({
-      left: 0,
-      top: statusBar[input],
-      width: cropped.info.width,
-      height: cropped.info.height - statusBar[input],
-    });
+    // A frameless card shows no status bar. It is measured on the full capture,
+    // so an entry crop that already starts below it loses nothing more.
+    const skip = Math.max(0, statusBar[input] - region.top);
+    region = { ...region, top: region.top + skip, height: region.height - skip };
+    if (region.height <= 0) throw new Error(`Crop is only status bar: ${input}/${key}`);
   }
+  let image = sharp(data).rotate();
+  if (region.width !== metadata.width || region.height !== metadata.height)
+    image = image.extract(region);
   const { data: png, info } = await image.png().toBuffer({ resolveWithObject: true });
   // The emulator's screen has square corners, so Android draws the clock right
   // in the corner; a tighter radius keeps it visible. Its status bar is also
@@ -428,8 +435,8 @@ async function compose(panel, copy, target) {
     .toBuffer();
 }
 
-// Render everything first. A failed run never leaves a partially new set that
-// might be mistaken for a complete export.
+// Render everything first, so a validation or render failure leaves existing
+// exports untouched. (A disk error while writing can still leave a mixed set.)
 const rendered = [];
 for (const locale of locales) {
   const copy = JSON.parse(
@@ -452,6 +459,25 @@ for (const locale of locales) {
 // Output layout for manual upload (see README): store → locale → device size,
 // files numbered in display order, plus contact sheets for review.
 if (!check) {
+  // Clear the PNGs in every folder this run writes, so a renamed or dropped
+  // panel can't linger and be uploaded with the new set.
+  const folders = new Set(
+    rendered.flatMap((item) =>
+      storeLocales[item.locale][item.target.store].flatMap((storeLocale) =>
+        item.target.folders.map((folder) =>
+          resolve(outRoot, item.target.store, storeLocale, folder),
+        ),
+      ),
+    ),
+  );
+  for (const folder of folders) {
+    const files = await readdir(folder).catch((error) => {
+      if (error.code === 'ENOENT') return [];
+      throw error;
+    });
+    for (const file of files.filter((name) => name.endsWith('.png')))
+      await rm(resolve(folder, file));
+  }
   for (const item of rendered) {
     const file = `${String(item.order).padStart(2, '0')}-${item.panel.id.slice(3)}.png`;
     for (const storeLocale of storeLocales[item.locale][item.target.store]) {
