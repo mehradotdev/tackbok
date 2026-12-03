@@ -12,8 +12,10 @@ const mockSettings = {
   setShowTimelineBorders: jest.fn(),
 };
 jest.mock('~/lib/settings', () => ({
-  useSettingsStore: (select: (state: typeof mockSettings) => unknown) =>
-    select(mockSettings),
+  useSettingsStore: Object.assign(
+    (select: (state: typeof mockSettings) => unknown) => select(mockSettings),
+    { getState: () => mockSettings },
+  ),
 }));
 let mockVersion = '2.0.0';
 jest.mock('expo-constants', () => ({

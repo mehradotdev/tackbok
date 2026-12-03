@@ -2,7 +2,9 @@
  * One wipe between two theme pictures, drawn with a paint-brush edge.
  *
  * - kind 0: a straight edge moving along `dirv`.
- * - kind 1: a half-circle fan pivoting at `center` (spin 1 clockwise, -1 anticlockwise).
+ * - kind 1: a fan pivoting at `center`, on or below the bottom edge (spin 1
+ *   clockwise, -1 anticlockwise). It sweeps only the angle the screen covers, so
+ *   a pivot far below turns gently, like a large wheel.
  * - kind 2: a circle opening from `center`.
  *
  * `plain.x` / `plain.y` draw the from / to side as its background colour
@@ -31,6 +33,11 @@ float hash12(float2 p) {
   float3 p3 = fract(float3(p.xyx) * 0.1031);
   p3 += dot(p3, p3.yzx + 33.33);
   return fract((p3.x + p3.y) * p3.z);
+}
+
+// Angle from the pivot: 0 to the right, pi to the left, above the pivot only.
+float fanAngle(float2 v) {
+  return clamp(atan(max(-v.y, 0.0), v.x + 0.0001), 0.0, 3.14159265);
 }
 
 float vnoise(float2 p) {
@@ -63,8 +70,14 @@ half4 main(float2 xy) {
     bristle = vnoise(float2(t * 34.0, seed)) * 0.07 + vnoise(float2(t * 5.0, seed + 7.0)) * 0.11;
   } else if (kind < 1.5) {
     float2 v = xy - center;
-    float ang = clamp(atan(max(-v.y, 0.0), v.x + 0.0001), 0.0, 3.14159265);
-    float u = ang / 3.14159265;
+    // The screen's corners bound the angles it covers.
+    float a0 = fanAngle(-center);
+    float a1 = fanAngle(float2(size.x, 0.0) - center);
+    float a2 = fanAngle(float2(0.0, size.y) - center);
+    float a3 = fanAngle(size - center);
+    float lo = min(min(a0, a1), min(a2, a3));
+    float hi = max(max(a0, a1), max(a2, a3));
+    float u = (fanAngle(v) - lo) / max(hi - lo, 0.001);
     field = spin > 0.0 ? 1.0 - u : u;
     float r = length(v) / 390.0;
     bristle = vnoise(float2(r * 34.0, seed)) * 0.07 + vnoise(float2(r * 5.0, seed + 7.0)) * 0.11;

@@ -23,3 +23,17 @@ export function playSuccessHaptic(): void {
     );
   }
 }
+
+/**
+ * A light tick for a dial or slider passing a step. Android uses the system
+ * CLOCK_TICK, which honours the touch-feedback setting.
+ */
+export function playTickHaptic(): void {
+  if (Platform.OS === 'ios') {
+    void Haptics.selectionAsync().catch(() => {});
+  } else if (Platform.OS === 'android') {
+    void Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Clock_Tick).catch(
+      () => {},
+    );
+  }
+}

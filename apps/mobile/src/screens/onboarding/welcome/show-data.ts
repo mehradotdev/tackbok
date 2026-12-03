@@ -94,7 +94,7 @@ export interface ShowStop {
   titleFamily: string;
 }
 
-function stopFor(themeId: string): ShowStop {
+export function stopFor(themeId: string): ShowStop {
   const id = getThemeConfig(themeId).id;
   const tokens: Record<string, string> = getThemeDefinition(id).tokens;
   return {

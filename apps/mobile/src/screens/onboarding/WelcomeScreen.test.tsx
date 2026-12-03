@@ -12,18 +12,32 @@ const mockPresent = jest.fn();
 const mockShow = {
   shownThemeId: 'light',
   wordIndex: -1,
+  settled: true,
   finish: () => {},
   veilTop: { set: () => {} },
 };
+const mockCycle = {
+  active: true,
+  focused: true,
+  shownThemeId: 'bea',
+  centredThemeId: 'bea',
+  settle: () => 'bea',
+};
+const mockChooseTheme = jest.fn();
 const mockSettings = {
+  theme: 'light',
   bodyFontSize: 'default',
   setBodyFontSize: () => {},
   hasCompletedOnboarding: false,
+  isReplayingOnboarding: false,
   profileName: null as string | null,
   profileImageUri: null as string | null,
 };
 
-jest.mock('react-native', () => ({ View: 'View' }));
+jest.mock('react-native', () => ({
+  View: 'View',
+  useWindowDimensions: () => ({ width: 402, height: 874 }),
+}));
 jest.mock('./welcome/WelcomeShow', () => ({
   useWelcomeShow: () => mockShow,
   useWelcomeShowLayout: () => ({
@@ -35,8 +49,12 @@ jest.mock('./welcome/WelcomeShow', () => ({
   WelcomeShowBackdrop: 'WelcomeShowBackdrop',
   WelcomeShowStage: 'WelcomeShowStage',
 }));
-jest.mock('~/screens/settings/ThemePickerSheet', () => ({
-  ThemePickerSheet: 'ThemePickerSheet',
+jest.mock('./welcome/useThemeCycle', () => ({ useThemeCycle: () => mockCycle }));
+jest.mock('./welcome/ThemeDial', () => ({ ThemeDial: 'ThemeDial' }));
+jest.mock('./welcome/show-stills', () => ({ canShowStills: () => true }));
+jest.mock('~/components/AppStatusBar', () => ({ ScreenStatusBar: 'ScreenStatusBar' }));
+jest.mock('~/lib/theme/chooseTheme', () => ({
+  chooseTheme: (id: string) => mockChooseTheme(id),
 }));
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: (href: string) => mockPush(href) }),
@@ -132,6 +150,8 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockPending = null;
   Object.assign(mockSettings, {
+    theme: 'light',
+    isReplayingOnboarding: false,
     hasCompletedOnboarding: false,
     profileName: null,
     profileImageUri: null,
@@ -224,4 +244,58 @@ test('shows the app version under the import link', async () => {
     (node) => node.props.children === 'onboarding.welcome.version {"version":"2.0.0"}',
   );
   expect(version).toHaveLength(1);
+});
+
+describe('the theme dial', () => {
+  async function render() {
+    await act(async () => {
+      root = create(<WelcomeScreen />);
+    });
+  }
+  const getStarted = () =>
+    root.root.find(
+      (node) =>
+        node.type === ('Button' as never) &&
+        node.findAll((child) => child.props.children === 'onboarding.getStarted').length >
+          0,
+    );
+
+  test('replaces the tagline and the palette button', async () => {
+    await render();
+    expect(root.root.findAllByType('ThemeDial' as never)).toHaveLength(1);
+    const texts = root.root.findAll(
+      (node) =>
+        node.props.children ===
+          'onboarding.aPrivatePlaceForYourGratitudeFreeOfflineYours' ||
+        node.props.accessibilityLabel === 'appearance.theme',
+    );
+    expect(texts).toHaveLength(0);
+  });
+
+  test('Get started keeps the theme the dial shows', async () => {
+    await render();
+    act(() => getStarted().props.onPress());
+    expect(mockChooseTheme).toHaveBeenCalledWith('bea');
+    expect(mockPush).toHaveBeenCalledWith('/onboarding/name');
+  });
+
+  test('a replay from Settings keeps the saved theme', async () => {
+    mockSettings.isReplayingOnboarding = true;
+    await render();
+    act(() => getStarted().props.onPress());
+    expect(mockChooseTheme).not.toHaveBeenCalled();
+    expect(mockPush).toHaveBeenCalledWith('/onboarding/name');
+  });
+
+  test('an import that moves on keeps it too', async () => {
+    await render();
+    act(() => mockOnImportDone('presently'));
+    expect(mockChooseTheme).toHaveBeenCalledWith('bea');
+  });
+
+  test('the status bar follows the shown theme while Welcome is on top', async () => {
+    await render();
+    const bar = root.root.findByType('ScreenStatusBar' as never);
+    expect(bar.props).toMatchObject({ style: 'dark', appStyle: 'dark' });
+  });
 });

@@ -10,6 +10,7 @@ import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, {
   Easing,
   FadeIn,
+  FadeOut,
   interpolateColor,
   useAnimatedReaction,
   useAnimatedStyle,
@@ -20,6 +21,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useFocusEffect } from 'expo-router';
+import { ScopedTheme } from 'uniwind';
 import {
   AlphaType,
   Canvas,
@@ -44,7 +46,8 @@ import {
   getTitleFontPreviewStyle,
   resolveTitleFontId,
 } from '~/lib/theme/typography';
-import { ThemeBackdrop } from '~/components/backdrops/ThemeBackdrop';
+import { getThemeConfig, type ThemeId } from '~/lib/theme/themes';
+import { BACKDROPS, ThemeBackdrop } from '~/components/backdrops/ThemeBackdrop';
 import { TACKBOK_LOGO_PATHS } from '~/components/TackbokLogo';
 import { Text } from '~/components/ui/text';
 import {
@@ -54,10 +57,12 @@ import {
   orderGreetings,
   showLength,
   showStops,
+  stopFor,
 } from './show-data';
 import { canShowStills } from './show-stills';
 import { useShowClock } from './useShowClock';
 import { useStills } from './useStills';
+import { type ThemeCycle, useWipeProgress } from './useThemeCycle';
 import { WIPE_SKSL } from './wipe-shader';
 
 const COUNT = GREETING_COUNT;
@@ -116,6 +121,18 @@ export type WelcomeShow = ReturnType<typeof useWelcomeShow>;
  * per greeting. It ends on "Tack" growing into "Tackbok" on the person's own
  * theme, whose live art then fades in. It runs once, under five seconds.
  */
+
+/**
+ * Where fan wipes turn: half a screen height below the bottom, on the centre
+ * line. The edge visibly turns, leaning about 25 degrees at either side, while
+ * the top of the screen moves under three times as fast as a straight wipe
+ * (a pivot at the bottom edge sweeps it several times faster still).
+ */
+function fanPivot(width: number, height: number): [number, number] {
+  'worklet';
+  return [width / 2, height * 1.5];
+}
+
 export function useWelcomeShow() {
   const { locale } = useTranslation();
   const themeId = useSettingsStore((s) => s.theme);
@@ -226,13 +243,18 @@ export function useWelcomeShowLayout(show: WelcomeShow) {
   return { logoCenter, taglineRef, footerRef, measureVeil };
 }
 
-/** Full-screen pictures behind the screen; the live art fades in once settled. */
+/**
+ * Full-screen pictures behind the screen; the live art fades in once settled.
+ * With a theme dial (`cycle`), the backdrop then follows the dial.
+ */
 export function WelcomeShowBackdrop({
   show,
   logoCenter,
+  cycle,
 }: {
   show: WelcomeShow;
   logoCenter: SharedValue<[number, number]>;
+  cycle?: ThemeCycle;
 }) {
   const { isRTL } = useTranslation();
   const { width, height } = useWindowDimensions();
@@ -262,7 +284,7 @@ export function WelcomeShowBackdrop({
       progress: progress.value,
       kind: last ? 2 : spec.kind,
       dirv: [spec.dir[0] * flip, spec.dir[1]],
-      center: last ? logoCenter.value : [width / 2, height],
+      center: last ? logoCenter.value : fanPivot(width, height),
       spin: spec.spin * flip,
       size: [width, height],
       seed: k * 13.7 + 1.3,
@@ -290,24 +312,147 @@ export function WelcomeShowBackdrop({
           </Fill>
         </Canvas>
       )}
-      {settled && (
-        <Animated.View entering={FadeIn.duration(600)} style={StyleSheet.absoluteFill}>
-          <ThemeBackdrop />
-          <Canvas style={StyleSheet.absoluteFill}>
-            <Rect x={0} y={0} width={width} height={height}>
-              <LinearGradient
-                start={veilStart}
-                end={veilEnd}
-                colors={[
-                  `${finalBg}00`,
-                  `${finalBg}${Math.round(VEIL * 255).toString(16)}`,
-                ]}
-              />
-            </Rect>
-          </Canvas>
-        </Animated.View>
+      {cycle ? (
+        <CycleBackdrop cycle={cycle} logoCenter={logoCenter} veilTop={veilTop} />
+      ) : (
+        settled && (
+          <Animated.View entering={FadeIn.duration(600)} style={StyleSheet.absoluteFill}>
+            <ThemeBackdrop />
+            <Canvas style={StyleSheet.absoluteFill}>
+              <Rect x={0} y={0} width={width} height={height}>
+                <LinearGradient
+                  start={veilStart}
+                  end={veilEnd}
+                  colors={[
+                    `${finalBg}00`,
+                    `${finalBg}${Math.round(VEIL * 255).toString(16)}`,
+                  ]}
+                />
+              </Rect>
+            </Canvas>
+          </Animated.View>
+        )
       )}
     </View>
+  );
+}
+
+/** The fade behind the footer text, in a theme's background colour. */
+function Veil({
+  background,
+  veilTop,
+}: {
+  background: string;
+  veilTop: SharedValue<number>;
+}) {
+  const { width, height } = useWindowDimensions();
+  const start = useDerivedValue(() => vec(0, veilTop.value - VEIL_ABOVE));
+  const end = useDerivedValue(() => vec(0, veilTop.value + VEIL_BELOW));
+  return (
+    <Canvas style={StyleSheet.absoluteFill}>
+      <Rect x={0} y={0} width={width} height={height}>
+        <LinearGradient
+          start={start}
+          end={end}
+          colors={[
+            `${background}00`,
+            `${background}${Math.round(VEIL * 255).toString(16)}`,
+          ]}
+        />
+      </Rect>
+    </Canvas>
+  );
+}
+
+/** A theme's live art with the veil, fading in and out with the dial. */
+function LiveArt({
+  themeId,
+  veilTop,
+}: {
+  themeId: ThemeId;
+  veilTop: SharedValue<number>;
+}) {
+  const backdropId = getThemeConfig(themeId).backdropId;
+  if (!backdropId) return null;
+  const Art = BACKDROPS[backdropId];
+  return (
+    <Animated.View
+      entering={FadeIn.duration(600)}
+      exiting={FadeOut.duration(250)}
+      style={StyleSheet.absoluteFill}>
+      <ScopedTheme theme={themeId}>
+        <Art />
+      </ScopedTheme>
+      <Veil background={stopFor(themeId).background} veilTop={veilTop} />
+    </Animated.View>
+  );
+}
+
+/**
+ * The dial's backdrop: the same brush wipes as the show, from the theme on
+ * screen to the one the dial moved to (a circle from the logo on the run back
+ * to the first theme), then that theme's live art where it plays.
+ */
+function CycleBackdrop({
+  cycle,
+  logoCenter,
+  veilTop,
+}: {
+  cycle: ThemeCycle;
+  logoCenter: SharedValue<[number, number]>;
+  veilTop: SharedValue<number>;
+}) {
+  const { isRTL } = useTranslation();
+  const { width, height } = useWindowDimensions();
+  const { wipeEffect: effect, blankImage: blank } = skiaAssets();
+  const { ids, wipe, fromImage, toImage, liveThemeId } = cycle;
+  const wipeProgress = useWipeProgress(cycle);
+  const fromId = ids[wipe.from]!;
+  const toId = ids[wipe.to]!;
+  const bgFrom = useMemo(() => toRgb(stopFor(fromId).background), [fromId]);
+  const bgTo = useMemo(() => toRgb(stopFor(toId).background), [toId]);
+  const plain = [fromImage ? 0 : 1, toImage ? 0 : 1];
+  // The backdrop turns with the dial, around a pivot far below it: forward,
+  // the circles move left, so the ink edge sweeps anticlockwise, right to
+  // left (mirrored in RTL). Autoplay's run back to the first theme opens a
+  // circle from the logo.
+  const { wrap } = wipe;
+  const turn = wipe.to > wipe.from ? -1 : 1;
+
+  const uniforms = useDerivedValue(() => {
+    const flip = isRTL ? -1 : 1;
+    return {
+      progress: wipeProgress.value,
+      kind: wrap ? 2 : 1,
+      dirv: [0, 0],
+      center: wrap ? logoCenter.value : fanPivot(width, height),
+      spin: turn * flip,
+      size: [width, height],
+      seed: wipe.step * 13.7 + 1.3,
+      plain,
+      bgFrom,
+      bgTo,
+      veil: [veilTop.value - VEIL_ABOVE, veilTop.value + VEIL_BELOW, VEIL],
+    };
+  });
+
+  const screen = rect(0, 0, width, height);
+  return (
+    <>
+      {wipe.step > 0 && effect && blank && (
+        <Canvas style={StyleSheet.absoluteFill}>
+          <Fill>
+            <Shader source={effect} uniforms={uniforms}>
+              <ImageShader image={fromImage ?? blank} fit="cover" rect={screen} />
+              <ImageShader image={toImage ?? blank} fit="cover" rect={screen} />
+            </Shader>
+          </Fill>
+        </Canvas>
+      )}
+      {liveThemeId && (
+        <LiveArt key={liveThemeId} themeId={liveThemeId} veilTop={veilTop} />
+      )}
+    </>
   );
 }
 
@@ -318,9 +463,12 @@ export function WelcomeShowBackdrop({
 export function WelcomeShowStage({
   show,
   logoCenter,
+  cycle,
 }: {
   show: WelcomeShow;
   logoCenter: SharedValue<[number, number]>;
+  /** With a theme dial, the logo and "Tackbok" take the theme it shows. */
+  cycle?: ThemeCycle;
 }) {
   const { t } = useTranslation();
   const themeId = useSettingsStore((s) => s.theme);
@@ -401,19 +549,39 @@ export function WelcomeShowStage({
   ]);
   const lift = useDerivedValue(() => [{ translateY: -5 * Math.sin(wing.value) }]);
   const foregrounds = useMemo(() => stops.map((s) => s.foreground), [stops]);
-  const logoColor = useDerivedValue(() =>
-    interpolateColor(
-      progress.value,
-      [0, 1],
-      [foregrounds[segment.value]!, foregrounds[segment.value + 1]!],
-    ),
+  // After the show, a dial's wipes recolour the logo and dip "Tackbok" out and
+  // back in its next theme's font.
+  const cycleProgress = useWipeProgress(cycle);
+  const cycleFrom = cycle ? cycle.ids[cycle.wipe.from]! : undefined;
+  const cycleTo = cycle ? cycle.ids[cycle.wipe.to]! : undefined;
+  const cycleColors = useMemo(
+    () =>
+      cycleFrom && cycleTo && cycleFrom !== cycleTo
+        ? [stopFor(cycleFrom).foreground, stopFor(cycleTo).foreground]
+        : null,
+    [cycleFrom, cycleTo],
   );
+  const logoColor = useDerivedValue(() =>
+    cycleColors && clock.value >= TOTAL
+      ? interpolateColor(cycleProgress.value, [0, 1], cycleColors)
+      : interpolateColor(
+          progress.value,
+          [0, 1],
+          [foregrounds[segment.value]!, foregrounds[segment.value + 1]!],
+        ),
+  );
+  const dipStyle = useAnimatedStyle(() => ({
+    opacity: cycleColors ? 1 - Math.sin(Math.PI * cycleProgress.value) : 1,
+  }));
 
   const isFinal = wordIndex >= COUNT;
   const greeting = wordIndex >= 0 && wordIndex < COUNT ? words[wordIndex] : undefined;
   const greetingStop = stops[wordIndex + 1] ?? stops[0]!;
-  const finalStop = stops[stops.length - 1]!;
-  const finalFamily = getTitleFont(resolveTitleFontId(themeId, titleFont)).fontFamily;
+  const titleThemeId = cycle ? cycle.shownThemeId : themeId;
+  const finalStop = cycle ? stopFor(titleThemeId) : stops[stops.length - 1]!;
+  const finalFamily = getTitleFont(
+    resolveTitleFontId(titleThemeId, titleFont),
+  ).fontFamily;
   const finalTextStyle = {
     ...wordFont(finalFamily),
     color: finalStop.foreground,
@@ -457,7 +625,8 @@ export function WelcomeShowStage({
       <View className="min-h-20 mt-2 items-center justify-center px-6">
         {isFinal ? (
           // "Tackbok" reads left to right in every language.
-          <Animated.View style={[wordStyle, { flexDirection: 'row', direction: 'ltr' }]}>
+          <Animated.View
+            style={[wordStyle, dipStyle, { flexDirection: 'row', direction: 'ltr' }]}>
             <Text maxFontSizeMultiplier={1.15} style={finalTextStyle}>
               Tack
             </Text>
