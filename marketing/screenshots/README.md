@@ -1,9 +1,9 @@
 # Store screenshots
 
 An eight-panel design with a bold title over the app's screens, exported for
-the App Store and Google Play. App Store panels draw the screens in a plain
-phone or tablet frame; Google Play panels show them as frameless rounded cards
-with the status bar cropped off (`frame` in `presets.mjs`; the crop heights are
+the App Store and Google Play. Every preset shows the screens as frameless
+rounded cards with the status bar cropped off (`frame: 'card'` in `presets.mjs`;
+`'device'` draws a plain phone or tablet frame instead, and the crop heights are
 `statusBar` in `render.mjs`). Only the captions are translated: the
 app content stays English. The panels use the raw app captures in
 [`apps/website/src/assets/screenshots/`](../../apps/website/src/assets/screenshots/README.md),
@@ -63,6 +63,9 @@ The tablet sets are portrait: Xcode 27 simulators can't be rotated from a script
 | `top`    | The device bleeds off the top; caption at the bottom                                              |
 | `dual`   | Two phones, one off the top and one off the bottom, caption between (tablets show the first only) |
 | `card`   | Caption over the app icon and name, no device                                                     |
+
+Tablet panels ignore `bottom`, `top` and `dual`: they show the whole first
+screen, top to bottom, under the caption.
 
 `captions/<language>.json` holds a `title` for every panel ID, plus an optional
 `subtitle` under it (the 2.0.0 set uses titles only). `\n` in a title sets an

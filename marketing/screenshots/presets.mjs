@@ -10,7 +10,7 @@ export const presets = {
     input: 'ios',
     device: 'phone',
     store: 'app-store',
-    frame: 'device',
+    frame: 'card',
     folders: ['iphone-6.9'],
   },
   'iphone-63': {
@@ -19,7 +19,7 @@ export const presets = {
     input: 'ios',
     device: 'phone',
     store: 'app-store',
-    frame: 'device',
+    frame: 'card',
     folders: ['iphone-6.3'],
   },
   'ipad-13': {
@@ -28,7 +28,7 @@ export const presets = {
     input: 'tablet',
     device: 'tablet',
     store: 'app-store',
-    frame: 'device',
+    frame: 'card',
     folders: ['ipad-13'],
   },
   'play-phone': {

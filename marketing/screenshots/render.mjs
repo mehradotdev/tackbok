@@ -96,13 +96,6 @@ const pngImage = (buffer, x, y, w, h) =>
 
 const fonts = {
   title: {
-    family: 'Figtree Ultra-Bold',
-    file: resolve(
-      root,
-      'node_modules/@expo-google-fonts/figtree/800ExtraBold/Figtree_800ExtraBold.ttf',
-    ),
-  },
-  name: {
     family: 'Figtree Bold',
     file: resolve(root, 'apps/mobile/assets/fonts/Figtree_700Bold.ttf'),
   },
@@ -323,8 +316,9 @@ async function compose(panel, copy, target) {
   const gap = Math.round(height * 0.03);
   let content = `<circle cx="${width - 60}" cy="${height - 160}" r="${width * 0.42}" fill="${colors.wash}"/>`;
   let layout = panel.layout;
-  // Tablets show one whole device per panel: the dual panel uses its first shot.
-  if (tablet && layout === 'dual') layout = 'bottom';
+  // Tablets show one whole screen under the caption: on their wider canvases a
+  // bleed leaves an empty gap. The dual panel uses its first shot.
+  if (tablet && layout !== 'card') layout = 'whole';
 
   if (layout === 'card') {
     const text = await caption(copy, colors, width, scale, height * 0.3);
@@ -342,7 +336,7 @@ async function compose(panel, copy, target) {
     content += pngImage(icon, (width - iconSize) / 2, iconY, iconSize, iconSize);
     const name = await shapeText(
       'Tackbok',
-      fonts.name,
+      fonts.title,
       Math.round(96 * scale),
       '#1F1F1A',
       cardWidth - 80,
@@ -354,14 +348,28 @@ async function compose(panel, copy, target) {
       name.width,
       name.height,
     );
+  } else if (layout === 'whole') {
+    const text = await caption(copy, colors, width, scale, height * 0.25);
+    content += text.place(margin);
+    const shot = shots[0];
+    const kind = card ? 'card' : 'tablet';
+    const top = margin + text.height + gap * 1.4;
+    const room = height - top - margin;
+    const screenWidth = Math.min(
+      width - 120,
+      room / deviceSize(shot.ratio, kind, 1).height,
+    );
+    const frame = deviceSize(shot.ratio, kind, screenWidth);
+    const y = top + (room - frame.height) / 2;
+    content += device(shot, kind, (width - frame.width) / 2, y, screenWidth).svg;
   } else if (layout === 'bottom' || layout === 'top') {
     // The device bleeds off one edge and the caption sits on the other. The
     // device grows (within limits) until at least `bleed` of it runs off, so
     // tall canvases don't leave an empty gap under the caption.
     const text = await caption(copy, colors, width, scale, height * 0.25);
     const shot = shots[0];
-    const kind = card ? 'card' : tablet ? 'tablet' : 'phone';
-    const [minWidth, maxWidth, bleed] = tablet ? [860, 960, 0.2] : [820, 940, 0.12];
+    const kind = card ? 'card' : 'phone';
+    const [minWidth, maxWidth, bleed] = [820, 940, 0.12];
     const room = height - margin - text.height - gap * 1.4;
     const unit = deviceSize(shot.ratio, kind, 1);
     const screenWidth = Math.min(
