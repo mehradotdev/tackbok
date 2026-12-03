@@ -7,9 +7,9 @@ poster image, and only while they are on screen. Each has a pause button (WCAG
 only, and the clip is never downloaded for them. Nothing plays before the page's
 load event.
 
-Recorded on 2026-11-18 (#195), 2026-11-30 and 2026-12-03 (2.0.0) on an iPhone 18 Pro
-simulator (iOS 27.0) with the same Release build, production app identity and
-made-up demo journal as the screenshots (see
+Recorded on 2026-11-18 (#195), 2026-11-30 and 2026-12-03 (2.0.0) on an
+iPhone 18 Pro simulator (iOS 27.0) with the same Release build, production app
+identity and made-up demo journal as the screenshots (see
 [`../screenshots/README.md`](../screenshots/README.md)). Never record a real
 journal.
 
@@ -60,7 +60,8 @@ is held for about two seconds so the change registers. The voice-note clip loops
 playback back to the paused poster, a small visible jump.
 
 The festive clip is in dark mode, because both festive themes are dark. The
-other clips use the Light theme.
+themes and welcome clips move through several themes; the others use the Light
+theme.
 
 ## Recording and encoding
 
@@ -68,10 +69,11 @@ other clips use the Light theme.
    `agent-device record start --scope device --hide-touches`, or
    `xcrun simctl io <udid> recordVideo`), with the status bar overridden to 9:41
    as for the screenshots.
-2. Trim to 5–12 seconds (the hero and welcome clips are the exceptions), start and end on the same state or fade between them so the loop is seamless,
-   drop audio, scale to 540px wide at 30 fps, and encode an H.264 MP4. Every
+2. Trim to 5–12 seconds (the hero, themes and welcome clips run longer), start
+   and end on the same state or fade between them so the loop is seamless, drop
+   audio, scale to 540px wide at 30 fps, and encode an H.264 MP4. Every
    current browser plays it, so there is no WebM copy: VP9 saved nothing (two
-   of the three clips came out larger).
+   of the first three clips came out larger).
 
    ```sh
    vf="trim=start=<s>:end=<e>,setpts=(PTS-STARTPTS)/<speed>,fps=30,scale=540:-2:flags=lanczos"
@@ -87,8 +89,9 @@ other clips use the Light theme.
    The app icon clip plays at 1.6× (`<speed>` = 1.6) to shorten the iOS
    confirmation alerts.
 
-3. Export the first frame as the poster (`ffmpeg -i <clip>.mp4 -frames:v 1`)
-   and convert it to WebP with sharp, quality 80.
+3. Export the first frame as the poster (`ffmpeg -i <clip>.mp4 -frames:v 1`;
+   the welcome poster is a mid-wipe frame instead, see above) and convert it to
+   WebP with sharp, quality 80.
 
 Each file should stay around 1 MB or less; the current ones are 60 KB to 1.2 MB
 (the hero clip). Scrolling and snowfall compress poorly, so `themes` and
