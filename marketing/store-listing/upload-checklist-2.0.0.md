@@ -12,13 +12,13 @@ Five caption languages are rendered (English approved by the owner on
 2026-12-03). Only the titles are translated; the app content stays English.
 Each language's files go to these store locales:
 
-| Captions | App Store folders | Google Play folders |
-| -------- | ----------------- | ------------------- |
-| en       | `en-US`           | `en-US`             |
-| sv       | `sv`              | `sv-SE`             |
-| es       | `es-ES`, `es-MX`  | `es-ES`, `es-419`   |
-| it       | `it`              | `it-IT`             |
-| fr       | `fr-FR`, `fr-CA`  | `fr-FR`, `fr-CA`    |
+| Captions | App Store folders | Google Play folders        |
+| -------- | ----------------- | -------------------------- |
+| en       | `en-US`           | `en-US`                    |
+| sv       | `sv`              | `sv-SE`                    |
+| es       | `es-ES`, `es-MX`  | `es-ES`, `es-419`, `es-US` |
+| it       | `it`              | `it-IT`                    |
+| fr       | `fr-FR`, `fr-CA`  | `fr-FR`, `fr-CA`           |
 
 If a locale isn't enabled on the listing yet, add it first or skip that folder.
 
@@ -97,7 +97,7 @@ Grow → Store presence → Main store listing → Graphics (en-US).
 | 10-inch tablet    | `google-play/en-US/tablet-10in` | 1600 × 2560 | 8 PNG |
 
 - [ ] Phone, 7-inch and 10-inch screenshots, in name order (Play allows 8 per slot).
-- [ ] Repeat for sv-SE, es-ES, es-419, it-IT, fr-FR and fr-CA (Translations →
+- [ ] Repeat for sv-SE, es-ES, es-419, es-US, it-IT, fr-FR and fr-CA (Translations →
       each language → Graphics). The video URL can stay the English one.
 - [ ] Video: upload `google-play/en-US/video/tackbok-2-0-promo.mp4` (1920 × 1080,
       44.8 s, silent) to YouTube. Make it public or unlisted, with ads off,
