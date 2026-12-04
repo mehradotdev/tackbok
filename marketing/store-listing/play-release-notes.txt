@@ -6,22 +6,6 @@ Tackbok 2.0 is our biggest update yet:
 ☁️ Faster, Safer Sync: Quicker backups and restores, daily backups kept for 30 days, and gentler conflict handling.
 🎉 Little Joys: Milestone confetti, holiday greetings, and saving a single photo or voice note.
 </en-US>
-<sv-SE>
-Tackbok 2.0 är vår största uppdatering hittills:
-
-🎨 Nytt utseende: 8 nya teman, bland annat jul och nyår, en festlig appikon och en helt ny välkomstskärm.
-🌍 Fler språk: italienska, franska, koreanska och ryska.
-☁️ Snabbare, säkrare synk: snabbare säkerhetskopiering och återställning, dagliga kopior som sparas i 30 dagar och varsammare hantering av konflikter.
-🎉 Små glädjeämnen: konfetti vid milstolpar, högtidshälsningar och möjlighet att spara ett enskilt foto eller en röstanteckning.
-</sv-SE>
-<es-ES>
-Tackbok 2.0 es nuestra mayor actualización hasta ahora:
-
-🎨 Nuevo aspecto: 8 temas nuevos, entre ellos Navidad y Año Nuevo, un icono festivo y una bienvenida totalmente nueva.
-🌍 Más idiomas: italiano, francés, coreano y ruso.
-☁️ Sincronización más rápida y segura: copias y restauraciones más rápidas, copias diarias guardadas durante 30 días y conflictos mejor resueltos.
-🎉 Pequeñas alegrías: confeti en los hitos, felicitaciones festivas y la opción de guardar una sola foto o nota de voz.
-</es-ES>
 <es-419>
 Tackbok 2.0 es nuestra mayor actualización hasta ahora:
 
@@ -30,14 +14,22 @@ Tackbok 2.0 es nuestra mayor actualización hasta ahora:
 ☁️ Sincronización más rápida y segura: copias y restauraciones más rápidas, copias diarias guardadas durante 30 días y conflictos mejor resueltos.
 🎉 Pequeñas alegrías: confeti en los hitos, felicitaciones festivas y la opción de guardar una sola foto o nota de voz.
 </es-419>
-<fr-FR>
-Tackbok 2.0 est notre plus grande mise à jour à ce jour :
+<es-ES>
+Tackbok 2.0 es nuestra mayor actualización hasta ahora:
 
-🎨 Nouveau look : 8 nouveaux thèmes, dont Noël et Nouvel An, une icône festive et un tout nouvel accueil.
-🌍 Plus de langues : italien, français, coréen et russe.
-☁️ Synchro plus rapide et plus sûre : sauvegardes et restaurations plus rapides, sauvegardes quotidiennes conservées 30 jours et conflits mieux gérés.
-🎉 Petits bonheurs : confettis pour les étapes, vœux de fêtes et possibilité d'enregistrer une seule photo ou note vocale.
-</fr-FR>
+🎨 Nuevo aspecto: 8 temas nuevos, entre ellos Navidad y Año Nuevo, un icono festivo y una bienvenida totalmente nueva.
+🌍 Más idiomas: italiano, francés, coreano y ruso.
+☁️ Sincronización más rápida y segura: copias y restauraciones más rápidas, copias diarias guardadas durante 30 días y conflictos mejor resueltos.
+🎉 Pequeñas alegrías: confeti en los hitos, felicitaciones festivas y la opción de guardar una sola foto o nota de voz.
+</es-ES>
+<es-US>
+Tackbok 2.0 es nuestra mayor actualización hasta ahora:
+
+🎨 Nuevo aspecto: 8 temas nuevos, entre ellos Navidad y Año Nuevo, un icono festivo y una bienvenida totalmente nueva.
+🌍 Más idiomas: italiano, francés, coreano y ruso.
+☁️ Sincronización más rápida y segura: copias y restauraciones más rápidas, copias diarias guardadas durante 30 días y conflictos mejor resueltos.
+🎉 Pequeñas alegrías: confeti en los hitos, felicitaciones festivas y la opción de guardar una sola foto o nota de voz.
+</es-US>
 <fr-CA>
 Tackbok 2.0 est notre plus grande mise à jour à ce jour :
 
@@ -46,6 +38,14 @@ Tackbok 2.0 est notre plus grande mise à jour à ce jour :
 ☁️ Synchro plus rapide et plus sûre : sauvegardes et restaurations plus rapides, sauvegardes quotidiennes conservées 30 jours et conflits mieux gérés.
 🎉 Petits bonheurs : confettis pour les étapes, vœux de fêtes et possibilité d'enregistrer une seule photo ou note vocale.
 </fr-CA>
+<fr-FR>
+Tackbok 2.0 est notre plus grande mise à jour à ce jour :
+
+🎨 Nouveau look : 8 nouveaux thèmes, dont Noël et Nouvel An, une icône festive et un tout nouvel accueil.
+🌍 Plus de langues : italien, français, coréen et russe.
+☁️ Synchro plus rapide et plus sûre : sauvegardes et restaurations plus rapides, sauvegardes quotidiennes conservées 30 jours et conflits mieux gérés.
+🎉 Petits bonheurs : confettis pour les étapes, vœux de fêtes et possibilité d'enregistrer une seule photo ou note vocale.
+</fr-FR>
 <it-IT>
 Tackbok 2.0 è il nostro aggiornamento più grande finora:
 
@@ -54,3 +54,11 @@ Tackbok 2.0 è il nostro aggiornamento più grande finora:
 ☁️ Sincronizzazione più veloce e sicura: backup e ripristini più rapidi, backup giornalieri conservati per 30 giorni e conflitti gestiti con più cura.
 🎉 Piccole gioie: coriandoli per i traguardi, auguri per le feste e la possibilità di salvare una singola foto o un memo vocale.
 </it-IT>
+<sv-SE>
+Tackbok 2.0 är vår största uppdatering hittills:
+
+🎨 Nytt utseende: 8 nya teman, bland annat jul och nyår, en festlig appikon och en helt ny välkomstskärm.
+🌍 Fler språk: italienska, franska, koreanska och ryska.
+☁️ Snabbare, säkrare synk: snabbare säkerhetskopiering och återställning, dagliga kopior som sparas i 30 dagar och varsammare hantering av konflikter.
+🎉 Små glädjeämnen: konfetti vid milstolpar, högtidshälsningar och möjlighet att spara ett enskilt foto eller en röstanteckning.
+</sv-SE>

@@ -7,7 +7,7 @@ field are at the end of this file. Locale mapping is the same as the screenshots
 
 - en → App Store `en-US`, Play `en-US`
 - sv → `sv` / `sv-SE`
-- es → `es-ES` + `es-MX` / `es-ES` + `es-419`
+- es → `es-ES` + `es-MX` / `es-ES` + `es-419` + `es-US`
 - it → `it` / `it-IT`
 - fr → `fr-FR` + `fr-CA` / `fr-FR` + `fr-CA`
 
