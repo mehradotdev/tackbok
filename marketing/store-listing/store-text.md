@@ -1,0 +1,356 @@
+# Store text in five languages
+
+The current App Store and Google Play listing text (last updated for 2.0.0). Copy
+and paste into App Store Connect and Play Console, and update this file when the
+listing changes so git history keeps each release's wording. Character counts per
+field are at the end of this file. Locale mapping is the same as the screenshots:
+
+- en → App Store `en-US`, Play `en-US`
+- sv → `sv` / `sv-SE`
+- es → `es-ES` + `es-MX` / `es-ES` + `es-419`
+- it → `it` / `it-IT`
+- fr → `fr-FR` + `fr-CA` / `fr-FR` + `fr-CA`
+
+The same text works for both variants of a language.
+
+Fields:
+
+- **Subtitle** (App Store, 30)
+- **Promotional text** (App Store, 170; you can change it any time without a review)
+- **Keywords** (App Store, 100; comma-separated, no spaces)
+- **Short description** (Play, 80)
+- **What's new** (App Store 4000, Play 500)
+- **Description** (both stores, 4000)
+
+Keywords leave out words that are already in the app name or subtitle, because
+Apple indexes those anyway.
+
+Google Play, unlike Apple, searches the short and full descriptions. So each
+language's main search phrase ("gratitude journal", "tacksamhetsdagbok", "diario
+de gratitud", "diario della gratitudine", "journal de gratitude") leads the short
+description and appears naturally a few times in the description. Play bans
+keyword lists and promotional words ("free", "best", "#1") in the short
+description, and every translation must follow the same rules.
+
+[`play-release-notes.txt`](play-release-notes.txt) has the What's new texts with
+Play's language tags, ready to paste into a release.
+
+---
+
+## English (en)
+
+### Subtitle
+
+Private gratitude journal
+
+### Promotional text
+
+New in 2.0: a fresh look with Christmas and New Year themes, four new languages, and faster, safer cloud backups.
+
+### Keywords
+
+diary,thankful,mindfulness,mood,tracker,reflection,selfcare,wellbeing,prompts,photo,voice,offline
+
+### Short description (Play)
+
+Open-source gratitude journal. Log daily thanks with photos, voice notes & mood.
+
+### What's new
+
+Tackbok 2.0 is our biggest update yet:
+
+🎨 Fresh Look: 8 new themes, including Christmas and New Year, a festive app icon, and a brand-new welcome.
+🌍 More Languages: Italian, French, Korean and Russian.
+☁️ Faster, Safer Sync: Quicker backups and restores, daily backups kept for 30 days, and gentler conflict handling.
+🎉 Little Joys: Milestone confetti, holiday greetings, and saving a single photo or voice note.
+
+### Description
+
+Looking for a simple, private way to practice daily gratitude? Tackbok is a calm, open-source gratitude journal that helps you notice and keep the good moments in your day.
+
+Tackbok means "book of thanks" in Swedish. Write one line in the morning or capture moments all day long. Your gratitude journal stays on your phone, with no account needed.
+
+PRIVATE BY DEFAULT
+• Your journal is stored on your device
+• No account and no ads
+• Open source under the Apache 2.0 license
+• Optional anonymous analytics, off by default
+
+CAPTURE THE WHOLE MOMENT
+• Write as many entries as you like
+• Add photos and voice notes to your diary
+• Track your mood and organize with tags
+• Find gentle prompts when you need inspiration
+
+SEE YOUR JOURNEY
+Mood trends, streaks, a yearly heatmap, milestones worth celebrating, and memories from this day in past years. A mindful way to see how your well-being grows.
+
+MAKE IT YOURS
+More than 25 themes, including illustrated and festive ones, plus a choice of fonts and app icons. A gentle daily reminder if you want one. Tackbok speaks 13 languages.
+
+BACKUP ON YOUR TERMS
+Tackbok works fully offline. Export and restore backups, import from other gratitude apps, or sync through your own Google Drive with daily backups kept for 30 days.
+
+SUPPORT INDEPENDENT DEVELOPMENT
+Optional one-time support purchases unlock nothing extra. Everyone gets the same complete gratitude journal.
+
+Learn more at tackbok.org, or contribute on GitHub.
+
+---
+
+## Svenska (sv)
+
+### Subtitle
+
+Privat tacksamhetsdagbok
+
+### Promotional text
+
+Nytt i 2.0: ett fräscht utseende med jul- och nyårsteman, fyra nya språk och snabbare, säkrare säkerhetskopiering i molnet.
+
+### Keywords
+
+dagbok,tacksamhet,journal,humör,mående,mindfulness,reflektion,välmående,skrivande,foto,röst,offline
+
+### Short description (Play)
+
+Tacksamhetsdagbok med öppen källkod. Dagens tack med foto, röst och humör.
+
+### What's new
+
+Tackbok 2.0 är vår största uppdatering hittills:
+
+🎨 Nytt utseende: 8 nya teman, bland annat jul och nyår, en festlig appikon och en helt ny välkomstskärm.
+🌍 Fler språk: italienska, franska, koreanska och ryska.
+☁️ Snabbare, säkrare synk: snabbare säkerhetskopiering och återställning, dagliga kopior som sparas i 30 dagar och varsammare hantering av konflikter.
+🎉 Små glädjeämnen: konfetti vid milstolpar, högtidshälsningar och möjlighet att spara ett enskilt foto eller en röstanteckning.
+
+### Description
+
+Letar du efter ett enkelt och privat sätt att öva tacksamhet varje dag? Tackbok är en lugn tacksamhetsdagbok med öppen källkod som hjälper dig att lägga märke till och spara dagens fina stunder.
+
+Namnet är svenska och betyder en bok för det du är tacksam för. Skriv en rad på morgonen eller fånga stunder hela dagen. Din tacksamhetsdagbok stannar på din telefon, och du behöver inget konto.
+
+PRIVAT SOM STANDARD
+• Din dagbok sparas på din enhet
+• Inget konto och inga annonser
+• Öppen källkod under Apache 2.0-licensen
+• Valfri anonym statistik, avstängd som standard
+
+FÅNGA HELA STUNDEN
+• Skriv så många inlägg du vill
+• Lägg till foton och röstanteckningar i din dagbok
+• Följ ditt humör och ordna med taggar
+• Hitta varsamma skrivförslag när du behöver inspiration
+
+SE DIN RESA
+Humörtrender, sviter, en årsöversikt, milstolpar att fira och minnen från samma dag tidigare år. Ett lugnt sätt att se hur ditt välmående växer.
+
+GÖR DEN TILL DIN
+Över 25 teman, bland annat illustrerade och festliga, plus val av typsnitt och appikoner. En vänlig daglig påminnelse om du vill. Tackbok finns på 13 språk.
+
+SÄKERHETSKOPIERING PÅ DINA VILLKOR
+Tackbok fungerar helt offline. Exportera och återställ säkerhetskopior, importera från andra tacksamhetsappar eller synka via din egen Google Drive med dagliga säkerhetskopior som sparas i 30 dagar.
+
+STÖD OBEROENDE UTVECKLING
+Valfria engångsköp som stöd låser inte upp något extra. Alla får samma kompletta tacksamhetsdagbok.
+
+Läs mer på tackbok.org eller bidra på GitHub.
+
+---
+
+## Español (es)
+
+### Subtitle
+
+Diario de gratitud privado
+
+### Promotional text
+
+Novedades de la 2.0: un aspecto renovado con temas de Navidad y Año Nuevo, cuatro idiomas nuevos y copias en la nube más rápidas y seguras.
+
+### Keywords
+
+agradecimiento,agradecer,ánimo,emociones,bienestar,mindfulness,reflexión,notas,fotos,voz,offline
+
+### Short description (Play)
+
+Diario de gratitud de código abierto. Anota tus gracias con fotos, voz y ánimo.
+
+### What's new
+
+Tackbok 2.0 es nuestra mayor actualización hasta ahora:
+
+🎨 Nuevo aspecto: 8 temas nuevos, entre ellos Navidad y Año Nuevo, un icono festivo y una bienvenida totalmente nueva.
+🌍 Más idiomas: italiano, francés, coreano y ruso.
+☁️ Sincronización más rápida y segura: copias y restauraciones más rápidas, copias diarias guardadas durante 30 días y conflictos mejor resueltos.
+🎉 Pequeñas alegrías: confeti en los hitos, felicitaciones festivas y la opción de guardar una sola foto o nota de voz.
+
+### Description
+
+¿Buscas una forma sencilla y privada de practicar la gratitud cada día? Tackbok es un diario de gratitud tranquilo y de código abierto que te ayuda a fijarte en los buenos momentos del día y a conservarlos.
+
+Tackbok significa «libro de gracias» en sueco. Escribe una línea por la mañana o recoge momentos a lo largo del día. Tu diario de gratitud se queda en tu teléfono y no necesitas ninguna cuenta.
+
+PRIVADO DE SERIE
+• Tu diario se guarda en tu dispositivo
+• Sin cuenta y sin anuncios
+• Código abierto con licencia Apache 2.0
+• Estadísticas anónimas opcionales, desactivadas por defecto
+
+CAPTURA EL MOMENTO COMPLETO
+• Escribe todas las entradas que quieras
+• Añade fotos y notas de voz a tu diario
+• Sigue tu estado de ánimo y organízate con etiquetas
+• Encuentra sugerencias amables cuando necesites inspiración
+
+MIRA TU CAMINO
+Tendencias de ánimo, rachas, un mapa del año, hitos que celebrar y recuerdos de este mismo día en años anteriores. Una forma consciente de ver cómo crece tu bienestar.
+
+HAZLO TUYO
+Más de 25 temas, incluidos ilustrados y festivos, además de distintas fuentes e iconos de app. Un recordatorio diario si lo quieres. Tackbok habla 13 idiomas.
+
+COPIAS A TU MANERA
+Tackbok funciona totalmente sin conexión. Exporta y restaura copias de seguridad, importa desde otras apps de gratitud o sincroniza con tu propio Google Drive, con copias diarias guardadas durante 30 días.
+
+APOYA EL DESARROLLO INDEPENDIENTE
+Las compras de apoyo opcionales y únicas no desbloquean nada extra. Todo el mundo tiene el mismo diario de gratitud completo.
+
+Más información en tackbok.org, o colabora en GitHub.
+
+---
+
+## Italiano (it)
+
+### Subtitle
+
+Diario della gratitudine
+
+### Promotional text
+
+Novità della 2.0: un nuovo look con temi di Natale e Capodanno, quattro nuove lingue e backup nel cloud più veloci e sicuri.
+
+### Keywords
+
+grazie,riconoscenza,umore,emozioni,benessere,mindfulness,riflessione,privato,foto,voce,offline
+
+### Short description (Play)
+
+Diario della gratitudine open source: i tuoi grazie con foto, voce e umore.
+
+### What's new
+
+Tackbok 2.0 è il nostro aggiornamento più grande finora:
+
+🎨 Nuovo look: 8 nuovi temi, tra cui Natale e Capodanno, un'icona festiva e un benvenuto tutto nuovo.
+🌍 Più lingue: italiano, francese, coreano e russo.
+☁️ Sincronizzazione più veloce e sicura: backup e ripristini più rapidi, backup giornalieri conservati per 30 giorni e conflitti gestiti con più cura.
+🎉 Piccole gioie: coriandoli per i traguardi, auguri per le feste e la possibilità di salvare una singola foto o un memo vocale.
+
+### Description
+
+Cerchi un modo semplice e privato per praticare la gratitudine ogni giorno? Tackbok è un diario della gratitudine calmo e open source che ti aiuta a notare e custodire i bei momenti della giornata.
+
+Tackbok in svedese significa «libro dei ringraziamenti». Scrivi una riga al mattino o raccogli momenti per tutto il giorno. Il tuo diario della gratitudine resta sul telefono e non serve alcun account.
+
+PRIVATO PER IMPOSTAZIONE PREDEFINITA
+• Il tuo diario è salvato sul dispositivo
+• Nessun account e nessuna pubblicità
+• Open source con licenza Apache 2.0
+• Statistiche anonime facoltative, disattivate per impostazione predefinita
+
+CATTURA IL MOMENTO PER INTERO
+• Scrivi tutte le voci che vuoi
+• Aggiungi foto e memo vocali al tuo diario
+• Monitora il tuo umore e organizza con i tag
+• Trova spunti gentili quando ti serve ispirazione
+
+GUARDA IL TUO PERCORSO
+Andamento dell'umore, serie di giorni, una mappa dell'anno, traguardi da festeggiare e ricordi di questo stesso giorno negli anni passati. Un modo consapevole per vedere crescere il tuo benessere.
+
+RENDILO TUO
+Oltre 25 temi, anche illustrati e festivi, con caratteri e icone dell'app a scelta. Un promemoria quotidiano, se lo desideri. Tackbok parla 13 lingue.
+
+BACKUP COME VUOI TU
+Tackbok funziona completamente offline. Esporta e ripristina i backup, importa da altre app della gratitudine o sincronizza con il tuo Google Drive, con backup giornalieri conservati per 30 giorni.
+
+SOSTIENI LO SVILUPPO INDIPENDENTE
+Gli acquisti di supporto, facoltativi e una tantum, non sbloccano nulla in più. Tutti hanno lo stesso diario della gratitudine completo.
+
+Scopri di più su tackbok.org o contribuisci su GitHub.
+
+---
+
+## Français (fr)
+
+### Subtitle
+
+Journal de gratitude privé
+
+### Promotional text
+
+Nouveau dans la 2.0 : un nouveau look avec des thèmes de Noël et du Nouvel An, quatre nouvelles langues et des sauvegardes cloud plus rapides et plus sûres.
+
+### Keywords
+
+remerciement,merci,humeur,émotions,bien-être,mindfulness,réflexion,carnet,photos,voix,hors ligne
+
+### Short description (Play)
+
+Journal de gratitude open source. Notez vos mercis avec photos, voix et humeur.
+
+### What's new
+
+Tackbok 2.0 est notre plus grande mise à jour à ce jour :
+
+🎨 Nouveau look : 8 nouveaux thèmes, dont Noël et Nouvel An, une icône festive et un tout nouvel accueil.
+🌍 Plus de langues : italien, français, coréen et russe.
+☁️ Synchro plus rapide et plus sûre : sauvegardes et restaurations plus rapides, sauvegardes quotidiennes conservées 30 jours et conflits mieux gérés.
+🎉 Petits bonheurs : confettis pour les étapes, vœux de fêtes et possibilité d'enregistrer une seule photo ou note vocale.
+
+### Description
+
+Vous cherchez un moyen simple et privé de pratiquer la gratitude au quotidien ? Tackbok est un journal de gratitude calme et open source qui vous aide à remarquer et à garder les bons moments de votre journée.
+
+Tackbok signifie « livre des remerciements » en suédois. Écrivez une ligne le matin ou notez des moments tout au long de la journée. Votre journal de gratitude reste sur votre téléphone, sans compte.
+
+PRIVÉ PAR DÉFAUT
+• Votre journal est stocké sur votre appareil
+• Pas de compte, pas de publicité
+• Open source sous licence Apache 2.0
+• Statistiques anonymes facultatives, désactivées par défaut
+
+CAPTUREZ TOUT LE MOMENT
+• Écrivez autant d'entrées que vous voulez
+• Ajoutez des photos et des notes vocales à votre journal
+• Suivez votre humeur et organisez avec des étiquettes
+• Trouvez des suggestions bienveillantes quand l'inspiration manque
+
+SUIVEZ VOTRE CHEMIN
+Tendances d'humeur, séries, une carte de l'année, des étapes à célébrer et des souvenirs de ce même jour les années précédentes. Une façon apaisée de voir grandir votre bien-être.
+
+À VOTRE IMAGE
+Plus de 25 thèmes, dont des thèmes illustrés et festifs, ainsi qu'un choix de polices et d'icônes d'app. Un rappel quotidien en douceur si vous le souhaitez. Tackbok parle 13 langues.
+
+SAUVEGARDE À VOTRE FAÇON
+Tackbok fonctionne entièrement hors ligne. Exportez et restaurez des sauvegardes, importez depuis d'autres apps de gratitude ou synchronisez avec votre propre Google Drive, avec des sauvegardes quotidiennes conservées 30 jours.
+
+SOUTENEZ LE DÉVELOPPEMENT INDÉPENDANT
+Les achats de soutien, facultatifs et uniques, ne débloquent rien de plus. Tout le monde a le même journal de gratitude complet.
+
+En savoir plus sur tackbok.org, ou contribuez sur GitHub.
+
+---
+
+## Character counts
+
+UTF-16 code units (what both consoles count), with each limit in brackets.
+What's new uses Play's 500 limit; the App Store allows 4000.
+
+| Lang | Subtitle (30) | Promotional text (170) | Keywords (100) | Short description (80) | What's new (500) | Description (4000) |
+| ---- | ------------- | ---------------------- | -------------- | ---------------------- | ---------------- | ------------------ |
+| en   | 25            | 113                    | 97             | 80                     | 415              | 1460               |
+| sv   | 24            | 123                    | 99             | 74                     | 492              | 1509               |
+| es   | 26            | 139                    | 96             | 79                     | 493              | 1612               |
+| it   | 24            | 124                    | 94             | 75                     | 491              | 1667               |
+| fr   | 26            | 156                    | 96             | 79                     | 495              | 1737               |
