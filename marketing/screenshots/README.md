@@ -45,9 +45,10 @@ them. These commands create files locally; they never upload or publish anything
 
 Keep each release in its own folder: render with
 `--out=marketing/screenshots/output/<version>` (for example `output/2.0.0/`) and
-add the upload checklist and preview videos there. `output/` is ignored by Git, so
-it exists only in that checkout: it is not backed up, and `git clean -fdx` deletes
-it. Copy anything you need to keep elsewhere.
+add the preview videos there. `output/` is ignored by Git, so it exists only in
+that checkout: it is not backed up, and `git clean -fdx` deletes it. Copy anything
+you need to keep elsewhere. The store text, release notes and upload checklists
+are in git, in [`marketing/store-listing/`](../store-listing/).
 
 The tablet sets are portrait: Xcode 27 simulators can't be rotated from a script.
 `capture()` only accepts portrait sources.
