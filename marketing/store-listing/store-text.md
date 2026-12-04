@@ -15,6 +15,8 @@ The same text works for both variants of a language.
 
 Fields:
 
+- **App name** (Play, 30; "Tackbok" stays the same everywhere, the descriptor is
+  translated because the name is Play's strongest search signal in each language)
 - **Subtitle** (App Store, 30)
 - **Promotional text** (App Store, 170; you can change it any time without a review)
 - **Keywords** (App Store, 100; comma-separated, no spaces)
@@ -38,6 +40,10 @@ Play's language tags, ready to paste into a release.
 ---
 
 ## English (en)
+
+### App name (Play)
+
+Tackbok - Gratitude Journal
 
 ### Subtitle
 
@@ -100,6 +106,10 @@ Learn more at tackbok.org, or contribute on GitHub.
 
 ## Svenska (sv)
 
+### App name (Play)
+
+Tackbok - Tacksamhetsdagbok
+
 ### Subtitle
 
 Privat tacksamhetsdagbok
@@ -160,6 +170,10 @@ Läs mer på tackbok.org eller bidra på GitHub.
 ---
 
 ## Español (es)
+
+### App name (Play)
+
+Tackbok - Diario de gratitud
 
 ### Subtitle
 
@@ -222,6 +236,10 @@ Más información en tackbok.org, o colabora en GitHub.
 
 ## Italiano (it)
 
+### App name (Play)
+
+Tackbok: Diario di gratitudine
+
 ### Subtitle
 
 Diario della gratitudine
@@ -282,6 +300,10 @@ Scopri di più su tackbok.org o contribuisci su GitHub.
 ---
 
 ## Français (fr)
+
+### App name (Play)
+
+Tackbok - Journal de gratitude
 
 ### Subtitle
 
@@ -347,10 +369,10 @@ En savoir plus sur tackbok.org, ou contribuez sur GitHub.
 UTF-16 code units (what both consoles count), with each limit in brackets.
 What's new uses Play's 500 limit; the App Store allows 4000.
 
-| Lang | Subtitle (30) | Promotional text (170) | Keywords (100) | Short description (80) | What's new (500) | Description (4000) |
-| ---- | ------------- | ---------------------- | -------------- | ---------------------- | ---------------- | ------------------ |
-| en   | 25            | 113                    | 97             | 80                     | 415              | 1460               |
-| sv   | 24            | 123                    | 99             | 74                     | 492              | 1509               |
-| es   | 26            | 139                    | 96             | 79                     | 493              | 1612               |
-| it   | 24            | 124                    | 94             | 75                     | 491              | 1667               |
-| fr   | 26            | 156                    | 96             | 79                     | 495              | 1737               |
+| Lang | App name (30) | Subtitle (30) | Promotional text (170) | Keywords (100) | Short description (80) | What's new (500) | Description (4000) |
+| ---- | ------------- | ------------- | ---------------------- | -------------- | ---------------------- | ---------------- | ------------------ |
+| en   | 27            | 25            | 113                    | 97             | 80                     | 415              | 1460               |
+| sv   | 27            | 24            | 123                    | 99             | 74                     | 492              | 1509               |
+| es   | 28            | 26            | 139                    | 96             | 79                     | 493              | 1612               |
+| it   | 30            | 24            | 124                    | 94             | 75                     | 491              | 1667               |
+| fr   | 30            | 26            | 156                    | 96             | 79                     | 495              | 1737               |
