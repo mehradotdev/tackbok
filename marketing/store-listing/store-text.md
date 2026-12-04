@@ -15,8 +15,8 @@ The same text works for both variants of a language.
 
 Fields:
 
-- **App name** (Play, 30; "Tackbok" stays the same everywhere, the descriptor is
-  translated because the name is Play's strongest search signal in each language)
+- **App name** (both stores, 30; "Tackbok" stays the same everywhere, the descriptor
+  is translated because the name is each store's strongest search signal)
 - **Subtitle** (App Store, 30)
 - **Promotional text** (App Store, 170; you can change it any time without a review)
 - **Keywords** (App Store, 100; comma-separated, no spaces)
@@ -24,8 +24,9 @@ Fields:
 - **What's new** (App Store 4000, Play 500)
 - **Description** (both stores, 4000)
 
-Keywords leave out words that are already in the app name or subtitle, because
-Apple indexes those anyway.
+On the App Store, the name, subtitle and keywords are searched together as one set
+of words, so the subtitle and keywords never repeat a word from the name or from
+each other. The subtitle adds what the name doesn't say: open source and private.
 
 Google Play, unlike Apple, searches the short and full descriptions. So each
 language's main search phrase ("gratitude journal", "tacksamhetsdagbok", "diario
@@ -41,13 +42,13 @@ Play's language tags, ready to paste into a release.
 
 ## English (en)
 
-### App name (Play)
+### App name
 
 Tackbok - Gratitude Journal
 
 ### Subtitle
 
-Private gratitude journal
+Open-source, private diary
 
 ### Promotional text
 
@@ -55,7 +56,7 @@ New in 2.0: a fresh look with Christmas and New Year themes, four new languages,
 
 ### Keywords
 
-diary,thankful,mindfulness,mood,tracker,reflection,selfcare,wellbeing,prompts,photo,voice,offline
+thankful,mindfulness,mood,tracker,reflection,selfcare,wellbeing,prompts,photo,voice,offline,habit
 
 ### Short description (Play)
 
@@ -106,13 +107,13 @@ Learn more at tackbok.org, or contribute on GitHub.
 
 ## Svenska (sv)
 
-### App name (Play)
+### App name
 
 Tackbok - Tacksamhetsdagbok
 
 ### Subtitle
 
-Privat tacksamhetsdagbok
+Privat dagbok, öppen källkod
 
 ### Promotional text
 
@@ -120,7 +121,7 @@ Nytt i 2.0: ett fräscht utseende med jul- och nyårsteman, fyra nya språk och 
 
 ### Keywords
 
-dagbok,tacksamhet,journal,humör,mående,mindfulness,reflektion,välmående,skrivande,foto,röst,offline
+glädje,tacksamhet,journal,humör,mående,mindfulness,reflektion,välmående,skrivande,foto,röst,offline
 
 ### Short description (Play)
 
@@ -171,13 +172,13 @@ Läs mer på tackbok.org eller bidra på GitHub.
 
 ## Español (es)
 
-### App name (Play)
+### App name
 
 Tackbok - Diario de gratitud
 
 ### Subtitle
 
-Diario de gratitud privado
+Privado y de código abierto
 
 ### Promotional text
 
@@ -236,13 +237,13 @@ Más información en tackbok.org, o colabora en GitHub.
 
 ## Italiano (it)
 
-### App name (Play)
+### App name
 
 Tackbok: Diario di gratitudine
 
 ### Subtitle
 
-Diario della gratitudine
+Privato e open source
 
 ### Promotional text
 
@@ -250,7 +251,7 @@ Novità della 2.0: un nuovo look con temi di Natale e Capodanno, quattro nuove l
 
 ### Keywords
 
-grazie,riconoscenza,umore,emozioni,benessere,mindfulness,riflessione,privato,foto,voce,offline
+grazie,riconoscenza,umore,emozioni,benessere,mindfulness,riflessione,felicità,foto,voce,offline
 
 ### Short description (Play)
 
@@ -301,13 +302,13 @@ Scopri di più su tackbok.org o contribuisci su GitHub.
 
 ## Français (fr)
 
-### App name (Play)
+### App name
 
 Tackbok - Journal de gratitude
 
 ### Subtitle
 
-Journal de gratitude privé
+Privé et open source
 
 ### Promotional text
 
@@ -371,8 +372,8 @@ What's new uses Play's 500 limit; the App Store allows 4000.
 
 | Lang | App name (30) | Subtitle (30) | Promotional text (170) | Keywords (100) | Short description (80) | What's new (500) | Description (4000) |
 | ---- | ------------- | ------------- | ---------------------- | -------------- | ---------------------- | ---------------- | ------------------ |
-| en   | 27            | 25            | 113                    | 97             | 80                     | 415              | 1460               |
-| sv   | 27            | 24            | 123                    | 99             | 74                     | 492              | 1509               |
-| es   | 28            | 26            | 139                    | 96             | 79                     | 493              | 1612               |
-| it   | 30            | 24            | 124                    | 94             | 75                     | 491              | 1667               |
-| fr   | 30            | 26            | 156                    | 96             | 79                     | 495              | 1737               |
+| en   | 27            | 26            | 113                    | 97             | 80                     | 415              | 1460               |
+| sv   | 27            | 28            | 123                    | 99             | 74                     | 492              | 1509               |
+| es   | 28            | 27            | 139                    | 96             | 79                     | 493              | 1612               |
+| it   | 30            | 21            | 124                    | 95             | 75                     | 491              | 1667               |
+| fr   | 30            | 20            | 156                    | 96             | 79                     | 495              | 1737               |
