@@ -1,4 +1,4 @@
-# Store text in five languages
+# Store text in six languages
 
 The current App Store and Google Play listing text (last updated for 2.0.0). Copy
 and paste into App Store Connect and Play Console, and update this file when the
@@ -10,6 +10,7 @@ field are at the end of this file. Locale mapping is the same as the screenshots
 - es → `es-ES` + `es-MX` / `es-ES` + `es-419` + `es-US`
 - it → `it` / `it-IT`
 - fr → `fr-FR` + `fr-CA` / `fr-FR` + `fr-CA`
+- ru → `ru` / `ru-RU`; also Galaxy Store's Russian listing (required to sell in Russia)
 
 The same text works for both variants of a language.
 
@@ -30,7 +31,7 @@ each other. The subtitle adds what the name doesn't say: open source and private
 
 Google Play, unlike Apple, searches the short and full descriptions. So each
 language's main search phrase ("gratitude journal", "tacksamhetsdagbok", "diario
-de gratitud", "diario della gratitudine", "journal de gratitude") leads the short
+de gratitud", "diario della gratitudine", "journal de gratitude", "дневник благодарности") leads the short
 description and appears naturally a few times in the description. Play bans
 keyword lists and promotional words ("free", "best", "#1") in the short
 description, and every translation must follow the same rules.
@@ -365,6 +366,71 @@ En savoir plus sur tackbok.org, ou contribuez sur GitHub.
 
 ---
 
+## Русский (ru)
+
+### App name
+
+Tackbok: дневник благодарности
+
+### Subtitle
+
+Приватно и с открытым кодом
+
+### Promotional text
+
+Новое в 2.0: свежий облик с темами Рождества и Нового года, четыре новых языка и более быстрые и надёжные облачные копии.
+
+### Keywords
+
+спасибо,настроение,эмоции,осознанность,рефлексия,самопомощь,заметки,фото,голос,офлайн,привычка
+
+### Short description (Play)
+
+Дневник благодарности с открытым кодом. Записи с фото, голосом и настроением.
+
+### What's new
+
+Tackbok 2.0 — наше самое большое обновление:
+
+🎨 Новый облик: 8 новых тем, включая Рождество и Новый год, праздничная иконка и новое приветствие.
+🌍 Больше языков: итальянский, французский, корейский и русский.
+☁️ Быстрее и надёжнее: быстрые копирование и восстановление, ежедневные копии хранятся 30 дней, бережное решение конфликтов.
+🎉 Маленькие радости: конфетти за достижения, праздничные поздравления и сохранение отдельного фото или голосовой заметки.
+
+### Description
+
+Ищете простой и приватный способ каждый день практиковать благодарность? Tackbok — спокойный дневник благодарности с открытым кодом, который помогает замечать и сохранять хорошие моменты дня.
+
+Tackbok по-шведски значит «книга благодарности». Напишите одну строчку утром или записывайте моменты весь день. Ваш дневник благодарности хранится на телефоне, аккаунт не нужен.
+
+ПРИВАТНО ПО УМОЛЧАНИЮ
+• Дневник хранится на вашем устройстве
+• Без аккаунта и без рекламы
+• Открытый код под лицензией Apache 2.0
+• Необязательная анонимная аналитика, по умолчанию выключена
+
+СОХРАНИТЕ МОМЕНТ ЦЕЛИКОМ
+• Пишите столько записей, сколько хотите
+• Добавляйте в дневник фото и голосовые заметки
+• Отмечайте настроение и упорядочивайте записи тегами
+• Находите мягкие подсказки, когда нужно вдохновение
+
+ВАШ ПУТЬ
+Динамика настроения, серии, тепловая карта года, достижения, которые стоит отметить, и воспоминания об этом дне в прошлые годы. Осознанный способ увидеть, как растёт ваше благополучие.
+
+ПОД СЕБЯ
+Более 25 тем, включая иллюстрированные и праздничные, а также выбор шрифтов и иконок приложения. Ненавязчивое ежедневное напоминание, если хотите. Tackbok говорит на 13 языках.
+
+РЕЗЕРВНЫЕ КОПИИ НА ВАШИХ УСЛОВИЯХ
+Tackbok полностью работает офлайн. Экспортируйте и восстанавливайте копии, импортируйте из других приложений благодарности или синхронизируйте через свой Google Диск с ежедневными копиями, которые хранятся 30 дней.
+
+ПОДДЕРЖИТЕ НЕЗАВИСИМУЮ РАЗРАБОТКУ
+Необязательные разовые покупки поддержки ничего дополнительно не открывают. У всех одинаковый полный дневник благодарности.
+
+Подробнее на tackbok.org, участвуйте в разработке на GitHub.
+
+---
+
 ## Character counts
 
 UTF-16 code units (what both consoles count), with each limit in brackets.
@@ -377,3 +443,4 @@ What's new uses Play's 500 limit; the App Store allows 4000.
 | es   | 28            | 27            | 139                    | 96             | 79                     | 493              | 1612               |
 | it   | 30            | 21            | 124                    | 95             | 75                     | 491              | 1667               |
 | fr   | 30            | 20            | 156                    | 96             | 79                     | 495              | 1737               |
+| ru   | 30            | 27            | 121                    | 94             | 77                     | 458              | 1637               |
