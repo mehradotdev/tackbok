@@ -354,12 +354,31 @@ Run from `apps/mobile`:
 # Google Play AAB (also retains the existing iOS production profile)
 bunx eas build --platform android --profile production
 
-# Galaxy Store APK, production billing (including Galaxy Store beta submissions)
-bunx eas build --platform android --profile production-galaxy
+# Galaxy Store APK, production billing (including Galaxy Store beta submissions).
+# Build locally: EAS's medium cloud workers run out of memory on Android release builds.
+TMPDIR=/tmp/tackbok-build/ bunx eas build --platform android --profile production-galaxy --local
 
 # Sideload-only Samsung purchase testing, using the production package ID
 bunx eas build --platform android --profile galaxy-test
 ```
+
+### GitHub release APK
+
+Each GitHub release attaches an arm64-only APK for sideloading. It uses Google
+Play billing and the production OTA channel, like the Play build, and the same
+signing key (Play App Signing uses the EAS key), so it installs over and updates
+a Play or GitHub install. Always build it on this machine: EAS's medium cloud
+workers run out of memory on the Android release build.
+
+```sh
+mkdir -p /tmp/tackbok-build
+TMPDIR=/tmp/tackbok-build/ bunx eas build --platform android --profile production-apk --local
+unzip -l build-*.apk | grep 'lib/' | awk '{print $4}' | cut -d/ -f2 | sort -u  # expect only arm64-v8a
+```
+
+`production-apk` doesn't increment the version code: it reuses the one from the
+latest Play build. Rename the file to `tackbok-v<version>-arm64.apk` before
+attaching it to the release.
 
 Upload the Galaxy production APK through Samsung Seller Portal. Do not submit the
 `galaxy-test` build to a store. Samsung test purchases require a physical Galaxy

@@ -51,6 +51,16 @@
       "extends": "production",
       "autoIncrement": false
     },
+    "production-apk": {
+      "extends": "production",
+      "autoIncrement": false,
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a"
+      }
+    },
     "production-galaxy": {
       "extends": "production",
       "autoIncrement": false,
