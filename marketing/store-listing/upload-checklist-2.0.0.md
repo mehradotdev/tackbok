@@ -8,7 +8,7 @@ are hand-made and are not in git; raw takes, full-resolution captures and the
 one-off scripts are in `/Volumes/LocalDisk/proj/review-shots/store-2-0/`. The text
 for every field is in [`store-text.md`](store-text.md).
 
-Five caption languages are rendered (English approved by the owner on
+Six caption languages are rendered (English approved by the owner on
 2026-12-03). Only the titles are translated; the app content stays English.
 Each language's files go to these store locales:
 
@@ -19,6 +19,7 @@ Each language's files go to these store locales:
 | es       | `es-ES`, `es-MX`  | `es-ES`, `es-419`, `es-US` |
 | it       | `it`              | `it-IT`                    |
 | fr       | `fr-FR`, `fr-CA`  | `fr-FR`, `fr-CA`           |
+| ru       | `ru`              | `ru-RU`                    |
 
 If a locale isn't enabled on the listing yet, add it first or skip that folder.
 
