@@ -70,7 +70,8 @@
       },
       "env": {
         "ANDROID_STORE": "samsung",
-        "GALAXY_BILLING_MODE": "PRODUCTION"
+        "GALAXY_BILLING_MODE": "PRODUCTION",
+        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a"
       }
     },
     "galaxy-test": {
