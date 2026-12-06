@@ -1,7 +1,8 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { getCollection, render } from 'astro:content';
+import { getCollection, getEntry, render } from 'astro:content';
 import ArticlePage from '~/components/ArticlePage.astro';
+import GetTheApp from '~/components/GetTheApp.astro';
 
 export const getStaticPaths = (async () => {
   const guides = await getCollection('importGuides');
@@ -11,8 +12,23 @@ export const getStaticPaths = (async () => {
 const { guide } = Astro.props;
 const { Content } = await render(guide);
 const { app, ...article } = guide.data;
+// The comparison page for the same app, if there is one, shares the slug.
+const comparison = await getEntry('comparisons', guide.id);
 ---
 
 <ArticlePage {...article} eyebrow={`Import guide · ${app}`}>
   <Content />
+
+  <GetTheApp slot="after" heading={`Bring your ${app} journal to Tackbok`}>
+    <p>
+      Tackbok is a free gratitude journal for iPhone and Android. It works offline, needs
+      no account and has no ads. Install it, then follow the steps above.
+    </p>
+    {comparison && (
+      <p>
+        Still deciding? See{' '}
+        <a href={`/compare/${comparison.id}`}>how Tackbok and {app} compare</a>.
+      </p>
+    )}
+  </GetTheApp>
 </ArticlePage>

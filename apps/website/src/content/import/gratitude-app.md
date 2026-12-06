@@ -1,6 +1,6 @@
 ---
 title: How to Export Your Gratitude App Journal and Import It into Tackbok
-description: Step-by-step guide to exporting your journal from the Gratitude app (Gratitude Self-Care Journal) as a ZIP file and importing it into Tackbok, including photos and voice recordings.
+description: 'Step-by-step: export your Gratitude app journal as a ZIP file and import it into Tackbok, photos and voice recordings included.'
 heading: Move your Gratitude app journal to Tackbok
 app: Gratitude app
 lastChecked: 2026-11-18

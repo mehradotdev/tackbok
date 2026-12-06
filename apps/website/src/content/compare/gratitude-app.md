@@ -1,6 +1,6 @@
 ---
 title: Gratitude App Alternative — Tackbok vs Gratitude Self-Care Journal
-description: A factual comparison of Tackbok and the Gratitude app (Gratitude Self-Care Journal by Hapjoy). Features, free and paid plans, backups and privacy, including where the Gratitude app is the better choice.
+description: 'Tackbok vs the Gratitude app (Gratitude Self-Care Journal by Hapjoy): features, plans, backups and privacy, and where Gratitude is the better choice.'
 heading: Tackbok and the Gratitude app compared
 app: Gratitude app
 lastChecked: 2026-11-18

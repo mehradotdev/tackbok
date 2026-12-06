@@ -42,7 +42,14 @@ import { storeLinks } from '~/lib/store-links';
 
 const GITHUB_URL = 'https://github.com/mehradotdev/tackbok';
 
-const features = [
+const features: {
+  number: string;
+  icon: typeof Sparkles;
+  title: string;
+  copy: string;
+  /** Guides on this site that go deeper into the feature. */
+  links?: { href: string; label: string }[];
+}[] = [
   {
     number: '01',
     icon: Sparkles,
@@ -54,12 +61,17 @@ const features = [
     icon: Clock,
     title: 'Build your own rhythm',
     copy: 'Set an optional daily reminder at the time that works for you. Tap it to start with a relevant prompt.',
+    links: [{ href: '/gratitude-journal-prompts', label: 'Browse 90 gratitude prompts' }],
   },
   {
     number: '03',
     icon: History,
     title: 'Bring your history along',
     copy: 'Back up and restore your journal, or import entries from Tackbok, Gratitude App, and Presently.',
+    links: [
+      { href: '/import/presently', label: 'Moving from Presently' },
+      { href: '/import/gratitude-app', label: 'Moving from the Gratitude app' },
+    ],
   },
   {
     number: '04',
@@ -229,7 +241,7 @@ const structuredData = {
             <span aria-hidden="true">→</span>
           </a>
           <h1 class="mb-[1.4rem] max-w-[760px] text-[clamp(3.4rem,4.2vw+1.4rem,6.1rem)] leading-[0.96] font-[720] tracking-[-0.065em] [text-wrap:balance] max-sm:mb-3 max-sm:text-[clamp(2.2rem,8.5vw,3.2rem)] max-sm:leading-[1.02]">
-            <span class="inline-block">A quieter place</span>
+            <span class="inline-block">A quieter place</span>{' '}
             <span class="inline-block">
               for <em class="font-display font-medium text-sage">gratitude.</em>
             </span>
@@ -382,6 +394,19 @@ const structuredData = {
                   <p class="m-0 text-[0.95rem] leading-[1.65] text-ink-soft">
                     {feature.copy}
                   </p>
+                  {feature.links && (
+                    <ul class="mt-4 mb-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 text-[0.92rem]">
+                      {feature.links.map((link) => (
+                        <li>
+                          <a
+                            class="rounded-sm font-semibold text-sage-deep underline decoration-sage/40 underline-offset-4 hover:decoration-sage-deep focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[color-mix(in_srgb,var(--color-sage)_58%,white)]"
+                            href={link.href}>
+                            {link.label} <span aria-hidden="true">→</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               </article>
             );
@@ -553,6 +578,15 @@ const structuredData = {
           <p class="mb-0 text-[0.78rem] leading-[1.55] text-[rgba(255,255,255,0.72)]">
             App lock is a local access gate that uses your device security; it does not
             encrypt Tackbok’s SQLite database.
+          </p>
+          <p class="mt-4 mb-0 text-[0.9rem] text-[rgba(255,255,255,0.9)]">
+            More about storage, backups and app lock in the{' '}
+            <a
+              class="rounded-sm font-bold underline underline-offset-[0.35rem] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[color-mix(in_srgb,var(--color-sage)_58%,white)]"
+              href="/faq">
+              FAQ
+            </a>
+            .
           </p>
         </div>
       </div>
