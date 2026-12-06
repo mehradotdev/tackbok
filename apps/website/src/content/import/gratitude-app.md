@@ -52,7 +52,7 @@ If you use Tackbok on the same phone, the file is already there. If not, move th
 
 ## Step 3: Import the file into Tackbok
 
-[Install Tackbok](/#download) if you haven't yet, then use one of these:
+[Install Tackbok](#get-the-app) if you haven't yet, then use one of these:
 
 **When you first open Tackbok:**
 

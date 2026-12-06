@@ -19,15 +19,15 @@ const comparison = await getEntry('comparisons', guide.id);
 <ArticlePage {...article} eyebrow={`Import guide · ${app}`}>
   <Content />
 
-  <GetTheApp slot="after" heading={`Bring your ${app} journal to Tackbok`}>
+  <GetTheApp slot="after" heading="Install Tackbok">
     <p>
       Tackbok is a free gratitude journal for iPhone and Android. It works offline, needs
       no account and has no ads. Install it, then follow the steps above.
     </p>
     {comparison && (
       <p>
-        Still deciding? See{' '}
-        <a href={`/compare/${comparison.id}`}>how Tackbok and {app} compare</a>.
+        Still deciding? Read{' '}
+        <a href={`/compare/${comparison.id}`}>{comparison.data.heading}</a>.
       </p>
     )}
   </GetTheApp>

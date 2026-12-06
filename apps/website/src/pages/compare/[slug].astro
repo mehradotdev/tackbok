@@ -1,6 +1,6 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { getCollection, getEntry, render } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import ArticlePage from '~/components/ArticlePage.astro';
 import GetTheApp from '~/components/GetTheApp.astro';
 
@@ -15,23 +15,16 @@ export const getStaticPaths = (async () => {
 const { comparison } = Astro.props;
 const { Content } = await render(comparison);
 const { app, ...article } = comparison.data;
-// The import guide for the same app, if there is one, shares the slug.
-const importGuide = await getEntry('importGuides', comparison.id);
 ---
 
 <ArticlePage {...article} eyebrow={`Comparison · Tackbok and ${app}`}>
   <Content />
 
+  <!-- The article already ends by linking its import guide. -->
   <GetTheApp slot="after" heading="Try Tackbok">
     <p>
       Tackbok is a free gratitude journal for iPhone and Android. It works offline, needs
       no account and has no ads.
     </p>
-    {importGuide && (
-      <p>
-        Already using {app}? The <a href={`/import/${importGuide.id}`}>import guide</a>{' '}
-        shows how to bring your journal along.
-      </p>
-    )}
   </GetTheApp>
 </ArticlePage>
