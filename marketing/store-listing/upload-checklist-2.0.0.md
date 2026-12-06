@@ -30,7 +30,6 @@ and 3 previews.
 
 | Display     | Folder                       | Size        | Files |
 | ----------- | ---------------------------- | ----------- | ----- |
-| iPhone 6.9" | `app-store/en-US/iphone-6.9` | 1320 × 2868 | 8 PNG |
 | iPhone 6.3" | `app-store/en-US/iphone-6.3` | 1206 × 2622 | 8 PNG |
 | iPad 13"    | `app-store/en-US/ipad-13`    | 2064 × 2752 | 8 PNG |
 
@@ -38,8 +37,6 @@ and 3 previews.
       `iphone-02-new-entry.mp4`, in that order. App Store Connect's main iPhone
       slot is now the medium display (6.1"/6.3"), and it scales this set for
       other iPhones.
-- [ ] iPhone 6.9": optional, under "View All Sizes in Media Manager". It only
-      makes Pro Max listings slightly sharper.
 - [ ] iPad 13": 8 screenshots and preview `ipad-01-welcome.mp4`.
 - [ ] Set each preview's poster frame (the default is 0:05). Suggested frames:
       `iphone-01-welcome` about 12.9 s (the brush wipe from Dark to Denise; it
@@ -90,13 +87,13 @@ Header. Files are in `app-store/en-US/creative/`.
 
 Grow → Store presence → Main store listing → Graphics (en-US).
 
-| Slot              | Folder                          | Size        | Files |
-| ----------------- | ------------------------------- | ----------- | ----- |
-| Phone screenshots | `google-play/en-US/phone`       | 1080 × 1920 | 8 PNG |
-| 7-inch tablet     | `google-play/en-US/tablet-7in`  | 1600 × 2560 | 8 PNG |
-| 10-inch tablet    | `google-play/en-US/tablet-10in` | 1600 × 2560 | 8 PNG |
+| Slot              | Folder                         | Size        | Files |
+| ----------------- | ------------------------------ | ----------- | ----- |
+| Phone screenshots | `google-play/en-US/phone`      | 1080 × 1920 | 8 PNG |
+| 7-inch tablet     | `google-play/en-US/tablet-7in` | 1600 × 2560 | 8 PNG |
 
-- [ ] Phone, 7-inch and 10-inch screenshots, in name order (Play allows 8 per slot).
+- [ ] Phone and 7-inch tablet screenshots, in name order (Play allows 8 per slot).
+      The 10-inch tablet slot is optional; leave it empty.
 - [ ] Repeat for sv-SE, es-ES, es-419, es-US, it-IT, fr-FR and fr-CA (Translations →
       each language → Graphics). The video URL can stay the English one.
 - [ ] Video: upload `google-play/en-US/video/tackbok-2-0-promo.mp4` (1920 × 1080,

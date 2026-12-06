@@ -28,19 +28,19 @@ bun marketing/screenshots/render.mjs --check
 bun marketing/screenshots/verify.mjs
 ```
 
-| Target        | Size                | Store folders                                    |
-| ------------- | ------------------- | ------------------------------------------------ |
-| `iphone-69`   | 1320×2868 (6.9")    | `app-store/<locale>/iphone-6.9`                  |
-| `iphone-63`   | 1206×2622 (6.3")    | `app-store/<locale>/iphone-6.3`                  |
-| `ipad-13`     | 2064×2752 (13")     | `app-store/<locale>/ipad-13`                     |
-| `play-phone`  | 1080×1920           | `google-play/<locale>/phone`                     |
-| `play-tablet` | 1600×2560, portrait | `google-play/<locale>/tablet-7in`, `tablet-10in` |
+| Target        | Size                | Store folders                     |
+| ------------- | ------------------- | --------------------------------- |
+| `iphone-63`   | 1206×2622 (6.3")    | `app-store/<locale>/iphone-6.3`   |
+| `ipad-13`     | 2064×2752 (13")     | `app-store/<locale>/ipad-13`      |
+| `play-phone`  | 1080×1920           | `google-play/<locale>/phone`      |
+| `play-tablet` | 1600×2560, portrait | `google-play/<locale>/tablet-7in` |
 
-Each folder gets numbered PNGs (`01-journal.png` …) in display order, ready to
+Each folder gets numbered PNGs named with their locale and folder
+(`01-journal-en-US-iphone-6.3.png` …) in display order, ready to
 drag into App Store Connect or Play Console, and `contact-sheets/` gets one
 overview per language and target for review. Exports have no alpha channel. A
 caption language can fill several store locales (Spanish goes to es-ES and es-MX
-on the App Store, es-ES and es-419 on Play); `storeLocales` in `presets.mjs` lists
+on the App Store, es-ES, es-419 and es-US on Play); `storeLocales` in `presets.mjs` lists
 them. These commands create files locally; they never upload or publish anything.
 
 Keep each release in its own folder: render with
