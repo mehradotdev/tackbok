@@ -79,13 +79,14 @@ No accounts. No ads. Your journal stays on your device.
 
 ## ✨ Features
 
-- **🔒 Local-First & Private**: Entries are stored locally on your device in SQLite, with optional Google Drive backup. Anonymous usage analytics are optional and disabled by default; journal content is never collected for analytics. Optional biometric lock (Face ID / Fingerprint) keeps reflections private.
+- **🔒 Local-First & Private**: Entries are stored locally on your device in SQLite, with optional Google Drive sync that keeps a daily backup for 30 days. Anonymous usage analytics are optional and disabled by default; journal content is never collected for analytics. Optional biometric lock (Face ID / Fingerprint) keeps reflections private.
 - **📸 Words, Photos & Voice**: Write freely, then enrich your entries with pictures, clear voice memos, moods, and tags.
 - **🧭 Thoughtful Prompts**: Choose focus areas and gentle prompts whenever the blank page feels intimidating.
-- **🎨 10+ Curated Themes**: Thoughtfully tailored light and dark palettes (Lavender, Bubblegum, Bea, Clemens, Dark, Warm, etc.) with customizable typography.
+- **📊 See Your Journey**: Mood trends, streaks, a yearly heatmap, milestone celebrations, and memories from this day in past years.
+- **🎨 25+ Themes**: Light and dark palettes plus animated illustrated scenes (Denise, Giuseppe, Kristen, Higa and more), festive Christmas and New Year looks, alternate app icons, and customizable typography.
 - **⏰ Gentle Reminders**: Build a consistent daily rhythm with customizable notifications.
 - **📦 Bring Your History**: Full export/backup and restore, plus one-click import from **Presently**, **Gratitude App**, and Tackbok backups.
-- **🌍 Multilingual & RTL**: Built-in support for English, Swedish, Hindi, and right-to-left (RTL) scripts, with more languages continuously added.
+- **🌍 13 Languages & RTL**: English, Swedish, Spanish, French, Italian, German, Russian, Korean, Hindi, Arabic, Hebrew, and Simplified and Traditional Chinese, with full right-to-left (RTL) support.
 
 ---
 
