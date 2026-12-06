@@ -358,6 +358,9 @@ bunx eas build --platform android --profile production
 # Build locally: EAS's medium cloud workers run out of memory on Android release builds.
 # arm64 only: Samsung turns an AAB into one universal APK, so ABIs can't be split there.
 TMPDIR=/tmp/tackbok-build/ bunx eas build --platform android --profile production-galaxy --local
+# Second binary for Galaxy phones that run 32-bit Android (same version code;
+# upload both and Samsung gives each phone the one it supports).
+TMPDIR=/tmp/tackbok-build/ bunx eas build --platform android --profile production-galaxy-32bit --local
 
 # Sideload-only Samsung purchase testing, using the production package ID
 bunx eas build --platform android --profile galaxy-test
