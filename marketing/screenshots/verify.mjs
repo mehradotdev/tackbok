@@ -79,7 +79,10 @@ try {
       const path = `${size.store}/en-US/${folder}`;
       const files = await pngs(path);
       assert.equal(files.length, panelCount, path);
-      assert.match(files[0], /^01-/);
+      assert.match(
+        files[0],
+        new RegExp(`^01-[a-z-]+-en-US-${folder.replace('.', '\\.')}\\.png$`),
+      );
       for (const file of files) {
         const metadata = await sharp(resolve(output, path, file)).metadata();
         assert.equal(metadata.width, size.width, file);
@@ -95,8 +98,8 @@ try {
   // replace it, even with identical panel bytes.
   const sentinelPath = resolve(
     output,
-    'app-store/en-US/iphone-6.9',
-    (await pngs('app-store/en-US/iphone-6.9'))[0],
+    'app-store/en-US/iphone-6.3',
+    (await pngs('app-store/en-US/iphone-6.3'))[0],
   );
   await writeFile(sentinelPath, 'sentinel');
   const inputs = JSON.parse(original);
@@ -106,7 +109,7 @@ try {
   assert.equal(await readFile(sentinelPath, 'utf8'), 'sentinel');
   inputs.ios.timeline.file = '../../../package.json';
   await writeFile(inputPath, JSON.stringify(inputs));
-  failed(run('--target=iphone-69'), /Input escapes/);
+  failed(run('--target=iphone-63'), /Input escapes/);
   const cropInputs = JSON.parse(original);
   cropInputs.android.timeline.crop = { left: 0, top: 0, width: 99999, height: 10 };
   await writeFile(inputPath, JSON.stringify(cropInputs));
@@ -118,17 +121,17 @@ try {
   const cardTitle = captions['08-yours'].title;
   captions['08-yours'].tagline = '';
   await writeFile(captionsPath, JSON.stringify(captions));
-  failed(run('--target=iphone-69'), /Missing caption/);
+  failed(run('--target=iphone-63'), /Missing caption/);
   captions['08-yours'] = { title: cardTitle, tagline: 'Long tagline '.repeat(100) };
   await writeFile(captionsPath, JSON.stringify(captions));
-  failed(run('--target=iphone-69'), /overflows/);
+  failed(run('--target=iphone-63'), /overflows/);
   captions['08-yours'] = { title: cardTitle };
   captions[firstId].title = 'Very long headline '.repeat(100);
   await writeFile(captionsPath, JSON.stringify(captions));
-  failed(run('--target=iphone-69'), /overflows/);
+  failed(run('--target=iphone-63'), /overflows/);
   delete captions[firstId];
   await writeFile(captionsPath, JSON.stringify(captions));
-  failed(run('--target=iphone-69'), /Missing caption/);
+  failed(run('--target=iphone-63'), /Missing caption/);
   assert.equal(await readFile(sentinelPath, 'utf8'), 'sentinel');
   console.log(
     'Passed: every export size and store folder, opaque PNGs, check-only mode, invalid target and locale, missing input, path bounds, crop bounds, text and tagline overflow, missing caption or tagline, and validation failures preserving exports.',

@@ -501,9 +501,12 @@ if (!check) {
       await rm(resolve(folder, file));
   }
   for (const item of rendered) {
-    const file = `${String(item.order).padStart(2, '0')}-${item.panel.id.slice(3)}.png`;
+    const name = `${String(item.order).padStart(2, '0')}-${item.panel.id.slice(3)}`;
     for (const storeLocale of storeLocales[item.locale][item.target.store]) {
       for (const folder of item.target.folders) {
+        // The locale and size are in the name too, so a file dragged out of
+        // its folder still says where it belongs: 01-journal-en-US-iphone-6.3.png
+        const file = `${name}-${storeLocale}-${folder}.png`;
         const path = resolve(outRoot, item.target.store, storeLocale, folder, file);
         await mkdir(dirname(path), { recursive: true });
         await writeFile(path, item.png);
