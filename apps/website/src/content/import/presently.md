@@ -1,6 +1,6 @@
 ---
 title: How to Export Your Presently Journal and Import It into Tackbok
-description: Step-by-step guide to exporting your Presently gratitude journal as a CSV file and importing it into Tackbok on iPhone or Android, including what comes across.
+description: 'Step-by-step: export your Presently journal as a CSV file and import it into Tackbok on iPhone or Android, and see what comes across.'
 heading: Move your Presently journal to Tackbok
 app: Presently
 lastChecked: 2026-11-18
@@ -50,7 +50,7 @@ Presently doesn't have an iPhone app, so this file is the way to bring your Pres
 
 ## Step 3: Import the file into Tackbok
 
-[Install Tackbok](/#download) if you haven't yet, then use one of these:
+[Install Tackbok](#get-the-app) if you haven't yet, then use one of these:
 
 **When you first open Tackbok:**
 

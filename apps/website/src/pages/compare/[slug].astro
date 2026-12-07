@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render } from 'astro:content';
 import ArticlePage from '~/components/ArticlePage.astro';
+import GetTheApp from '~/components/GetTheApp.astro';
 
 export const getStaticPaths = (async () => {
   const comparisons = await getCollection('comparisons');
@@ -18,4 +19,12 @@ const { app, ...article } = comparison.data;
 
 <ArticlePage {...article} eyebrow={`Comparison · Tackbok and ${app}`}>
   <Content />
+
+  <!-- The article already ends by linking its import guide. -->
+  <GetTheApp slot="after" heading="Try Tackbok">
+    <p>
+      Tackbok is a free gratitude journal for iPhone and Android. It works offline, needs
+      no account and has no ads.
+    </p>
+  </GetTheApp>
 </ArticlePage>

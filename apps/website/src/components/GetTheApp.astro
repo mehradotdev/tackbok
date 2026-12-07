@@ -1,0 +1,26 @@
+---
+import StoreBadges from '~/components/StoreBadges.astro';
+
+interface Props {
+  heading: string;
+}
+
+const { heading } = Astro.props;
+---
+
+<!-- Store badges at the end of a guide, so readers who arrive from search can
+     install Tackbok without going back to the home page. -->
+<section
+  id="get-the-app"
+  class="mt-14 scroll-mt-24 rounded-2xl border border-line bg-paper-deep p-6 sm:p-8"
+  aria-labelledby="get-the-app-heading">
+  <h2
+    id="get-the-app-heading"
+    class="mb-3 text-[clamp(1.4rem,3.5vw,1.8rem)] leading-tight font-[690] tracking-[-0.03em] text-ink">
+    {heading}
+  </h2>
+  <div class="mb-6 text-ink-soft [&_a]:rounded-sm [&_a]:font-semibold [&_a]:text-sage-deep [&_a]:underline [&_a]:underline-offset-4 [&_a:focus-visible]:outline-3 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-[color-mix(in_srgb,var(--color-sage)_58%,white)] [&_a:hover]:text-ink [&_p]:m-0 [&_p+p]:mt-3">
+    <slot />
+  </div>
+  <StoreBadges size="md" />
+</section>

@@ -1,6 +1,6 @@
 ---
 title: Presently Alternative for iPhone and Android — Tackbok vs Presently
-description: A factual comparison of Tackbok and Presently, two free, ad-free gratitude journals. Platforms, features, backups and privacy, including where Presently is the better choice.
+description: 'Tackbok vs Presently, two free, ad-free gratitude journals: platforms, features, backups and privacy, and where Presently is the better choice.'
 heading: Tackbok and Presently compared
 app: Presently
 lastChecked: 2026-11-18
