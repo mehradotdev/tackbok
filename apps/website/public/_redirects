@@ -1,0 +1,11 @@
+# Cloudflare's html_handling (wrangler.toml) already sends /faq/ and /faq.html to
+# /faq, but with a temporary 307. These rules run first and make them permanent.
+# Every .html path is redirected, so a file in public/ that must be served as
+# .html (such as a site verification file) needs its own 200 rule above these.
+/index.html / 301
+/index / 301
+/index/ / 301
+/*/index.html /:splat 301
+/*/index /:splat 301
+/*/ /:splat 301
+/*.html /:splat 301
