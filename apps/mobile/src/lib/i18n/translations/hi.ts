@@ -237,7 +237,7 @@ export const hi = {
   'profile.updatePhoto': 'फ़ोटो अपडेट करें',
   'profile.removePhoto': 'फ़ोटो हटाएँ',
   'settings.language': 'भाषा',
-  'settings.selectLanguage': 'भाषा चुने',
+  'settings.selectLanguage': 'भाषा चुनें',
   'settings.deviceDefault': 'डिवाइस डिफ़ॉल्ट',
   'settings.restartRequired': 'पुनरारंभ करना आवश्यक है',
   'settings.languageChangeRequiresAppRestartProceed':
@@ -254,7 +254,7 @@ export const hi = {
   'appearance.selectATheme': 'एक थीम चुनें',
   'appearance.newThemes': 'नई',
   'appearance.moreThemes': 'अधिक थीम',
-  'appearance.countThemesAndColorSchemes': '{count} थीम और रंग योजनाएं',
+  'appearance.countThemesAndColorSchemes': '{count} थीम और रंग योजनाएँ',
   'appearance.timelineEntryLength': 'समयरेखा प्रविष्टि लंबाई',
   'appearance.numberOfLinesShownInTheTimeline':
     'टाइमलाइन में दिखाई गई पंक्तियों की संख्या. पूरा पाठ पढ़ने के लिए किसी प्रविष्टि पर टैप करें।',
@@ -287,7 +287,7 @@ export const hi = {
   'whatsNew.seeWhatsNew': 'देखें क्या नया है',
   'typography.typography': 'टाइपोग्राफी',
   'typography.titleFont': 'टाइटल फ़ॉन्ट',
-  'typography.chooseAFontForTitlesAndHeadings': 'शीर्षकों और शीर्षकों के लिए एक फ़ॉन्ट चुनें',
+  'typography.chooseAFontForTitlesAndHeadings': 'शीर्षकों के लिए एक फ़ॉन्ट चुनें',
   'typography.default': 'डिफ़ॉल्ट',
   'typography.themeDefault': 'थीम डिफ़ॉल्ट',
   'typography.fontSize': 'फ़ॉन्ट आकार',
@@ -567,7 +567,7 @@ export const hi = {
   'onboarding.aWalkInTheMorningSun': 'सुबह की धूप में टहलना',
   'onboarding.gratefulForQuietStreetsWarmCoffeeAndASkyFull':
     'शांत सड़कों, गर्म कॉफी और रंगों से भरे आकाश के लिए आभारी हूं।',
-  'onboarding.moreThemes': 'अधिक थीम...',
+  'onboarding.moreThemes': 'अधिक थीम…',
   'onboarding.whatDoYouWantToBeMoreGratefulFor':
     'आप किस चीज़ के लिए अधिक आभारी होना चाहते हैं?',
   'onboarding.wellSuggestWritingPromptsFromTheAreasYouPick':
