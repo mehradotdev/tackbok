@@ -137,6 +137,12 @@ Module._load = function (id, parent, main) {
       vec: (x = 0, y) => Skia.Point(x, y ?? x),
       Skia,
       useTexture,
+      // Image assets resolve to their file path (see the .webp loader below).
+      useImage: (file) =>
+        React.useMemo(
+          () => Skia.Image.MakeFromEncoded(Skia.Data.fromBytes(fs.readFileSync(file))),
+          [file],
+        ),
       Canvas: ({ children }) => React.createElement(headless.Group, null, children),
     });
   }
@@ -147,6 +153,10 @@ const resolve = Module._resolveFilename;
 Module._resolveFilename = function (request, ...rest) {
   if (request.startsWith('~/')) request = path.join(src, request.slice(2));
   return resolve.call(this, request, ...rest);
+};
+// Metro turns an image require into an asset; here it is just the file path.
+Module._extensions['.webp'] = (m, file) => {
+  m.exports = file;
 };
 for (const ext of ['.ts', '.tsx'])
   Module._extensions[ext] = (m, file) =>

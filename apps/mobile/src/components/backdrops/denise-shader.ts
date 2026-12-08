@@ -15,6 +15,10 @@ import { DENISE_OUTLINES } from './denise-outlines.generated';
  * - DENISE_FIGURE: the mug, her sweater and her hand (alpha);
  * - DENISE_HEAD: her face and hair at rest (alpha). The canvas tilts this
  *   texture about her chin with `deniseHeadPose`, so she looks around slowly.
+ * The figure and head shaders take seconds to compile on a phone's GPU (#340),
+ * so the app never runs them: scripts/art/render-denise-stills.cjs draws them
+ * into WebP stills (DENISE_STILLS), and DENISE_STILL adds the screen-dependent
+ * finish (vignette and contrast ceiling) when the app bakes their textures.
  * Two cheap layers animate per frame:
  * - DENISE_AIR, inside the glass: rain, drips from the arch's cusps, chimney
  *   smoke and a drifting mist (drawn under the figure);
@@ -66,6 +70,36 @@ export function deniseRegion(width: number, height: number, box: DeniseBox) {
   };
 }
 
+/**
+ * The pre-drawn figure and head (#340): each still covers its box in design
+ * units at `scale` pixels per unit, enough for a 3x phone or a 2x iPad. The
+ * figure box runs to the bottom of the screen, so its still stops at
+ * `figureBottom` (below a 23:9 phone's last row) and its last row repeats.
+ */
+export const DENISE_STILLS = { scale: 4, figureBottom: 1000 } as const;
+
+/** A still's box in design units: [x0, y0, x1, y1]. */
+export function deniseStillBox(box: 'figure' | 'head') {
+  const [x0, y0, x1, y1] = DENISE_GEOMETRY.boxes[box];
+  return [x0, y0, x1, Math.min(y1, DENISE_STILLS.figureBottom)] as const;
+}
+
+/** Where a still is drawn on a width × height screen, in points. */
+export function deniseStillRect(width: number, height: number, box: 'figure' | 'head') {
+  const s = deniseScale(width, height);
+  const [x0, y0, x1, y1] = deniseStillBox(box);
+  return {
+    x: width / 2 + x0 * s,
+    y: y0 * s,
+    width: (x1 - x0) * s,
+    height: (y1 - y0) * s,
+  };
+}
+
+/** Points over which the room's top edge fades into the header colour, so the
+ *  header bar and the room meet without a seam. */
+export const DENISE_HEADER_FADE = 24;
+
 /** Seconds in one head-motion loop. */
 export const DENISE_HEAD_LOOP = 24;
 
@@ -94,8 +128,24 @@ export function deniseHeadPose(seconds: number) {
   };
 }
 
+/** Luminance and the screen-space finish, shared by every layer. */
+const FINISH = `
+float lum(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }
+float3 srgbToLinear(float3 c) {
+  return mix(c / 12.92, pow((max(c, 0.0) + 0.055) / 1.055, float3(2.4)), step(0.04045, c));
+}
+// Vignette, then the text-contrast ceiling: no pixel brighter than ceilRatio:1
+// below the ink. Returns the gamma-encoded colour.
+float3 finish(float3 col, float2 xy, float2 size, float3 ink, float ceilRatio) {
+  col *= 1.0 - 0.35 * smoothstep(0.5, 1.15, length((xy / size - 0.5) * float2(1.2, 1.0)));
+  float ceilLum = (lum(srgbToLinear(ink)) + 0.05) / ceilRatio - 0.05;
+  col *= min(1.0, ceilLum / max(lum(col), 1e-5));
+  return pow(max(col, 0.0), float3(1.0 / 2.2));
+}
+`;
+
 /** Constants, noise, colour and the window's shape, shared by every layer. */
-const COMMON = `
+const COMMON = `${FINISH}
 const float CX = -12.0;            // window centre x
 const float HW = 109.0;            // window half width
 const float E = 40.0;              // pointed-arch centre offset
@@ -138,10 +188,6 @@ float fbm(float2 p) {
 }
 // Colours are authored in gamma 2.2 and lit in linear light.
 float3 lin(float3 c) { return pow(max(c, 0.0), float3(2.2)); }
-float lum(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }
-float3 srgbToLinear(float3 c) {
-  return mix(c / 12.92, pow((max(c, 0.0) + 0.055) / 1.055, float3(2.4)), step(0.04045, c));
-}
 float cover(float d, float w) { return 1.0 - smoothstep(-w, w, d); }
 float sdEllipse(float2 p, float2 r) { return (length(p / r) - 1.0) * min(r.x, r.y); }
 
@@ -166,14 +212,6 @@ float archSD(float2 p, float inset) {
   return max(d, p.y - SILL);
 }
 
-// Vignette, then the text-contrast ceiling: no pixel brighter than ceilRatio:1
-// below the ink. Returns the gamma-encoded colour.
-float3 finish(float3 col, float2 xy, float2 size, float3 ink, float ceilRatio) {
-  col *= 1.0 - 0.35 * smoothstep(0.5, 1.15, length((xy / size - 0.5) * float2(1.2, 1.0)));
-  float ceilLum = (lum(srgbToLinear(ink)) + 0.05) / ceilRatio - 0.05;
-  col *= min(1.0, ceilLum / max(lum(col), 1e-5));
-  return pow(max(col, 0.0), float3(1.0 / 2.2));
-}
 // A layer drawn over what is below it (premultiplied colour, alpha).
 void over(inout float3 pc, inout float a, float3 c, float cov) {
   pc = pc * (1.0 - cov) + c * cov;
@@ -189,6 +227,16 @@ uniform float ceilRatio;
 
 /** Figure outlines and helpers for the figure and head layers. */
 const FIGURE_COMMON = `
+// The colour a still stores before DENISE_STILL finishes it on screen,
+// gamma-encoded so the dark tones keep their 8-bit precision. Luminance is
+// capped at STILL_LUM to stay in range; that never shows, because the ceiling
+// in finish() caps every pixel far lower (below 0.27 for any ink at 4.7:1,
+// even under the darkest vignette) and keeps the hue.
+const float STILL_LUM = 0.5;
+float3 stillColor(float3 col) {
+  col *= min(1.0, STILL_LUM / max(lum(col), 1e-5));
+  return pow(clamp(col, 0.0, 1.0), float3(1.0 / 2.2));
+}
 // Accumulates the nearest edge and an even-odd inside test.
 void seg(float2 p, float2 a, float2 b, inout float dmin, inout float2 near, inout float wn) {
   float2 pa = p - a, ba = b - a;
@@ -210,6 +258,10 @@ ${DENISE_OUTLINES}
 /** The room, the view through the window, the carved frame, the sill and the
  *  open shutters. Baked once. */
 export const DENISE_ROOM = `${UNIFORMS}${COMMON}
+// The app's header colour (gamma-encoded) and how far, in points, the room's
+// top edge fades into it, so the header and the wall meet without a seam.
+uniform float3 header;
+uniform float headerFade;
 // Ridged 2D field for the far mountain faces (ridges and gullies).
 float faceH(float2 q) {
   float r = 0.0, a = 0.55;
@@ -408,7 +460,9 @@ half4 main(float2 xy) {
   }
 
   col *= 0.94 + 0.12 * hash2(floor(xy * 2.0) + 0.5);   // grain
-  return half4(half3(finish(col, xy, size, ink, ceilRatio)), 1.0);
+  float3 outCol = finish(col, xy, size, ink, ceilRatio);
+  outCol = mix(header, outCol, smoothstep(0.0, headerFade, xy.y));
+  return half4(half3(outCol), 1.0);
 }
 `;
 
@@ -477,7 +531,7 @@ half4 main(float2 xy) {
   if (a < 0.002) { return half4(0.0); }
   float3 col = pc / a;
   col *= 0.94 + 0.12 * hash2(floor(xy * 2.0) + 0.5);
-  return half4(half3(finish(col, xy, size, ink, ceilRatio) * a), half(a));
+  return half4(half3(stillColor(col) * a), half(a));
 }
 `;
 
@@ -543,6 +597,20 @@ half4 main(float2 xy) {
   if (a < 0.002) { return half4(0.0); }
   float3 col = pc / a;
   col *= 0.94 + 0.12 * hash2(floor(xy * 2.0) + 0.5);
+  return half4(half3(stillColor(col) * a), half(a));
+}
+`;
+
+/** Finishes a pre-drawn figure or head still (see stillColor) for this
+ *  screen: the vignette and the text-contrast ceiling. */
+export const DENISE_STILL = `${UNIFORMS}
+uniform shader still;
+${FINISH}
+half4 main(float2 xy) {
+  half4 c = still.eval(xy);
+  float a = float(c.a);
+  if (a < 0.002) { return half4(0.0); }
+  float3 col = pow(float3(c.rgb) / a, float3(2.2));
   return half4(half3(finish(col, xy, size, ink, ceilRatio) * a), half(a));
 }
 `;

@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { AppState, PixelRatio, StyleSheet } from 'react-native';
-import { Canvas, Group, Image, Rect, Shader, Skia } from 'react-native-skia';
+import { Canvas, Group, Image, Rect, Shader, Skia, useImage } from 'react-native-skia';
 import { useFocusEffect } from 'expo-router';
 import {
   cancelAnimation,
@@ -31,14 +31,15 @@ import {
 } from './erika-shader';
 import {
   DENISE_AIR,
-  DENISE_FIGURE,
   DENISE_GEOMETRY,
-  DENISE_HEAD,
+  DENISE_HEADER_FADE,
   DENISE_ROOM,
   DENISE_STEAM,
+  DENISE_STILL,
   deniseHeadPose,
   deniseRegion,
   deniseScale,
+  deniseStillRect,
 } from './denise-shader';
 import { BEA_MIST, BEA_SCENE } from './bea-shader';
 import { GIUSEPPE_BOKEH, GIUSEPPE_CAIRN, GIUSEPPE_LAKE } from './giuseppe-shader';
@@ -58,10 +59,12 @@ import {
 } from './scene-kit';
 
 const deniseRoom = Skia.RuntimeEffect.Make(DENISE_ROOM);
-const deniseFigure = Skia.RuntimeEffect.Make(DENISE_FIGURE);
-const deniseHead = Skia.RuntimeEffect.Make(DENISE_HEAD);
+const deniseStill = Skia.RuntimeEffect.Make(DENISE_STILL);
 const deniseAir = Skia.RuntimeEffect.Make(DENISE_AIR);
 const deniseSteam = Skia.RuntimeEffect.Make(DENISE_STEAM);
+// Drawn from DENISE_FIGURE and DENISE_HEAD by scripts/art/render-denise-stills.cjs.
+const DENISE_FIGURE_STILL = require('../../../assets/images/backdrops/denise-figure.webp');
+const DENISE_HEAD_STILL = require('../../../assets/images/backdrops/denise-head.webp');
 const beaScene = Skia.RuntimeEffect.Make(BEA_SCENE);
 const beaMist = Skia.RuntimeEffect.Make(BEA_MIST);
 const giuseppeLake = Skia.RuntimeEffect.Make(GIUSEPPE_LAKE);
@@ -130,9 +133,10 @@ export function DeniseBackdrop({ preview = false }: { preview?: boolean }) {
 }
 
 function DeniseScene({ width, height, preview }: Size & { preview: boolean }) {
-  const [background, foreground] = useCSSVariable([
+  const [background, foreground, headerColor] = useCSSVariable([
     '--color-background',
     '--color-foreground',
+    '--color-header',
   ]);
   // The head loop, rain and drips must resume where they paused.
   const time = useForwardTime(preview);
@@ -156,10 +160,35 @@ function DeniseScene({ width, height, preview }: Size & { preview: boolean }) {
     }),
     [width, height],
   );
+  const header = typeof headerColor === 'string' ? headerColor : bg;
+  const roomUniforms = useMemo(
+    () => ({ ...scene, header: rgb(header), headerFade: DENISE_HEADER_FADE }),
+    [scene, header],
+  );
+  // The figure and head come from stills: compiling their shaders froze the app
+  // for about 2 s on an Android phone (#340). Nothing but the theme colour is
+  // drawn until both have loaded, so she never appears after her room.
+  const figureStill = useImage(DENISE_FIGURE_STILL);
+  const headStill = useImage(DENISE_HEAD_STILL);
+  const inputs = useMemo(
+    () =>
+      figureStill && headStill
+        ? {
+            figure: {
+              image: figureStill,
+              rect: deniseStillRect(width, height, 'figure'),
+            },
+            head: { image: headStill, rect: deniseStillRect(width, height, 'head') },
+          }
+        : null,
+    [figureStill, headStill, width, height],
+  );
+  const ready = inputs !== null;
   const density = PixelRatio.get();
-  const room = useShaderTexture(deniseRoom, scene, full, density);
-  const figure = useShaderTexture(deniseFigure, scene, regions.figure, density);
-  const head = useShaderTexture(deniseHead, scene, regions.head, density);
+  const room = useShaderTexture(ready ? deniseRoom : null, roomUniforms, full, density);
+  const still = ready ? deniseStill : null;
+  const figure = useShaderTexture(still, scene, regions.figure, density, inputs?.figure);
+  const head = useShaderTexture(still, scene, regions.head, density, inputs?.head);
   const s = deniseScale(width, height);
   const pivot = useMemo(
     () => ({
@@ -183,7 +212,7 @@ function DeniseScene({ width, height, preview }: Size & { preview: boolean }) {
       {/* The theme colour shows until the textures are ready, or if a shader fails. */}
       <Rect x={0} y={0} width={width} height={height} color={bg} />
       <Image image={room} x={0} y={0} width={width} height={height} fit="fill" />
-      {deniseAir && (
+      {ready && deniseAir && (
         <Rect {...regions.glass}>
           <Shader source={deniseAir} uniforms={moving} />
         </Rect>
@@ -192,7 +221,7 @@ function DeniseScene({ width, height, preview }: Size & { preview: boolean }) {
       <Group origin={pivot} transform={headTransform}>
         <Image image={head} {...regions.head} fit="fill" />
       </Group>
-      {deniseSteam && (
+      {ready && deniseSteam && (
         <Rect {...regions.steam}>
           <Shader source={deniseSteam} uniforms={moving} />
         </Rect>
