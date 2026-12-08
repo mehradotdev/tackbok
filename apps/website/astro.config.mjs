@@ -11,26 +11,41 @@ import { defineConfig } from 'astro/config';
 // shallow clones, so git dates aren't reliable).
 /** @param {string} path */
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+/**
+ * A real calendar date as YYYY-MM-DD, or undefined.
+ * @param {string | undefined} value
+ */
+const isoDay = (value) => {
+  const date = value
+    ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? value : `${value} UTC`)
+    : null;
+  const day =
+    date && !Number.isNaN(date.getTime()) ? date.toISOString().slice(0, 10) : undefined;
+  // Reject dates that roll over, such as 2026-02-31.
+  return day && (!/^\d{4}-/.test(value ?? '') || day === value) ? day : undefined;
+};
 /** @type {Map<string, string>} URL path to YYYY-MM-DD */
 const lastmodByPath = new Map();
+/** @param {string} path @param {string | undefined} day */
+const addLastmod = (path, day) => {
+  if (day) lastmodByPath.set(path, day);
+  else console.warn(`[sitemap] No date found for ${path}, so it gets no <lastmod>.`);
+};
 for (const dir of ['import', 'compare']) {
   for (const file of readdirSync(new URL(`./src/content/${dir}/`, import.meta.url))) {
     if (!file.endsWith('.md')) continue;
-    const date = read(`./src/content/${dir}/${file}`).match(
-      /^lastChecked: (\d{4}-\d{2}-\d{2})$/m,
-    )?.[1];
-    if (date) lastmodByPath.set(`/${dir}/${file.slice(0, -3)}`, date);
+    const match = read(`./src/content/${dir}/${file}`).match(
+      /^lastChecked:\s*['"]?(\d{4}-\d{2}-\d{2})['"]?\s*$/m,
+    );
+    addLastmod(`/${dir}/${file.slice(0, -3)}`, isoDay(match?.[1]));
   }
 }
 for (const page of ['privacy', 'terms']) {
   // For example: const lastUpdated = 'December 6, 2026';
-  const label = read(`./src/pages/${page}.astro`).match(
-    /const lastUpdated = '(.+)';/,
-  )?.[1];
-  const date = label ? new Date(`${label} UTC`) : undefined;
-  if (date && !Number.isNaN(date.getTime())) {
-    lastmodByPath.set(`/${page}`, date.toISOString().slice(0, 10));
-  }
+  const match = read(`./src/pages/${page}.astro`).match(
+    /const lastUpdated = ['"](.+)['"];/,
+  );
+  addLastmod(`/${page}`, isoDay(match?.[1]));
 }
 
 // https://astro.build/config

@@ -58,9 +58,9 @@
   --color-sage-deep: var(--color-primary);
   --color-sage: var(--color-secondary);
   --color-ink-soft: #586250;
-  /* Sage dark enough for small text: 4.7:1 on paper-deep and 5.3:1 on paper
-     (WCAG AA). Plain sage is only 3.7:1 and 4.1:1. */
-  --color-sage-label: #56694a;
+  /* Sage dark enough for small text (WCAG AA): 6.0:1 on paper, 5.4:1 on
+     paper-deep, 4.7:1 on a hovered sage-pale card. Plain sage is 3.2:1 to 4.2:1. */
+  --color-sage-label: #4c6041;
   --color-cream: #f5f5dc;
   --color-line: rgba(52, 75, 55, 0.18);
 }
