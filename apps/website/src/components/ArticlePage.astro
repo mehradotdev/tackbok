@@ -2,6 +2,7 @@
 import SiteFooter from '~/components/SiteFooter.astro';
 import SiteHeader from '~/components/SiteHeader.astro';
 import Layout from '~/layouts/main.astro';
+import { pagePath } from '~/lib/page-path';
 
 interface Props {
   title: string;
@@ -24,9 +25,46 @@ const lastCheckedLabel = lastChecked?.toLocaleDateString('en-US', {
   timeZone: 'UTC',
 });
 const lastCheckedIso = lastChecked?.toISOString().slice(0, 10);
+
+// Only what the page shows: the H1, the visible "Last checked" date as
+// dateModified, and the footer's "Mehra Dot Dev". No HowTo: Google stopped
+// showing HowTo results in 2023, and the steps are already in the page text.
+const pageUrl = new URL(pagePath(Astro.url.pathname), Astro.site).href;
+const author = {
+  '@type': 'Organization',
+  name: 'Mehra Dot Dev',
+  url: 'https://mehra.dev',
+};
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Article',
+      headline: heading,
+      description,
+      url: pageUrl,
+      mainEntityOfPage: pageUrl,
+      ...(lastCheckedIso && { dateModified: lastCheckedIso }),
+      author,
+      publisher: author,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Tackbok',
+          item: 'https://tackbok.org/',
+        },
+        { '@type': 'ListItem', position: 2, name: heading, item: pageUrl },
+      ],
+    },
+  ],
+};
 ---
 
-<Layout title={title} description={description}>
+<Layout title={title} description={description} structuredData={structuredData}>
   <SiteHeader />
 
   <main id="main-content" class="bg-paper px-6 py-[clamp(3rem,8vw,6rem)] sm:px-8">
