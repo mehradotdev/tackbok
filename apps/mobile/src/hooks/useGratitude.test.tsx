@@ -5,7 +5,6 @@ import { useDeleteEntry, useEntry } from './useGratitude';
 import type { Entry } from '~/types';
 
 const mockStored = new Map<string, Entry>();
-jest.mock('~/lib/reminders', () => ({ resyncReminder: jest.fn() }));
 jest.mock('~/db/queries', () => ({
   getEntryById: async (noteId: string) => mockStored.get(noteId),
 }));

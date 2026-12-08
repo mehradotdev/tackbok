@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 // Named enum imports: import/namespace misses enums in the SDK 58 build output.
 import { AndroidImportance, IosAuthorizationStatus } from 'expo-notifications';
@@ -15,6 +15,7 @@ import {
 } from '~/lib/i18n';
 import { getBuiltInJournalPromptTitles } from '~/lib/journalPrompts';
 import { getEntriesForDay } from '~/db/queries';
+import { addCloudSyncMutationListener } from '~/lib/cloudSync/runtime/mutationSignal';
 
 /**
  * Daily reminder — local notifications driven by the `dailyReminderEnabled` /
@@ -28,9 +29,9 @@ import { getEntriesForDay } from '~/db/queries';
  *
  * Notification text is baked at schedule time, so anything that changes it
  * (language, focus areas, time) must trigger a reschedule. `resyncReminder()`
- * runs on every app launch, on language and focus-area changes, and after an
- * entry is saved or deleted, to keep reality matching the settings and the
- * journal.
+ * runs on every app launch, on language and focus-area changes, after a
+ * journal write (here or by sync), and when the app comes back on a later day,
+ * to keep reality matching the settings and the journal.
  */
 
 /** The repeating reminder before #312 used exactly this ID; the daily ones add `-<date>`. */
@@ -101,22 +102,25 @@ async function ensureAndroidChannel(locale: SupportedLocale) {
   });
 }
 
-function buildReminderContent(locale: SupportedLocale) {
+/** Builds one notification's content per call, each with a random prompt. */
+function reminderContentFactory(locale: SupportedLocale) {
   const t: TranslationFunction = (key, params) => translate(locale, key, params);
   const pool = getBuiltInJournalPromptTitles(
     t,
     useSettingsStore.getState().journalFocusAreas,
   );
-  const body =
-    pool.length > 0
-      ? pool[Math.floor(Math.random() * pool.length)]
-      : t('gratitude.whatAreYouGratefulForToday');
-  return {
-    title: t('notifications.dailyReminder'),
-    body,
-    // Carry the prompt into the tap target so the entry editor opens with the
-    // exact question the user tapped, not a fresh random one.
-    data: { url: `${NEW_ENTRY_ROUTE}?promptTitle=${encodeURIComponent(body)}` },
+  const title = t('notifications.dailyReminder');
+  const fallback = t('gratitude.whatAreYouGratefulForToday');
+  return () => {
+    const body =
+      pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)] : fallback;
+    return {
+      title,
+      body,
+      // Carry the prompt into the tap target so the entry editor opens with the
+      // exact question the user tapped, not a fresh random one.
+      data: { url: `${NEW_ENTRY_ROUTE}?promptTitle=${encodeURIComponent(body)}` },
+    };
   };
 }
 
@@ -165,15 +169,67 @@ async function hasEntryToday(now: Date): Promise<boolean> {
 const isReminderId = (id: string) =>
   id === DAILY_REMINDER_ID || id.startsWith(`${DAILY_REMINDER_ID}-`);
 
+async function scheduledReminderIds(): Promise<string[]> {
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  return scheduled.map((request) => request.identifier).filter(isReminderId);
+}
+
 async function cancelAllReminders(): Promise<void> {
   // Also removes the repeating reminder scheduled before #312.
-  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  const ids = await scheduledReminderIds();
+  await Promise.all(ids.map((id) => Notifications.cancelScheduledNotificationAsync(id)));
+}
+
+/**
+ * A reminder due sooner than this is left out: by the time it is scheduled it
+ * may be in the past, which iOS rejects.
+ */
+const MIN_LEAD_MS = 60_000;
+
+/**
+ * Schedules the planned reminders. Reminders keep one ID per day, so a new
+ * one replaces the old one in place; only days no longer planned (and the
+ * pre-#312 repeating reminder) are cancelled. A day that fails to schedule is
+ * skipped rather than ending the run, so one error never empties the schedule.
+ */
+async function applyReminders(time: string): Promise<void> {
+  const locale = getCurrentLocale();
+  await ensureAndroidChannel(locale);
+  const checkedAt = new Date();
+  const written = await hasEntryToday(checkedAt);
+  const now = new Date();
+  // The entry check was for the day it ran on; past midnight it says nothing.
+  const times = planReminderTimes(
+    now,
+    time,
+    written && dayKey(now) === dayKey(checkedAt),
+  ).filter((at) => at.getTime() - now.getTime() > MIN_LEAD_MS);
+  const wanted = new Set(times.map((at) => `${DAILY_REMINDER_ID}-${dayKey(at)}`));
+  const stale = (await scheduledReminderIds()).filter((id) => !wanted.has(id));
   await Promise.all(
-    scheduled
-      .map((request) => request.identifier)
-      .filter(isReminderId)
-      .map((id) => Notifications.cancelScheduledNotificationAsync(id)),
+    stale.map((id) => Notifications.cancelScheduledNotificationAsync(id)),
   );
+
+  const content = reminderContentFactory(locale);
+  let failure: unknown;
+  for (const at of times) {
+    try {
+      await Notifications.scheduleNotificationAsync({
+        identifier: `${DAILY_REMINDER_ID}-${dayKey(at)}`,
+        content: content(),
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
+          date: at,
+          channelId: ANDROID_CHANNEL_ID,
+        },
+      });
+    } catch (error) {
+      failure ??= error;
+    }
+  }
+  if (failure) {
+    console.warn('Some daily reminders could not be scheduled:', failure);
+  }
 }
 
 // Launch, a save and a settings change can all reschedule at once; run them in
@@ -188,59 +244,48 @@ function serialized<T>(task: () => Promise<T>): Promise<T> {
 /**
  * (Re)schedules the daily reminders at `time` (HH:mm) for the next
  * `REMINDER_DAYS` days, leaving out today when it already has an entry.
- * Cancels every earlier reminder first, so calling it any number of times
- * leaves exactly one per day. Each day gets its own prompt.
+ * Calling it any number of times leaves exactly one per day. Each day gets its
+ * own prompt.
  */
 export function scheduleDailyReminder(time: string): Promise<void> {
-  return serialized(async () => {
-    const locale = getCurrentLocale();
-    await ensureAndroidChannel(locale);
-    const now = new Date();
-    const times = planReminderTimes(now, time, await hasEntryToday(now));
-    await cancelAllReminders();
-    for (const at of times) {
-      await Notifications.scheduleNotificationAsync({
-        identifier: `${DAILY_REMINDER_ID}-${dayKey(at)}`,
-        content: buildReminderContent(locale),
-        trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.DATE,
-          date: at,
-          channelId: ANDROID_CHANNEL_ID,
-        },
-      });
-    }
-  });
+  return serialized(() => applyReminders(time));
 }
 
 export function cancelDailyReminder(): Promise<void> {
   return serialized(cancelAllReminders);
 }
 
+let lastResyncDay: string | undefined;
+
 /**
  * Makes the OS schedule match the persisted settings. Heals OS reboots,
  * reinstall-with-restored-settings, missed reschedules, and permission
  * revoked behind our back (in which case the toggle flips off).
+ *
+ * Reads the settings when its turn in the queue comes, so a toggle or time
+ * change made meanwhile is never undone by an older resync.
  *
  * Best-effort background healing: never throws (callers fire-and-forget),
  * and a failed resync leaves settings untouched so the next launch retries.
  */
 export async function resyncReminder(): Promise<void> {
   try {
-    const { dailyReminderEnabled, reminderTime, setDailyReminderEnabled } =
-      useSettingsStore.getState();
-
-    if (!dailyReminderEnabled) {
-      await cancelDailyReminder();
-      return;
-    }
-
-    if (!(await hasReminderPermission())) {
-      setDailyReminderEnabled(false);
-      await cancelDailyReminder();
-      return;
-    }
-
-    await scheduleDailyReminder(reminderTime);
+    await serialized(async () => {
+      lastResyncDay = dayKey(new Date());
+      const { dailyReminderEnabled, setDailyReminderEnabled } =
+        useSettingsStore.getState();
+      if (!dailyReminderEnabled) {
+        await cancelAllReminders();
+        return;
+      }
+      if (!(await hasReminderPermission())) {
+        setDailyReminderEnabled(false);
+        await cancelAllReminders();
+        return;
+      }
+      // Read after the permission check, which can take a moment.
+      await applyReminders(useSettingsStore.getState().reminderTime);
+    });
   } catch (error) {
     console.warn('Failed to resync daily reminder:', error);
   }
@@ -276,6 +321,21 @@ export function initReminders(): void {
   // The prompts in the reminders come from the focus areas.
   useSettingsStore.subscribe((state, prev) => {
     if (state.journalFocusAreas !== prev.journalFocusAreas) {
+      void resyncReminder();
+    }
+  });
+  // Any journal write committed on this device (the editor, an import, Other
+  // Versions, Delete All) can add or remove today's entry. Settle first: an
+  // import commits many times.
+  let settle: ReturnType<typeof setTimeout> | undefined;
+  addCloudSyncMutationListener(() => {
+    clearTimeout(settle);
+    settle = setTimeout(() => void resyncReminder(), 1000);
+  });
+  // Back in the app on a later day: move the 60-day window along, even if the
+  // app was never closed.
+  AppState.addEventListener('change', (state) => {
+    if (state === 'active' && lastResyncDay !== dayKey(new Date())) {
       void resyncReminder();
     }
   });

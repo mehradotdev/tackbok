@@ -1,4 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
+const mockFailIds = new Set<string>();
+let mockAppStateListener: ((state: string) => void) | undefined;
+let mockMutationListener: (() => void) | undefined;
 const mockScheduled = new Map<string, { trigger: { date: Date }; body: string }>();
 let mockEntriesToday: unknown[] = [];
 const mockSettings = {
@@ -8,12 +11,21 @@ const mockSettings = {
   setDailyReminderEnabled: jest.fn(),
 };
 
-jest.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
+jest.mock('react-native', () => ({
+  Platform: { OS: 'ios' },
+  AppState: {
+    addEventListener: (_: string, listener: (state: string) => void) => {
+      mockAppStateListener = listener;
+      return { remove: () => {} };
+    },
+  },
+}));
 jest.mock('expo-notifications', () => ({
   AndroidImportance: { DEFAULT: 3 },
   IosAuthorizationStatus: { PROVISIONAL: 3 },
   SchedulableTriggerInputTypes: { DATE: 'date', DAILY: 'daily' },
   getPermissionsAsync: async () => ({ granted: true }),
+  setNotificationHandler: jest.fn(),
   setNotificationChannelAsync: jest.fn(),
   getAllScheduledNotificationsAsync: async () =>
     [...mockScheduled.keys()].map((identifier) => ({ identifier })),
@@ -25,6 +37,7 @@ jest.mock('expo-notifications', () => ({
     content: { body: string };
     trigger: { date: Date };
   }) => {
+    if (mockFailIds.has(request.identifier)) throw new Error('could not schedule');
     mockScheduled.set(request.identifier, {
       trigger: request.trigger,
       body: request.content.body,
@@ -40,17 +53,31 @@ jest.mock('~/lib/settings', () => ({
 jest.mock('~/lib/i18n', () => ({
   getEffectiveSupportedLocale: () => 'en',
   translate: (_: string, key: string) => key,
-  useLocaleStore: { getState: () => ({ localePreference: 'device' }) },
+  useLocaleStore: {
+    getState: () => ({ localePreference: 'device' }),
+    subscribe: jest.fn(),
+  },
 }));
 jest.mock('~/lib/journalPrompts', () => ({
   getBuiltInJournalPromptTitles: () => ['a', 'b', 'c'],
+}));
+jest.mock('~/lib/cloudSync/runtime/mutationSignal', () => ({
+  addCloudSyncMutationListener: (listener: () => void) => {
+    mockMutationListener = listener;
+    return { remove: () => {} };
+  },
 }));
 jest.mock('~/db/queries', () => ({
   getEntriesForDay: async () => mockEntriesToday,
 }));
 
-const { planReminderTimes, resyncReminder, scheduleDailyReminder, REMINDER_DAYS } =
-  require('./reminders') as typeof import('./reminders');
+const {
+  initReminders,
+  planReminderTimes,
+  resyncReminder,
+  scheduleDailyReminder,
+  REMINDER_DAYS,
+} = require('./reminders') as typeof import('./reminders');
 
 const at = (...parts: [number, number, number, number?, number?]) => new Date(...parts);
 const fmt = (date: Date) =>
@@ -59,6 +86,7 @@ const fmt = (date: Date) =>
 beforeEach(() => {
   mockScheduled.clear();
   mockEntriesToday = [];
+  mockFailIds.clear();
   mockSettings.dailyReminderEnabled = true;
   mockSettings.reminderTime = '21:00';
 });
@@ -103,6 +131,11 @@ describe('planReminderTimes', () => {
       true,
     );
     expect(fmt(times[1]!)).toBe('3/1 21:00');
+    // US/EU spring-forward days. Jest can't pin a zone per file, so this only
+    // crosses a change where the runner's zone has one; the dates are built
+    // from calendar parts either way.
+    expect(fmt(times[14]!)).toBe('3/14 21:00');
+    expect(fmt(times[28]!)).toBe('3/28 21:00');
   });
 
   it('falls back to 9:00 for an unreadable time', () => {
@@ -166,6 +199,64 @@ describe('scheduling', () => {
       scheduleDailyReminder('21:00'),
     ]);
     expect(mockScheduled.size).toBe(REMINDER_DAYS);
+  });
+
+  it('leaves out a reminder due within the minute', async () => {
+    mockSettings.reminderTime = '20:31';
+    await resyncReminder();
+    expect(mockScheduled.has('daily-reminder-2026-12-08')).toBe(false);
+    expect(mockScheduled.has('daily-reminder-2026-12-09')).toBe(true);
+  });
+
+  it('keeps scheduling the other days when one fails', async () => {
+    await resyncReminder();
+    mockScheduled.clear();
+    mockFailIds.add('daily-reminder-2026-12-10');
+    await resyncReminder();
+    expect(mockScheduled.size).toBe(REMINDER_DAYS - 1);
+    expect(mockScheduled.has('daily-reminder-2026-12-11')).toBe(true);
+  });
+
+  it('reads the settings when its turn comes, not when it was asked', async () => {
+    // A resync asked for while another reschedule runs, then the reminder is
+    // turned off before its turn: it must not bring the reminders back.
+    const running = scheduleDailyReminder('21:00');
+    const resync = resyncReminder();
+    mockSettings.dailyReminderEnabled = false;
+    await Promise.all([running, resync]);
+    expect(mockScheduled.size).toBe(0);
+  });
+
+  // initReminders runs once per module, so one test covers what it wires up.
+  it('resyncs after journal writes and when the app comes back on a later day', async () => {
+    const flush = () => new Promise((resolve) => setImmediate(resolve));
+    initReminders();
+    await flush();
+    await flush();
+    expect(mockScheduled.has('daily-reminder-2026-12-08')).toBe(true);
+    // Same day: nothing to do.
+    mockScheduled.clear();
+    mockAppStateListener?.('active');
+    await flush();
+    expect(mockScheduled.size).toBe(0);
+    jest.setSystemTime(at(2026, 11, 9, 8));
+    mockAppStateListener?.('active');
+    for (let i = 0; i < 5; i++) await flush();
+    expect(mockScheduled.has('daily-reminder-2026-12-09')).toBe(true);
+    expect(mockScheduled.size).toBe(REMINDER_DAYS);
+
+    // Today's entry arrives in a burst of commits (an import): one resync,
+    // once they settle, and today's reminder goes.
+    jest.setSystemTime(at(2026, 11, 9, 20));
+    mockEntriesToday = [{}];
+    mockMutationListener?.();
+    mockMutationListener?.();
+    await flush();
+    expect(mockScheduled.has('daily-reminder-2026-12-09')).toBe(true);
+    jest.advanceTimersByTime(1000);
+    for (let i = 0; i < 5; i++) await flush();
+    expect(mockScheduled.has('daily-reminder-2026-12-09')).toBe(false);
+    expect(mockScheduled.has('daily-reminder-2026-12-10')).toBe(true);
   });
 
   it('cancels everything when the reminder is off', async () => {
