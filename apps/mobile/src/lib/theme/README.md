@@ -80,6 +80,7 @@ A theme can opt into full-screen background art via the optional `backdropId` fi
 2. Set `backdropId: '<your-id>'` on the theme in `theme-tokens.ts`.
 3. Run `bun run generate:themes` — the generated `BackdropId` union in `registry.d.ts` is derived from the ids used in theme definitions.
 4. Register the component in the `BACKDROPS` map in `src/components/backdrops/ThemeBackdrop.tsx`. TypeScript errors until every backdrop id has a component.
+5. Run `node scripts/art/render-picker-thumbnails.cjs` and add the new stills to `PICKER_STILLS` in `src/components/backdrops/picker-stills.ts` (TypeScript errors until every backdrop id has them). Re-run it whenever a backdrop or its theme's colours change, since the theme picker shows these stills, not the live scene.
 
 Backdrop ids are not part of the CSS variable contract, so this never touches `global.css` or the every-theme-defines-every-variable rule.
 

@@ -5,7 +5,8 @@
 //
 // It runs the real backdrop components headlessly: react-native-skia's
 // headless reconciler with CanvasKit, and small stand-ins for React Native,
-// Reanimated, Uniwind and the app stores. Re-run it after changing a backdrop:
+// Reanimated, Uniwind and the app stores. Re-run it after changing a backdrop or
+// its theme's colours:
 //   node scripts/art/render-picker-thumbnails.cjs [outDir] [backdropId…]
 const fs = require('fs'),
   path = require('path'),
@@ -218,6 +219,14 @@ async function renderBackdrop(Art, size) {
   )({ locateFile: (f) => root + '/node_modules/canvaskit-wasm/bin/full/' + f });
   headless = require(root + '/node_modules/react-native-skia/lib/commonjs/headless');
   Skia = headless.getSkiaExports().Skia;
+  // A shader that doesn't compile makes its backdrop draw a plain fallback,
+  // which would pass for a still; fail instead.
+  const makeEffect = Skia.RuntimeEffect.Make.bind(Skia.RuntimeEffect);
+  Skia.RuntimeEffect.Make = (source) => {
+    const effect = makeEffect(source);
+    if (!effect) throw Error(`a shader did not compile:\n${source.slice(0, 200)}`);
+    return effect;
+  };
 
   const { THEME_DEFINITIONS, resolveThemeVariables } = require(
     src + '/lib/theme/theme-tokens.ts',

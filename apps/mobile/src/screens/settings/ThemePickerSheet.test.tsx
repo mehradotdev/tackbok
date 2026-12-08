@@ -169,7 +169,11 @@ test("draws a backdrop card's still once the card has a size", () => {
   expect(still()).toHaveLength(1);
   const phone = still()[0].props.source;
   layout(380, 170);
-  expect(still()[0].props.source).not.toBe(phone);
+  const tablet = still()[0].props.source;
+  expect(tablet).not.toBe(phone);
+  expect(
+    Object.values(PICKER_STILLS).some((s) => s.phone === phone && s.tablet === tablet),
+  ).toBe(true);
   expect(Object.values(PICKER_STILLS).some((s) => s.phone === phone)).toBe(true);
   expect(still()[0].props.fadeDuration).toBe(0);
 });

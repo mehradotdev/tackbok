@@ -60,7 +60,7 @@ function GrassLayer({
   );
 }
 
-/** A single measured canvas serves phone/tablet screens and still picker cards. */
+/** A single measured canvas serves phone/tablet screens and the picker stills' renders. */
 export function SkyBackdrop({
   mode,
   preview = false,

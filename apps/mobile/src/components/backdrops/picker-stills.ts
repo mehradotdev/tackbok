@@ -5,7 +5,7 @@ import type { BackdropId } from '~/lib/theme/registry';
  * laid out at the card body's size), so opening the picker draws pictures
  * instead of starting a live Skia scene per card (#312). WebP from
  * `scripts/art/render-picker-thumbnails.cjs`; re-run it after changing a
- * backdrop. `phone` is a two-column phone card (176 × 160 pt at 3x), `tablet`
+ * backdrop or its theme's colours. `phone` is a two-column phone card (176 × 160 pt at 3x), `tablet`
  * a wide tablet card (380 × 170 pt at 2x). New Year's clock is drawn at five
  * to midnight, not the current time.
  */

@@ -32,8 +32,9 @@ import { chooseTheme } from '~/lib/theme/chooseTheme';
  * the card's size to pick the closer of the phone and tablet stills.
  *
  * shortcut: two fixed shapes, so a card much taller (very large text) or much
- * wider (iPad landscape) than them crops the scene's edges; add a tall still if
- * that becomes a complaint.
+ * wider (iPad landscape) than them crops the scene's edges, and very wide cards
+ * upscale the tablet still; add a tall or wider still if that becomes a
+ * complaint.
  */
 function BackdropStill({ id }: { id: BackdropId }) {
   const [wide, setWide] = useState<boolean>();
