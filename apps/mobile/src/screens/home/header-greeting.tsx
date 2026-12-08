@@ -45,7 +45,7 @@ const AFTER_SPLASH = 300;
 /** Longest frame the timeline advances by. A busy UI thread (a backdrop baking
  *  its textures on a slow phone) then pauses the greeting instead of skipping
  *  to its end, which showed one fixed greeting and never the second. */
-const MAX_FRAME_MS = 50;
+const MAX_FRAME_MS = 120;
 /** Controls come back even if frames stop arriving altogether. */
 const SAFETY_MS = DURATION + 5000;
 type GreetingMessage = { label: string };

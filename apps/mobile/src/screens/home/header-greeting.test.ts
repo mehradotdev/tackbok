@@ -302,14 +302,14 @@ it('pauses rather than skips when the UI thread stalls', () => {
   const hook = mountGreeting();
   hook.layout();
   hook.tick(300 + 250);
-  // One 3 s frame (a backdrop baking its textures) moves the timeline 50 ms.
+  // One 3 s frame (a backdrop baking its textures) moves the timeline 120 ms.
   mockFrameGap = 3000;
   hook.tick(16);
-  expect(hook.current.progress.value).toBeLessThanOrEqual(66);
+  expect(hook.current.progress.value).toBeLessThanOrEqual(136);
   expect(hook.current.step).toBe(0);
-  hook.tick(1700);
+  hook.tick(1600);
   expect(hook.current.step).toBe(0);
-  hook.tick(400);
+  hook.tick(500);
   expect(hook.current.step).toBe(1);
   expect(hook.current.greeting?.label).not.toContain('Maya');
   hook.tick(2500);

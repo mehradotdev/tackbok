@@ -1,8 +1,8 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { View } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { startOfDay } from 'date-fns';
-import { useRouter } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { useIsFocused } from 'expo-router/react-navigation';
 import { useCSSVariable } from 'uniwind';
 import { type Entry } from '~/types';
@@ -13,7 +13,7 @@ import { useGratitudeActionDockScrollBehavior } from '~/hooks/useGratitudeAction
 import { SafeAreaView } from '~/components/ui/safe-area-view';
 import { GratitudeDatepickerModal } from '~/components/GratitudeDatepickerModal';
 import { toast } from '~/components/ui/toast';
-import { ScreenStatusBar } from '~/components/AppStatusBar';
+import { useStatusBarOverride } from '~/components/AppStatusBar';
 import { useSettingsStore } from '~/lib/settings';
 import { useSplashIsDark } from '~/lib/splash';
 import { isThemeDark } from '~/lib/theme/themes';
@@ -43,6 +43,12 @@ export default function HomeScreen() {
   const focused = useIsFocused();
   // The launch animation keeps its light icons over the black frame.
   const splashIsDark = useSplashIsDark();
+  // The root AppStatusBar applies it (Android has a single writer that way).
+  useEffect(() => {
+    if (!focused) return;
+    useStatusBarOverride.setState({ style: homeBarStyle });
+    return () => useStatusBarOverride.setState({ style: null });
+  }, [focused, homeBarStyle]);
   const {
     isExpanded: isActionDockExpanded,
     onToggle: handleActionDockToggle,
@@ -146,8 +152,12 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView className="flex-1 w-full bg-header" edges={['top', 'left', 'right']}>
-      {focused && !splashIsDark && homeBarStyle !== appBarStyle && (
-        <ScreenStatusBar style={homeBarStyle} appStyle={appBarStyle} />
+      {/* iOS release builds take this screen's native-stack option, which stays
+          set after it changes, so it is always rendered. */}
+      {process.env.EXPO_OS === 'ios' && (
+        <Stack.Screen
+          options={{ statusBarStyle: splashIsDark ? 'light' : homeBarStyle }}
+        />
       )}
       <Header
         isSearchMode={isSearchMode}

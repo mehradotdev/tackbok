@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { requireOptionalNativeModule } from 'expo';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { create } from 'zustand';
 
 type BarStyle = 'light' | 'dark';
 
@@ -17,6 +18,15 @@ function applyAndroidStyle(style: BarStyle) {
       // The activity may have gone away while the update was queued.
     });
 }
+
+/**
+ * A style the focused Home screen wants instead of the app's (#312: its icons
+ * follow the header title). The root `AppStatusBar` applies it, so Android keeps
+ * a single writer and no screen's effect can race the root's.
+ */
+export const useStatusBarOverride = create<{ style: BarStyle | null }>(() => ({
+  style: null,
+}));
 
 export function AppStatusBar({ style }: { style: BarStyle }) {
   useEffect(() => applyAndroidStyle(style), [style]);

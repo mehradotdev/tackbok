@@ -14,6 +14,9 @@ it('picks icons that match the header title', () => {
   expect(statusBarStyleFor('#fff', 'dark')).toBe('light');
   expect(statusBarStyleFor('#000000', 'light')).toBe('dark');
   expect(statusBarStyleFor('#1c140c', 'light')).toBe('dark');
+  // Alpha is ignored.
+  expect(statusBarStyleFor('#ffffff80', 'dark')).toBe('light');
+  expect(statusBarStyleFor('#000a', 'light')).toBe('dark');
 });
 
 it('falls back for values it cannot read', () => {
@@ -28,4 +31,14 @@ it('follows the header, not the variant, in the themes that disagree', () => {
   ).map((theme) => theme.id);
   // The four the owner reported; a new theme joining them is fine, just check it.
   expect(differs.sort()).toEqual(['bea', 'giuseppe', 'kristen', 'new-year']);
+});
+
+it('reads every theme header colour without falling back', () => {
+  for (const theme of THEME_DEFINITIONS) {
+    const foreground = resolveThemeVariables(theme)['--color-header-foreground'];
+    expect([theme.id, statusBarStyleFor(foreground, 'light')]).toEqual([
+      theme.id,
+      statusBarStyleFor(foreground, 'dark'),
+    ]);
+  }
 });

@@ -10,7 +10,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaListener } from 'react-native-safe-area-context';
 import { Stack, usePathname } from 'expo-router';
-import { AppStatusBar } from '~/components/AppStatusBar';
+import { AppStatusBar, useStatusBarOverride } from '~/components/AppStatusBar';
 import * as SplashScreen from 'expo-splash-screen';
 import * as SystemUI from 'expo-system-ui';
 import { useFonts } from 'expo-font';
@@ -208,8 +208,13 @@ export default function Layout() {
   }, [error, hasHydrated, splashMode]);
   // While the launch animation is on screen it decides when the native splash goes.
   const onContentLayout = splashActive ? undefined : hideSplash;
-  // Light icons over the black splash, whatever the theme.
-  const barStyle = useSplashIsDark() ? 'light' : statusBarStyle;
+  // Light icons over the black splash, whatever the theme; then Home's own
+  // style while it is focused.
+  const splashIsDark = useSplashIsDark();
+  const barOverride = useStatusBarOverride((state) => state.style);
+  const barStyle = splashIsDark ? 'light' : (barOverride ?? statusBarStyle);
+  // iOS takes each Stack screen's option; screens other than Home keep the theme's.
+  const stackBarStyle = splashIsDark ? 'light' : statusBarStyle;
   // Screen readers stay on the overlay, not the app hidden under it.
   const contentA11y = splashActive ? HIDDEN_FROM_A11Y : undefined;
 
@@ -347,6 +352,7 @@ export default function Layout() {
           onLayout={onContentLayout}
           a11yProps={contentA11y}
           statusBarStyle={barStyle}
+          stackStatusBarStyle={stackBarStyle}
           primaryColor={primaryColor as string}
           primaryForeground={primaryForeground as string}
         />
@@ -373,12 +379,14 @@ function AppContent({
   onLayout,
   a11yProps,
   statusBarStyle,
+  stackStatusBarStyle,
   primaryColor,
   primaryForeground,
 }: {
   onLayout: (() => void) | undefined;
   a11yProps: typeof HIDDEN_FROM_A11Y | undefined;
   statusBarStyle: 'light' | 'dark';
+  stackStatusBarStyle: 'light' | 'dark';
   primaryColor: string;
   primaryForeground: string;
 }) {
@@ -402,7 +410,7 @@ function AppContent({
                   // appearance and overrides <AppStatusBar>. Android keeps AppStatusBar as the
                   // only writer (see its native workaround).
                   statusBarStyle:
-                    process.env.EXPO_OS === 'ios' ? statusBarStyle : undefined,
+                    process.env.EXPO_OS === 'ios' ? stackStatusBarStyle : undefined,
                 }}>
                 <Stack.Screen name="index" />
                 <Stack.Screen name="onboarding" options={{ headerShown: false }} />
