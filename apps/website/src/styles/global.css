@@ -47,7 +47,7 @@
 }
 
 /* Brand names for the theme colours, plus the few shades daisyUI has no slot
-   for (ink-soft, cream, line). */
+   for (ink-soft, sage-label, cream, line). */
 @theme {
   --font-sans: 'Figtree Variable', sans-serif;
   --font-display: Georgia, 'Times New Roman', serif;
@@ -58,6 +58,9 @@
   --color-sage-deep: var(--color-primary);
   --color-sage: var(--color-secondary);
   --color-ink-soft: #586250;
+  /* Sage dark enough for small text: 4.7:1 on paper-deep and 5.3:1 on paper
+     (WCAG AA). Plain sage is only 3.7:1 and 4.1:1. */
+  --color-sage-label: #56694a;
   --color-cream: #f5f5dc;
   --color-line: rgba(52, 75, 55, 0.18);
 }
