@@ -24,8 +24,9 @@ import { addCloudSyncMutationListener } from '~/lib/cloudSync/runtime/mutationSi
  * One one-off notification per day for the next `REMINDER_DAYS` days rather than
  * one repeating notification, so a day that already has an entry can be
  * skipped (#312). A repeating trigger can't start later than its next
- * occurrence, so there is no repeating tail: someone who doesn't open the app
- * for `REMINDER_DAYS` days stops getting reminders.
+ * occurrence, so there is no repeating tail.
+ * shortcut: someone who doesn't open the app for `REMINDER_DAYS` days stops
+ * getting reminders; add a tail (or a background refresh) if that matters.
  *
  * Notification text is baked at schedule time, so anything that changes it
  * (language, focus areas, time) must trigger a reschedule. `resyncReminder()`
@@ -255,7 +256,13 @@ export function cancelDailyReminder(): Promise<void> {
   return serialized(cancelAllReminders);
 }
 
-let lastResyncDay: string | undefined;
+/**
+ * The local day and UTC offset of the last resync. The reminders are fixed
+ * instants, so after a time-zone change they need rebuilding to keep the
+ * wall-clock time.
+ */
+let lastResyncKey: string | undefined;
+const resyncKey = (date: Date) => `${dayKey(date)} ${date.getTimezoneOffset()}`;
 
 /**
  * Makes the OS schedule match the persisted settings. Heals OS reboots,
@@ -271,7 +278,7 @@ let lastResyncDay: string | undefined;
 export async function resyncReminder(): Promise<void> {
   try {
     await serialized(async () => {
-      lastResyncDay = dayKey(new Date());
+      lastResyncKey = resyncKey(new Date());
       const { dailyReminderEnabled, setDailyReminderEnabled } =
         useSettingsStore.getState();
       if (!dailyReminderEnabled) {
@@ -332,10 +339,10 @@ export function initReminders(): void {
     clearTimeout(settle);
     settle = setTimeout(() => void resyncReminder(), 1000);
   });
-  // Back in the app on a later day: move the 60-day window along, even if the
-  // app was never closed.
+  // Back in the app on a later day, or in another time zone: move the 60-day
+  // window along (even if the app was never closed) or keep the wall-clock time.
   AppState.addEventListener('change', (state) => {
-    if (state === 'active' && lastResyncDay !== dayKey(new Date())) {
+    if (state === 'active' && lastResyncKey !== resyncKey(new Date())) {
       void resyncReminder();
     }
   });

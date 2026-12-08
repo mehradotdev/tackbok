@@ -72,6 +72,7 @@ jest.mock('~/db/queries', () => ({
 }));
 
 const {
+  cancelDailyReminder,
   initReminders,
   planReminderTimes,
   resyncReminder,
@@ -192,7 +193,7 @@ describe('scheduling', () => {
     expect(times.every((time) => time.endsWith(' 7:15'))).toBe(true);
   });
 
-  it('never leaves duplicates when reschedules overlap', async () => {
+  it('leaves one reminder per day when reschedules overlap', async () => {
     await Promise.all([
       resyncReminder(),
       resyncReminder(),
@@ -215,6 +216,19 @@ describe('scheduling', () => {
     await resyncReminder();
     expect(mockScheduled.size).toBe(REMINDER_DAYS - 1);
     expect(mockScheduled.has('daily-reminder-2026-12-11')).toBe(true);
+  });
+
+  it('follows a toggle-off that waits for its cancel before saving', async () => {
+    await resyncReminder();
+    // As Settings does it: cancel, then flip the flag once that resolves. A
+    // resync asked for in between must see the flag off.
+    const toggleOff = (async () => {
+      await cancelDailyReminder();
+      mockSettings.dailyReminderEnabled = false;
+    })();
+    const resync = resyncReminder();
+    await Promise.all([toggleOff, resync]);
+    expect(mockScheduled.size).toBe(0);
   });
 
   it('reads the settings when its turn comes, not when it was asked', async () => {
