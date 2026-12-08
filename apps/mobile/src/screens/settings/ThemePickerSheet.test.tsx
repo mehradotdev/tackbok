@@ -3,6 +3,7 @@ import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { en as mockEn } from '~/lib/i18n/translations/en';
 import { THEMES } from '~/lib/theme/themes';
 import { NEW_THEMES } from '~/lib/theme/newThemes';
+import { PICKER_STILLS } from '~/components/backdrops/picker-stills';
 import { ThemePickerSheet } from './ThemePickerSheet';
 
 const mockSettings = {
@@ -31,7 +32,11 @@ jest.mock('~/lib/analytics', () => ({
   track: (...args: unknown[]) => mockTrack(...args),
 }));
 jest.mock('~/lib/newFeatures', () => ({ markFeatureUsed: jest.fn() }));
-jest.mock('react-native', () => ({ ScrollView: 'ScrollView', View: 'View' }));
+jest.mock('react-native', () => ({
+  Image: 'Image',
+  ScrollView: 'ScrollView',
+  View: 'View',
+}));
 jest.mock('@lodev09/react-native-true-sheet', () => ({
   TrueSheet: Object.assign(({ children }: { children: React.ReactNode }) => children, {
     dismiss: jest.fn(),
@@ -51,7 +56,6 @@ jest.mock('~/components/ui/text', () => ({ Text: 'Text' }));
 jest.mock('~/components/ui/button', () => ({ Button: 'Button' }));
 jest.mock('~/components/ui/badge', () => ({ Badge: 'Badge' }));
 jest.mock('~/components/TackbokLogo', () => ({ TackbokLogo: 'TackbokLogo' }));
-jest.mock('~/components/backdrops/ThemeBackdrop', () => ({ BACKDROPS: {} }));
 jest.mock('~/lib/i18n', () => ({
   useTranslation: () => ({ t: (key: keyof typeof mockEn) => mockEn[key] }),
 }));
@@ -143,4 +147,33 @@ test('selecting a card applies the theme and its timeline borders', () => {
     kristen.enableTimelineBorders,
   );
   expect(mockTrack).toHaveBeenCalledWith('theme_changed', { theme: 'kristen' });
+});
+
+test("draws a backdrop card's still once the card has a size", () => {
+  render();
+  const hosts = renderer!.root.findAll(
+    (node) =>
+      String(node.type) === 'View' &&
+      node.props.importantForAccessibility === 'no-hide-descendants',
+  );
+  // One per theme with a backdrop, each hidden from screen readers.
+  expect(hosts).toHaveLength(THEMES.filter((theme) => theme.backdropId).length);
+  const layout = (width: number, height: number) =>
+    act(() => hosts[0].props.onLayout({ nativeEvent: { layout: { width, height } } }));
+  const still = () => renderer!.root.findAllByProps({ testID: 'backdrop-still' });
+
+  layout(0, 0);
+  expect(still()).toHaveLength(0);
+
+  layout(176, 160);
+  expect(still()).toHaveLength(1);
+  const phone = still()[0].props.source;
+  layout(380, 170);
+  const tablet = still()[0].props.source;
+  expect(tablet).not.toBe(phone);
+  expect(
+    Object.values(PICKER_STILLS).some((s) => s.phone === phone && s.tablet === tablet),
+  ).toBe(true);
+  expect(Object.values(PICKER_STILLS).some((s) => s.phone === phone)).toBe(true);
+  expect(still()[0].props.fadeDuration).toBe(0);
 });

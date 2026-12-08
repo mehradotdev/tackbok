@@ -1,6 +1,6 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { markFeatureUsed } from '~/lib/newFeatures';
-import { ScrollView, View, type ScrollViewInstance } from 'react-native';
+import { Image, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
 import { Check, X } from 'lucide-react-native';
 import { cn } from 'tailwind-variants';
@@ -20,10 +20,52 @@ import { Text } from '~/components/ui/text';
 import { Badge } from '~/components/ui/badge';
 import { Button } from '~/components/ui/button';
 import { TackbokLogo } from '~/components/TackbokLogo';
-import { BACKDROPS } from '~/components/backdrops/ThemeBackdrop';
+import { PICKER_STILLS, isWideCard } from '~/components/backdrops/picker-stills';
+import type { BackdropId } from '~/lib/theme/registry';
 import { currentAppVersion } from '~/lib/appVersion';
 import { groupThemes } from '~/lib/theme/newThemes';
 import { chooseTheme } from '~/lib/theme/chooseTheme';
+
+/**
+ * A still of the theme's backdrop, not the live scene: starting a Skia scene
+ * per card made the picker take seconds to open on Android (#312). Waits for
+ * the card's size to pick the closer of the phone and tablet stills.
+ *
+ * shortcut: two fixed shapes, so a card much taller (very large text) or much
+ * wider (iPad landscape) than them crops the scene's edges, and very wide cards
+ * upscale the tablet still; add a tall or wider still if that becomes a
+ * complaint.
+ */
+function BackdropStill({ id }: { id: BackdropId }) {
+  const [wide, setWide] = useState<boolean>();
+  return (
+    <View
+      pointerEvents="none"
+      accessible={false}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
+      onLayout={(event) => {
+        const { width, height } = event.nativeEvent.layout;
+        if (width > 0 && height > 0) setWide(isWideCard(width, height));
+      }}>
+      {wide !== undefined && (
+        <Image
+          testID="backdrop-still"
+          source={PICKER_STILLS[id][wide ? 'tablet' : 'phone']}
+          // Not absoluteFill: an Image sized by its edges draws at the asset's
+          // own size.
+          style={{ width: '100%', height: '100%' }}
+          resizeMode="cover"
+          // Android fades in images that aren't bundled resources, which
+          // includes assets from an update.
+          fadeDuration={0}
+          accessibilityIgnoresInvertColors
+        />
+      )}
+    </View>
+  );
+}
 
 /** Rendered inside ScopedTheme so useCSSVariable resolves per-theme. */
 function ThemeCardContent({
@@ -35,7 +77,6 @@ function ThemeCardContent({
 }) {
   const { t } = useTranslation();
   const [colorForeground] = useCSSVariable(['--color-foreground']);
-  const Art = theme.backdropId ? BACKDROPS[theme.backdropId] : undefined;
   const hasPet = theme.backdropId === 'shiro' || theme.backdropId === 'shadow';
 
   // Resolve this theme's original heading font so the preview always shows
@@ -66,7 +107,7 @@ function ThemeCardContent({
 
       {/* Body preview */}
       <View className="flex-1 flex-row">
-        {Art && <Art preview />}
+        {theme.backdropId && <BackdropStill id={theme.backdropId} />}
         {/* Mini Timeline Column */}
         <View className="w-6 items-end">
           {/* Continuous Line */}
