@@ -9,10 +9,13 @@ import {
 } from 'react-native-reanimated';
 import {
   Group,
+  ImageShader,
   Rect,
   Shader,
   Skia,
   useTexture,
+  type SkImage,
+  type SkRect,
   type SkRuntimeEffect,
 } from 'react-native-skia';
 import { WRAP_SECONDS } from './loop-phase';
@@ -46,16 +49,24 @@ export function MeasuredHost({ children }: { children: (size: Size) => ReactNode
   );
 }
 
+/** An image a shader reads as its child `shader`, stretched over `rect`
+ *  (screen points). Beyond it the image is transparent; `extendDown` instead
+ *  repeats its edge rows vertically (above as well as below, so its top row
+ *  must be transparent). */
+export type ShaderInput = { image: SkImage; rect: SkRect; extendDown?: boolean };
+
 /**
  * Renders a detailed shader once into a texture at `density` pixels per point.
  * The shader always sees full-screen point coordinates; `region` limits the
- * texture to the part of the screen the art covers.
+ * texture to the part of the screen the art covers. `input`, if given, is the
+ * shader's one child.
  */
 export function useShaderTexture(
   effect: SkRuntimeEffect | null,
   uniforms: Record<string, number | number[]>,
   region: Region,
   density: number,
+  input?: ShaderInput,
 ) {
   const { x, y, width, height } = region;
   // useTexture redraws whenever the size object changes identity, so keep it stable.
@@ -71,7 +82,17 @@ export function useShaderTexture(
       {/* A failed shader draws nothing (a bare Rect would paint black over the scene). */}
       {effect && (
         <Rect x={x} y={y} width={width} height={height}>
-          <Shader source={effect} uniforms={uniforms} />
+          <Shader source={effect} uniforms={uniforms}>
+            {input && (
+              <ImageShader
+                image={input.image}
+                fit="fill"
+                rect={input.rect}
+                tx="decal"
+                ty={input.extendDown ? 'clamp' : 'decal'}
+              />
+            )}
+          </Shader>
         </Rect>
       )}
     </Group>
@@ -84,6 +105,9 @@ export function useShaderTexture(
     width,
     height,
     density,
+    input?.image,
+    JSON.stringify(input?.rect),
+    input?.extendDown,
   ]);
 }
 

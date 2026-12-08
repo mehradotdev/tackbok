@@ -213,7 +213,7 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
           entering={FadeIn.duration(300)}
           pointerEvents="none"
           style={StyleSheet.absoluteFill}>
-          <ThemeBackdrop celebrate />
+          <ThemeBackdrop celebrate underHeader />
         </Animated.View>
       )}
       <LegendList

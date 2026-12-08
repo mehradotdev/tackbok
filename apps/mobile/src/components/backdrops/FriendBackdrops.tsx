@@ -1,6 +1,15 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppState, PixelRatio, StyleSheet } from 'react-native';
-import { Canvas, Group, Image, Rect, Shader, Skia } from 'react-native-skia';
+import {
+  Canvas,
+  Group,
+  Image,
+  Rect,
+  Shader,
+  Skia,
+  useImage,
+  type SkImage,
+} from 'react-native-skia';
 import { useFocusEffect } from 'expo-router';
 import {
   cancelAnimation,
@@ -31,14 +40,15 @@ import {
 } from './erika-shader';
 import {
   DENISE_AIR,
-  DENISE_FIGURE,
   DENISE_GEOMETRY,
-  DENISE_HEAD,
+  DENISE_HEADER_FADE,
   DENISE_ROOM,
   DENISE_STEAM,
+  DENISE_STILL,
   deniseHeadPose,
   deniseRegion,
   deniseScale,
+  deniseStillRect,
 } from './denise-shader';
 import { BEA_MIST, BEA_SCENE } from './bea-shader';
 import { GIUSEPPE_BOKEH, GIUSEPPE_CAIRN, GIUSEPPE_LAKE } from './giuseppe-shader';
@@ -58,10 +68,12 @@ import {
 } from './scene-kit';
 
 const deniseRoom = Skia.RuntimeEffect.Make(DENISE_ROOM);
-const deniseFigure = Skia.RuntimeEffect.Make(DENISE_FIGURE);
-const deniseHead = Skia.RuntimeEffect.Make(DENISE_HEAD);
+const deniseStill = Skia.RuntimeEffect.Make(DENISE_STILL);
 const deniseAir = Skia.RuntimeEffect.Make(DENISE_AIR);
 const deniseSteam = Skia.RuntimeEffect.Make(DENISE_STEAM);
+// Drawn from DENISE_FIGURE and DENISE_HEAD by scripts/art/render-denise-stills.cjs.
+const DENISE_FIGURE_STILL = require('../../../assets/images/backdrops/denise-figure.webp');
+const DENISE_HEAD_STILL = require('../../../assets/images/backdrops/denise-head.webp');
 const beaScene = Skia.RuntimeEffect.Make(BEA_SCENE);
 const beaMist = Skia.RuntimeEffect.Make(BEA_MIST);
 const giuseppeLake = Skia.RuntimeEffect.Make(GIUSEPPE_LAKE);
@@ -123,16 +135,75 @@ function useAmbientTime(preview: boolean) {
   return useDerivedValue(() => phase.value * CYCLE);
 }
 
-export function DeniseBackdrop({ preview = false }: { preview?: boolean }) {
+export function DeniseBackdrop({
+  preview = false,
+  underHeader = false,
+}: {
+  preview?: boolean;
+  underHeader?: boolean;
+}) {
   return (
-    <MeasuredHost>{(size) => <DeniseScene {...size} preview={preview} />}</MeasuredHost>
+    <MeasuredHost>
+      {(size) => <DeniseStills {...size} preview={preview} underHeader={underHeader} />}
+    </MeasuredHost>
   );
 }
 
-function DeniseScene({ width, height, preview }: Size & { preview: boolean }) {
-  const [background, foreground] = useCSSVariable([
+type DeniseProps = Size & { preview: boolean; underHeader: boolean };
+
+/** The decoded stills, kept for the app's lifetime once loaded, so a pushed
+ *  screen or the welcome dial shows Denise without decoding them again. */
+let deniseStills: { figure: SkImage; head: SkImage } | null = null;
+
+/**
+ * Loads the figure and head stills: compiling their shaders froze the app for
+ * about 2 s on an Android phone (#340). Only the theme colour shows until both
+ * have loaded, so the scene bakes once, with her in it. If one fails to load,
+ * the room still shows, without her.
+ */
+function DeniseStills(props: DeniseProps) {
+  const [cached] = useState(deniseStills);
+  const [failed, setFailed] = useState(false);
+  const onError = useCallback((error: Error) => {
+    console.warn('Denise still failed to load', error);
+    setFailed(true);
+  }, []);
+  const figure = useImage(cached ? null : DENISE_FIGURE_STILL, onError);
+  const head = useImage(cached ? null : DENISE_HEAD_STILL, onError);
+  const background = useCSSVariable('--color-background');
+  useEffect(() => {
+    if (figure && head) deniseStills = { figure, head };
+  }, [figure, head]);
+  const stills = cached ?? (figure && head ? { figure, head } : null);
+  if (stills || failed)
+    return (
+      <DeniseScene {...props} figureStill={stills?.figure} headStill={stills?.head} />
+    );
+  return (
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Rect
+        x={0}
+        y={0}
+        width={props.width}
+        height={props.height}
+        color={typeof background === 'string' ? background : '#121b27'}
+      />
+    </Canvas>
+  );
+}
+
+function DeniseScene({
+  width,
+  height,
+  preview,
+  underHeader,
+  figureStill,
+  headStill,
+}: DeniseProps & { figureStill?: SkImage; headStill?: SkImage }) {
+  const [background, foreground, headerColor] = useCSSVariable([
     '--color-background',
     '--color-foreground',
+    '--color-header',
   ]);
   // The head loop, rain and drips must resume where they paused.
   const time = useForwardTime(preview);
@@ -156,10 +227,38 @@ function DeniseScene({ width, height, preview }: Size & { preview: boolean }) {
     }),
     [width, height],
   );
+  const header = typeof headerColor === 'string' ? headerColor : bg;
+  const roomUniforms = useMemo(
+    () => ({
+      ...scene,
+      header: rgb(header),
+      headerFade: underHeader ? DENISE_HEADER_FADE : 0,
+    }),
+    [scene, header, underHeader],
+  );
+  const figureInput = useMemo(
+    () =>
+      figureStill && {
+        image: figureStill,
+        rect: deniseStillRect(width, height, 'figure'),
+        extendDown: true,
+      },
+    [figureStill, width, height],
+  );
+  const headInput = useMemo(
+    () => headStill && { image: headStill, rect: deniseStillRect(width, height, 'head') },
+    [headStill, width, height],
+  );
   const density = PixelRatio.get();
-  const room = useShaderTexture(deniseRoom, scene, full, density);
-  const figure = useShaderTexture(deniseFigure, scene, regions.figure, density);
-  const head = useShaderTexture(deniseHead, scene, regions.head, density);
+  const room = useShaderTexture(deniseRoom, roomUniforms, full, density);
+  const figure = useShaderTexture(
+    deniseStill,
+    scene,
+    regions.figure,
+    density,
+    figureInput,
+  );
+  const head = useShaderTexture(deniseStill, scene, regions.head, density, headInput);
   const s = deniseScale(width, height);
   const pivot = useMemo(
     () => ({

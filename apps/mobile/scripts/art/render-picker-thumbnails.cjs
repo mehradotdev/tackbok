@@ -137,6 +137,17 @@ Module._load = function (id, parent, main) {
       vec: (x = 0, y) => Skia.Point(x, y ?? x),
       Skia,
       useTexture,
+      // Image assets resolve to their file path (see the .webp loader below).
+      // A still that fails to decode would leave only the theme colour; fail.
+      useImage: (file) =>
+        React.useMemo(() => {
+          if (file == null) return null;
+          const image = Skia.Image.MakeFromEncoded(
+            Skia.Data.fromBytes(fs.readFileSync(file)),
+          );
+          if (!image) throw Error(`could not decode ${file}`);
+          return image;
+        }, [file]),
       Canvas: ({ children }) => React.createElement(headless.Group, null, children),
     });
   }
@@ -147,6 +158,10 @@ const resolve = Module._resolveFilename;
 Module._resolveFilename = function (request, ...rest) {
   if (request.startsWith('~/')) request = path.join(src, request.slice(2));
   return resolve.call(this, request, ...rest);
+};
+// Metro turns an image require into an asset; here it is just the file path.
+Module._extensions['.webp'] = (m, file) => {
+  m.exports = file;
 };
 for (const ext of ['.ts', '.tsx'])
   Module._extensions[ext] = (m, file) =>
@@ -188,7 +203,8 @@ async function renderBackdrop(Art, size) {
     React.createElement(
       headless.Group,
       { transform: [{ scale: size.scale }] },
-      React.createElement(Art, { preview: true }),
+      // The card's header bar sits right above its art.
+      React.createElement(Art, { preview: true, underHeader: true }),
     ),
   );
   // Layout, then texture bakes, then their re-renders.

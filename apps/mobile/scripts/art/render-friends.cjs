@@ -65,6 +65,7 @@ for (const ext of ['.ts', '.tsx'])
     'DENISE_HEAD',
     'DENISE_AIR',
     'DENISE_STEAM',
+    'DENISE_STILL',
     'GIUSEPPE_LAKE',
     'GIUSEPPE_BOKEH',
     'GIUSEPPE_CAIRN',
@@ -79,6 +80,15 @@ for (const ext of ['.ts', '.tsx'])
   ]) {
     fx[name] = Skia.RuntimeEffect.Make(shaders[name]);
     if (!fx[name]) throw Error(name + ' failed to compile');
+  }
+  // The app draws Denise's figure and head from these stills (#340).
+  const deniseStills = {};
+  for (const name of ['figure', 'head']) {
+    const file = root + `/apps/mobile/assets/images/backdrops/denise-${name}.webp`;
+    deniseStills[name] = Skia.Image.MakeFromEncoded(
+      Skia.Data.fromBytes(fs.readFileSync(file)),
+    );
+    if (!deniseStills[name]) throw Error(`could not decode ${file}`);
   }
   const out = process.argv[2] || '/tmp/friend-previews';
   fs.mkdirSync(out, { recursive: true });
@@ -112,6 +122,22 @@ for (const ext of ['.ts', '.tsx'])
       };
       const box = (name) => shaders.deniseRegion(width, height, name);
       const at = (r) => [r.x, r.y, r.width, r.height];
+      const still = (name) =>
+        e(
+          headless.Rect,
+          box(name),
+          e(
+            headless.Shader,
+            { source: fx.DENISE_STILL, uniforms: deniseColors },
+            e(headless.ImageShader, {
+              image: deniseStills[name],
+              fit: 'fill',
+              rect: shaders.deniseStillRect(width, height, name),
+              tx: 'decal',
+              ty: name === 'figure' ? 'clamp' : 'decal',
+            }),
+          ),
+        );
       const s = shaders.deniseScale(width, height);
       const pose = shaders.deniseHeadPose(time);
       const pivot = shaders.DENISE_GEOMETRY.pivot;
@@ -160,15 +186,27 @@ for (const ext of ['.ts', '.tsx'])
           ],
         },
         {
-          // The app bakes the room, figure and head into textures; drawing the
-          // shaders straight into their boxes gives the same pixels.
+          // The app bakes the room and the finished figure and head stills
+          // into textures; drawing them straight into their boxes gives the
+          // same pixels.
           name: 'denise',
           foreground: dn['--color-foreground'],
           minimum: 4.5,
           tree: [
-            layer(fx.DENISE_ROOM, deniseColors, 0, 0, width, height),
+            layer(
+              fx.DENISE_ROOM,
+              {
+                ...deniseColors,
+                header: rgb(dn['--color-header']),
+                headerFade: shaders.DENISE_HEADER_FADE,
+              },
+              0,
+              0,
+              width,
+              height,
+            ),
             layer(fx.DENISE_AIR, { ...deniseColors, time }, ...at(box('glass'))),
-            layer(fx.DENISE_FIGURE, deniseColors, ...at(box('figure'))),
+            still('figure'),
             e(
               headless.Group,
               {
@@ -179,7 +217,7 @@ for (const ext of ['.ts', '.tsx'])
                   { rotate: pose.angle },
                 ],
               },
-              layer(fx.DENISE_HEAD, deniseColors, ...at(box('head'))),
+              still('head'),
             ),
             layer(fx.DENISE_STEAM, { ...deniseColors, time }, ...at(box('steam'))),
           ],
