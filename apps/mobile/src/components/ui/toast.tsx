@@ -14,7 +14,17 @@ import Animated, {
   FadeInUp,
   FadeOutUp,
   LinearTransition,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
 } from 'react-native-reanimated';
+import {
+  Gesture,
+  GestureDetector,
+  GestureHandlerRootView,
+} from 'react-native-gesture-handler';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AlertTriangle, Check, Info, X, type LucideIcon } from 'lucide-react-native';
 import { create } from 'zustand';
@@ -80,6 +90,10 @@ interface ToastState {
   add: (data: Omit<ToastData, 'id'>) => string;
   update: (id: string, data: Partial<Omit<ToastData, 'id'>>) => void;
   dismiss: (id: string) => void;
+  /** Holds the auto-dismiss timer while a finger is on the toast. */
+  pause: (id: string) => void;
+  /** Restarts it with the time that was left. */
+  resume: (id: string) => void;
   setConfig: (config: Partial<ToastState['config']>) => void;
 }
 
@@ -88,6 +102,30 @@ interface ToastState {
 // ---------------------------------------------------------------------------
 
 const toastTimers = new Map<string, ReturnType<typeof setTimeout>>();
+/** When each running timer fires (`Date.now()` ms). */
+const toastDeadlines = new Map<string, number>();
+/** Time left on paused timers. */
+const pausedToasts = new Map<string, number>();
+/** A toast never vanishes the instant a finger lifts. */
+const MIN_RESUME_MS = 1000;
+
+function clearToastTimer(id: string) {
+  const timer = toastTimers.get(id);
+  if (timer) clearTimeout(timer);
+  toastTimers.delete(id);
+  toastDeadlines.delete(id);
+  pausedToasts.delete(id);
+}
+
+function startToastTimer(id: string, duration: number) {
+  clearToastTimer(id);
+  if (duration === Infinity) return;
+  toastTimers.set(
+    id,
+    setTimeout(() => useToastStore.getState().dismiss(id), duration),
+  );
+  toastDeadlines.set(id, Date.now() + duration);
+}
 
 const useToastStore = create<ToastState>((set, get) => ({
   toasts: [],
@@ -112,37 +150,27 @@ const useToastStore = create<ToastState>((set, get) => ({
 
     // If we exceed limit, remove the oldest (first in array)
     if (newToasts.length > config.limit) {
-      const oldestId = newToasts[0].id;
       // Clear timer for the dismissed toast
-      const timer = toastTimers.get(oldestId);
-      if (timer) clearTimeout(timer);
-      toastTimers.delete(oldestId);
+      clearToastTimer(newToasts[0].id);
       newToasts.shift();
     }
 
     set({ toasts: newToasts });
-
-    if (duration !== Infinity) {
-      const timer = setTimeout(() => {
-        get().dismiss(id);
-      }, duration);
-      toastTimers.set(id, timer);
-    }
+    startToastTimer(id, duration);
 
     return id;
   },
 
   update: (id, data) => {
+    // Already gone (swiped away mid-work, say): nothing to time.
+    if (!get().toasts.some((t) => t.id === id)) return;
     if (data.duration !== undefined) {
-      const existingTimer = toastTimers.get(id);
-      if (existingTimer) clearTimeout(existingTimer);
-      toastTimers.delete(id);
-
-      if (data.duration !== Infinity) {
-        const timer = setTimeout(() => {
-          useToastStore.getState().dismiss(id);
-        }, data.duration);
-        toastTimers.set(id, timer);
+      if (pausedToasts.has(id)) {
+        // Still held: the new duration starts when the finger lifts.
+        clearToastTimer(id);
+        pausedToasts.set(id, data.duration);
+      } else {
+        startToastTimer(id, data.duration);
       }
     }
 
@@ -152,20 +180,34 @@ const useToastStore = create<ToastState>((set, get) => ({
   },
 
   dismiss: (id) => {
-    const timer = toastTimers.get(id);
-    if (timer) clearTimeout(timer);
-    toastTimers.delete(id);
+    clearToastTimer(id);
 
     set((state) => ({
       toasts: state.toasts.filter((t) => t.id !== id),
     }));
+  },
+
+  pause: (id) => {
+    if (pausedToasts.has(id) || !get().toasts.some((t) => t.id === id)) return;
+    const deadline = toastDeadlines.get(id);
+    // Toasts without a timer (loading) stay that way.
+    const remaining = deadline === undefined ? Infinity : deadline - Date.now();
+    clearToastTimer(id);
+    pausedToasts.set(id, remaining);
+  },
+
+  resume: (id) => {
+    const remaining = pausedToasts.get(id);
+    if (remaining === undefined) return;
+    pausedToasts.delete(id);
+    if (!get().toasts.some((t) => t.id === id)) return;
+    startToastTimer(id, Math.max(remaining, MIN_RESUME_MS));
   },
 }));
 
 // ---------------------------------------------------------------------------
 // Public API
 // ---------------------------------------------------------------------------
-// TODO: Add swipe to dismiss
 
 function toast(title: string, opts?: Partial<Omit<ToastData, 'id' | 'title' | 'type'>>) {
   return useToastStore.getState().add({ title, type: 'default', ...opts });
@@ -224,7 +266,7 @@ toast.promise = <T,>(
 
 toast.dismiss = (id: string) => useToastStore.getState().dismiss(id);
 
-export { toast };
+export { toast, useToastStore };
 
 // ---------------------------------------------------------------------------
 // Component Helpers
@@ -315,85 +357,44 @@ export function Toaster({
     modalToasts.forEach((t) => dismiss(t.id));
   };
 
-  const renderToastList = (list: ToastData[]) => (
-    <View
-      pointerEvents="box-none"
-      // Use flex-col-reverse for bottom to make them stack upwards from the bottom edge
-      className={`absolute z-50 gap-2 ${isBottom ? 'flex-col-reverse' : 'flex-col'}`}
-      style={getPositionStyle(position, insets)}>
-      {list.map((t) => (
-        <Animated.View
-          key={t.id}
-          layout={LAYOUT_ANIMATION}
-          entering={isBottom ? ENTER_ANIMATION_UP : ENTER_ANIMATION_DOWN}
-          exiting={isBottom ? EXIT_ANIMATION_UP : EXIT_ANIMATION_DOWN}>
-          <ToastPrimitive.Root
-            open={true}
-            onOpenChange={(open) => {
-              if (!open) dismiss(t.id);
-            }}
-            // Added border-l-4 and dynamic color class
-            className={cn(
-              'bg-card border-border shadow-foreground/5 flex-row items-center justify-between rounded-xl border border-l-4 p-4 shadow-xl',
-              getTypeStyles(t.type),
-            )}>
-            <View className="flex-1 flex-row items-center gap-3">
-              <View>
-                {t.type === 'loading' ? (
-                  <ActivityIndicator size="small" colorClassName="accent-primary" />
-                ) : (
-                  <Icon
-                    as={TOAST_ICONS[t.type].icon}
-                    className={TOAST_ICONS[t.type].className}
-                  />
-                )}
-              </View>
-
-              <View className="flex-1 gap-1">
-                <ToastPrimitive.Title className="text-foreground text-sm font-body-semibold">
-                  {t.title}
-                </ToastPrimitive.Title>
-                {t.description && (
-                  <ToastPrimitive.Description className="text-foreground text-sm">
-                    {t.description}
-                  </ToastPrimitive.Description>
-                )}
-              </View>
-            </View>
-
-            {t.action && (
-              <ToastPrimitive.Action
-                className="bg-primary ml-3 rounded px-3 py-1.5"
-                onPress={t.action.onPress}>
-                <Text className="text-primary-foreground text-xs font-body-semibold">
-                  {t.action.label}
-                </Text>
-              </ToastPrimitive.Action>
-            )}
-
-            {/* A loading toast stays until its work ends and shows the outcome. */}
-            {t.type !== 'loading' && (
-              <ToastPrimitive.Close className="active:bg-secondary rounded-full p-1">
-                <Icon as={X} className="text-foreground size-5 stroke-[1.5px]" />
-              </ToastPrimitive.Close>
-            )}
-          </ToastPrimitive.Root>
-        </Animated.View>
-      ))}
-    </View>
-  );
+  // Toasts in a native overlay (iOS) or a Modal (Android) sit outside the app's
+  // gesture root, so their list gets its own for the swipe.
+  const renderToastList = (list: ToastData[], ownGestureRoot: boolean) => {
+    const Container = ownGestureRoot ? GestureHandlerRootView : View;
+    return (
+      <Container
+        pointerEvents="box-none"
+        style={[
+          styles.list,
+          { flexDirection: isBottom ? 'column-reverse' : 'column' },
+          getPositionStyle(position, insets),
+        ]}>
+        {list.map((t) => (
+          <Animated.View
+            key={t.id}
+            layout={LAYOUT_ANIMATION}
+            entering={isBottom ? ENTER_ANIMATION_UP : ENTER_ANIMATION_DOWN}
+            exiting={isBottom ? EXIT_ANIMATION_UP : EXIT_ANIMATION_DOWN}>
+            <SwipeToDismiss id={t.id}>
+              <ToastCard toast={t} onDismiss={() => dismiss(t.id)} />
+            </SwipeToDismiss>
+          </Animated.View>
+        ))}
+      </Container>
+    );
+  };
 
   if (Platform.OS === 'ios') {
     return (
       <Portal name="toast-portal">
-        <RNFullWindowOverlay>{renderToastList(sortedToasts)}</RNFullWindowOverlay>
+        <RNFullWindowOverlay>{renderToastList(sortedToasts, true)}</RNFullWindowOverlay>
       </Portal>
     );
   }
 
   return (
     <Portal name="toast-portal">
-      {normalToasts.length > 0 && renderToastList(normalToasts)}
+      {normalToasts.length > 0 && renderToastList(normalToasts, false)}
 
       {modalToasts.length > 0 && (
         <Modal
@@ -404,9 +405,170 @@ export function Toaster({
           <TouchableWithoutFeedback onPress={dismissModalToasts}>
             <View style={StyleSheet.absoluteFill} />
           </TouchableWithoutFeedback>
-          {renderToastList(modalToasts)}
+          {renderToastList(modalToasts, true)}
         </Modal>
       )}
     </Portal>
+  );
+}
+
+const styles = StyleSheet.create({
+  list: { position: 'absolute', zIndex: 50, gap: 8 },
+});
+
+function ToastCard({ toast: t, onDismiss }: { toast: ToastData; onDismiss: () => void }) {
+  return (
+    <ToastPrimitive.Root
+      open={true}
+      onOpenChange={(open) => {
+        if (!open) onDismiss();
+      }}
+      // Added border-l-4 and dynamic color class
+      className={cn(
+        'bg-card border-border shadow-foreground/5 flex-row items-center justify-between rounded-xl border border-l-4 p-4 shadow-xl',
+        getTypeStyles(t.type),
+      )}>
+      <View className="flex-1 flex-row items-center gap-3">
+        <View>
+          {t.type === 'loading' ? (
+            <ActivityIndicator size="small" colorClassName="accent-primary" />
+          ) : (
+            <Icon
+              as={TOAST_ICONS[t.type].icon}
+              className={TOAST_ICONS[t.type].className}
+            />
+          )}
+        </View>
+
+        <View className="flex-1 gap-1">
+          <ToastPrimitive.Title className="text-foreground text-sm font-body-semibold">
+            {t.title}
+          </ToastPrimitive.Title>
+          {t.description && (
+            <ToastPrimitive.Description className="text-foreground text-sm">
+              {t.description}
+            </ToastPrimitive.Description>
+          )}
+        </View>
+      </View>
+
+      {t.action && (
+        <ToastPrimitive.Action
+          className="bg-primary ml-3 rounded px-3 py-1.5"
+          onPress={t.action.onPress}>
+          <Text className="text-primary-foreground text-xs font-body-semibold">
+            {t.action.label}
+          </Text>
+        </ToastPrimitive.Action>
+      )}
+
+      {/* A loading toast has no close button; it ends with its work (or a swipe). */}
+      {t.type !== 'loading' && (
+        <ToastPrimitive.Close className="active:bg-secondary rounded-full p-1">
+          <Icon as={X} className="text-foreground size-5 stroke-[1.5px]" />
+        </ToastPrimitive.Close>
+      )}
+    </ToastPrimitive.Root>
+  );
+}
+
+// Declared before the worklet below: worklets capture their closure when created.
+const SWIPE_DISTANCE = 1 / 3;
+const SWIPE_VELOCITY = 800;
+
+/**
+ * Whether a horizontal drag ends by throwing the toast away: past a third of
+ * its width, or flicked faster than `SWIPE_VELOCITY` (pt/s) in the drag's direction.
+ */
+export function shouldSwipeDismiss(
+  translationX: number,
+  velocityX: number,
+  width: number,
+) {
+  'worklet';
+  // Before the first layout there is no width; only a flick counts then.
+  if (width > 0 && Math.abs(translationX) > width * SWIPE_DISTANCE) return true;
+  return (
+    Math.abs(velocityX) > SWIPE_VELOCITY &&
+    Math.sign(velocityX) === Math.sign(translationX)
+  );
+}
+
+/**
+ * Swipe left or right to dismiss. The toast follows the finger and fades; a
+ * short drag springs back. Its auto-dismiss timer holds while a finger is on
+ * it. Vertical drags and taps on its buttons are left to them.
+ */
+function SwipeToDismiss({ id, children }: React.PropsWithChildren<{ id: string }>) {
+  const reducedMotion = useReducedMotion();
+  const translateX = useSharedValue(0);
+  const width = useSharedValue(0);
+  const dismissed = useSharedValue(false);
+  const { dismiss, pause, resume } = useToastStore.getState();
+
+  // Stable across re-renders, so another toast arriving mid-drag doesn't swap
+  // the gesture under the finger.
+  const pan = React.useMemo(
+    () =>
+      Gesture.Pan()
+        .activeOffsetX([-12, 12])
+        .failOffsetY([-12, 12])
+        // A thrown toast is on its way out; touching it again changes nothing.
+        .onBegin(() => {
+          if (!dismissed.value) scheduleOnRN(pause, id);
+        })
+        .onUpdate((event) => {
+          if (!dismissed.value) translateX.value = event.translationX;
+        })
+        .onEnd((event, success) => {
+          if (dismissed.value) return;
+          // A cancelled gesture (the system took the touch) never dismisses;
+          // onFinalize springs it back.
+          if (
+            !success ||
+            !shouldSwipeDismiss(event.translationX, event.velocityX, width.value)
+          ) {
+            return;
+          }
+          dismissed.value = true;
+          if (reducedMotion) {
+            scheduleOnRN(dismiss, id);
+            return;
+          }
+          const direction = Math.sign(event.translationX || event.velocityX) || 1;
+          // Dismissed even if the fly-off is interrupted: the throw decided it.
+          translateX.value = withTiming(
+            direction * (width.value + 48),
+            { duration: 160 },
+            () => scheduleOnRN(dismiss, id),
+          );
+        })
+        .onFinalize(() => {
+          // Runs after every touch, tap or drag; a thrown toast is already going.
+          if (dismissed.value) return;
+          if (translateX.value !== 0) translateX.value = withTiming(0, { duration: 180 });
+          scheduleOnRN(resume, id);
+        }),
+    [dismiss, dismissed, id, pause, reducedMotion, resume, translateX, width],
+  );
+
+  const style = useAnimatedStyle(() => {
+    const progress = Math.min(Math.abs(translateX.value) / Math.max(width.value, 1), 1);
+    return {
+      opacity: 1 - progress,
+      transform: [{ translateX: translateX.value }],
+    };
+  });
+
+  return (
+    <GestureDetector gesture={pan}>
+      <Animated.View
+        style={style}
+        onLayout={(event) => {
+          width.value = event.nativeEvent.layout.width;
+        }}>
+        {children}
+      </Animated.View>
+    </GestureDetector>
   );
 }
