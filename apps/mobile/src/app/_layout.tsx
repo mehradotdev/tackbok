@@ -23,7 +23,11 @@ import { useSettingsStore } from '~/lib/settings';
 import { useAppIconStore } from '~/lib/appIcon';
 import { useProfileBootstrap } from '~/lib/settings/useProfileBootstrap';
 import { useTranslation, useLocaleStore } from '~/lib/i18n';
-import { initReminders, useReminderTapObserver } from '~/lib/reminders';
+import {
+  initReminders,
+  requestReminderResync,
+  useReminderTapObserver,
+} from '~/lib/reminders';
 import { initAnalytics, track, trackScreenView } from '~/lib/analytics';
 import { cleanupDeferredBackupZipFiles } from '~/lib/backupExport';
 import { recordLastSeenAppVersion } from '~/lib/appVersion';
@@ -109,7 +113,11 @@ const queryClient = new QueryClient({
 });
 
 const cloudSyncRuntime = getProductionSyncRuntime({
-  onRemoteApplied: () => queryClient.invalidateQueries(),
+  onRemoteApplied: () => {
+    // A synced entry can be today's, or remove today's.
+    requestReminderResync();
+    return queryClient.invalidateQueries();
+  },
 });
 
 // Rendered inside the navigator so reminder-tap navigation happens against a
