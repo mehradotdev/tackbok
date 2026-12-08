@@ -200,12 +200,15 @@ async function applyReminders(time: string): Promise<void> {
   const written = await hasEntryToday(checkedAt);
   const now = new Date();
   // The entry check was for the day it ran on; past midnight it says nothing.
-  const times = planReminderTimes(
+  const planned = planReminderTimes(
     now,
     time,
     written && dayKey(now) === dayKey(checkedAt),
-  ).filter((at) => at.getTime() - now.getTime() > MIN_LEAD_MS);
-  const wanted = new Set(times.map((at) => `${DAILY_REMINDER_ID}-${dayKey(at)}`));
+  );
+  // A reminder due within the minute that is already pending stays; it just
+  // isn't scheduled again.
+  const wanted = new Set(planned.map((at) => `${DAILY_REMINDER_ID}-${dayKey(at)}`));
+  const times = planned.filter((at) => at.getTime() - now.getTime() > MIN_LEAD_MS);
   const stale = (await scheduledReminderIds()).filter((id) => !wanted.has(id));
   await Promise.all(
     stale.map((id) => Notifications.cancelScheduledNotificationAsync(id)),
@@ -278,24 +281,40 @@ const resyncKey = (date: Date) => `${dayKey(date)} ${date.getTimezoneOffset()}`;
 export async function resyncReminder(): Promise<void> {
   try {
     await serialized(async () => {
-      lastResyncKey = resyncKey(new Date());
+      const key = resyncKey(new Date());
       const { dailyReminderEnabled, setDailyReminderEnabled } =
         useSettingsStore.getState();
       if (!dailyReminderEnabled) {
         await cancelAllReminders();
-        return;
-      }
-      if (!(await hasReminderPermission())) {
+      } else if (!(await hasReminderPermission())) {
         setDailyReminderEnabled(false);
         await cancelAllReminders();
-        return;
+      } else {
+        // Read after the permission check, which can take a moment.
+        await applyReminders(useSettingsStore.getState().reminderTime);
       }
-      // Read after the permission check, which can take a moment.
-      await applyReminders(useSettingsStore.getState().reminderTime);
+      // Only once it worked, so a failure is retried on the next foreground.
+      lastResyncKey = key;
     });
   } catch (error) {
     console.warn('Failed to resync daily reminder:', error);
   }
+}
+
+let settle: ReturnType<typeof setTimeout> | undefined;
+
+/**
+ * A resync once things settle (1 s): for journal writes and sync passes, which
+ * come in bursts (an import commits many times; a restore refreshes every few
+ * seconds).
+ *
+ * shortcut: a background sync pass (the app closed) doesn't resync, so an
+ * entry written today on another device still lets today's reminder fire there
+ * unless the app is opened; resync in the background task if that matters.
+ */
+export function requestReminderResync(): void {
+  clearTimeout(settle);
+  settle = setTimeout(() => void resyncReminder(), 1000);
 }
 
 let remindersInitialized = false;
@@ -332,13 +351,8 @@ export function initReminders(): void {
     }
   });
   // Any journal write committed on this device (the editor, an import, Other
-  // Versions, Delete All) can add or remove today's entry. Settle first: an
-  // import commits many times.
-  let settle: ReturnType<typeof setTimeout> | undefined;
-  addCloudSyncMutationListener(() => {
-    clearTimeout(settle);
-    settle = setTimeout(() => void resyncReminder(), 1000);
-  });
+  // Versions, Delete All) can add or remove today's entry.
+  addCloudSyncMutationListener(requestReminderResync);
   // Back in the app on a later day, or in another time zone: move the 60-day
   // window along (even if the app was never closed) or keep the wall-clock time.
   AppState.addEventListener('change', (state) => {

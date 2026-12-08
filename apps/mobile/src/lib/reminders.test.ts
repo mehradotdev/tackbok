@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 const mockFailIds = new Set<string>();
+let mockGetAllCalls = 0;
 let mockAppStateListener: ((state: string) => void) | undefined;
 let mockMutationListener: (() => void) | undefined;
 const mockScheduled = new Map<string, { trigger: { date: Date }; body: string }>();
@@ -27,8 +28,10 @@ jest.mock('expo-notifications', () => ({
   getPermissionsAsync: async () => ({ granted: true }),
   setNotificationHandler: jest.fn(),
   setNotificationChannelAsync: jest.fn(),
-  getAllScheduledNotificationsAsync: async () =>
-    [...mockScheduled.keys()].map((identifier) => ({ identifier })),
+  getAllScheduledNotificationsAsync: async () => {
+    mockGetAllCalls++;
+    return [...mockScheduled.keys()].map((identifier) => ({ identifier }));
+  },
   cancelScheduledNotificationAsync: async (id: string) => {
     mockScheduled.delete(id);
   },
@@ -80,7 +83,8 @@ const {
   REMINDER_DAYS,
 } = require('./reminders') as typeof import('./reminders');
 
-const at = (...parts: [number, number, number, number?, number?]) => new Date(...parts);
+const at = (...parts: [number, number, number, number?, number?, number?]) =>
+  new Date(...parts);
 const fmt = (date: Date) =>
   `${date.getMonth() + 1}/${date.getDate()} ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
 
@@ -202,6 +206,35 @@ describe('scheduling', () => {
     expect(mockScheduled.size).toBe(REMINDER_DAYS);
   });
 
+  it('ends at the new time when a time change races a resync', async () => {
+    await resyncReminder();
+    const resync = resyncReminder();
+    // As Settings does it: save the time, then reschedule.
+    mockSettings.reminderTime = '07:15';
+    await Promise.all([resync, scheduleDailyReminder('07:15')]);
+    const times = [...mockScheduled.values()].map((value) => fmt(value.trigger.date));
+    expect(times).toHaveLength(REMINDER_DAYS);
+    expect(times.every((time) => time.endsWith(' 7:15'))).toBe(true);
+  });
+
+  it('follows a toggle-on that saves once its schedule resolves', async () => {
+    mockSettings.dailyReminderEnabled = false;
+    const toggleOn = (async () => {
+      await scheduleDailyReminder('21:00');
+      mockSettings.dailyReminderEnabled = true;
+    })();
+    const resync = resyncReminder();
+    await Promise.all([toggleOn, resync]);
+    expect(mockScheduled.size).toBe(REMINDER_DAYS);
+  });
+
+  it('keeps a pending reminder that is due within the minute', async () => {
+    await resyncReminder();
+    jest.setSystemTime(at(2026, 11, 8, 20, 59, 30));
+    await resyncReminder();
+    expect(mockScheduled.has('daily-reminder-2026-12-08')).toBe(true);
+  });
+
   it('leaves out a reminder due within the minute', async () => {
     mockSettings.reminderTime = '20:31';
     await resyncReminder();
@@ -210,12 +243,15 @@ describe('scheduling', () => {
   });
 
   it('keeps scheduling the other days when one fails', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     await resyncReminder();
     mockScheduled.clear();
     mockFailIds.add('daily-reminder-2026-12-10');
     await resyncReminder();
     expect(mockScheduled.size).toBe(REMINDER_DAYS - 1);
     expect(mockScheduled.has('daily-reminder-2026-12-11')).toBe(true);
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
   });
 
   it('follows a toggle-off that waits for its cancel before saving', async () => {
@@ -267,8 +303,11 @@ describe('scheduling', () => {
     mockMutationListener?.();
     await flush();
     expect(mockScheduled.has('daily-reminder-2026-12-09')).toBe(true);
+    const callsBefore = mockGetAllCalls;
     jest.advanceTimersByTime(1000);
     for (let i = 0; i < 5; i++) await flush();
+    // One resync for the burst.
+    expect(mockGetAllCalls - callsBefore).toBe(1);
     expect(mockScheduled.has('daily-reminder-2026-12-09')).toBe(false);
     expect(mockScheduled.has('daily-reminder-2026-12-10')).toBe(true);
   });
