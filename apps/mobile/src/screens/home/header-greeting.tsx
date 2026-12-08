@@ -75,6 +75,17 @@ export function useHeaderGreeting(isSearchMode: boolean) {
   const progress = useSharedValue(0);
   const playing = useSharedValue(false);
   const finishRef = useRef<() => void>(() => {});
+  // Whether this header holds the launch claim, and whether its greeting has
+  // started playing; a claim never played is handed back (see below).
+  const claimed = useRef(false);
+  const played = useRef(false);
+  useEffect(
+    () => () => {
+      // Remounted under the launch animation: the next Home prepares it again.
+      if (claimed.current && !played.current) launchGreetingClaimed = false;
+    },
+    [],
+  );
   const finishFromUI = useCallback(() => finishRef.current(), []);
   const timeline = useFrameCallback(
     useCallback(
@@ -118,6 +129,7 @@ export function useHeaderGreeting(isSearchMode: boolean) {
         return;
       }
       launchGreetingClaimed = true;
+      claimed.current = true;
       let previous: string | null = null;
       try {
         previous = Storage.getItemSync(PREVIOUS_KEY);
@@ -167,16 +179,24 @@ export function useHeaderGreeting(isSearchMode: boolean) {
       setPending(false);
     };
     if (!focused || isSearchMode || (appState && appState !== 'active')) {
+      // Dropped before anyone saw it (Home left or backgrounded under the launch
+      // animation): let the next time Home shows prepare it again.
+      if (claimed.current && !played.current) {
+        launchGreetingClaimed = false;
+        claimed.current = false;
+      }
       finish();
       return;
     }
+    // Prepared under the launch animation; wait for it to start fading. Slow
+    // text measurement there must not use up the fallback below.
+    if (!uncovered) return;
     if (measured !== 3) {
       // A missing native layout callback must never leave the controls hidden.
       const fallback = setTimeout(finish, 1500);
       return () => clearTimeout(fallback);
     }
-    // Measured and waiting for the launch animation to start fading.
-    if (!uncovered) return;
+    played.current = true;
     finishRef.current = finish;
     progress.value = 0;
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -185,7 +205,8 @@ export function useHeaderGreeting(isSearchMode: boolean) {
       timers.push(setTimeout(() => setStep(1), 1500));
       timers.push(setTimeout(finish, 3000));
     } else {
-      // The text layers are measured, so they are on the native UI already.
+      // The text was measured, so its layers exist; any letter mounted in the
+      // same commit still has the first entrance's 150 ms before it shows.
       playing.value = true;
       timeline.setActive(true);
       timers.push(setTimeout(finish, SAFETY_MS));

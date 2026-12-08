@@ -301,6 +301,88 @@ it('prepares under the launch animation and plays once it starts fading', () => 
   hook.unmount();
 });
 
+it('keeps playing when the launch animation ends after its fade', () => {
+  mockSplashActive = true;
+  mockSplashFading = true;
+  const hook = mountGreeting();
+  hook.layout();
+  hook.tick(1);
+  hook.tick(500);
+  const progress = hook.current.progress.value;
+  expect(progress).toBeGreaterThan(0);
+  mockSplashActive = false;
+  hook.render();
+  expect(mockFrames).toHaveBeenCalledTimes(1);
+  expect(hook.current.progress.value).toBeGreaterThanOrEqual(progress);
+  hook.unmount();
+});
+
+it('holds the static greetings under the launch animation with reduced motion', () => {
+  mockReduced = true;
+  mockSplashActive = true;
+  const hook = mountGreeting();
+  hook.layout();
+  hook.tick(5000);
+  expect(hook.current.step).toBe(0);
+  expect(hook.current.greeting).not.toBeNull();
+  mockSplashFading = true;
+  hook.render();
+  hook.tick(1500);
+  expect(hook.current.step).toBe(1);
+  hook.tick(1500);
+  expect(hook.current.greeting).toBeNull();
+  hook.unmount();
+});
+
+it('gives slow measurement under the launch animation the full fallback', () => {
+  mockSplashActive = true;
+  const hook = mountGreeting();
+  hook.layout(false);
+  hook.tick(5000);
+  expect(hook.current.active).toBe(true);
+  hook.measure(0);
+  hook.measure(1);
+  mockSplashFading = true;
+  hook.render();
+  expect(mockFrames).toHaveBeenCalled();
+  expect(hook.current.greeting?.label).toBe('Welcome back, Maya!');
+  hook.unmount();
+});
+
+it('prepares again if Home is left under the launch animation', () => {
+  mockSplashActive = true;
+  const hook = mountGreeting();
+  hook.layout();
+  hook.tick(1);
+  mockFocused = false;
+  hook.render();
+  expect(hook.current.greeting).toBeNull();
+  mockFocused = true;
+  hook.render();
+  hook.tick(1);
+  mockSplashFading = true;
+  hook.render();
+  expect(mockFrames).toHaveBeenCalled();
+  expect(hook.current.greeting?.label).toBe('Welcome back, Maya!');
+  hook.unmount();
+});
+
+it('lets a Home remounted under the launch animation play it', () => {
+  mockSplashActive = true;
+  const first = mountGreeting();
+  first.layout();
+  first.tick(1);
+  first.unmount();
+  const second = mountGreeting();
+  second.layout();
+  second.tick(1);
+  mockSplashFading = true;
+  second.render();
+  expect(mockFrames).toHaveBeenCalled();
+  expect(second.current.greeting?.label).toBe('Welcome back, Maya!');
+  second.unmount();
+});
+
 it('pauses rather than skips when the UI thread stalls', () => {
   const hook = mountGreeting();
   hook.layout();
