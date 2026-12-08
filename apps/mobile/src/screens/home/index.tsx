@@ -15,7 +15,7 @@ import { GratitudeDatepickerModal } from '~/components/GratitudeDatepickerModal'
 import { toast } from '~/components/ui/toast';
 import { useStatusBarOverride } from '~/components/AppStatusBar';
 import { useSettingsStore } from '~/lib/settings';
-import { useSplashIsDark } from '~/lib/splash';
+import { useSplashIsDark, useSplashUncovered } from '~/lib/splash';
 import { isThemeDark } from '~/lib/theme/themes';
 import { statusBarStyleFor } from '~/lib/theme/statusBarStyle';
 import { Header } from './Header';
@@ -41,8 +41,15 @@ export default function HomeScreen() {
   const headerForeground = useCSSVariable('--color-header-foreground');
   const homeBarStyle = statusBarStyleFor(headerForeground, appBarStyle);
   const focused = useIsFocused();
-  // The launch animation keeps its light icons over the black frame.
+  // The launch animation keeps its own icons: light over the black frame, then
+  // the theme's over its background until it fades out.
   const splashIsDark = useSplashIsDark();
+  const splashUncovered = useSplashUncovered();
+  const iosBarStyle = splashIsDark
+    ? 'light'
+    : splashUncovered
+      ? homeBarStyle
+      : appBarStyle;
   // The root AppStatusBar applies it (Android has a single writer that way).
   useEffect(() => {
     if (!focused) return;
@@ -155,9 +162,7 @@ export default function HomeScreen() {
       {/* iOS release builds take this screen's native-stack option, which stays
           set after it changes, so it is always rendered. */}
       {process.env.EXPO_OS === 'ios' && (
-        <Stack.Screen
-          options={{ statusBarStyle: splashIsDark ? 'light' : homeBarStyle }}
-        />
+        <Stack.Screen options={{ statusBarStyle: iosBarStyle }} />
       )}
       <Header
         isSearchMode={isSearchMode}

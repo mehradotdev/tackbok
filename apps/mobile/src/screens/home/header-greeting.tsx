@@ -114,7 +114,11 @@ export function useHeaderGreeting(isSearchMode: boolean) {
     // Start after layout and the launch animation, keeping the header blank
     // until the first greeting.
     const start = setTimeout(() => {
-      if (launchGreetingClaimed) return;
+      if (launchGreetingClaimed) {
+        // Another instance took it; don't leave this header blocked.
+        setPending(false);
+        return;
+      }
       launchGreetingClaimed = true;
       let previous: string | null = null;
       try {

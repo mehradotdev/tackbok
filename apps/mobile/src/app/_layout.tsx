@@ -46,6 +46,7 @@ import {
   isLaunchFromLink,
   useSplashActive,
   useSplashIsDark,
+  useSplashUncovered,
   type SplashMode,
 } from '~/lib/splash';
 // A no-op module outside beta bundles; see metro.config.js.
@@ -212,7 +213,11 @@ export default function Layout() {
   // style while it is focused.
   const splashIsDark = useSplashIsDark();
   const barOverride = useStatusBarOverride((state) => state.style);
-  const barStyle = splashIsDark ? 'light' : (barOverride ?? statusBarStyle);
+  // Over the splash's theme background the theme's style still fits.
+  const splashUncovered = useSplashUncovered();
+  const barStyle = splashIsDark
+    ? 'light'
+    : ((splashUncovered ? barOverride : null) ?? statusBarStyle);
   // iOS takes each Stack screen's option; screens other than Home keep the theme's.
   const stackBarStyle = splashIsDark ? 'light' : statusBarStyle;
   // Screen readers stay on the overlay, not the app hidden under it.
