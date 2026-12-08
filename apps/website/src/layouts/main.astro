@@ -58,11 +58,12 @@ const socialImageUrl = new URL(socialImage.src, Astro.site).href;
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image:alt" content="Tackbok, a private gratitude journal" />
 
+    {/* Escaping < keeps text such as "</script>" from ending the block early. */}
     {structuredData && (
       <script
         is:inline
         type="application/ld+json"
-        set:html={JSON.stringify(structuredData)}
+        set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')}
       />
     )}
   </head>
