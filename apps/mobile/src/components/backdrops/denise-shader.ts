@@ -76,15 +76,21 @@ export function deniseRegion(width: number, height: number, box: DeniseBox) {
  * figure box runs to the bottom of the screen, so its still stops at
  * `figureBottom`, below the last row of a 25:9 phone (390 × 1083 units); on a
  * taller screen its last row repeats down to the edge.
- * shortcut: an iPad in a narrow split view is taller still and shows faint
- * vertical stripes in her dark sweater there; bake further down if that matters.
+ * shortcut: an iPad in a narrow split view is far taller (about 1660 units), so
+ * the lower third of her dark sweater shows as vertical stripes there; a deeper
+ * bake needs a second tile (4096 px textures stop at about 1410 units).
  */
 export const DENISE_STILLS = { scale: 4, figureBottom: 1100 } as const;
 
 /** A still's box in design units: [x0, y0, x1, y1]. */
 export function deniseStillBox(box: 'figure' | 'head') {
   const [x0, y0, x1, y1] = DENISE_GEOMETRY.boxes[box];
-  return [x0, y0, x1, Math.min(y1, DENISE_STILLS.figureBottom)] as const;
+  return [
+    x0,
+    y0,
+    x1,
+    box === 'figure' ? Math.min(y1, DENISE_STILLS.figureBottom) : y1,
+  ] as const;
 }
 
 /** Where a still is drawn on a width × height screen, in points. */
@@ -464,7 +470,7 @@ half4 main(float2 xy) {
 
   col *= 0.94 + 0.12 * hash2(floor(xy * 2.0) + 0.5);   // grain
   float3 outCol = finish(col, xy, size, ink, ceilRatio);
-  outCol = mix(header, outCol, smoothstep(0.0, headerFade, xy.y));
+  if (headerFade > 0.0) { outCol = mix(header, outCol, smoothstep(0.0, headerFade, xy.y)); }
   return half4(half3(outCol), 1.0);
 }
 `;

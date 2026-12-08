@@ -203,7 +203,8 @@ async function renderBackdrop(Art, size) {
     React.createElement(
       headless.Group,
       { transform: [{ scale: size.scale }] },
-      React.createElement(Art, { preview: true }),
+      // The card's header bar sits right above its art.
+      React.createElement(Art, { preview: true, underHeader: true }),
     ),
   );
   // Layout, then texture bakes, then their re-renders.

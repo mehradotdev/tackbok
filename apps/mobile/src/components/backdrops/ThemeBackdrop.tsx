@@ -18,10 +18,13 @@ import { ShiroBackdrop, ShadowBackdrop } from './PetBackdrop';
 
 /** Every backdrop component renders the full scene; `preview` freezes all
  *  animation for static contexts like the theme picker's stills. `celebrate` lets
- *  a festive scene play its special-day celebration (the home screen only). */
+ *  a festive scene play its special-day celebration (the home screen only).
+ *  `underHeader` says the scene starts right below the opaque header bar (the
+ *  home screen and the picker cards), so a scene can blend its top edge into it. */
 export interface BackdropProps {
   preview?: boolean;
   celebrate?: boolean;
+  underHeader?: boolean;
 }
 
 /**
@@ -60,13 +63,20 @@ export const BACKDROPS: Record<BackdropId, ComponentType<BackdropProps>> = {
 /**
  * Renders the active theme's backdrop art, or nothing for themes without one —
  * always safe to mount. Place as the first child of a screen's root view so
- * the scene sits behind the content. Only the home timeline passes `celebrate`.
+ * the scene sits behind the content. Only the home timeline passes `celebrate`
+ * and `underHeader`.
  */
-export function ThemeBackdrop({ celebrate = false }: { celebrate?: boolean }) {
+export function ThemeBackdrop({
+  celebrate = false,
+  underHeader = false,
+}: {
+  celebrate?: boolean;
+  underHeader?: boolean;
+}) {
   const themeId = useSettingsStore((s) => s.theme);
   const backdropId = getThemeConfig(themeId).backdropId;
   if (!backdropId) return null;
 
   const Backdrop = BACKDROPS[backdropId];
-  return <Backdrop celebrate={celebrate} />;
+  return <Backdrop celebrate={celebrate} underHeader={underHeader} />;
 }

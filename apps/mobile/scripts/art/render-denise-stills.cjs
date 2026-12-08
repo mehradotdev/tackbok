@@ -3,11 +3,13 @@
 // about 2 s on an Android phone's GPU at every launch (#340), so the app never
 // runs them. Re-run after changing either shader or DENISE_GEOMETRY:
 //   node scripts/art/render-denise-stills.cjs [outDir]
+// With --check it writes nothing and fails if the committed stills are stale.
 // Each still covers its box (deniseStillBox) at DENISE_STILLS.scale pixels per
 // design unit, drawn for a 390-point-wide screen where one point is one unit.
 const fs = require('fs'),
   path = require('path'),
-  Module = require('module');
+  Module = require('module'),
+  { Buffer } = require('buffer');
 const root = path.resolve(__dirname, '../../../..');
 const ts = require(root + '/node_modules/typescript');
 const React = require(root + '/node_modules/react');
@@ -40,8 +42,11 @@ for (const ext of ['.ts', '.tsx'])
     root + '/apps/mobile/src/components/backdrops/denise-shader.ts',
   );
   const { DENISE_STILLS, deniseStillBox } = shaders;
-  const out = process.argv[2] || path.join(root, 'apps/mobile/assets/images/backdrops');
-  fs.mkdirSync(out, { recursive: true });
+  const check = process.argv.includes('--check');
+  const assets = path.join(root, 'apps/mobile/assets/images/backdrops');
+  const out = process.argv.slice(2).find((a) => !a.startsWith('--')) || assets;
+  let stale = false;
+  if (!check) fs.mkdirSync(out, { recursive: true });
   const e = React.createElement;
   // ink and ceilRatio only feed finish(), which the stills leave to the app.
   const uniforms = {
@@ -76,12 +81,23 @@ for (const ext of ['.ts', '.tsx'])
       ),
     );
     const bytes = await image.encodeToBytes(headless.ImageFormat.WEBP, 100);
-    if (!bytes) throw Error(`could not encode the ${name} still`);
-    const file = path.join(out, `denise-${name}.webp`);
-    fs.writeFileSync(file, bytes);
-    console.log(file, `${width}×${height}`, Math.round(bytes.length / 1024) + ' KB');
     image.dispose();
     surface.dispose();
+    if (!bytes) throw Error(`could not encode the ${name} still`);
+    const file = path.join(check ? assets : out, `denise-${name}.webp`);
+    if (check) {
+      const same =
+        fs.existsSync(file) && Buffer.from(bytes).equals(fs.readFileSync(file));
+      stale ||= !same;
+      console.log(`${same ? 'ok   ' : 'STALE'} ${file}`);
+      continue;
+    }
+    fs.writeFileSync(file, bytes);
+    console.log(file, `${width}×${height}`, Math.round(bytes.length / 1024) + ' KB');
+  }
+  if (stale) {
+    console.error('Re-run without --check to update the stills.');
+    process.exit(1);
   }
 })().catch((error) => {
   console.error(error);

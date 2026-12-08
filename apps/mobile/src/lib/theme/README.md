@@ -197,9 +197,11 @@ Her figure and head shaders took about 2 s to compile on an Android phone at
 every launch (#340), so the app draws them from lossless WebP stills in
 `assets/images/backdrops/` instead: re-run
 `node scripts/art/render-denise-stills.cjs` after changing `DENISE_FIGURE`,
-`DENISE_HEAD` or their boxes. `DENISE_STILL` adds the vignette and contrast
-ceiling for the screen it is on. Her room fades into `--color-header` over its
-top `DENISE_HEADER_FADE` points, so the header bar meets it without a seam.
+`DENISE_HEAD` or their boxes (`--check` reports stale stills without writing).
+`DENISE_STILL` adds the vignette and contrast ceiling for the screen it is on.
+Where the backdrop sits right under the header bar (`underHeader`: the home
+screen and the picker cards), her room fades into `--color-header` over its top
+`DENISE_HEADER_FADE` points, so the bar meets it without a seam.
 Only cheap overlays animate per frame: Bea's fog wisps, Denise's rain, drips,
 chimney smoke and mist inside the glass (`DENISE_AIR`) and mug steam
 (`DENISE_STEAM`), plus her head, whose texture the canvas turns about her chin

@@ -135,11 +135,21 @@ function useAmbientTime(preview: boolean) {
   return useDerivedValue(() => phase.value * CYCLE);
 }
 
-export function DeniseBackdrop({ preview = false }: { preview?: boolean }) {
+export function DeniseBackdrop({
+  preview = false,
+  underHeader = false,
+}: {
+  preview?: boolean;
+  underHeader?: boolean;
+}) {
   return (
-    <MeasuredHost>{(size) => <DeniseStills {...size} preview={preview} />}</MeasuredHost>
+    <MeasuredHost>
+      {(size) => <DeniseStills {...size} preview={preview} underHeader={underHeader} />}
+    </MeasuredHost>
   );
 }
+
+type DeniseProps = Size & { preview: boolean; underHeader: boolean };
 
 /** The decoded stills, kept for the app's lifetime once loaded, so a pushed
  *  screen or the welcome dial shows Denise without decoding them again. */
@@ -148,39 +158,48 @@ let deniseStills: { figure: SkImage; head: SkImage } | null = null;
 /**
  * Loads the figure and head stills: compiling their shaders froze the app for
  * about 2 s on an Android phone (#340). Only the theme colour shows until both
- * have loaded, so the scene bakes once, with her in it.
+ * have loaded, so the scene bakes once, with her in it. If one fails to load,
+ * the room still shows, without her.
  */
-function DeniseStills(props: Size & { preview: boolean }) {
+function DeniseStills(props: DeniseProps) {
   const [cached] = useState(deniseStills);
-  const figure = useImage(cached ? null : DENISE_FIGURE_STILL);
-  const head = useImage(cached ? null : DENISE_HEAD_STILL);
+  const [failed, setFailed] = useState(false);
+  const onError = useCallback((error: Error) => {
+    console.warn('Denise still failed to load', error);
+    setFailed(true);
+  }, []);
+  const figure = useImage(cached ? null : DENISE_FIGURE_STILL, onError);
+  const head = useImage(cached ? null : DENISE_HEAD_STILL, onError);
   const background = useCSSVariable('--color-background');
   useEffect(() => {
     if (figure && head) deniseStills = { figure, head };
   }, [figure, head]);
   const stills = cached ?? (figure && head ? { figure, head } : null);
-  if (!stills)
+  if (stills || failed)
     return (
-      <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Rect
-          x={0}
-          y={0}
-          width={props.width}
-          height={props.height}
-          color={typeof background === 'string' ? background : '#121b27'}
-        />
-      </Canvas>
+      <DeniseScene {...props} figureStill={stills?.figure} headStill={stills?.head} />
     );
-  return <DeniseScene {...props} figureStill={stills.figure} headStill={stills.head} />;
+  return (
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Rect
+        x={0}
+        y={0}
+        width={props.width}
+        height={props.height}
+        color={typeof background === 'string' ? background : '#121b27'}
+      />
+    </Canvas>
+  );
 }
 
 function DeniseScene({
   width,
   height,
   preview,
+  underHeader,
   figureStill,
   headStill,
-}: Size & { preview: boolean; figureStill: SkImage; headStill: SkImage }) {
+}: DeniseProps & { figureStill?: SkImage; headStill?: SkImage }) {
   const [background, foreground, headerColor] = useCSSVariable([
     '--color-background',
     '--color-foreground',
@@ -210,19 +229,24 @@ function DeniseScene({
   );
   const header = typeof headerColor === 'string' ? headerColor : bg;
   const roomUniforms = useMemo(
-    () => ({ ...scene, header: rgb(header), headerFade: DENISE_HEADER_FADE }),
-    [scene, header],
+    () => ({
+      ...scene,
+      header: rgb(header),
+      headerFade: underHeader ? DENISE_HEADER_FADE : 0,
+    }),
+    [scene, header, underHeader],
   );
   const figureInput = useMemo(
-    () => ({
-      image: figureStill,
-      rect: deniseStillRect(width, height, 'figure'),
-      extendDown: true,
-    }),
+    () =>
+      figureStill && {
+        image: figureStill,
+        rect: deniseStillRect(width, height, 'figure'),
+        extendDown: true,
+      },
     [figureStill, width, height],
   );
   const headInput = useMemo(
-    () => ({ image: headStill, rect: deniseStillRect(width, height, 'head') }),
+    () => headStill && { image: headStill, rect: deniseStillRect(width, height, 'head') },
     [headStill, width, height],
   );
   const density = PixelRatio.get();

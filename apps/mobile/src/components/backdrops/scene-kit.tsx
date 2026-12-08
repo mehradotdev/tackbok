@@ -50,8 +50,9 @@ export function MeasuredHost({ children }: { children: (size: Size) => ReactNode
 }
 
 /** An image a shader reads as its child `shader`, stretched over `rect`
- *  (screen points). Beyond it the image is transparent, except below it when
- *  `extendDown` repeats its last row. */
+ *  (screen points). Beyond it the image is transparent; `extendDown` instead
+ *  repeats its edge rows vertically (above as well as below, so its top row
+ *  must be transparent). */
 export type ShaderInput = { image: SkImage; rect: SkRect; extendDown?: boolean };
 
 /**
