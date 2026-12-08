@@ -174,6 +174,13 @@ describe('swipe threshold', () => {
     expect(shouldSwipeDismiss(121, 0, 360)).toBe(true);
     expect(shouldSwipeDismiss(-121, 0, 360)).toBe(true);
     expect(shouldSwipeDismiss(100, 0, 360)).toBe(false);
+    // Exactly a third is not past it.
+    expect(shouldSwipeDismiss(120, 0, 360)).toBe(false);
+  });
+
+  it('needs a flick before the toast has been measured', () => {
+    expect(shouldSwipeDismiss(5, 0, 0)).toBe(false);
+    expect(shouldSwipeDismiss(5, 1200, 0)).toBe(true);
   });
 
   it('throws on a fast flick in the drag direction only', () => {
@@ -197,11 +204,13 @@ describe('swiping a toast', () => {
       renderer = create(React.createElement(Toaster));
     });
     const pan = mockPans[mockPans.length - 1]!;
-    return { id, pan, unmount: () => act(() => renderer?.unmount()) };
+    // Handlers that change the store re-render the Toaster.
+    const inAct = (fn: () => void) => act(fn);
+    return { id, pan, inAct, unmount: () => act(() => renderer?.unmount()) };
   };
 
   it('holds the timer during a drag that springs back', () => {
-    const { id, pan, unmount } = renderToast();
+    const { id, pan, inAct, unmount } = renderToast();
     pan.onBegin!();
     pan.onUpdate!({ translationX: 10 });
     jest.advanceTimersByTime(10000);
@@ -210,7 +219,7 @@ describe('swiping a toast', () => {
     pan.onFinalize!();
     jest.advanceTimersByTime(3999);
     expect(ids()).toEqual([id]);
-    jest.advanceTimersByTime(1);
+    inAct(() => jest.advanceTimersByTime(1));
     expect(ids()).toEqual([]);
     unmount();
   });
@@ -226,9 +235,9 @@ describe('swiping a toast', () => {
 
   it('dismisses a thrown toast even if its fly-off is interrupted', () => {
     mockTimingFinished = false;
-    const { pan, unmount } = renderToast();
+    const { pan, inAct, unmount } = renderToast();
     pan.onBegin!();
-    pan.onEnd!({ translationX: 500, velocityX: 2000 }, true);
+    inAct(() => pan.onEnd!({ translationX: 500, velocityX: 2000 }, true));
     pan.onFinalize!();
     expect(ids()).toEqual([]);
     unmount();

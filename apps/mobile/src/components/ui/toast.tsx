@@ -486,7 +486,8 @@ export function shouldSwipeDismiss(
   width: number,
 ) {
   'worklet';
-  if (Math.abs(translationX) > Math.max(width, 1) * SWIPE_DISTANCE) return true;
+  // Before the first layout there is no width; only a flick counts then.
+  if (width > 0 && Math.abs(translationX) > width * SWIPE_DISTANCE) return true;
   return (
     Math.abs(velocityX) > SWIPE_VELOCITY &&
     Math.sign(velocityX) === Math.sign(translationX)
@@ -521,12 +522,12 @@ function SwipeToDismiss({ id, children }: React.PropsWithChildren<{ id: string }
         })
         .onEnd((event, success) => {
           if (dismissed.value) return;
-          // A cancelled gesture (the system took the touch) never dismisses.
+          // A cancelled gesture (the system took the touch) never dismisses;
+          // onFinalize springs it back.
           if (
             !success ||
             !shouldSwipeDismiss(event.translationX, event.velocityX, width.value)
           ) {
-            translateX.value = withTiming(0, { duration: 180 });
             return;
           }
           dismissed.value = true;
@@ -544,7 +545,9 @@ function SwipeToDismiss({ id, children }: React.PropsWithChildren<{ id: string }
         })
         .onFinalize(() => {
           // Runs after every touch, tap or drag; a thrown toast is already going.
-          if (!dismissed.value) scheduleOnRN(resume, id);
+          if (dismissed.value) return;
+          if (translateX.value !== 0) translateX.value = withTiming(0, { duration: 180 });
+          scheduleOnRN(resume, id);
         }),
     [dismiss, dismissed, id, pause, reducedMotion, resume, translateX, width],
   );
