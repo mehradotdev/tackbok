@@ -133,8 +133,8 @@ for (const ext of ['.ts', '.tsx'])
               image: deniseStills[name],
               fit: 'fill',
               rect: shaders.deniseStillRect(width, height, name),
-              tx: 'clamp',
-              ty: 'clamp',
+              tx: 'decal',
+              ty: name === 'figure' ? 'clamp' : 'decal',
             }),
           ),
         );

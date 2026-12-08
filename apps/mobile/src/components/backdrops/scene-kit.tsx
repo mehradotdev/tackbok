@@ -50,8 +50,9 @@ export function MeasuredHost({ children }: { children: (size: Size) => ReactNode
 }
 
 /** An image a shader reads as its child `shader`, stretched over `rect`
- *  (screen points) with its edge pixels repeated beyond it. */
-export type ShaderInput = { image: SkImage; rect: SkRect };
+ *  (screen points). Beyond it the image is transparent, except below it when
+ *  `extendDown` repeats its last row. */
+export type ShaderInput = { image: SkImage; rect: SkRect; extendDown?: boolean };
 
 /**
  * Renders a detailed shader once into a texture at `density` pixels per point.
@@ -86,8 +87,8 @@ export function useShaderTexture(
                 image={input.image}
                 fit="fill"
                 rect={input.rect}
-                tx="clamp"
-                ty="clamp"
+                tx="decal"
+                ty={input.extendDown ? 'clamp' : 'decal'}
               />
             )}
           </Shader>
@@ -105,6 +106,7 @@ export function useShaderTexture(
     density,
     input?.image,
     JSON.stringify(input?.rect),
+    input?.extendDown,
   ]);
 }
 

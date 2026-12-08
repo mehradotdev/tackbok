@@ -74,9 +74,12 @@ export function deniseRegion(width: number, height: number, box: DeniseBox) {
  * The pre-drawn figure and head (#340): each still covers its box in design
  * units at `scale` pixels per unit, enough for a 3x phone or a 2x iPad. The
  * figure box runs to the bottom of the screen, so its still stops at
- * `figureBottom` (below a 23:9 phone's last row) and its last row repeats.
+ * `figureBottom`, below the last row of a 25:9 phone (390 × 1083 units); on a
+ * taller screen its last row repeats down to the edge.
+ * shortcut: an iPad in a narrow split view is taller still and shows faint
+ * vertical stripes in her dark sweater there; bake further down if that matters.
  */
-export const DENISE_STILLS = { scale: 4, figureBottom: 1000 } as const;
+export const DENISE_STILLS = { scale: 4, figureBottom: 1100 } as const;
 
 /** A still's box in design units: [x0, y0, x1, y1]. */
 export function deniseStillBox(box: 'figure' | 'head') {

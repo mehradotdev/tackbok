@@ -138,11 +138,16 @@ Module._load = function (id, parent, main) {
       Skia,
       useTexture,
       // Image assets resolve to their file path (see the .webp loader below).
+      // A still that fails to decode would leave only the theme colour; fail.
       useImage: (file) =>
-        React.useMemo(
-          () => Skia.Image.MakeFromEncoded(Skia.Data.fromBytes(fs.readFileSync(file))),
-          [file],
-        ),
+        React.useMemo(() => {
+          if (file == null) return null;
+          const image = Skia.Image.MakeFromEncoded(
+            Skia.Data.fromBytes(fs.readFileSync(file)),
+          );
+          if (!image) throw Error(`could not decode ${file}`);
+          return image;
+        }, [file]),
       Canvas: ({ children }) => React.createElement(headless.Group, null, children),
     });
   }
