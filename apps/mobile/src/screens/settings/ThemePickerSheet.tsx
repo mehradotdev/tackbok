@@ -1,6 +1,6 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { markFeatureUsed } from '~/lib/newFeatures';
-import { ScrollView, View, type ScrollViewInstance } from 'react-native';
+import { Image, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
 import { Check, X } from 'lucide-react-native';
 import { cn } from 'tailwind-variants';
@@ -20,10 +20,37 @@ import { Text } from '~/components/ui/text';
 import { Badge } from '~/components/ui/badge';
 import { Button } from '~/components/ui/button';
 import { TackbokLogo } from '~/components/TackbokLogo';
-import { BACKDROPS } from '~/components/backdrops/ThemeBackdrop';
+import { pickerStillFor } from '~/components/backdrops/picker-stills';
+import type { BackdropId } from '~/lib/theme/registry';
 import { currentAppVersion } from '~/lib/appVersion';
 import { groupThemes } from '~/lib/theme/newThemes';
 import { chooseTheme } from '~/lib/theme/chooseTheme';
+
+/**
+ * A still of the theme's backdrop, not the live scene: starting a Skia scene
+ * per card made the picker take seconds to open on Android (#312). Waits for
+ * the card's size to pick the closer of the phone and tablet stills.
+ */
+function BackdropStill({ id }: { id: BackdropId }) {
+  const [size, setSize] = useState<{ width: number; height: number }>();
+  return (
+    <View
+      pointerEvents="none"
+      style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
+      onLayout={(event) => setSize(event.nativeEvent.layout)}>
+      {size && (
+        <Image
+          source={pickerStillFor(id, size.width, size.height)}
+          // Not absoluteFill: an Image sized by its edges draws at the asset's
+          // own size.
+          style={{ width: '100%', height: '100%' }}
+          resizeMode="cover"
+          accessibilityIgnoresInvertColors
+        />
+      )}
+    </View>
+  );
+}
 
 /** Rendered inside ScopedTheme so useCSSVariable resolves per-theme. */
 function ThemeCardContent({
@@ -35,7 +62,6 @@ function ThemeCardContent({
 }) {
   const { t } = useTranslation();
   const [colorForeground] = useCSSVariable(['--color-foreground']);
-  const Art = theme.backdropId ? BACKDROPS[theme.backdropId] : undefined;
   const hasPet = theme.backdropId === 'shiro' || theme.backdropId === 'shadow';
 
   // Resolve this theme's original heading font so the preview always shows
@@ -66,7 +92,7 @@ function ThemeCardContent({
 
       {/* Body preview */}
       <View className="flex-1 flex-row">
-        {Art && <Art preview />}
+        {theme.backdropId && <BackdropStill id={theme.backdropId} />}
         {/* Mini Timeline Column */}
         <View className="w-6 items-end">
           {/* Continuous Line */}

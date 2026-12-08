@@ -51,7 +51,6 @@ jest.mock('~/components/ui/text', () => ({ Text: 'Text' }));
 jest.mock('~/components/ui/button', () => ({ Button: 'Button' }));
 jest.mock('~/components/ui/badge', () => ({ Badge: 'Badge' }));
 jest.mock('~/components/TackbokLogo', () => ({ TackbokLogo: 'TackbokLogo' }));
-jest.mock('~/components/backdrops/ThemeBackdrop', () => ({ BACKDROPS: {} }));
 jest.mock('~/lib/i18n', () => ({
   useTranslation: () => ({ t: (key: keyof typeof mockEn) => mockEn[key] }),
 }));
