@@ -146,9 +146,11 @@ Animated transforms are derived as whole arrays: do not nest shared values
 inside a regular transform array.
 
 The four sky/pet themes do not add opaque journal surface overrides. The
-shared `BACKDROPS` map serves both screens and picker cards through `preview`;
-botanical cards also use container-sized still artwork. Adding an entry to this
-map automatically supplies its picker preview.
+shared `BACKDROPS` map serves the screens and the welcome show. The theme
+picker's cards show pre-rendered stills of each backdrop's `preview` instead
+(`components/backdrops/picker-stills.ts`, rendered by
+`scripts/art/render-picker-thumbnails.cjs`): a new or changed backdrop needs the
+script re-run and, if new, its `PICKER_STILLS` entry.
 
 ### Camino and Camino Night
 

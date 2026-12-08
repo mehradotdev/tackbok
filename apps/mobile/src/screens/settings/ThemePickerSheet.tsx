@@ -20,7 +20,7 @@ import { Text } from '~/components/ui/text';
 import { Badge } from '~/components/ui/badge';
 import { Button } from '~/components/ui/button';
 import { TackbokLogo } from '~/components/TackbokLogo';
-import { pickerStillFor } from '~/components/backdrops/picker-stills';
+import { PICKER_STILLS, isWideCard } from '~/components/backdrops/picker-stills';
 import type { BackdropId } from '~/lib/theme/registry';
 import { currentAppVersion } from '~/lib/appVersion';
 import { groupThemes } from '~/lib/theme/newThemes';
@@ -30,21 +30,35 @@ import { chooseTheme } from '~/lib/theme/chooseTheme';
  * A still of the theme's backdrop, not the live scene: starting a Skia scene
  * per card made the picker take seconds to open on Android (#312). Waits for
  * the card's size to pick the closer of the phone and tablet stills.
+ *
+ * shortcut: two fixed shapes, so a card much taller (very large text) or much
+ * wider (iPad landscape) than them crops the scene's edges; add a tall still if
+ * that becomes a complaint.
  */
 function BackdropStill({ id }: { id: BackdropId }) {
-  const [size, setSize] = useState<{ width: number; height: number }>();
+  const [wide, setWide] = useState<boolean>();
   return (
     <View
       pointerEvents="none"
+      accessible={false}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
       style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
-      onLayout={(event) => setSize(event.nativeEvent.layout)}>
-      {size && (
+      onLayout={(event) => {
+        const { width, height } = event.nativeEvent.layout;
+        if (width > 0 && height > 0) setWide(isWideCard(width, height));
+      }}>
+      {wide !== undefined && (
         <Image
-          source={pickerStillFor(id, size.width, size.height)}
+          testID="backdrop-still"
+          source={PICKER_STILLS[id][wide ? 'tablet' : 'phone']}
           // Not absoluteFill: an Image sized by its edges draws at the asset's
           // own size.
           style={{ width: '100%', height: '100%' }}
           resizeMode="cover"
+          // Android fades in images that aren't bundled resources, which
+          // includes assets from an update.
+          fadeDuration={0}
           accessibilityIgnoresInvertColors
         />
       )}

@@ -45,7 +45,10 @@ const stubs = {
       hairlineWidth: 1,
     },
     PixelRatio: { get: () => density },
-    AppState: { currentState: 'active', addEventListener: () => ({ remove() {} }) },
+    AppState: {
+      currentState: 'active',
+      addEventListener: () => ({ remove() {} }),
+    },
     Keyboard: { addListener: () => ({ remove() {} }) },
     Platform: { OS: 'ios', select: (o) => o.ios ?? o.default },
   }),
@@ -79,7 +82,10 @@ const stubs = {
   }),
   'expo-router': () => ({ useFocusEffect: () => {} }),
   '~/lib/settings': () => {
-    const state = { festiveTouchesEnabled: false, biometricUnlockEnabled: false };
+    const state = {
+      festiveTouchesEnabled: false,
+      biometricUnlockEnabled: false,
+    };
     const useSettingsStore = (select) => (select ? select(state) : state);
     useSettingsStore.getState = () => state;
     return { useSettingsStore };
@@ -109,10 +115,14 @@ function useTexture(element, size) {
     settled.add(token);
     const { element: scene, size: bounds } = args.current;
     const surface = Skia.Surface.MakeOffscreen(bounds.width, bounds.height);
-    headless.drawOffscreen(surface, scene).then((snapshot) => {
-      setImage(snapshot);
-      settled.delete(token);
-    });
+    headless
+      .drawOffscreen(surface, scene)
+      .then((snapshot) => {
+        setImage(snapshot);
+        settled.delete(token);
+      })
+      // Leaves the bake pending, so the render below fails.
+      .catch((error) => console.error(error));
   }, []);
   return React.useMemo(() => sharedValue(image), [image]);
 }
@@ -153,6 +163,19 @@ for (const ext of ['.ts', '.tsx'])
 
 const tick = () => new Promise((r) => setTimeout(r, 5));
 
+// New Year's clock reads the wall clock; pin it so a re-run draws the same
+// still (five to midnight) whatever the time.
+const RealDate = Date;
+global.Date = class extends RealDate {
+  constructor(...args) {
+    if (args.length) super(...args);
+    else super(2026, 11, 31, 23, 55);
+  }
+  static now() {
+    return new RealDate(2026, 11, 31, 23, 55).getTime();
+  }
+};
+
 async function renderBackdrop(Art, size) {
   layoutSize = { width: size.width, height: size.height };
   density = size.scale;
@@ -168,7 +191,8 @@ async function renderBackdrop(Art, size) {
     ),
   );
   // Layout, then texture bakes, then their re-renders.
-  for (let i = 0; i < 400 && (i < 10 || settled.size > 0); i++) await tick();
+  for (let i = 0; i < 2000 && (i < 10 || settled.size > 0); i++) await tick();
+  if (settled.size > 0) throw Error(`${settled.size} texture bakes never finished`);
   for (let i = 0; i < 10; i++) await tick();
   const surface = Skia.Surface.MakeOffscreen(
     size.width * size.scale,
@@ -180,6 +204,11 @@ async function renderBackdrop(Art, size) {
   surface.flush();
   const image = surface.makeImageSnapshot();
   sgRoot.unmount();
+  // A scene that drew nothing (a token or shader that failed to load) would
+  // otherwise be saved as an empty picture.
+  const pixels = await image.readPixels(0, 0, image.getImageInfo());
+  if (!pixels?.some((value, i) => i % 4 === 3 && value > 0))
+    throw Error('the backdrop drew nothing');
   return image;
 }
 
@@ -196,6 +225,8 @@ async function renderBackdrop(Art, size) {
   const { BACKDROPS } = require(src + '/components/backdrops/ThemeBackdrop.tsx');
   const out = process.argv[2] || path.join(src, '../assets/images/picker');
   const only = process.argv.slice(3);
+  const unknown = only.filter((id) => !(id in BACKDROPS));
+  if (unknown.length) throw Error(`unknown backdrop ${unknown.join(', ')}`);
   fs.mkdirSync(out, { recursive: true });
 
   for (const [id, Art] of Object.entries(BACKDROPS)) {

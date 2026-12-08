@@ -17,7 +17,7 @@ import { HelenaBackdrop, PoonamBackdrop } from './SkyBackdrop';
 import { ShiroBackdrop, ShadowBackdrop } from './PetBackdrop';
 
 /** Every backdrop component renders the full scene; `preview` freezes all
- *  animation for static contexts like the theme picker cards. `celebrate` lets
+ *  animation for static contexts like the theme picker's stills. `celebrate` lets
  *  a festive scene play its special-day celebration (the home screen only). */
 export interface BackdropProps {
   preview?: boolean;
@@ -33,8 +33,11 @@ export interface BackdropProps {
  *   2. Set `backdropId: 'luna'` on the theme in `theme-tokens.ts` and run
  *      `bun run generate:themes` — the `BackdropId` type picks it up.
  *   3. Register it here; TypeScript errors until every id has a component.
- * The same map serves full screens (ThemeBackdrop) and picker previews
- * (ThemePickerSheet), so every theme with a backdrop gets picker art.
+ *   4. Run `node scripts/art/render-picker-thumbnails.cjs` and add the stills
+ *      to `PICKER_STILLS` in picker-stills.ts; the theme picker's cards show
+ *      those instead of the live scene. Re-run it after changing a backdrop.
+ * The map serves full screens (ThemeBackdrop) and the welcome show; `preview`
+ * is what the picker stills are rendered from.
  */
 export const BACKDROPS: Record<BackdropId, ComponentType<BackdropProps>> = {
   botanical: BotanicalBackdrop,

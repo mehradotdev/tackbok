@@ -6,7 +6,8 @@ import type { BackdropId } from '~/lib/theme/registry';
  * instead of starting a live Skia scene per card (#312). WebP from
  * `scripts/art/render-picker-thumbnails.cjs`; re-run it after changing a
  * backdrop. `phone` is a two-column phone card (176 × 160 pt at 3x), `tablet`
- * a wide tablet card (380 × 170 pt at 2x).
+ * a wide tablet card (380 × 170 pt at 2x). New Year's clock is drawn at five
+ * to midnight, not the current time.
  */
 export const PICKER_STILLS: Record<BackdropId, { phone: number; tablet: number }> = {
   bea: {
@@ -74,8 +75,7 @@ export const PICKER_STILLS: Record<BackdropId, { phone: number; tablet: number }
 /** Card aspect (width / height) halfway between the phone and tablet stills. */
 const WIDE_CARD_ASPECT = 1.65;
 
-/** The still drawn closest to a card body of this size. */
-export function pickerStillFor(id: BackdropId, width: number, height: number): number {
-  const still = PICKER_STILLS[id];
-  return width / Math.max(height, 1) > WIDE_CARD_ASPECT ? still.tablet : still.phone;
+/** Whether a card body of this size is closer to the tablet still's shape. */
+export function isWideCard(width: number, height: number): boolean {
+  return width / Math.max(height, 1) > WIDE_CARD_ASPECT;
 }
