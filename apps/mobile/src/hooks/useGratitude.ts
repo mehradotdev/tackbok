@@ -1,6 +1,7 @@
 import React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { type NewEntry, type Entry } from '~/types';
+import { resyncReminder } from '~/lib/reminders';
 import { useSettingsStore } from '~/lib/settings';
 import {
   getEntriesForDay,
@@ -171,6 +172,8 @@ export function useUpsertEntry() {
     mutationFn: (entry: NewEntry) => upsertEntry(entry),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.entries] });
+      // An edit can move an entry onto or off today.
+      void resyncReminder();
     },
   });
 }
@@ -183,6 +186,8 @@ export function useCreateEntryWithAchievement() {
     mutationFn: (entry: NewEntry) => createEntryWithAchievement(entry),
     onSuccess: (achievement) => {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.entries] });
+      // Written today: today's reminder is no longer needed.
+      void resyncReminder();
       // Enqueued here rather than at the call site so any future create surface
       // celebrates without having to remember this step.
       if (achievement) {
@@ -206,6 +211,8 @@ export function useDeleteEntry() {
       // this one"), so it would keep showing the deleted entry.
       queryClient.setQueryData([QUERY_KEYS.entries, 'byEntry', noteId], null);
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.entries] });
+      // Deleting today's only entry brings today's reminder back.
+      void resyncReminder();
       // Manually deleted sample entries must leave the sample-removal banner list.
       const { sampleEntryIds, setSampleEntryIds } = useSettingsStore.getState();
       if (sampleEntryIds.includes(noteId)) {

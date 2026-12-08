@@ -14,18 +14,32 @@ import {
   type TranslationFunction,
 } from '~/lib/i18n';
 import { getBuiltInJournalPromptTitles } from '~/lib/journalPrompts';
+import { getEntriesForDay } from '~/db/queries';
 
 /**
- * Daily reminder — a single repeating local notification driven by the
- * `dailyReminderEnabled` / `reminderTime` settings. No push/remote involved.
+ * Daily reminder — local notifications driven by the `dailyReminderEnabled` /
+ * `reminderTime` settings. No push/remote involved.
+ *
+ * One one-off notification per day for the next `REMINDER_DAYS` days rather than
+ * one repeating notification, so a day that already has an entry can be
+ * skipped (#312). A repeating trigger can't start later than its next
+ * occurrence, so there is no repeating tail: someone who doesn't open the app
+ * for `REMINDER_DAYS` days stops getting reminders.
  *
  * Notification text is baked at schedule time, so anything that changes it
  * (language, focus areas, time) must trigger a reschedule. `resyncReminder()`
- * runs on every app launch and on language change to keep reality matching
- * the persisted settings.
+ * runs on every app launch, on language and focus-area changes, and after an
+ * entry is saved or deleted, to keep reality matching the settings and the
+ * journal.
  */
 
+/** The repeating reminder before #312 used exactly this ID; the daily ones add `-<date>`. */
 const DAILY_REMINDER_ID = 'daily-reminder';
+/**
+ * iOS keeps at most 64 pending notifications per app and drops the rest. The
+ * reminder is the app's only scheduled notification; leave headroom anyway.
+ */
+export const REMINDER_DAYS = 60;
 const ANDROID_CHANNEL_ID = 'daily-reminder';
 const NEW_ENTRY_ROUTE = '/gratitudeEntry';
 
@@ -107,29 +121,99 @@ function buildReminderContent(locale: SupportedLocale) {
 }
 
 /**
- * (Re)schedules the repeating daily reminder at `time` (HH:mm). Uses a fixed
- * identifier and cancels first, so calling it any number of times leaves
- * exactly one scheduled reminder.
+ * When the next `days` reminders go off: `time` (HH:mm) on each local day from
+ * today, skipping times already past and today when it has an entry. Built from
+ * calendar days, so a DST change keeps the wall-clock time.
  */
-export async function scheduleDailyReminder(time: string): Promise<void> {
+export function planReminderTimes(
+  now: Date,
+  time: string,
+  writtenToday: boolean,
+  days = REMINDER_DAYS,
+): Date[] {
   const { hour, minute } = parseReminderTime(time);
-  const locale = getCurrentLocale();
-  await ensureAndroidChannel(locale);
-  await Notifications.cancelScheduledNotificationAsync(DAILY_REMINDER_ID);
-  await Notifications.scheduleNotificationAsync({
-    identifier: DAILY_REMINDER_ID,
-    content: buildReminderContent(locale),
-    trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.DAILY,
+  const times: Date[] = [];
+  for (let offset = 0; times.length < days; offset++) {
+    const at = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() + offset,
       hour,
       minute,
-      channelId: ANDROID_CHANNEL_ID,
-    },
+    );
+    if (offset === 0 && (writtenToday || at <= now)) continue;
+    times.push(at);
+  }
+  return times;
+}
+
+const dayKey = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
+    date.getDate(),
+  ).padStart(2, '0')}`;
+
+async function hasEntryToday(now: Date): Promise<boolean> {
+  try {
+    const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return (await getEntriesForDay(dayStart.getTime())).length > 0;
+  } catch {
+    // Better one reminder too many than none at all.
+    return false;
+  }
+}
+
+const isReminderId = (id: string) =>
+  id === DAILY_REMINDER_ID || id.startsWith(`${DAILY_REMINDER_ID}-`);
+
+async function cancelAllReminders(): Promise<void> {
+  // Also removes the repeating reminder scheduled before #312.
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  await Promise.all(
+    scheduled
+      .map((request) => request.identifier)
+      .filter(isReminderId)
+      .map((id) => Notifications.cancelScheduledNotificationAsync(id)),
+  );
+}
+
+// Launch, a save and a settings change can all reschedule at once; run them in
+// turn so one's cancel never lands between another's schedules.
+let reminderQueue: Promise<unknown> = Promise.resolve();
+function serialized<T>(task: () => Promise<T>): Promise<T> {
+  const run = reminderQueue.then(task, task);
+  reminderQueue = run.catch(() => {});
+  return run;
+}
+
+/**
+ * (Re)schedules the daily reminders at `time` (HH:mm) for the next
+ * `REMINDER_DAYS` days, leaving out today when it already has an entry.
+ * Cancels every earlier reminder first, so calling it any number of times
+ * leaves exactly one per day. Each day gets its own prompt.
+ */
+export function scheduleDailyReminder(time: string): Promise<void> {
+  return serialized(async () => {
+    const locale = getCurrentLocale();
+    await ensureAndroidChannel(locale);
+    const now = new Date();
+    const times = planReminderTimes(now, time, await hasEntryToday(now));
+    await cancelAllReminders();
+    for (const at of times) {
+      await Notifications.scheduleNotificationAsync({
+        identifier: `${DAILY_REMINDER_ID}-${dayKey(at)}`,
+        content: buildReminderContent(locale),
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
+          date: at,
+          channelId: ANDROID_CHANNEL_ID,
+        },
+      });
+    }
   });
 }
 
-export async function cancelDailyReminder(): Promise<void> {
-  await Notifications.cancelScheduledNotificationAsync(DAILY_REMINDER_ID);
+export function cancelDailyReminder(): Promise<void> {
+  return serialized(cancelAllReminders);
 }
 
 /**
@@ -186,6 +270,12 @@ export function initReminders(): void {
 
   useLocaleStore.subscribe((state, prev) => {
     if (state.localePreference !== prev.localePreference) {
+      void resyncReminder();
+    }
+  });
+  // The prompts in the reminders come from the focus areas.
+  useSettingsStore.subscribe((state, prev) => {
+    if (state.journalFocusAreas !== prev.journalFocusAreas) {
       void resyncReminder();
     }
   });
