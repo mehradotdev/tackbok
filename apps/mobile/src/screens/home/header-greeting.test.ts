@@ -383,6 +383,18 @@ it('lets a Home remounted under the launch animation play it', () => {
   second.unmount();
 });
 
+it('plays when the launch animation ends without fading (no animation)', () => {
+  mockSplashActive = true;
+  const hook = mountGreeting();
+  hook.layout();
+  hook.tick(1);
+  expect(mockFrames).not.toHaveBeenCalled();
+  mockSplashActive = false;
+  hook.render();
+  expect(mockFrames).toHaveBeenCalled();
+  hook.unmount();
+});
+
 it('pauses rather than skips when the UI thread stalls', () => {
   const hook = mountGreeting();
   hook.layout();
