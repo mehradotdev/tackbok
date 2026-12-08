@@ -491,8 +491,13 @@ test('the first visit of the day carries the settings snapshot, later ones do no
   });
   expect(second.reason).toBe('foreground');
   for (const key of SNAPSHOT_KEYS) expect(second).not.toHaveProperty(key);
-  // Never personal settings, even though the store holds them.
-  expect(JSON.stringify(events())).not.toMatch(/Private Name|07:15/);
+  // Never personal settings, even though the store holds them. Search only the
+  // properties: the capture timestamp itself reads "07:15" at 07:15 UTC or hh:07:15.
+  expect(JSON.stringify(events().map(([, props]) => props))).not.toMatch(
+    /Private Name|07:15/,
+  );
+  for (const [, , options] of events())
+    expect(Object.keys(options)).toEqual(['timestamp']);
 });
 
 test('a snapshot already sent today is not sent again after a restart', async () => {
