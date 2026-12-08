@@ -1,8 +1,10 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { View } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { startOfDay } from 'date-fns';
-import { useRouter } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
+import { useIsFocused } from 'expo-router/react-navigation';
+import { useCSSVariable } from 'uniwind';
 import { type Entry } from '~/types';
 import { getEntriesForDay, getRandomEntryId } from '~/db/queries';
 import { combineDateWithCurrentTime } from '~/lib/utils';
@@ -11,6 +13,11 @@ import { useGratitudeActionDockScrollBehavior } from '~/hooks/useGratitudeAction
 import { SafeAreaView } from '~/components/ui/safe-area-view';
 import { GratitudeDatepickerModal } from '~/components/GratitudeDatepickerModal';
 import { toast } from '~/components/ui/toast';
+import { useStatusBarOverride } from '~/components/AppStatusBar';
+import { useSettingsStore } from '~/lib/settings';
+import { useSplashIsDark, useSplashUncovered } from '~/lib/splash';
+import { isThemeDark } from '~/lib/theme/themes';
+import { statusBarStyleFor } from '~/lib/theme/statusBarStyle';
 import { Header } from './Header';
 import { SearchResults } from './SearchResults';
 import { GratitudeTimeline } from './GratitudeTimeline';
@@ -28,6 +35,27 @@ export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const [showDatePicker, setShowDatePicker] = useState(false);
+  // On Home the status bar sits on the header bar, so its icons follow the
+  // header title rather than the theme's light/dark variant (#312).
+  const appBarStyle = isThemeDark(useSettingsStore((s) => s.theme)) ? 'light' : 'dark';
+  const headerForeground = useCSSVariable('--color-header-foreground');
+  const homeBarStyle = statusBarStyleFor(headerForeground, appBarStyle);
+  const focused = useIsFocused();
+  // The launch animation keeps its own icons: light over the black frame, then
+  // the theme's over its background until it fades out.
+  const splashIsDark = useSplashIsDark();
+  const splashUncovered = useSplashUncovered();
+  const iosBarStyle = splashIsDark
+    ? 'light'
+    : splashUncovered
+      ? homeBarStyle
+      : appBarStyle;
+  // The root AppStatusBar applies it (Android has a single writer that way).
+  useEffect(() => {
+    if (!focused) return;
+    useStatusBarOverride.setState({ style: homeBarStyle });
+    return () => useStatusBarOverride.setState({ style: null });
+  }, [focused, homeBarStyle]);
   const {
     isExpanded: isActionDockExpanded,
     onToggle: handleActionDockToggle,
@@ -131,6 +159,11 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView className="flex-1 w-full bg-header" edges={['top', 'left', 'right']}>
+      {/* iOS release builds take this screen's native-stack option, which stays
+          set after it changes, so it is always rendered. */}
+      {process.env.EXPO_OS === 'ios' && (
+        <Stack.Screen options={{ statusBarStyle: iosBarStyle }} />
+      )}
       <Header
         isSearchMode={isSearchMode}
         onSearchPress={handleSearchPress}

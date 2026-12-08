@@ -1,19 +1,20 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, View } from 'react-native';
 import { useIsFocused } from 'expo-router/react-navigation';
 import Storage from 'expo-sqlite/kv-store';
 import Animated, {
-  cancelAnimation,
-  Easing,
   interpolate,
   useAnimatedStyle,
+  useFrameCallback,
   useReducedMotion,
   useSharedValue,
-  withTiming,
+  type FrameInfo,
   type SharedValue,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { Text } from '~/components/ui/text';
 import { useSettingsStore } from '~/lib/settings';
+import { useSplashActive } from '~/lib/splash';
 import { useTranslation } from '~/lib/i18n';
 import {
   activeSeasonalEvent,
@@ -37,6 +38,16 @@ export function skipLaunchGreeting() {
 }
 const PREVIOUS_KEY = 'home.previous-greeting';
 const DURATION = 4270;
+/** Where the second greeting takes over (`HeaderMotion` step 1 timings). */
+const SECOND_AT = 1840;
+/** Pause after the launch animation so the greeting isn't half over as it fades. */
+const AFTER_SPLASH = 300;
+/** Longest frame the timeline advances by. A busy UI thread (a backdrop baking
+ *  its textures on a slow phone) then pauses the greeting instead of skipping
+ *  to its end, which showed one fixed greeting and never the second. */
+const MAX_FRAME_MS = 120;
+/** Controls come back even if frames stop arriving altogether. */
+const SAFETY_MS = DURATION + 5000;
 type GreetingMessage = { label: string };
 
 export function useHeaderGreeting(isSearchMode: boolean) {
@@ -45,6 +56,8 @@ export function useHeaderGreeting(isSearchMode: boolean) {
   const name = useSettingsStore((s) => s.profileName);
   const festive = useSettingsStore((s) => s.festiveTouchesEnabled);
   const focused = useIsFocused();
+  // The launch animation covers Home; greeting under it would be wasted.
+  const splashDone = useSplashActive((s) => !s.active);
   const [laidOut, setLaidOut] = useState(false);
   const [appState, setAppState] = useState(AppState.currentState);
   useEffect(() => {
@@ -61,10 +74,35 @@ export function useHeaderGreeting(isSearchMode: boolean) {
     setMeasured((value) => value | (1 << index));
   }, []);
   const progress = useSharedValue(0);
+  const playing = useSharedValue(false);
+  const finishRef = useRef<() => void>(() => {});
+  const finishFromUI = useCallback(() => finishRef.current(), []);
+  const timeline = useFrameCallback(
+    useCallback(
+      ({ timeSincePreviousFrame }: FrameInfo) => {
+        'worklet';
+        if (!playing.value) return;
+        const before = progress.value;
+        const after = Math.min(
+          DURATION,
+          before + Math.min(timeSincePreviousFrame ?? 0, MAX_FRAME_MS),
+        );
+        progress.value = after;
+        if (before < SECOND_AT && after >= SECOND_AT) scheduleOnRN(setStep, 1);
+        if (after >= DURATION) {
+          playing.value = false;
+          scheduleOnRN(finishFromUI);
+        }
+      },
+      [finishFromUI, playing, progress],
+    ),
+    false,
+  );
 
   useEffect(() => {
     if (
       launchGreetingClaimed ||
+      !splashDone ||
       !laidOut ||
       !hydrated ||
       !isReady ||
@@ -73,9 +111,14 @@ export function useHeaderGreeting(isSearchMode: boolean) {
       (appState && appState !== 'active')
     )
       return;
-    // Start after layout, keeping the header blank until the first greeting.
+    // Start after layout and the launch animation, keeping the header blank
+    // until the first greeting.
     const start = setTimeout(() => {
-      if (launchGreetingClaimed) return;
+      if (launchGreetingClaimed) {
+        // Another instance took it; don't leave this header blocked.
+        setPending(false);
+        return;
+      }
       launchGreetingClaimed = true;
       let previous: string | null = null;
       try {
@@ -106,14 +149,29 @@ export function useHeaderGreeting(isSearchMode: boolean) {
       setEffect(special?.effect ?? null);
       setMessages([{ label: first + '!' }, { label: second }]);
       setPending(false);
-    }, 0);
+    }, AFTER_SPLASH);
     return () => clearTimeout(start);
-  }, [appState, festive, focused, hydrated, isReady, isSearchMode, laidOut, name, t]);
+  }, [
+    appState,
+    festive,
+    focused,
+    hydrated,
+    isReady,
+    isSearchMode,
+    laidOut,
+    name,
+    splashDone,
+    t,
+  ]);
 
   useEffect(() => {
     if (!messages) return;
+    const stop = () => {
+      playing.value = false;
+      timeline.setActive(false);
+    };
     const finish = () => {
-      cancelAnimation(progress);
+      stop();
       // Keep the controls visible while React commits active=false. Resetting to
       // zero here can hide them for a frame on the UI thread (Android flicker).
       progress.value = DURATION;
@@ -130,29 +188,42 @@ export function useHeaderGreeting(isSearchMode: boolean) {
       const fallback = setTimeout(finish, 1500);
       return () => clearTimeout(fallback);
     }
+    finishRef.current = finish;
     progress.value = 0;
-    // Give the mounted text layers a frame to reach the native UI before timing them.
-    const start = setTimeout(() => {
-      if (!reducedMotion) {
-        progress.value = withTiming(DURATION, {
-          duration: DURATION,
-          easing: Easing.linear,
-        });
-      }
-    }, 250);
-    const next = setTimeout(() => setStep(1), 250 + (reducedMotion ? 1500 : 1840));
-    const timer = setTimeout(finish, 250 + (reducedMotion ? 3000 : DURATION));
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    if (reducedMotion) {
+      // Static text: each greeting simply holds for 1.5 s.
+      timers.push(setTimeout(() => setStep(1), 250 + 1500));
+      timers.push(setTimeout(finish, 250 + 3000));
+    } else {
+      // Give the mounted text layers a frame to reach the native UI before timing them.
+      timers.push(
+        setTimeout(() => {
+          playing.value = true;
+          timeline.setActive(true);
+        }, 250),
+      );
+      timers.push(setTimeout(finish, 250 + SAFETY_MS));
+    }
     const subscription = AppState.addEventListener('change', (state) => {
       if (state !== 'active') finish();
     });
     return () => {
-      clearTimeout(start);
-      clearTimeout(next);
-      clearTimeout(timer);
+      timers.forEach(clearTimeout);
       subscription.remove();
-      cancelAnimation(progress);
+      stop();
     };
-  }, [appState, focused, measured, messages, isSearchMode, progress, reducedMotion]);
+  }, [
+    appState,
+    focused,
+    measured,
+    messages,
+    isSearchMode,
+    playing,
+    progress,
+    reducedMotion,
+    timeline,
+  ]);
 
   return {
     messages,

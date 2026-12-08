@@ -3,7 +3,12 @@ let mockFocused = true;
 let mockReduced = false;
 let mockRTL = false;
 const mockListeners = new Set<(state: string) => void>();
-const mockTiming = jest.fn((value: number) => value);
+let mockSplashActive = false;
+// Frames arrive every 16 ms on the fake clock while the callback is active;
+// `mockFrameGap` lets a test stall the UI thread by stretching one frame.
+let mockFrameGap: number | null = null;
+let mockFramesStopped = false;
+const mockFrames = jest.fn();
 jest.mock('expo-router/react-navigation', () => ({ useIsFocused: () => mockFocused }));
 jest.mock('expo-sqlite/kv-store', () => ({
   getItemSync: () => null,
@@ -20,6 +25,13 @@ jest.mock('~/lib/settings', () => ({
       profileName: 'Maya',
       festiveTouchesEnabled: mockFestive,
     }),
+}));
+jest.mock('~/lib/splash', () => ({
+  useSplashActive: (selector: (state: { active: boolean }) => unknown) =>
+    selector({ active: mockSplashActive }),
+}));
+jest.mock('react-native-worklets', () => ({
+  scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args),
 }));
 jest.mock('~/lib/i18n', () => ({
   useTranslation: () => ({ isReady: true, isRTL: mockRTL, t: mockTranslate }),
@@ -46,9 +58,27 @@ jest.mock('react-native-reanimated', () => ({
   useAnimatedStyle: () => ({}),
   useReducedMotion: () => mockReduced,
   useSharedValue: (value: number) => require('react').useRef({ value }).current,
-  cancelAnimation: jest.fn(),
-  withTiming: (value: number) => mockTiming(value),
-  Easing: { linear: 'linear' },
+  useFrameCallback: (callback: (frame: { timeSincePreviousFrame: number }) => void) => {
+    const ref = require('react').useRef(null);
+    ref.current ??= {
+      interval: null as ReturnType<typeof setInterval> | null,
+      callback,
+      setActive(active: boolean) {
+        if (this.interval) clearInterval(this.interval);
+        this.interval = null;
+        if (!active) return;
+        mockFrames();
+        this.interval = setInterval(() => {
+          if (mockFramesStopped) return;
+          const gap = mockFrameGap ?? 16;
+          mockFrameGap = null;
+          this.callback({ timeSincePreviousFrame: gap });
+        }, 16);
+      },
+    };
+    ref.current.callback = callback;
+    return ref.current;
+  },
 }));
 
 beforeEach(() => {
@@ -60,6 +90,9 @@ beforeEach(() => {
   mockReduced = false;
   mockRTL = false;
   mockFestive = false;
+  mockSplashActive = false;
+  mockFrameGap = null;
+  mockFramesStopped = false;
 });
 
 it.each(['טוב שחזרת, Maya Rose!', 'مرحبًا بعودتك، Maya Rose!'])(
@@ -141,7 +174,7 @@ it('waits for layout, restores controls, and does not replay on route remount', 
   expect(hook.current.greeting).toBeNull();
   expect(hook.current.active).toBe(true);
   hook.layout();
-  hook.tick(0);
+  hook.tick(300);
   expect(hook.current.greeting?.label).toBe('Welcome back, Maya!');
   hook.tick(2090);
   expect(hook.current.greeting?.label).not.toContain('Maya');
@@ -162,7 +195,7 @@ it('waits for layout, restores controls, and does not replay on route remount', 
 it('ends on background without replaying on foreground', () => {
   const hook = mountGreeting();
   hook.layout();
-  hook.tick(0);
+  hook.tick(300);
   hook.state('background');
   expect(hook.current.greeting).toBeNull();
   hook.state('active');
@@ -173,7 +206,7 @@ it('ends on background without replaying on foreground', () => {
 it('ends on navigation and stays ended when Home regains focus', () => {
   const hook = mountGreeting();
   hook.layout();
-  hook.tick(0);
+  hook.tick(300);
   mockFocused = false;
   hook.render();
   expect(hook.current.greeting).toBeNull();
@@ -187,9 +220,9 @@ it('holds each static greeting for 1.5 seconds with reduced motion', () => {
   mockReduced = true;
   const hook = mountGreeting();
   hook.layout();
-  hook.tick(0);
+  hook.tick(300);
   expect(hook.current.greeting).not.toBeNull();
-  expect(mockTiming).not.toHaveBeenCalled();
+  expect(mockFrames).not.toHaveBeenCalled();
   hook.tick(1749);
   expect(hook.current.greeting).not.toBeNull();
   hook.tick(1);
@@ -204,14 +237,14 @@ it('holds each static greeting for 1.5 seconds with reduced motion', () => {
 it('does not spend the reading time while native text measurement is pending', () => {
   const hook = mountGreeting();
   hook.layout(false);
-  hook.tick(0);
+  hook.tick(300);
   hook.tick(1000);
   expect(hook.current.greeting?.label).toBe('Welcome back, Maya!');
-  expect(mockTiming).not.toHaveBeenCalled();
+  expect(mockFrames).not.toHaveBeenCalled();
   hook.layout();
   hook.tick(250);
-  expect(mockTiming).toHaveBeenCalled();
-  hook.tick(4270);
+  expect(mockFrames).toHaveBeenCalled();
+  hook.tick(4290);
   expect(hook.current.greeting).toBeNull();
   hook.unmount();
 });
@@ -221,7 +254,7 @@ it.each([false, true])(
   (partial) => {
     const hook = mountGreeting();
     hook.layout(false);
-    hook.tick(0);
+    hook.tick(300);
     if (partial) hook.measure(0);
     hook.tick(1499);
     expect(hook.current.active).toBe(true);
@@ -229,7 +262,7 @@ it.each([false, true])(
     expect(hook.current.active).toBe(false);
     expect(hook.current.greeting).toBeNull();
     expect(hook.current.progress.value).toBe(4270);
-    expect(mockTiming).not.toHaveBeenCalled();
+    expect(mockFrames).not.toHaveBeenCalled();
     hook.unmount();
   },
 );
@@ -239,7 +272,7 @@ it('clears the measurement fallback when unmounted', () => {
   const cleared = jest.spyOn(global, 'clearTimeout');
   const hook = mountGreeting();
   hook.layout(false);
-  hook.tick(0);
+  hook.tick(300);
   const fallbackIndex = scheduled.mock.calls.findIndex((call) => call[1] === 1500);
   expect(fallbackIndex).toBeGreaterThanOrEqual(0);
   const fallback = scheduled.mock.results[fallbackIndex].value;
@@ -247,6 +280,54 @@ it('clears the measurement fallback when unmounted', () => {
   expect(cleared).toHaveBeenCalledWith(fallback);
   scheduled.mockRestore();
   cleared.mockRestore();
+});
+
+it('waits until the launch animation has gone', () => {
+  mockSplashActive = true;
+  const hook = mountGreeting();
+  hook.layout();
+  hook.tick(5000);
+  expect(hook.current.greeting).toBeNull();
+  expect(hook.current.active).toBe(true);
+  mockSplashActive = false;
+  hook.render();
+  hook.tick(299);
+  expect(hook.current.greeting).toBeNull();
+  hook.tick(1);
+  expect(hook.current.greeting?.label).toBe('Welcome back, Maya!');
+  hook.unmount();
+});
+
+it('pauses rather than skips when the UI thread stalls', () => {
+  const hook = mountGreeting();
+  hook.layout();
+  hook.tick(300 + 250);
+  // One 3 s frame (a backdrop baking its textures) moves the timeline 120 ms.
+  mockFrameGap = 3000;
+  hook.tick(16);
+  expect(hook.current.progress.value).toBeLessThanOrEqual(136);
+  expect(hook.current.step).toBe(0);
+  hook.tick(1600);
+  expect(hook.current.step).toBe(0);
+  hook.tick(500);
+  expect(hook.current.step).toBe(1);
+  expect(hook.current.greeting?.label).not.toContain('Maya');
+  hook.tick(2500);
+  expect(hook.current.greeting).toBeNull();
+  expect(hook.current.active).toBe(false);
+  hook.unmount();
+});
+
+it('brings the controls back if frames stop arriving', () => {
+  const hook = mountGreeting();
+  hook.layout();
+  hook.tick(300);
+  mockFramesStopped = true;
+  hook.tick(250 + 4270 + 5000 - 1);
+  expect(hook.current.active).toBe(true);
+  hook.tick(1);
+  expect(hook.current.active).toBe(false);
+  hook.unmount();
 });
 
 describe('festive greetings', () => {
@@ -257,7 +338,7 @@ describe('festive greetings', () => {
     jest.setSystemTime(date);
     const hook = mountGreeting();
     hook.layout();
-    hook.tick(0);
+    hook.tick(300);
     const label = hook.current.messages?.[1].label;
     const effect = hook.current.effect;
     hook.unmount();

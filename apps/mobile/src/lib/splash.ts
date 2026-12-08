@@ -84,14 +84,31 @@ export const NATIVE_SPLASH_LOGO_COLOR = '#E9DFC5';
  * True until the launch animation finishes or is skipped. Native modals draw
  * above the overlay, so screens hold their loading modal back while it runs.
  */
-export const useSplashActive = create<{ active: boolean; revealed: boolean }>(() => ({
+export const useSplashActive = create<{
+  active: boolean;
+  revealed: boolean;
+  /** The overlay has started fading out over the app. */
+  fading: boolean;
+}>(() => ({
   active: true,
   revealed: false,
+  fading: false,
 }));
 
 /** The launch frame is still black: status bar icons should be light. */
 export function useSplashIsDark() {
   return useSplashActive((s) => s.active && !s.revealed);
+}
+
+/** The app shows through: the overlay is fading out or gone. Until then a
+ *  screen's own status bar style would sit over the splash, not the screen. */
+export function useSplashUncovered() {
+  return useSplashActive((s) => !s.active || s.fading);
+}
+
+/** The overlay starts fading out to reveal the app. */
+export function fadeSplash() {
+  useSplashActive.setState({ fading: true });
 }
 
 /** The animation has reached the theme background. */

@@ -31,6 +31,7 @@ import {
   NATIVE_SPLASH_BACKGROUND,
   NATIVE_SPLASH_LOGO_COLOR,
   NATIVE_SPLASH_LOGO_SIZE,
+  fadeSplash,
   revealSplash,
   SPLASH_TIMELINES,
   type SplashMode,
@@ -116,6 +117,7 @@ export function SplashAnimation({
     setPassThrough(true);
     // The fade mode has no zoom, so the app's own status bar comes back here.
     revealSplash();
+    fadeSplash();
   }, []);
 
   // Give the canvas two frames to draw before the animation moves, so it never
