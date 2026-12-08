@@ -23,11 +23,38 @@ jest.mock('react-native-reanimated', () => {
     useAnimatedStyle: () => ({}),
     useReducedMotion: () => false,
     useSharedValue: (value: unknown) => ({ value }),
-    withTiming: (value: unknown) => value,
+    // Ends at once; `mockTimingFinished` false plays an interrupted animation.
+    withTiming: (
+      value: unknown,
+      _config: unknown,
+      done?: (finished: boolean) => void,
+    ) => {
+      done?.(mockTimingFinished);
+      return value;
+    },
   };
 });
+let mockTimingFinished = true;
+type PanHandlers = Record<string, (...args: unknown[]) => void>;
+const mockPans: PanHandlers[] = [];
 jest.mock('react-native-gesture-handler', () => ({
-  Gesture: {},
+  Gesture: {
+    // Chainable like RNGH's builder; keeps the callbacks so tests can call them.
+    Pan: () => {
+      const handlers: PanHandlers = {};
+      mockPans.push(handlers);
+      const pan: unknown = new Proxy(
+        {},
+        {
+          get: (_target, name: string) => (callback: (...args: unknown[]) => void) => {
+            if (name.startsWith('on')) handlers[name] = callback;
+            return pan;
+          },
+        },
+      );
+      return pan;
+    },
+  },
   GestureDetector: 'GestureDetector',
   GestureHandlerRootView: 'GestureHandlerRootView',
 }));
@@ -42,6 +69,13 @@ jest.mock('lucide-react-native', () => ({
 }));
 jest.mock('~/components/ui/icon', () => ({ Icon: 'Icon' }));
 jest.mock('~/components/ui/text', () => ({ Text: 'Text' }));
+jest.mock('~/components/primitives/toast', () => ({
+  Root: 'Root',
+  Title: 'Title',
+  Description: 'Description',
+  Action: 'Action',
+  Close: 'Close',
+}));
 jest.mock('react-native-worklets', () => ({
   scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args),
 }));
@@ -52,6 +86,8 @@ let shouldSwipeDismiss: ToastModule['shouldSwipeDismiss'];
 let store: ToastModule['useToastStore'];
 
 beforeEach(() => {
+  mockTimingFinished = true;
+  mockPans.length = 0;
   jest.resetModules();
   jest.useFakeTimers();
   ({ toast, shouldSwipeDismiss, useToastStore: store } = require('./toast'));
@@ -120,9 +156,16 @@ describe('auto-dismiss while a finger is on the toast', () => {
     store.getState().pause(id);
     store.getState().dismiss(id);
     store.getState().resume(id);
-    const other = toast('Next', { duration: 4000 });
-    jest.advanceTimersByTime(4000);
-    expect(ids()).not.toContain(other);
+    expect(ids()).toEqual([]);
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it('ignores an update to a toast that is gone', () => {
+    const id = toast.loading('Exporting');
+    store.getState().dismiss(id);
+    store.getState().update(id, { type: 'success', duration: 4000 });
+    expect(ids()).toEqual([]);
+    expect(jest.getTimerCount()).toBe(0);
   });
 });
 
@@ -139,5 +182,55 @@ describe('swipe threshold', () => {
     // Flicked back toward the start: spring back.
     expect(shouldSwipeDismiss(60, -1200, 360)).toBe(false);
     expect(shouldSwipeDismiss(30, 500, 360)).toBe(false);
+  });
+});
+
+describe('swiping a toast', () => {
+  // The latest Pan built for the toast on screen.
+  const renderToast = () => {
+    const React = require('react');
+    const { act, create } = require('react-test-renderer');
+    const { Toaster } = require('./toast');
+    const id = toast('Saved', { duration: 4000 });
+    let renderer: { unmount(): void } | undefined;
+    act(() => {
+      renderer = create(React.createElement(Toaster));
+    });
+    const pan = mockPans[mockPans.length - 1]!;
+    return { id, pan, unmount: () => act(() => renderer?.unmount()) };
+  };
+
+  it('holds the timer during a drag that springs back', () => {
+    const { id, pan, unmount } = renderToast();
+    pan.onBegin!();
+    pan.onUpdate!({ translationX: 10 });
+    jest.advanceTimersByTime(10000);
+    expect(ids()).toEqual([id]);
+    pan.onEnd!({ translationX: 0, velocityX: 0 }, true);
+    pan.onFinalize!();
+    jest.advanceTimersByTime(3999);
+    expect(ids()).toEqual([id]);
+    jest.advanceTimersByTime(1);
+    expect(ids()).toEqual([]);
+    unmount();
+  });
+
+  it('does not dismiss when the system cancels the gesture', () => {
+    const { id, pan, unmount } = renderToast();
+    pan.onBegin!();
+    pan.onEnd!({ translationX: 500, velocityX: 2000 }, false);
+    pan.onFinalize!();
+    expect(ids()).toEqual([id]);
+    unmount();
+  });
+
+  it('dismisses a thrown toast even if its fly-off is interrupted', () => {
+    mockTimingFinished = false;
+    const { pan, unmount } = renderToast();
+    pan.onBegin!();
+    pan.onEnd!({ translationX: 500, velocityX: 2000 }, true);
+    pan.onFinalize!();
+    expect(ids()).toEqual([]);
+    unmount();
   });
 });

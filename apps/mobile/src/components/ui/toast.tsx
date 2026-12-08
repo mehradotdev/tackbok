@@ -162,6 +162,8 @@ const useToastStore = create<ToastState>((set, get) => ({
   },
 
   update: (id, data) => {
+    // Already gone (swiped away mid-work, say): nothing to time.
+    if (!get().toasts.some((t) => t.id === id)) return;
     if (data.duration !== undefined) {
       if (pausedToasts.has(id)) {
         // Still held: the new duration starts when the finger lifts.
@@ -460,7 +462,7 @@ function ToastCard({ toast: t, onDismiss }: { toast: ToastData; onDismiss: () =>
         </ToastPrimitive.Action>
       )}
 
-      {/* A loading toast stays until its work ends and shows the outcome. */}
+      {/* A loading toast has no close button; it ends with its work (or a swipe). */}
       {t.type !== 'loading' && (
         <ToastPrimitive.Close className="active:bg-secondary rounded-full p-1">
           <Icon as={X} className="text-foreground size-5 stroke-[1.5px]" />
@@ -503,43 +505,54 @@ function SwipeToDismiss({ id, children }: React.PropsWithChildren<{ id: string }
   const dismissed = useSharedValue(false);
   const { dismiss, pause, resume } = useToastStore.getState();
 
-  const pan = Gesture.Pan()
-    .activeOffsetX([-12, 12])
-    .failOffsetY([-12, 12])
-    .onBegin(() => {
-      scheduleOnRN(pause, id);
-    })
-    .onUpdate((event) => {
-      translateX.value = event.translationX;
-    })
-    .onEnd((event) => {
-      if (!shouldSwipeDismiss(event.translationX, event.velocityX, width.value)) {
-        translateX.value = withTiming(0, { duration: 180 });
-        return;
-      }
-      dismissed.value = true;
-      if (reducedMotion) {
-        scheduleOnRN(dismiss, id);
-        return;
-      }
-      const direction = Math.sign(event.translationX || event.velocityX) || 1;
-      translateX.value = withTiming(
-        direction * (width.value + 48),
-        { duration: 160 },
-        (finished) => {
-          if (finished) scheduleOnRN(dismiss, id);
-        },
-      );
-    })
-    .onFinalize(() => {
-      // Runs after every touch, tap or drag; a thrown toast is already going.
-      if (!dismissed.value) scheduleOnRN(resume, id);
-    });
+  // Stable across re-renders, so another toast arriving mid-drag doesn't swap
+  // the gesture under the finger.
+  const pan = React.useMemo(
+    () =>
+      Gesture.Pan()
+        .activeOffsetX([-12, 12])
+        .failOffsetY([-12, 12])
+        // A thrown toast is on its way out; touching it again changes nothing.
+        .onBegin(() => {
+          if (!dismissed.value) scheduleOnRN(pause, id);
+        })
+        .onUpdate((event) => {
+          if (!dismissed.value) translateX.value = event.translationX;
+        })
+        .onEnd((event, success) => {
+          if (dismissed.value) return;
+          // A cancelled gesture (the system took the touch) never dismisses.
+          if (
+            !success ||
+            !shouldSwipeDismiss(event.translationX, event.velocityX, width.value)
+          ) {
+            translateX.value = withTiming(0, { duration: 180 });
+            return;
+          }
+          dismissed.value = true;
+          if (reducedMotion) {
+            scheduleOnRN(dismiss, id);
+            return;
+          }
+          const direction = Math.sign(event.translationX || event.velocityX) || 1;
+          // Dismissed even if the fly-off is interrupted: the throw decided it.
+          translateX.value = withTiming(
+            direction * (width.value + 48),
+            { duration: 160 },
+            () => scheduleOnRN(dismiss, id),
+          );
+        })
+        .onFinalize(() => {
+          // Runs after every touch, tap or drag; a thrown toast is already going.
+          if (!dismissed.value) scheduleOnRN(resume, id);
+        }),
+    [dismiss, dismissed, id, pause, reducedMotion, resume, translateX, width],
+  );
 
   const style = useAnimatedStyle(() => {
     const progress = Math.min(Math.abs(translateX.value) / Math.max(width.value, 1), 1);
     return {
-      opacity: 1 - progress * 0.8,
+      opacity: 1 - progress,
       transform: [{ translateX: translateX.value }],
     };
   });
