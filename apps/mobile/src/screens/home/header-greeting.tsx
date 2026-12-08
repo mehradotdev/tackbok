@@ -14,7 +14,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 import { Text } from '~/components/ui/text';
 import { useSettingsStore } from '~/lib/settings';
-import { useSplashActive } from '~/lib/splash';
+import { useSplashUncovered } from '~/lib/splash';
 import { useTranslation } from '~/lib/i18n';
 import {
   activeSeasonalEvent,
@@ -40,8 +40,6 @@ const PREVIOUS_KEY = 'home.previous-greeting';
 const DURATION = 4270;
 /** Where the second greeting takes over (`HeaderMotion` step 1 timings). */
 const SECOND_AT = 1840;
-/** Pause after the launch animation so the greeting isn't half over as it fades. */
-const AFTER_SPLASH = 300;
 /** Longest frame the timeline advances by. A busy UI thread (a backdrop baking
  *  its textures on a slow phone) then pauses the greeting instead of skipping
  *  to its end, which showed one fixed greeting and never the second. */
@@ -56,8 +54,9 @@ export function useHeaderGreeting(isSearchMode: boolean) {
   const name = useSettingsStore((s) => s.profileName);
   const festive = useSettingsStore((s) => s.festiveTouchesEnabled);
   const focused = useIsFocused();
-  // The launch animation covers Home; greeting under it would be wasted.
-  const splashDone = useSplashActive((s) => !s.active);
+  // The text is prepared and measured under the launch animation, then plays
+  // as soon as Home shows through it, alongside the backdrop loading in.
+  const uncovered = useSplashUncovered();
   const [laidOut, setLaidOut] = useState(false);
   const [appState, setAppState] = useState(AppState.currentState);
   useEffect(() => {
@@ -102,7 +101,6 @@ export function useHeaderGreeting(isSearchMode: boolean) {
   useEffect(() => {
     if (
       launchGreetingClaimed ||
-      !splashDone ||
       !laidOut ||
       !hydrated ||
       !isReady ||
@@ -111,8 +109,8 @@ export function useHeaderGreeting(isSearchMode: boolean) {
       (appState && appState !== 'active')
     )
       return;
-    // Start after layout and the launch animation, keeping the header blank
-    // until the first greeting.
+    // Prepare once Home is laid out, keeping the header blank until the first
+    // greeting; a timeout keeps the state updates out of the effect body.
     const start = setTimeout(() => {
       if (launchGreetingClaimed) {
         // Another instance took it; don't leave this header blocked.
@@ -149,20 +147,9 @@ export function useHeaderGreeting(isSearchMode: boolean) {
       setEffect(special?.effect ?? null);
       setMessages([{ label: first + '!' }, { label: second }]);
       setPending(false);
-    }, AFTER_SPLASH);
+    }, 0);
     return () => clearTimeout(start);
-  }, [
-    appState,
-    festive,
-    focused,
-    hydrated,
-    isReady,
-    isSearchMode,
-    laidOut,
-    name,
-    splashDone,
-    t,
-  ]);
+  }, [appState, festive, focused, hydrated, isReady, isSearchMode, laidOut, name, t]);
 
   useEffect(() => {
     if (!messages) return;
@@ -188,22 +175,20 @@ export function useHeaderGreeting(isSearchMode: boolean) {
       const fallback = setTimeout(finish, 1500);
       return () => clearTimeout(fallback);
     }
+    // Measured and waiting for the launch animation to start fading.
+    if (!uncovered) return;
     finishRef.current = finish;
     progress.value = 0;
     const timers: ReturnType<typeof setTimeout>[] = [];
     if (reducedMotion) {
       // Static text: each greeting simply holds for 1.5 s.
-      timers.push(setTimeout(() => setStep(1), 250 + 1500));
-      timers.push(setTimeout(finish, 250 + 3000));
+      timers.push(setTimeout(() => setStep(1), 1500));
+      timers.push(setTimeout(finish, 3000));
     } else {
-      // Give the mounted text layers a frame to reach the native UI before timing them.
-      timers.push(
-        setTimeout(() => {
-          playing.value = true;
-          timeline.setActive(true);
-        }, 250),
-      );
-      timers.push(setTimeout(finish, 250 + SAFETY_MS));
+      // The text layers are measured, so they are on the native UI already.
+      playing.value = true;
+      timeline.setActive(true);
+      timers.push(setTimeout(finish, SAFETY_MS));
     }
     const subscription = AppState.addEventListener('change', (state) => {
       if (state !== 'active') finish();
@@ -223,6 +208,7 @@ export function useHeaderGreeting(isSearchMode: boolean) {
     progress,
     reducedMotion,
     timeline,
+    uncovered,
   ]);
 
   return {
