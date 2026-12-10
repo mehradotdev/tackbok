@@ -110,7 +110,7 @@ test.each([
   ['google', 'android', 'beta', 'PRODUCTION', true, { apiKey: 'test_test' }],
   ['google', 'android', 'production', 'PRODUCTION', true, { apiKey: 'test_test' }],
   ['samsung', 'ios', 'production', 'PRODUCTION', false, { apiKey: 'appl_test' }],
-  // The galaxy-test profile: production variant, release build, Samsung test billing.
+  // Samsung test billing (no build profile sets it any more): still passed through.
   [
     'samsung',
     'android',

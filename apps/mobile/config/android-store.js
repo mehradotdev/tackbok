@@ -3,8 +3,8 @@ const androidStore = process.env.ANDROID_STORE || 'google';
 if (!['google', 'samsung'].includes(androidStore)) {
   throw new Error('ANDROID_STORE must be google or samsung.');
 }
-const galaxyBillingMode = process.env.GALAXY_BILLING_MODE || 'PRODUCTION';
-if (!['PRODUCTION', 'TEST'].includes(galaxyBillingMode)) {
-  throw new Error('GALAXY_BILLING_MODE must be PRODUCTION or TEST.');
-}
+// Samsung billing always runs in production mode. It's part of the Galaxy runtime
+// version (`<version>-galaxy-production`), so shipped Galaxy builds keep getting
+// OTA updates only while this stays 'PRODUCTION'.
+const galaxyBillingMode = 'PRODUCTION';
 module.exports = { androidStore, galaxyBillingMode };
