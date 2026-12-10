@@ -12,10 +12,10 @@ const COMMIT = '0a1b2c3';
 /** Shows the bidi controls so the expected strings stay readable. */
 function visible(label: string): string {
   return label
-    .replace(/⁨/g, '<')
-    .replace(/⁩/g, '>')
-    .replace(/‎/g, '[LTR]')
-    .replace(/‏/g, '[RTL]');
+    .replace(/\u2068/g, '<')
+    .replace(/\u2069/g, '>')
+    .replace(/\u200E/g, '[LTR]')
+    .replace(/\u200F/g, '[RTL]');
 }
 
 test('an OTA launch adds the date and the commit', () => {

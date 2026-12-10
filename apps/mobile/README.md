@@ -243,8 +243,8 @@ asset changes can be delivered OTA.
   be searched on GitHub. A trailing `+` (`0a1b2c3+`) means the update or build was
   made with uncommitted changes in `apps/mobile` or the root `package.json`,
   `bun.lock`, `bunfig.toml` or `patches/`; publish from a clean `main` so this
-  never appears in production. EAS builds don't include `.git`, so they show the
-  commit EAS recorded without the `+`. `app.config.ts` computes the commit each
+  never appears in production. EAS builds (cloud and `--local`) show the commit
+  EAS recorded for the build, without the `+`. `app.config.ts` computes the commit each
   time it runs (`extra.gitCommit`), and `fingerprint.config.js` leaves it out of
   the native fingerprint. Builds and updates made before this change show no
   commit. The **Check for updates** action is the authoritative way to

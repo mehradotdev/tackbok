@@ -80,13 +80,20 @@ function git(...args: string[]): string | null {
  * Every `eas update`, build and Metro start evaluates it again, so the same code
  * shows the same 7-character commit on every platform and store.
  *
- * A trailing `+` marks uncommitted changes. Only paths that can end up in the app
- * count: this app folder plus the root manifest, lockfile, Bun config and
- * patches, so a website-only edit does not add it. EAS builds (cloud and
- * `eas build --local`) copy the project without `.git`, so they fall back to the
- * commit EAS records, which cannot show uncommitted changes.
+ * A trailing `+` marks uncommitted or untracked changes in this app folder
+ * (including its docs and tests, to keep the check simple) or in the root
+ * manifest, lockfile, Bun config and patches, so a website-only edit does not
+ * add it. EAS builds (cloud and `eas build --local`) use the commit EAS records
+ * instead: their archive is a `git clone --no-checkout` with the working tree
+ * copied on top, so git there sees every file as changed.
  */
 function getGitCommit(): string | undefined {
+  if (process.env.EAS_BUILD) {
+    const easCommit = process.env.EAS_BUILD_GIT_COMMIT_HASH;
+    return easCommit && /^[0-9a-f]{7,40}$/.test(easCommit)
+      ? easCommit.slice(0, 7)
+      : undefined;
+  }
   const head = git('rev-parse', 'HEAD');
   if (head && /^[0-9a-f]{40}$/.test(head)) {
     const changes = git(
@@ -102,10 +109,7 @@ function getGitCommit(): string | undefined {
     // A failed status check is not proof of a clean tree.
     return `${head.slice(0, 7)}${changes === '' ? '' : '+'}`;
   }
-  const easCommit = process.env.EAS_BUILD_GIT_COMMIT_HASH;
-  return easCommit && /^[0-9a-f]{7,40}$/.test(easCommit)
-    ? easCommit.slice(0, 7)
-    : undefined;
+  return undefined;
 }
 
 // Beta builds get blueprint-styled icons so both installs are distinguishable.
