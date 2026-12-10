@@ -3,6 +3,7 @@ import { Linking } from 'react-native';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 import * as Application from 'expo-application';
+import * as Updates from 'expo-updates';
 import {
   Share2,
   HelpCircle,
@@ -36,10 +37,11 @@ import {
 import { SettingsSection } from '../SettingsSection';
 import { SettingsRow } from '~/components/SettingsRow';
 import { shareTackbok } from '~/lib/sharing/share-app';
+import { formatVersionLabel } from '~/lib/versionLabel';
 
 export function AppInfoSection() {
   const router = useRouter();
-  const { t, locale } = useTranslation();
+  const { t, locale, isRTL } = useTranslation();
   const {
     analyticsEnabled,
     setAnalyticsEnabled,
@@ -53,7 +55,8 @@ export function AppInfoSection() {
   const appVersion =
     Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? '1.0.0';
   const buildVersion = Application.nativeBuildVersion;
-  const displayedVersion = buildVersion ? `${appVersion} (${buildVersion})` : appVersion;
+  const nativeVersion = buildVersion ? `${appVersion} (${buildVersion})` : appVersion;
+  const displayedVersion = formatVersionLabel(nativeVersion, Updates, locale, isRTL);
   const lastUpdateCheckDate = lastUpdateCheckAt ? new Date(lastUpdateCheckAt) : null;
   const lastUpdateCheckTime =
     lastUpdateCheckDate && !Number.isNaN(lastUpdateCheckDate.getTime())

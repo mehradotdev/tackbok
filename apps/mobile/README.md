@@ -235,10 +235,15 @@ can be delivered OTA.
 - Keep backend changes compatible with the embedded bundle in supported store
   versions. A fresh or offline install can run that bundle before downloading its
   latest OTA update.
-- For support diagnostics, Settings shows both the native app/build version and
-  the currently running update date and short update ID. The **Check for updates**
-  action is the authoritative way to confirm that the device has the latest
-  compatible update.
+- For support diagnostics, Settings → App information → Version number shows the
+  native app/build version. When the app runs a downloaded OTA update, it also
+  shows that update's creation date (in the app language) and the first 7 hex
+  digits of its update ID, for example `2.0.0 (18) · Dec 10, 2026 · 0a1b2c3`.
+  This is the per-platform Android or iOS update ID that `eas update` prints and
+  expo.dev lists inside the update group, not the update group ID. The store
+  build's own code, including its embedded bundle after a rollback, shows the
+  version only. The **Check for updates** action is the authoritative way to
+  confirm that the device has the latest compatible update.
 
 ### Creating a Universal APK from an AAB File
 
