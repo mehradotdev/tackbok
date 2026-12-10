@@ -75,6 +75,10 @@ test.each(['he', 'ar'])(
     expect(
       visible(formatVersionLabel('2.0.0 (18)', EMBEDDED, COMMIT, locale, true)),
     ).toBe('[RTL]<2.0.0 (18)> · <0a1b2c3>');
+    // An all-digit or dirty commit stays one isolated part.
+    expect(
+      visible(formatVersionLabel('2.0.0 (18)', EMBEDDED, '1234567+', locale, true)),
+    ).toBe('[RTL]<2.0.0 (18)> · <1234567+>');
   },
 );
 
