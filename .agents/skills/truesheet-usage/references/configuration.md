@@ -17,6 +17,7 @@ Every TrueSheet prop with type, default value, and platform support.
 - [Header and Footer](#header-and-footer)
 - [Scrolling](#scrolling)
 - [Layout and positioning](#layout-and-positioning)
+- [Transitions](#transitions)
 - [Initial presentation](#initial-presentation)
 - [Web-specific](#web-specific)
 
@@ -90,8 +91,8 @@ type DetentBackground =
 **`BackgroundBlur` values:** `'light'`, `'dark'`, `'default'`, `'extra-light'`, `'regular'`, `'prominent'`, `'system-ultra-thin-material'`, `'system-thin-material'`, `'system-material'`, `'system-thick-material'`, `'system-chrome-material'`, plus `-light` and `-dark` variants of each system material.
 
 `blurOptions` and `BlurOptions` are removed in v4. Use a third-party blur in `background` for custom intensity or other platforms.
-The fallback covers older iOS versions, missing effect setters, and design compatibility mode on iOS 26.
-iOS 27+ ignores `UIDesignRequiresCompatibility`. Before iOS 26, the default is system-material blur.
+The fallback covers older iOS versions, missing effect setters, and design compatibility mode.
+iOS 27+ ignores `UIDesignRequiresCompatibility` only in apps built with the iOS 27 SDK or later. Before iOS 26, the default is system-material blur.
 
 ## Grabber
 
@@ -180,7 +181,7 @@ On iOS, grabber strings only apply when `grabberOptions` is provided (the system
   avoidKeyboard?: boolean            // default: true — absolute footers only, native only
 }
 ```
-- `'relative'`: takes space below the content, included in `'auto'` but **excluded from `'peek'`** (pushed off-screen at peek). Stays in the layout flow behind the keyboard. If content is taller than the sheet (fixed detents), bound it with `flex: 1` on the sheet `style` so the footer stays visible.
+- `'relative'`: takes space below the content, included in `'auto'` but **excluded from `'peek'`** (pushed off-screen at peek). Stays in the layout flow behind the keyboard; with a plugged `scrollableRef`, its covered part adds no space above the keyboard in `'auto'`. If content is taller than the sheet (fixed detents), bound it with `flex: 1` on the sheet `style` so the footer stays visible.
 - `'absolute'`: floats over the content, excluded from `'auto'` but **included in `'peek'`**, and rises above the keyboard. A plugged scrollable is padded by the measured footer height automatically (and the footer then counts toward `'auto'`); for non-scrolling content, add bottom padding yourself so it ends above the footer.
 - `keyboardOffset` adjusts how far an absolute footer rises with the keyboard. Negative values tuck the footer's own bottom padding behind the keyboard.
 - `avoidKeyboard: false` keeps an absolute footer pinned behind the keyboard. With footer inset adjustment enabled, only the uncovered portion adds scroll padding and contributes to the expanded `'auto'` height. The footer keeps its safe-area padding and ignores `keyboardOffset`.
@@ -234,6 +235,26 @@ Like any scroll view, a plugged scrollable needs a bounded height for fixed dete
 - `'avoid'`: caps every detent at the hinge. Detents above it collapse onto it, so keep one detent above the hinge.
 - `'snap'`: like `'avoid'`, and moves to `hingeDetentIndex` on fold, back to the previous detent on unfold (unless the user moved it off the hinge).
 - Detents keep their order around `hingeDetentIndex`: lower ones stay below it, higher ones above it.
+
+## Transitions
+
+| Prop | Type | Default | Platforms | Description |
+|------|------|---------|-----------|-------------|
+| `transitionRef` | `RefObject<Component>` | — | 🍎 | View the sheet zooms out of on present and back into on dismiss (iOS 18+). Resolved on each `present()`, so it can mount after the sheet |
+| `transitionOptions` | `TransitionOptions` | — | 🍎 | Tune the zoom or pick a system transition (iOS 18+) |
+
+**`TransitionOptions`:**
+```tsx
+{
+  type?: 'zoom' | 'cross-dissolve' | 'cover-vertical' | 'flip-horizontal'  // default: 'zoom'
+  alignmentRect?: { x: number; y: number; width: number; height: number }  // zoom: frame in the sheet the source lines up with
+  interactiveDismiss?: boolean                                             // zoom: swipe down from the lowest detent zooms back (true) or slides (false). default: true
+}
+```
+- `'zoom'` without `transitionRef` uses the default transition. The other types ignore `transitionRef`.
+- `interactiveDismiss: false` doesn't block swipe dismissal — use `dismissible={false}`.
+- The zoom keeps the sheet's own dim: style it with `dimColor`/`dimBlur`.
+- The zoom doesn't move the sheet frame: `onPositionChange` reports the rest position on present and the off-screen position when dismiss starts, nothing in between.
 
 ## Initial presentation
 

@@ -18,6 +18,13 @@
   the hoisted layout in `bunfig.toml`; add dependencies in the owning workspace.
 - Keep changes localized. Avoid unrelated refactors, mass formatting, and changes
   to vendored skills under `.agents/skills/`.
+- Vendored Expo skills say `npx --yes @expo/agent-cli@latest <command>`, which runs
+  an unpinned package. For commands the Expo CLI has (`install`, `prebuild`,
+  `start`, `export`, `config`, `run:ios`/`run:android`), run the project's pinned
+  CLI from `apps/mobile` instead: `bunx expo <command>`; for `doctor`, use
+  `bunx expo-doctor`. Use agent-cli-only commands only when needed, pinned to an
+  exact version (`@expo/agent-cli@<version>`), and never its `feedback` command
+  without the owner's OK.
 - Prefer inferred or explicit useful types; avoid unnecessary `any` and `as any`.
 - Run relevant checks and report failures or verification you could not complete.
   Preserve intentional ESLint warnings; do not weaken rules to hide failures.
