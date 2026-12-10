@@ -4,7 +4,8 @@ const OTA: RunningUpdate = {
   isEnabled: true,
   isEmbeddedLaunch: false,
   updateId: '0A1B2C3D-4e5f-4a7b-8c9d-0e1f2a3b4c5d',
-  createdAt: new Date('2026-12-10T12:00:00Z'),
+  // Local noon, so the expected dates hold in every time zone.
+  createdAt: new Date(2026, 11, 10, 12, 0),
 };
 
 /** Shows the bidi controls so the expected strings stay readable. */
@@ -56,13 +57,17 @@ test('the date follows the app locale', () => {
   );
 });
 
-test('an RTL language keeps the order and starts the line right to left', () => {
-  const label = formatVersionLabel('2.0.0 (18)', OTA, 'he', true);
-  const date = new Intl.DateTimeFormat('he', { dateStyle: 'medium' }).format(
-    OTA.createdAt!,
-  );
-  expect(visible(label)).toBe(`[RTL]<2.0.0 (18)> · <${date}> · <0a1b2c3>`);
-});
+// Arabic dates carry their own right-to-left marks, which stay inside the isolate.
+test.each(['he', 'ar'])(
+  'an RTL language (%s) keeps the order and starts the line right to left',
+  (locale) => {
+    const label = formatVersionLabel('2.0.0 (18)', OTA, locale, true);
+    const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(
+      OTA.createdAt!,
+    );
+    expect(visible(label)).toBe(`[RTL]<2.0.0 (18)> · <${visible(date)}> · <0a1b2c3>`);
+  },
+);
 
 test.each([
   ['missing', null],
