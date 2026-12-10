@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import type { ExpoConfig } from 'expo/config';
 
 import englishLocale from './locales/en.json';
@@ -59,6 +60,57 @@ const GOOGLE_OAUTH = IS_BETA
       iosRedirectScheme:
         'com.googleusercontent.apps.771958263851-dvits2qk2kbvinc4un2n172msnotten2',
     };
+
+/** Runs git in this folder; null when git, the repository or the command fails. */
+function git(...args: string[]): string | null {
+  try {
+    return execFileSync('git', ['--no-optional-locks', ...args], {
+      cwd: __dirname,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      timeout: 2000,
+    }).trim();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The commit this config is evaluated from, shown in Settings → Version number.
+ * Every `eas update`, build and Metro start evaluates it again, so the same code
+ * shows the same 7-character commit on every platform and store.
+ *
+ * A trailing `+` marks uncommitted or untracked changes in this app folder
+ * (including its docs and tests, to keep the check simple) or in the root
+ * manifest, lockfile, Bun config and patches, so a website-only edit does not
+ * add it. EAS builds (cloud and `eas build --local`) use the commit EAS records
+ * instead: their archive is a `git clone --no-checkout` with the working tree
+ * copied on top, so git there sees every file as changed.
+ */
+function getGitCommit(): string | undefined {
+  if (process.env.EAS_BUILD) {
+    const easCommit = process.env.EAS_BUILD_GIT_COMMIT_HASH;
+    return easCommit && /^[0-9a-f]{7,40}$/.test(easCommit)
+      ? easCommit.slice(0, 7)
+      : undefined;
+  }
+  const head = git('rev-parse', 'HEAD');
+  if (head && /^[0-9a-f]{40}$/.test(head)) {
+    const changes = git(
+      'status',
+      '--porcelain',
+      '--',
+      '.',
+      ':/package.json',
+      ':/bun.lock',
+      ':/bunfig.toml',
+      ':/patches',
+    );
+    // A failed status check is not proof of a clean tree.
+    return `${head.slice(0, 7)}${changes === '' ? '' : '+'}`;
+  }
+  return undefined;
+}
 
 // Beta builds get blueprint-styled icons so both installs are distinguishable.
 const ICON_SUFFIX = IS_BETA ? '-beta' : '';
@@ -219,6 +271,8 @@ const config: ExpoConfig = {
     appVariant: IS_BETA ? 'beta' : 'production',
     androidStore,
     galaxyBillingMode,
+    // fingerprint.config.js drops this key, so a new commit is not a native change.
+    gitCommit: getGitCommit(),
     router: {},
     cloudSync: {
       google: GOOGLE_OAUTH,

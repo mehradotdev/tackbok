@@ -56,7 +56,13 @@ export function AppInfoSection() {
     Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? '1.0.0';
   const buildVersion = Application.nativeBuildVersion;
   const nativeVersion = buildVersion ? `${appVersion} (${buildVersion})` : appVersion;
-  const displayedVersion = formatVersionLabel(nativeVersion, Updates, locale, isRTL);
+  const displayedVersion = formatVersionLabel(
+    nativeVersion,
+    Updates,
+    Constants.expoConfig?.extra?.gitCommit,
+    locale,
+    isRTL,
+  );
   const lastUpdateCheckDate = lastUpdateCheckAt ? new Date(lastUpdateCheckAt) : null;
   const lastUpdateCheckTime =
     lastUpdateCheckDate && !Number.isNaN(lastUpdateCheckDate.getTime())

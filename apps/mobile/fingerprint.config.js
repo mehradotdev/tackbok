@@ -12,6 +12,18 @@ module.exports = {
   sourceSkips:
     SourceSkips.PackageJsonAndroidAndIosScriptsIfNotContainRun |
     SourceSkips.PackageJsonScriptsAll,
+  // app.config.ts stamps extra.gitCommit on every evaluation. Drop only that key
+  // from the hashed config: skipping all of `extra` (ExpoConfigExtraSection) would
+  // also hide androidStore and appVariant. The other keys are already sorted, so
+  // re-serialising them matches what the fingerprint would hash without the key.
+  fileHookTransform: (source, chunk) => {
+    if (source.type !== 'contents' || source.id !== 'expoConfig') return chunk;
+    if (typeof chunk !== 'string') return chunk;
+    const config = JSON.parse(chunk);
+    if (!config.extra || !('gitCommit' in config.extra)) return chunk;
+    delete config.extra.gitCommit;
+    return JSON.stringify(config);
+  },
   // Expo's inline modules (app.config.ts experiments.inlineModules) compile into
   // the native build but are not part of the default fingerprint.
   extraSources: [

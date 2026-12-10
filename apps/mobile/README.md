@@ -161,12 +161,18 @@ build.
 
 Publish from a clean, up-to-date `main`: `eas update` bundles the files on disk,
 including uncommitted changes. To try the exact code first, install a beta built
-from that commit (`bun run build:beta:android`), then publish to both stores:
+from that commit (`bun run build:beta:android`), then publish to both stores with
+the same message:
 
 ```sh
-bun run update:production  # App Store, Google Play and GitHub APK installs
-bun run update:galaxy      # Galaxy Store installs (always a separate publish)
+# App Store, Google Play and GitHub APK installs
+bun run update:production -- --message "Fix the reminder time picker"
+# Galaxy Store installs (always a separate publish)
+bun run update:galaxy -- --message "Fix the reminder time picker"
 ```
+
+The scripts pass `--auto`, so without `--message` expo.dev labels the update with
+the last commit message.
 
 Expo SDK 55 and later require `--environment` when publishing an update. This
 selects the EAS environment whose variables are embedded in the JavaScript
@@ -226,13 +232,22 @@ asset changes can be delivered OTA.
   versions. A fresh or offline install can run that bundle before downloading its
   latest OTA update.
 - For support diagnostics, Settings → App information → Version number shows the
-  native app/build version. When the app runs a downloaded OTA update, it also
-  shows that update's creation date (in the app language) and the first 7 hex
-  digits of its update ID, for example `2.0.0 (18) · Dec 10, 2026 · 0a1b2c3`.
-  This is the per-platform Android or iOS update ID that `eas update` prints and
-  expo.dev lists inside the update group, not the update group ID. The store
-  build's own code, including its embedded bundle after a rollback, shows the
-  version only. The **Check for updates** action is the authoritative way to
+  native app/build version and the git commit the running JavaScript came from:
+  - A downloaded OTA update: `2.0.0 (18) · Dec 10, 2026 · 0a1b2c3`, with the
+    update's creation date (in the app language) and the commit it was published
+    from.
+  - The store build's own code, including its embedded bundle after a rollback:
+    `2.0.0 (18) · 0a1b2c3`, the commit the build was made from.
+
+  The commit is the same on iOS, Android and Galaxy for the same code, so it can
+  be searched on GitHub. A trailing `+` (`0a1b2c3+`) means the update or build was
+  made with uncommitted changes in `apps/mobile` or the root `package.json`,
+  `bun.lock`, `bunfig.toml` or `patches/`; publish from a clean `main` so this
+  never appears in production. EAS builds (cloud and `--local`) show the commit
+  EAS recorded for the build, without the `+`. `app.config.ts` computes the commit each
+  time it runs (`extra.gitCommit`), and `fingerprint.config.js` leaves it out of
+  the native fingerprint. Builds and updates made before this change show no
+  commit. The **Check for updates** action is the authoritative way to
   confirm that the device has the latest compatible update.
 
 ### Creating a Universal APK from an AAB File
