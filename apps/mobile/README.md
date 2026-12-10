@@ -141,9 +141,13 @@ bunx eas build -p android --profile production
 
 ### Publishing OTA updates
 
-EAS Update is configured with isolated `preview` and `production` channels. The
-Google/iOS runtime version uses the `appVersion` policy. Samsung Android builds
-use a separate runtime and channels; see Store-specific OTA updates below.
+Each build listens on one EAS Update channel: store builds (App Store, Google
+Play, GitHub APK) on `production`, Galaxy Store builds on `production-galaxy`, and
+beta builds (`build:beta:*`, the `preview-beta` profile) on `preview-beta`. The
+Google/iOS runtime version uses the `appVersion` policy; Galaxy builds use
+`<version>-galaxy-production` (see Store-specific OTA updates below).
+Development builds never apply updates automatically, so there is no development
+update script.
 
 Changing the runtime policy only affects new binaries. Ship a new production
 build before publishing an `appVersion`-based update; existing fingerprint-based
@@ -154,10 +158,14 @@ Adding or updating native dependencies, changing config plugins, permissions, or
 native app configuration, and upgrading Expo or React Native require a new EAS
 build.
 
-Publish OTA changes to preview first:
+Publish from a clean, up-to-date `main`: `eas update` bundles the files on disk,
+including uncommitted changes. Test on the beta builds first, then publish to
+both stores:
 
 ```sh
-bun run update:preview
+bun run update:beta        # beta builds on test phones; cold start twice to apply
+bun run update:production  # App Store, Google Play and GitHub APK installs
+bun run update:galaxy      # Galaxy Store installs (always a separate publish)
 ```
 
 Expo SDK 55 and later require `--environment` when publishing an update. This
@@ -166,16 +174,14 @@ bundle; variables under a build profile's `env` field are not automatically
 loaded by `eas update`.
 
 Run the update scripts from `apps/mobile` using `bun run`. They explicitly select
-`APP_VARIANT`, `ANDROID_STORE`, and `GALAXY_BILLING_MODE` alongside the channel and
-EAS environment, so updates match the intended binary:
+`APP_VARIANT` and `ANDROID_STORE` alongside the channel and EAS environment, so
+updates match the intended binary:
 
-| Script               | App / store                             | Channel             | EAS environment |
-| -------------------- | --------------------------------------- | ------------------- | --------------- |
-| `update:development` | Beta / Google or iOS                    | `development`       | `development`   |
-| `update:preview`     | Production / Google or iOS              | `preview`           | `preview`       |
-| `update:production`  | Production / Google or iOS              | `production`        | `production`    |
-| `update:galaxy`      | Production / Samsung production billing | `production-galaxy` | `production`    |
-| `update:galaxy-test` | Production / Samsung test billing       | `galaxy-test`       | `production`    |
+| Script              | App / store                    | Channel             | EAS environment |
+| ------------------- | ------------------------------ | ------------------- | --------------- |
+| `update:beta`       | Beta / Google or iOS           | `preview-beta`      | `preview`       |
+| `update:production` | Production / Google or iOS     | `production`        | `production`    |
+| `update:galaxy`     | Production / Samsung (Android) | `production-galaxy` | `production`    |
 
 Keep these public SDK keys in the EAS dashboard with plain-text visibility:
 
@@ -187,8 +193,8 @@ Keep these public SDK keys in the EAS dashboard with plain-text visibility:
 | `EXPO_PUBLIC_REVENUECAT_GALAXY_API_KEY`  | `preview`, `production`  |
 
 Local development reads the keys from gitignored `.env.local`. EAS builds and
-updates read them from the selected dashboard environment. Keep `APP_VARIANT`,
-`ANDROID_STORE`, and `GALAXY_BILLING_MODE` out of shared dashboard environments;
+updates read them from the selected dashboard environment. Keep `APP_VARIANT` and
+`ANDROID_STORE` out of shared dashboard environments;
 build profiles and update scripts select them explicitly.
 
 PostHog's public project key and ingestion host are configured in
@@ -196,25 +202,14 @@ PostHog's public project key and ingestion host are configured in
 No repository workflow uses `POSTHOG_CLI_*`. Those dashboard entries can be removed
 if no external workflow uses them; never commit a PostHog personal API key.
 
-After verifying that update with a preview build, promote the same update group to production:
+Don't republish a beta update group to `production`: beta bundles are built with
+`APP_VARIANT=beta` and the `preview` environment (RevenueCat Test Store). Publish
+production from the same tested commit with `update:production`.
 
-```sh
-bunx eas update:republish --destination-channel production --group <update-group-id>
-```
-
-Republishing reuses the already-generated preview bundle and does not reload
-variables from the production environment. Before promoting, confirm that all
-relevant `EXPO_PUBLIC_*` variables have the same values in the preview and
-production EAS environments. If they differ, publish separately from the same
-tested commit:
-
-```sh
-bun run update:production
-```
-
-Publish directly to production only when that is intentional. Native dependency
-or app-config changes require a new EAS build; only JavaScript and asset changes
-can be delivered OTA.
+To undo a bad update, run `bunx eas update:rollback` and pick the channel; installs
+go back to the previous update or to the code embedded in their build. Native
+dependency or app-config changes require a new EAS build; only JavaScript and
+asset changes can be delivered OTA.
 
 #### Version and store-build cadence
 
@@ -366,9 +361,6 @@ TMPDIR=/tmp/tackbok-build/ bunx eas build --platform android --profile productio
 # Second binary for Galaxy phones that run 32-bit Android (same version code;
 # upload both and Samsung gives each phone the one it supports).
 TMPDIR=/tmp/tackbok-build/ bunx eas build --platform android --profile production-galaxy-32bit --local
-
-# Sideload-only Samsung purchase testing, using the production package ID
-bunx eas build --platform android --profile galaxy-test
 ```
 
 ### GitHub release APK
@@ -389,26 +381,25 @@ unzip -l build-*.apk | grep 'lib/' | awk '{print $4}' | cut -d/ -f2 | sort -u  #
 latest Play build. Rename the file to `tackbok-v<version>-arm64.apk` before
 attaching it to the release.
 
-Upload the Galaxy production APK through Samsung Seller Portal. Do not submit the
-`galaxy-test` build to a store. Samsung test purchases require a physical Galaxy
-device signed into a Samsung account; they do not work in an emulator.
+Upload the Galaxy production APK through Samsung Seller Portal. Samsung billing
+always runs in production mode; there is no Samsung test-billing build.
 
 Set `EXPO_PUBLIC_REVENUECAT_GALAXY_API_KEY` in the EAS `production` environment
-before building or publishing Samsung OTA updates. Both Galaxy build profiles
-and update scripts use that environment. This is a public SDK key, not a server
+before building or publishing Samsung OTA updates. The Galaxy build profiles and
+`update:galaxy` use that environment. This is a public SDK key, not a server
 secret. Local development reads the same key from `.env.local`.
 
 Samsung's native billing add-on is autolinked only when `ANDROID_STORE=samsung`.
 Rebuild after switching stores; changing JavaScript alone cannot add this module.
-For local Samsung testing, use the production package ID consistently:
+For a local Samsung build, use the production package ID consistently:
 
 ```sh
-APP_VARIANT=production ANDROID_STORE=samsung GALAXY_BILLING_MODE=TEST bunx expo prebuild --platform android
-APP_VARIANT=production ANDROID_STORE=samsung GALAXY_BILLING_MODE=TEST bunx expo run:android
+APP_VARIANT=production ANDROID_STORE=samsung bunx expo prebuild --platform android
+APP_VARIANT=production ANDROID_STORE=samsung bunx expo run:android
 ```
 
 Do not use the ordinary `start`/`android` scripts for that session: they select the
-beta package. Use `APP_VARIANT=production ANDROID_STORE=samsung GALAXY_BILLING_MODE=TEST bunx expo start`
+beta package. Use `APP_VARIANT=production ANDROID_STORE=samsung bunx expo start`
 when restarting Metro. These commands explicitly override any inherited beta variant.
 
 #### Samsung products
@@ -427,19 +418,17 @@ offering packages. The current catalog expects these exact product IDs:
 #### Store-specific OTA updates
 
 Google keeps its existing channels and app-version runtime. Samsung uses
-`production-galaxy` and a runtime of `<version>-galaxy-production`; test builds use
-`galaxy-test` and `<version>-galaxy-test`. Never promote Google update groups to
-Samsung channels. Publish Samsung updates explicitly:
+`production-galaxy` and a runtime of `<version>-galaxy-production`. Never promote
+Google update groups to Samsung channels: Galaxy bundles are built with
+`ANDROID_STORE=samsung` (Samsung billing, Galaxy store links and update checks).
+Publish Samsung updates explicitly:
 
 ```sh
 bun run update:galaxy
-
-# Sideload-only Samsung test builds
-bun run update:galaxy-test
 ```
 
-Keep `ANDROID_STORE` and `GALAXY_BILLING_MODE` out of shared EAS environments; select
-them using the build profile or the update scripts above. A native dependency
+Keep `ANDROID_STORE` out of shared EAS environments; select it using the build
+profile or the update scripts above. A native dependency
 change requires a fresh binary and a new app version before publishing OTA updates.
 
 References: [RevenueCat Galaxy installation](https://www.revenuecat.com/docs/getting-started/installation/reactnative),
