@@ -146,8 +146,9 @@ Play, GitHub APK) on `production`, Galaxy Store builds on `production-galaxy`, a
 beta builds (`build:beta:*`, the `preview-beta` profile) on `preview-beta`. The
 Google/iOS runtime version uses the `appVersion` policy; Galaxy builds use
 `<version>-galaxy-production` (see Store-specific OTA updates below).
-Development builds never apply updates automatically, so there is no development
-update script.
+Development builds never apply updates automatically. Nothing publishes to
+`preview-beta`: beta builds come from whatever branch is being tested, and an
+update there would replace that code on every beta install.
 
 Changing the runtime policy only affects new binaries. Ship a new production
 build before publishing an `appVersion`-based update; existing fingerprint-based
@@ -159,11 +160,10 @@ native app configuration, and upgrading Expo or React Native require a new EAS
 build.
 
 Publish from a clean, up-to-date `main`: `eas update` bundles the files on disk,
-including uncommitted changes. Test on the beta builds first, then publish to
-both stores:
+including uncommitted changes. To try the exact code first, install a beta built
+from that commit (`bun run build:beta:android`), then publish to both stores:
 
 ```sh
-bun run update:beta        # beta builds on test phones; cold start twice to apply
 bun run update:production  # App Store, Google Play and GitHub APK installs
 bun run update:galaxy      # Galaxy Store installs (always a separate publish)
 ```
@@ -179,7 +179,6 @@ updates match the intended binary:
 
 | Script              | App / store                    | Channel             | EAS environment |
 | ------------------- | ------------------------------ | ------------------- | --------------- |
-| `update:beta`       | Beta / Google or iOS           | `preview-beta`      | `preview`       |
 | `update:production` | Production / Google or iOS     | `production`        | `production`    |
 | `update:galaxy`     | Production / Samsung (Android) | `production-galaxy` | `production`    |
 
@@ -201,10 +200,6 @@ PostHog's public project key and ingestion host are configured in
 `src/lib/analytics/index.ts`; the `EXPO_PUBLIC_POSTHOG_*` variables are unused.
 No repository workflow uses `POSTHOG_CLI_*`. Those dashboard entries can be removed
 if no external workflow uses them; never commit a PostHog personal API key.
-
-Don't republish a beta update group to `production`: beta bundles are built with
-`APP_VARIANT=beta` and the `preview` environment (RevenueCat Test Store). Publish
-production from the same tested commit with `update:production`.
 
 To undo a bad update, run `bunx eas update:rollback` and pick the channel; installs
 go back to the previous update or to the code embedded in their build. Native

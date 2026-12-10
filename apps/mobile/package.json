@@ -7,7 +7,6 @@
     "android": "REACT_NATIVE_PACKAGER_HOSTNAME=127.0.0.1 APP_VARIANT=beta expo run:android",
     "ios": "APP_VARIANT=beta expo run:ios",
     "prebuild": "APP_VARIANT=beta expo prebuild --clean",
-    "update:beta": "APP_VARIANT=beta ANDROID_STORE=google bunx eas update --channel preview-beta --environment preview --auto",
     "update:production": "APP_VARIANT=production ANDROID_STORE=google bunx eas update --channel production --environment production --auto",
     "update:galaxy": "APP_VARIANT=production ANDROID_STORE=samsung bunx eas update --platform android --channel production-galaxy --environment production --auto",
     "build:beta:android": "bunx eas build --local --profile preview-beta --platform android --output \"$HOME/Downloads/tackbok-beta-v$npm_package_version.apk\"",
