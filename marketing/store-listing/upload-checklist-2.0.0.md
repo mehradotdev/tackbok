@@ -97,14 +97,16 @@ Grow → Store presence → Main store listing → Graphics (en-US).
       The 10-inch tablet slot is optional; leave it empty.
 - [ ] Repeat for sv-SE, es-ES, es-419, es-US, it-IT, fr-FR and fr-CA (Translations →
       each language → Graphics). The video URL can stay the English one.
-- [ ] Video: upload `google-play/en-US/video/tackbok-2-0-promo.mp4` (1920 × 1080,
-      44.8 s, silent) to YouTube. Make it public or unlisted, with ads off,
-      embedding allowed and no age restriction. Paste its URL into "Video".
-      Play plays it in a 16:9 player, so the portrait recording sits in a phone
-      frame beside the store titles, ending on the logo card.
+- [x] Video (2026-12-16): the 2.0 promo with music ("A Stroll Alone"), made in
+      `/Volumes/LocalDisk/video projects/2026-12-10 Tackbok 2.0 promo/` (not in
+      git), replaces the silent 44.8 s video. Both cuts are public on YouTube:
+      - Portrait 9:16 (a Short), in Play's "Video" so the tile is tall like the
+        screenshots: https://www.youtube.com/watch?v=yqcZss23SYY
+      - Landscape 16:9: https://www.youtube.com/watch?v=8M4ENzyOPC0
 - [ ] The feature graphic (1024 × 500) is not part of this set; the current one
       stays.
-- [ ] Galaxy Store: reuse the Play phone screenshots and the same YouTube URL.
+- [ ] Galaxy Store: reuse the Play phone screenshots. Use the landscape YouTube
+      URL; Samsung doesn't document how a portrait video shows on its listings.
 
 ## Caption rules (both stores, every language)
 
