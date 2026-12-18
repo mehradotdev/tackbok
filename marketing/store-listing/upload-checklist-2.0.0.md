@@ -100,9 +100,9 @@ Grow → Store presence → Main store listing → Graphics (en-US).
 - [x] Video (2026-12-16): the 2.0 promo with music ("A Stroll Alone"), made in
       `/Volumes/LocalDisk/video projects/2026-12-10 Tackbok 2.0 promo/` (not in
       git), replaces the silent 44.8 s video. Both cuts are public on YouTube:
-      - Portrait 9:16 (a Short), in Play's "Video" so the tile is tall like the
-        screenshots: https://www.youtube.com/watch?v=yqcZss23SYY
-      - Landscape 16:9: https://www.youtube.com/watch?v=8M4ENzyOPC0
+  - Portrait 9:16 (a Short), in Play's "Video" so the tile is tall like the
+    screenshots: https://www.youtube.com/watch?v=yqcZss23SYY
+  - Landscape 16:9: https://www.youtube.com/watch?v=8M4ENzyOPC0
 - [ ] The feature graphic (1024 × 500) is not part of this set; the current one
       stays.
 - [ ] Galaxy Store: reuse the Play phone screenshots. Use the landscape YouTube
