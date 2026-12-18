@@ -98,8 +98,8 @@ Grow → Store presence → Main store listing → Graphics (en-US).
 - [ ] Repeat for sv-SE, es-ES, es-419, es-US, it-IT, fr-FR and fr-CA (Translations →
       each language → Graphics). The video URL can stay the English one.
 - [x] Video (2026-12-16): the 2.0 promo with music ("A Stroll Alone"), made in
-      `/Volumes/LocalDisk/video projects/2026-12-10 Tackbok 2.0 promo/` (not in
-      git), replaces the silent 44.8 s video. Both cuts are public on YouTube:
+      `/Volumes/LocalDisk/video-studio/videos/2026-12-10-tackbok-2-0-promo/` (the
+      video-studio repo; media not in git), replaces the silent 44.8 s video. Both cuts are public on YouTube:
   - Portrait 9:16 (a Short), in Play's "Video" so the tile is tall like the
     screenshots: https://www.youtube.com/watch?v=yqcZss23SYY
   - Landscape 16:9: https://www.youtube.com/watch?v=8M4ENzyOPC0
