@@ -32,5 +32,12 @@ module.exports = {
       filePath: 'src/inlineModules',
       reasons: ['inlineModules'],
     },
+    // The expo-notifications plugin turns this image into Android drawables at
+    // prebuild, but the fingerprint hashes only its path in the config, not its pixels.
+    {
+      type: 'file',
+      filePath: 'assets/icons/notification-icon.png',
+      reasons: ['expoNotificationsIcon'],
+    },
   ],
 };
