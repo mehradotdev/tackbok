@@ -262,7 +262,9 @@ export const Header: React.FC<IHeaderProps> = ({
               )}
               {snapshot.queuedCount > 0 && (
                 <View className="absolute -right-0.5 -top-0.5 min-w-4 h-4 rounded-full bg-destructive items-center justify-center px-0.5">
-                  <Text className="text-[10px] leading-none text-destructive-foreground font-body-bold">
+                  <Text
+                    maxFontSizeMultiplier={BAR_MAX_FONT_SCALE}
+                    className="text-[10px] leading-none text-destructive-foreground font-body-bold">
                     {snapshot.queuedCount > 9 ? '9+' : snapshot.queuedCount}
                   </Text>
                 </View>
