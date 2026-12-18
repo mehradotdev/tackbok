@@ -24,6 +24,7 @@ jest.mock('~/lib/i18n', () => ({
 }));
 const mockSyncNow = jest.fn<Promise<boolean>, []>();
 let mockSnapshot: Pick<CloudSyncSnapshot, 'configured' | 'status'>;
+const mockRefresh = jest.fn(() => Promise.resolve());
 jest.mock('~/lib/cloudSync/ui', () => ({
   CloudSyncActionError: class CloudSyncActionError extends Error {
     category: string;
@@ -33,7 +34,7 @@ jest.mock('~/lib/cloudSync/ui', () => ({
     }
   },
   syncNow: () => mockSyncNow(),
-  useCloudSyncSnapshot: () => ({ snapshot: mockSnapshot }),
+  useCloudSyncSnapshot: () => ({ snapshot: mockSnapshot, refresh: mockRefresh }),
 }));
 
 type Refresh = ReturnType<typeof useHomeSyncRefresh>;
@@ -46,6 +47,7 @@ function Harness({ onValue }: { onValue: (value: Refresh) => void }) {
 let root: ReactTestRenderer;
 const render = () =>
   act(() => {
+    root?.unmount();
     root = create(
       <Harness
         onValue={(value) => {
@@ -69,7 +71,7 @@ function deferred() {
 async function pullAndSettle(outcome: () => Promise<boolean>) {
   mockSyncNow.mockImplementationOnce(outcome);
   render();
-  await act(async () => latest!.onRefresh());
+  await act(async () => latest.onRefresh());
 }
 
 beforeEach(() => {
@@ -79,17 +81,24 @@ beforeEach(() => {
 });
 afterEach(() => act(() => root?.unmount()));
 
-test('offers no pull to refresh without a connected cloud backup', () => {
+test('offers no pull to refresh without a connected cloud backup', async () => {
   mockSnapshot = { configured: false, status: 'off' };
   render();
-  expect(latest).toBeNull();
+  expect(latest.enabled).toBe(false);
+  await act(async () => latest.onRefresh());
+  expect(mockSyncNow).not.toHaveBeenCalled();
+  expect(latest.refreshing).toBe(false);
 });
 
-test('a pull runs Sync now and reports success', async () => {
+test('a pull runs Sync now and reports success once the status is fresh', async () => {
   await pullAndSettle(async () => true);
   expect(mockSyncNow).toHaveBeenCalledTimes(1);
+  expect(mockRefresh).toHaveBeenCalledTimes(1);
+  expect(mockRefresh.mock.invocationCallOrder[0]).toBeLessThan(
+    mockToast.success.mock.invocationCallOrder[0]!,
+  );
   expect(mockToast.success).toHaveBeenCalledWith(mockEn['cloud.syncCompleted']);
-  expect(latest!.refreshing).toBe(false);
+  expect(latest.refreshing).toBe(false);
 });
 
 test.each([
@@ -98,10 +107,10 @@ test.each([
 ] as const)('a %s backup explains why instead of syncing', async (status, message) => {
   mockSnapshot = { configured: true, status };
   render();
-  await act(async () => latest!.onRefresh());
+  await act(async () => latest.onRefresh());
   expect(mockSyncNow).not.toHaveBeenCalled();
   expect(mockToast.info).toHaveBeenCalledWith(message);
-  expect(latest!.refreshing).toBe(false);
+  expect(latest.refreshing).toBe(false);
 });
 
 test('failures use the cloud failure copy; a cancelled pass is not a failure', async () => {
@@ -109,13 +118,16 @@ test('failures use the cloud failure copy; a cancelled pass is not a failure', a
   expect(mockToast.error).toHaveBeenLastCalledWith(
     mockEn['cloud.noInternetConnectionYourChangesRemainSafelyQueued'],
   );
-  act(() => root.unmount());
 
   await pullAndSettle(() => Promise.reject(new Error('boom')));
   expect(mockToast.error).toHaveBeenLastCalledWith(
     mockEn['cloud.cloudBackupCouldNotBeUpdated'],
   );
-  act(() => root.unmount());
+
+  await pullAndSettle(async () => false);
+  expect(mockToast.error).toHaveBeenLastCalledWith(
+    mockEn['cloud.cloudBackupCouldNotBeUpdated'],
+  );
 
   mockToast.error.mockClear();
   await pullAndSettle(() => Promise.reject(new SyncCancelledError()));
@@ -126,9 +138,9 @@ test('failures use the cloud failure copy; a cancelled pass is not a failure', a
 test('a sync already running is not started again', async () => {
   mockSnapshot = { configured: true, status: 'syncing' };
   render();
-  await act(async () => latest!.onRefresh());
+  await act(async () => latest.onRefresh());
   expect(mockSyncNow).not.toHaveBeenCalled();
-  expect(latest!.refreshing).toBe(false);
+  expect(latest.refreshing).toBe(false);
 });
 
 test('the spinner lets go after a few seconds while a long sync continues', async () => {
@@ -136,16 +148,54 @@ test('the spinner lets go after a few seconds while a long sync continues', asyn
   const sync = deferred();
   mockSyncNow.mockReturnValueOnce(sync.promise);
   render();
-  act(() => latest!.onRefresh());
-  expect(latest!.refreshing).toBe(true);
+  act(() => latest.onRefresh());
+  expect(latest.refreshing).toBe(true);
   act(() => jest.advanceTimersByTime(PULL_SPINNER_MAX_MS));
-  expect(latest!.refreshing).toBe(false);
+  expect(latest.refreshing).toBe(false);
 
   // A second pull during the same sync does not start another.
-  await act(async () => latest!.onRefresh());
+  await act(async () => latest.onRefresh());
   expect(mockSyncNow).toHaveBeenCalledTimes(1);
-  expect(latest!.refreshing).toBe(false);
+  expect(latest.refreshing).toBe(false);
 
   await act(async () => sync.resolve(true));
   expect(mockToast.success).toHaveBeenCalledTimes(1);
+});
+
+test('the spinner lets go as soon as a quick sync finishes', async () => {
+  jest.useFakeTimers();
+  const sync = deferred();
+  mockSyncNow.mockReturnValueOnce(sync.promise);
+  render();
+  act(() => latest.onRefresh());
+  act(() => jest.advanceTimersByTime(500));
+  expect(latest.refreshing).toBe(true);
+  await act(async () => sync.resolve(true));
+  expect(latest.refreshing).toBe(false);
+});
+
+test('a second pull while the spinner is up leaves the first one alone', async () => {
+  jest.useFakeTimers();
+  const sync = deferred();
+  mockSyncNow.mockReturnValueOnce(sync.promise);
+  render();
+  act(() => latest.onRefresh());
+  await act(async () => latest.onRefresh());
+  expect(latest.refreshing).toBe(true);
+  expect(mockSyncNow).toHaveBeenCalledTimes(1);
+  act(() => jest.advanceTimersByTime(PULL_SPINNER_MAX_MS));
+  expect(latest.refreshing).toBe(false);
+  await act(async () => sync.resolve(true));
+});
+
+test('leaving Home during a sync clears the timer and still reports the result', async () => {
+  jest.useFakeTimers();
+  const sync = deferred();
+  mockSyncNow.mockReturnValueOnce(sync.promise);
+  render();
+  act(() => latest.onRefresh());
+  act(() => root.unmount());
+  expect(jest.getTimerCount()).toBe(0);
+  await act(async () => sync.resolve(true));
+  expect(mockToast.success).toHaveBeenCalledWith(mockEn['cloud.syncCompleted']);
 });

@@ -260,19 +260,20 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
         ListFooterComponent={<View style={{ height: footerHeight }} />}
         contentContainerClassName="pb-4"
         refreshControl={
-          syncRefresh ? (
-            <RefreshControl
-              refreshing={syncRefresh.refreshing}
-              onRefresh={syncRefresh.onRefresh}
-              // iOS draws the spinner bare over the backdrop, like the loading
-              // spinner above, and lower so it sits mid-gap rather than at the
-              // top; Android draws it on a disc in the header's colours.
-              tintColor={foregroundColor as string}
-              progressViewOffset={process.env.EXPO_OS === 'ios' ? 32 : undefined}
-              colors={[headerForegroundColor as string]}
-              progressBackgroundColor={headerColor as string}
-            />
-          ) : undefined
+          <RefreshControl
+            enabled={syncRefresh.enabled}
+            refreshing={syncRefresh.refreshing}
+            onRefresh={syncRefresh.onRefresh}
+            // iOS has no `enabled`: without a backup its spinner is hidden and a
+            // pull does nothing. With one, it is drawn bare over the backdrop
+            // like the loading spinner above, and lower so it sits mid-gap
+            // rather than against the header. Android draws it on a disc in the
+            // header's colours.
+            tintColor={syncRefresh.enabled ? (foregroundColor as string) : 'transparent'}
+            progressViewOffset={process.env.EXPO_OS === 'ios' ? 32 : undefined}
+            colors={[headerForegroundColor as string]}
+            progressBackgroundColor={headerColor as string}
+          />
         }
         onScroll={onScroll}
         onScrollBeginDrag={onScrollBeginDrag}
