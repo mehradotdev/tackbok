@@ -112,10 +112,10 @@ export function useShowsTitleHat(now = new Date()) {
 }
 
 /**
- * A Santa hat on the first letter of the header title. Measure the title with
- * `onLayout` and `onTextLayout`, and the view placing its row in the header
- * with `onAreaLayout`; the hat is drawn over the title without changing its
- * layout, and is decorative (no accessibility, no touches).
+ * A Santa hat on the first letter of the header title, in the festive season.
+ * Measure the title with `onLayout` and `onTextLayout`, and the view placing
+ * its row in the header with `onAreaLayout`; the hat is drawn over the title
+ * without changing its layout, and is decorative (no accessibility, no touches).
  */
 export function useTitleHat(isRTL: boolean) {
   const shows = useShowsTitleHat();
@@ -132,38 +132,39 @@ export function useTitleHat(isRTL: boolean) {
   const onAreaLayout = useCallback((event: LayoutChangeEvent) => {
     setHeadroom(event.nativeEvent.layout.y);
   }, []);
-  const onTextLayout = useCallback(
-    (event: TextLayoutEvent) => {
-      const first = event.nativeEvent.lines[0];
-      if (!first) return;
-      const next = {
-        x: first.x,
-        y: first.y,
-        width: first.width,
-        ascender: first.ascender,
-        capHeight: letterCapHeight(
-          first.capHeight,
-          fontFamily,
-          process.env.EXPO_OS ?? '',
-        ),
-      };
-      setLine((prev) =>
-        prev &&
-        prev.x === next.x &&
-        prev.y === next.y &&
-        prev.width === next.width &&
-        prev.ascender === next.ascender &&
-        prev.capHeight === next.capHeight
-          ? prev
-          : next,
-      );
-    },
-    [fontFamily],
-  );
+  const onTextLayout = useCallback((event: TextLayoutEvent) => {
+    const first = event.nativeEvent.lines[0];
+    if (!first) return;
+    const { x, y, width, ascender, capHeight } = first;
+    setLine((prev) =>
+      prev &&
+      prev.x === x &&
+      prev.y === y &&
+      prev.width === width &&
+      prev.ascender === ascender &&
+      prev.capHeight === capHeight
+        ? prev
+        : { x, y, width, ascender, capHeight },
+    );
+  }, []);
 
   const placed =
     shows && frame && line && headroom !== null
-      ? hatFrame({ headroom, frame, line }, isRTL)
+      ? hatFrame(
+          {
+            headroom,
+            frame,
+            line: {
+              ...line,
+              capHeight: letterCapHeight(
+                line.capHeight,
+                fontFamily,
+                process.env.EXPO_OS ?? '',
+              ),
+            },
+          },
+          isRTL,
+        )
       : null;
   // `left` is measured from the physical left, but an RTL layout reads it as
   // the start (right) edge; there `right` is the physical left.
@@ -193,5 +194,7 @@ export function useTitleHat(isRTL: boolean) {
     </View>
   ) : null;
 
-  return shows ? { onAreaLayout, onLayout, onTextLayout, hat } : { hat: null };
+  // Always measure: a layout event only comes when the layout changes, so a
+  // title measured only once Festive touches turns on would never get one.
+  return { onAreaLayout, onLayout, onTextLayout, hat };
 }

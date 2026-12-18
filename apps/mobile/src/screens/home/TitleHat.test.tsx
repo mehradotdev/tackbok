@@ -1,17 +1,21 @@
 import React, { useEffect } from 'react';
-import { act, create } from 'react-test-renderer';
+import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import {
   hatFrame,
   letterCapHeight,
   useShowsTitleHat,
+  useTitleHat,
   type TitleMetrics,
 } from './TitleHat';
 
 jest.mock('react-native', () => ({
   Image: 'Image',
   View: 'View',
-  I18nManager: { isRTL: false, doLeftAndRightSwapInRTL: true },
+  get I18nManager() {
+    return mockI18n;
+  },
 }));
+const mockI18n = { isRTL: false, doLeftAndRightSwapInRTL: true };
 jest.mock('uniwind', () => ({ useCSSVariable: () => undefined }));
 const mockSettings = { festiveTouchesEnabled: true };
 jest.mock('~/lib/settings', () => ({
@@ -133,5 +137,85 @@ describe('useShowsTitleHat', () => {
   test('Festive touches off hides it', () => {
     mockSettings.festiveTouchesEnabled = false;
     expect(shows(new Date(2026, 11, 25))).toBe(false);
+  });
+});
+
+describe('useTitleHat', () => {
+  type TitleHat = ReturnType<typeof useTitleHat>;
+  let latest: TitleHat;
+  let root: ReactTestRenderer;
+  const onValue = (value: TitleHat) => {
+    latest = value;
+  };
+  function Harness({ isRTL }: { isRTL: boolean }) {
+    const value = useTitleHat(isRTL);
+    useEffect(() => onValue(value));
+    return value.hat;
+  }
+  const layout = (x: number, y: number) =>
+    ({ nativeEvent: { layout: { x, y, width: 0, height: 0 } } }) as never;
+
+  /** Renders the hook and feeds it the title's measurements. */
+  function measure(isRTL = false) {
+    act(() => {
+      root = create(<Harness isRTL={isRTL} />);
+    });
+    act(() => {
+      latest.onAreaLayout(layout(0, 20));
+      latest.onLayout(layout(metrics.frame.x, metrics.frame.y));
+      latest.onTextLayout({ nativeEvent: { lines: [metrics.line] } } as never);
+    });
+  }
+  const hatView = () => root.root.findByType('View' as never);
+
+  beforeEach(() => {
+    jest.useFakeTimers({ now: new Date(2026, 11, 20) });
+    mockSettings.festiveTouchesEnabled = true;
+    mockI18n.isRTL = false;
+  });
+  afterEach(() => {
+    act(() => root.unmount());
+    jest.useRealTimers();
+  });
+
+  test('is decorative: hidden from accessibility and touches', () => {
+    measure();
+    expect(hatView().props).toMatchObject({
+      accessible: false,
+      accessibilityElementsHidden: true,
+      importantForAccessibility: 'no-hide-descendants',
+      pointerEvents: 'none',
+    });
+  });
+
+  test('measures while Festive touches is off, so turning it on shows the hat', () => {
+    mockSettings.festiveTouchesEnabled = false;
+    measure();
+    expect(latest.hat).toBe(null);
+    // No new layout events arrive when the setting changes.
+    mockSettings.festiveTouchesEnabled = true;
+    act(() => root.update(<Harness isRTL={false} />));
+    expect(latest.hat).not.toBe(null);
+  });
+
+  test('in an RTL layout, places it by `right` and mirrors the art and the tilt', () => {
+    mockI18n.isRTL = true;
+    measure(true);
+    const placed = hatFrame({ ...metrics, headroom: 20 }, true)!;
+    const style = hatView().props.style;
+    expect(style.left).toBeUndefined();
+    expect(style.right).toBeCloseTo(placed.left);
+    expect(style.transform).toEqual([{ rotate: '24deg' }]);
+    expect(root.root.findByType('Image' as never).props.style.transform).toEqual([
+      { scaleX: -1 },
+    ]);
+  });
+
+  test('keeps `left` in an LTR layout', () => {
+    measure();
+    const style = hatView().props.style;
+    expect(style.left).toBeCloseTo(hatFrame({ ...metrics, headroom: 20 }, false)!.left);
+    expect(style.right).toBeUndefined();
+    expect(style.transform).toEqual([{ rotate: '-24deg' }]);
   });
 });
