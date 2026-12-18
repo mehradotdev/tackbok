@@ -25,21 +25,29 @@ let pullSyncRunning = false;
 
 /**
  * Sync now from a pull on Home, with the Cloud Backup screen's feedback.
- * Resolves when the sync settles. A pull while a sync is running does nothing
- * more: the header's cloud icon already shows that sync.
+ * Returns the sync, which settles when it is done, or null when the pull starts
+ * nothing: a paused or broken backup explains why, and a sync that is already
+ * running is shown by the header's cloud icon.
  */
-export async function runPullToSync(
+export function startPullToSync(
   status: CloudSyncSnapshot['status'],
   t: TranslationFunction,
   refresh: () => Promise<void>,
-): Promise<void> {
+): Promise<void> | null {
   const unavailable = syncNowUnavailableReason(status, t);
   if (unavailable) {
     toast.info(unavailable);
-    return;
+    return null;
   }
-  if (pullSyncRunning || status === 'syncing') return;
+  if (pullSyncRunning || status === 'syncing') return null;
   pullSyncRunning = true;
+  return finishPullToSync(t, refresh);
+}
+
+async function finishPullToSync(
+  t: TranslationFunction,
+  refresh: () => Promise<void>,
+): Promise<void> {
   try {
     if (!(await syncNow())) throw new Error('sync did not complete');
     await refresh();
@@ -88,6 +96,9 @@ export function useHomeSyncRefresh(): {
   const onRefresh = useCallback(() => {
     // The spinner is still up for an earlier pull; leave it to that one.
     if (!enabled || refreshingRef.current) return;
+    // Raise the spinner only for a pull that starts a sync, so it never flashes.
+    const sync = startPullToSync(snapshot.status, t, refresh);
+    if (!sync) return;
     const pull = ++pullRef.current;
     const release = () => {
       if (pullRef.current !== pull || !refreshingRef.current) return;
@@ -99,7 +110,7 @@ export function useHomeSyncRefresh(): {
     refreshingRef.current = true;
     setRefreshing(true);
     releaseRef.current = setTimeout(release, PULL_SPINNER_MAX_MS);
-    void runPullToSync(snapshot.status, t, refresh).finally(release);
+    void sync.finally(release);
   }, [enabled, refresh, snapshot.status, t]);
 
   return { enabled, refreshing, onRefresh };

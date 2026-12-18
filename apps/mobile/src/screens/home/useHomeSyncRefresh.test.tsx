@@ -107,10 +107,11 @@ test.each([
 ] as const)('a %s backup explains why instead of syncing', async (status, message) => {
   mockSnapshot = { configured: true, status };
   render();
-  await act(async () => latest.onRefresh());
+  // Checked before the pull's promises settle: the spinner never comes up.
+  act(() => latest.onRefresh());
+  expect(latest.refreshing).toBe(false);
   expect(mockSyncNow).not.toHaveBeenCalled();
   expect(mockToast.info).toHaveBeenCalledWith(message);
-  expect(latest.refreshing).toBe(false);
 });
 
 test('failures use the cloud failure copy; a cancelled pass is not a failure', async () => {
@@ -138,9 +139,9 @@ test('failures use the cloud failure copy; a cancelled pass is not a failure', a
 test('a sync already running is not started again', async () => {
   mockSnapshot = { configured: true, status: 'syncing' };
   render();
-  await act(async () => latest.onRefresh());
-  expect(mockSyncNow).not.toHaveBeenCalled();
+  act(() => latest.onRefresh());
   expect(latest.refreshing).toBe(false);
+  expect(mockSyncNow).not.toHaveBeenCalled();
 });
 
 test('the spinner lets go after a few seconds while a long sync continues', async () => {
@@ -153,10 +154,10 @@ test('the spinner lets go after a few seconds while a long sync continues', asyn
   act(() => jest.advanceTimersByTime(PULL_SPINNER_MAX_MS));
   expect(latest.refreshing).toBe(false);
 
-  // A second pull during the same sync does not start another.
-  await act(async () => latest.onRefresh());
-  expect(mockSyncNow).toHaveBeenCalledTimes(1);
+  // A second pull during the same sync does not start another, or a spinner.
+  act(() => latest.onRefresh());
   expect(latest.refreshing).toBe(false);
+  expect(mockSyncNow).toHaveBeenCalledTimes(1);
 
   await act(async () => sync.resolve(true));
   expect(mockToast.success).toHaveBeenCalledTimes(1);
@@ -198,4 +199,17 @@ test('leaving Home during a sync clears the timer and still reports the result',
   expect(jest.getTimerCount()).toBe(0);
   await act(async () => sync.resolve(true));
   expect(mockToast.success).toHaveBeenCalledWith(mockEn['cloud.syncCompleted']);
+});
+
+test('coming back to Home during a pull sync does not start a second one', async () => {
+  const sync = deferred();
+  mockSyncNow.mockReturnValueOnce(sync.promise);
+  render();
+  act(() => latest.onRefresh());
+  render(); // Home remounts, for example after Search; the status still reads synced.
+  await act(async () => latest.onRefresh());
+  expect(mockSyncNow).toHaveBeenCalledTimes(1);
+  await act(async () => sync.resolve(true));
+  await pullAndSettle(async () => true);
+  expect(mockSyncNow).toHaveBeenCalledTimes(2);
 });
