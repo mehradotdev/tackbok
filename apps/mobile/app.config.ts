@@ -248,7 +248,7 @@ const config: ExpoConfig = {
     [
       'expo-notifications',
       {
-        icon: './assets/icons/adaptive-icon.png',
+        icon: './assets/icons/notification-icon.png',
         color: '#6A755A',
       },
     ],
