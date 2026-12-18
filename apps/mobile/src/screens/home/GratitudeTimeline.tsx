@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import type { NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
 import { format, subDays, startOfDay } from 'date-fns';
@@ -22,6 +22,7 @@ import { useSplashActive } from '~/lib/splash';
 import { CloudRestoreCard } from './CloudRestoreCard';
 import { ConflictNoticeCard } from './ConflictNoticeCard';
 import { SampleEntriesBanner } from './SampleEntriesBanner';
+import { useHomeSyncRefresh } from './useHomeSyncRefresh';
 
 interface IGratitudeTimelineProps {
   onEntryPress: (entry: Entry) => void;
@@ -61,7 +62,13 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
   const yesterdayMs = yesterday.getTime();
   const { data, error } = useEntriesGroupByDate();
   const tagMap = useTagMapping();
-  const [foregroundColor] = useCSSVariable(['--color-foreground']);
+  const [foregroundColor, headerColor, headerForegroundColor] = useCSSVariable([
+    '--color-foreground',
+    '--color-header',
+    '--color-header-foreground',
+  ]);
+  // Pull to sync, only with a cloud backup connected.
+  const syncRefresh = useHomeSyncRefresh();
   // Creating the backdrop's canvas during the launch animation stalls its zoom
   // for 150–300 ms on slower Android phones, so the scene fades in after it.
   const splashActive = useSplashActive((s) => s.active);
@@ -252,6 +259,22 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
         }
         ListFooterComponent={<View style={{ height: footerHeight }} />}
         contentContainerClassName="pb-4"
+        refreshControl={
+          <RefreshControl
+            enabled={syncRefresh.enabled}
+            refreshing={syncRefresh.refreshing}
+            onRefresh={syncRefresh.onRefresh}
+            // iOS has no `enabled`: without a backup its spinner is hidden and a
+            // pull does nothing. With one, it is drawn bare over the backdrop
+            // like the loading spinner above, and lower so it sits mid-gap
+            // rather than against the header. Android draws it on a disc in the
+            // header's colours.
+            tintColor={syncRefresh.enabled ? (foregroundColor as string) : 'transparent'}
+            progressViewOffset={process.env.EXPO_OS === 'ios' ? 32 : undefined}
+            colors={[headerForegroundColor as string]}
+            progressBackgroundColor={headerColor as string}
+          />
+        }
         onScroll={onScroll}
         onScrollBeginDrag={onScrollBeginDrag}
         scrollEventThrottle={16}
