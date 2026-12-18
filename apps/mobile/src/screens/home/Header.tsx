@@ -86,6 +86,13 @@ export const Header: React.FC<IHeaderProps> = ({
     snapshot.status === 'queued' &&
     snapshot.queuedCount === 0 &&
     snapshot.pendingDownloadCount > 0;
+  const cloudStatusLabel = t('cloud.googleDriveStatus', {
+    status: downloadsOnly
+      ? t('cloud.photosAndVoiceNotesToDownloadCount', {
+          number: snapshot.pendingDownloadCount,
+        })
+      : statusLabel(snapshot.status, t),
+  });
 
   if (isSearchMode) {
     return (
@@ -220,13 +227,9 @@ export const Header: React.FC<IHeaderProps> = ({
               variant="ghost"
               onPress={() => router.push('/cloud-backup' as Href)}
               // Same wording as the Settings row.
-              accessibilityLabel={t('cloud.googleDriveStatus', {
-                status: downloadsOnly
-                  ? t('cloud.photosAndVoiceNotesToDownloadCount', {
-                      number: snapshot.pendingDownloadCount,
-                    })
-                  : statusLabel(snapshot.status, t),
-              })}>
+              accessibilityLabel={cloudStatusLabel}
+              accessibilityShowsLargeContentViewer
+              accessibilityLargeContentTitle={cloudStatusLabel}>
               {syncIsActive ? (
                 <SpinningRefreshIcon className="text-header-foreground size-5" />
               ) : (
@@ -261,10 +264,13 @@ export const Header: React.FC<IHeaderProps> = ({
                 </View>
               )}
               {snapshot.queuedCount > 0 && (
-                <View className="absolute -right-0.5 -top-0.5 min-w-4 h-4 rounded-full bg-destructive items-center justify-center px-0.5">
+                // min-h, not a fixed height or line height: Android scales a
+                // set lineHeight past maxFontSizeMultiplier, and Appearance →
+                // Large text adds 2 px, so the pill grows to fit instead.
+                <View className="absolute -right-0.5 -top-0.5 min-w-4 min-h-4 rounded-full bg-destructive items-center justify-center px-0.5">
                   <Text
                     maxFontSizeMultiplier={BAR_MAX_FONT_SCALE}
-                    className="text-[10px] leading-none text-destructive-foreground font-body-bold">
+                    className="text-[10px] text-destructive-foreground font-body-bold">
                     {snapshot.queuedCount > 9 ? '9+' : snapshot.queuedCount}
                   </Text>
                 </View>
