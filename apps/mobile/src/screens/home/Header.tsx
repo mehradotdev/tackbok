@@ -1,6 +1,7 @@
 import React from 'react';
 import { HeaderGreeting, HeaderMotion, useHeaderGreeting } from './header-greeting';
 import { useCoachMarkTarget } from './coachMarkTargets';
+import { useTitleHat } from './TitleHat';
 import { View, ScrollView } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import Constants from 'expo-constants';
@@ -66,6 +67,7 @@ export const Header: React.FC<IHeaderProps> = ({
   const router = useRouter();
   const { t, isRTL } = useTranslation();
   const { snapshot } = useCloudSyncSnapshot();
+  const titleHat = useTitleHat(isRTL);
   const { data: allTags } = useTags();
   // Only once the launch greeting has brought the controls in; until then the
   // tip uses its fixed spot and finds the button when it appears.
@@ -180,7 +182,10 @@ export const Header: React.FC<IHeaderProps> = ({
             </Button>
           </View>
         </HeaderMotion>
-        <View pointerEvents="none" className="absolute left-0 right-0 items-center">
+        <View
+          pointerEvents="none"
+          onLayout={titleHat.onAreaLayout}
+          className="absolute left-0 right-0 items-center">
           <HeaderMotion {...motion} index={1} className="items-center w-full">
             <View className="flex-row items-start max-w-[42%]">
               <Text
@@ -188,6 +193,8 @@ export const Header: React.FC<IHeaderProps> = ({
                 numberOfLines={1}
                 adjustsFontSizeToFit
                 maxFontSizeMultiplier={BAR_MAX_FONT_SCALE}
+                onLayout={titleHat.onLayout}
+                onTextLayout={titleHat.onTextLayout}
                 className="shrink text-header-foreground font-heading">
                 {t('common.tackbok')}
               </Text>
@@ -198,6 +205,7 @@ export const Header: React.FC<IHeaderProps> = ({
                   BETA
                 </Text>
               )}
+              {titleHat.hat}
             </View>
           </HeaderMotion>
         </View>
