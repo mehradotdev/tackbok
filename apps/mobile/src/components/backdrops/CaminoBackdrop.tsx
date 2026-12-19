@@ -11,12 +11,13 @@ import {
   Skia,
   vec,
 } from 'react-native-skia';
-import { useDerivedValue, useReducedMotion } from 'react-native-reanimated';
+import { useDerivedValue } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
 import { CAMINO_SKY_SHADER } from './camino-sky-shader';
 import { CaminoLandscape } from './CaminoLandscape';
 import { delayedCycle, easeInOutSine, pingPong } from './loop-phase';
 import { useForwardTime } from './scene-kit';
+import { useBackdropReducedMotion } from './backdrop-still';
 
 const skyEffect = Skia.RuntimeEffect.Make(CAMINO_SKY_SHADER);
 function rgb(color: string) {
@@ -32,7 +33,7 @@ function CaminoBackdrop({
   preview?: boolean;
 }) {
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useBackdropReducedMotion();
   const [background, accent, primary, foreground] = useCSSVariable([
     '--color-background',
     '--color-accent',

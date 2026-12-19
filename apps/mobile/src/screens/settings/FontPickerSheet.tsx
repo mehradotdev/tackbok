@@ -20,6 +20,7 @@ import {
 import { Icon } from '~/components/ui/icon';
 import { Text } from '~/components/ui/text';
 import { Button } from '~/components/ui/button';
+import { BackdropCover } from '~/lib/backdropCover';
 
 function FontCard({
   label,
@@ -97,6 +98,7 @@ export function FontPickerSheet() {
         adaptive: false,
       }}
       backgroundStyle={{ backgroundColor: backgroundColor as string }}>
+      <BackdropCover />
       <View className="bg-background pt-2 pb-6">
         {/* Header */}
         <View className={cn('items-center justify-between px-5 pt-3 pb-3', 'flex-row')}>

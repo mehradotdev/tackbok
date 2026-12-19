@@ -10,6 +10,7 @@ import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
 import { Text } from '~/components/ui/text';
 import { Icon } from '~/components/ui/icon';
 import { Button } from '~/components/ui/button';
+import { BackdropCover } from '~/lib/backdropCover';
 
 // ============================================================================
 // Types
@@ -54,6 +55,7 @@ export function MoodModal({ value, onChange }: IMoodModalProps) {
         adaptive: false,
       }}
       backgroundStyle={{ backgroundColor: backgroundColor as string }}>
+      <BackdropCover />
       <View className="pb-4 pt-2">
         <View className="flex-row items-center justify-between px-4 py-4">
           <Text className="shrink text-foreground text-lg font-body-semibold leading-tight">

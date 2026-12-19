@@ -4,7 +4,6 @@ import { useFocusEffect } from 'expo-router';
 import {
   cancelAnimation,
   Easing,
-  useReducedMotion,
   useSharedValue,
   withRepeat,
   withTiming,
@@ -19,9 +18,12 @@ import {
   SHIRO_PERFORMANCE_MS,
   SHIRO_STILL_MS,
 } from './shiro-motion';
+import { backdropCoveredNow, useBackdropCovered } from './backdrop-covered';
+import { useBackdropReducedMotion } from './backdrop-still';
 
 export function useShiroMotion(preview: boolean) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useBackdropReducedMotion();
+  const covered = useBackdropCovered();
   const idle = useSharedValue(0);
   const performance = useSharedValue(0);
   const bark = useSharedValue(0);
@@ -129,16 +131,29 @@ export function useShiroMotion(preview: boolean) {
         }
         unregister = register?.(play);
       };
-      if (AppState.currentState === 'active') start();
+      // Sheets, dialogs and the lock cover pause it like leaving the screen.
+      const shown = (state: string | null | undefined) =>
+        state === 'active' && !covered && !backdropCoveredNow();
+      if (shown(AppState.currentState)) start();
       const subscription = AppState.addEventListener('change', (state) => {
-        if (state === 'active') start();
+        if (shown(state)) start();
         else stop();
       });
       return () => {
         subscription.remove();
         stop();
       };
-    }, [preview, reducedMotion, idle, bark, barkCount, performance, register, setBusy]),
+    }, [
+      preview,
+      reducedMotion,
+      covered,
+      idle,
+      bark,
+      barkCount,
+      performance,
+      register,
+      setBusy,
+    ]),
   );
 
   return { idle, performance, bark, barkCount };

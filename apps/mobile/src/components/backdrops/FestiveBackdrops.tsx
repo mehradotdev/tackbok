@@ -5,7 +5,6 @@ import {
   cancelAnimation,
   Easing,
   useDerivedValue,
-  useReducedMotion,
   useSharedValue,
   withSequence,
   withTiming,
@@ -29,6 +28,7 @@ import {
   useForwardTime,
   useShaderTexture,
   useWhileFocused,
+  useWhileShown,
   type Size,
 } from './scene-kit';
 import {
@@ -41,6 +41,7 @@ import {
   newYearBaubleRegion,
   newYearClockRegion,
 } from './new-year-shader';
+import { useBackdropReducedMotion } from './backdrop-still';
 
 const christmasScene = Skia.RuntimeEffect.Make(CHRISTMAS_SCENE);
 const christmasLights = Skia.RuntimeEffect.Make(CHRISTMAS_LIGHTS);
@@ -66,7 +67,7 @@ const coveredNow = () =>
  */
 function useCelebration(enabled: boolean, seconds: number) {
   const festive = useSettingsStore((s) => s.festiveTouchesEnabled);
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useBackdropReducedMotion();
   // Wait until the launch animation and any app-lock cover are out of the way.
   // `covered` re-runs the effect when they go; `coveredNow()` catches a lock that
   // engages in the same AppState change, before this component re-renders.
@@ -121,10 +122,10 @@ const readClock = (now: Date, seconds: boolean) => [
 /** The real local time for New Year's clock: hours, minutes, seconds (-1 hides the
  *  second hand, which stays still for previews and Reduce Motion). */
 function useLocalClock(preview: boolean) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useBackdropReducedMotion();
   const ticking = !preview && !reducedMotion;
   const clock = useSharedValue(readClock(new Date(), ticking));
-  useWhileFocused(
+  useWhileShown(
     useCallback(
       (active: boolean) => {
         const tick = () => {
@@ -235,7 +236,7 @@ function NewYearScene({ width, height, preview, celebrate }: SceneProps) {
   const swaying = useMemo(() => newYearBaubleRegion(width, height), [width, height]);
   const time = useForwardTime(preview);
   // Steady lights and still baubles under Reduce Motion and in previews.
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useBackdropReducedMotion();
   const still = preview || reducedMotion ? 1 : 0;
   const clock = useLocalClock(preview);
   const { party, playing } = useCelebration(

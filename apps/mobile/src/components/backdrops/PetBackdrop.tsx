@@ -19,7 +19,6 @@ import {
   cancelAnimation,
   Easing,
   useDerivedValue,
-  useReducedMotion,
   useSharedValue,
   withRepeat,
   withTiming,
@@ -31,6 +30,8 @@ import { ShiroDogArt } from './ShiroDog';
 import { useShiroMotion } from './useShiroMotion';
 import { useShadowMotion } from './useShadowMotion';
 import { ShadowCatArt } from './ShadowCat';
+import { backdropCoveredNow, useBackdropCovered } from './backdrop-covered';
+import { useBackdropReducedMotion } from './backdrop-still';
 
 const skyEffect = Skia.RuntimeEffect.Make(SKY_SHADER);
 const stoneEffect = Skia.RuntimeEffect.Make(STONE_SHADER);
@@ -143,7 +144,8 @@ export function PetBackdrop({
   preview?: boolean;
 }) {
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useBackdropReducedMotion();
+  const covered = useBackdropCovered();
   const night = mode === 'night';
   // Navigation and interaction contexts belong above the Canvas renderer.
   const dogMotion = useShiroMotion(preview || night);
@@ -235,16 +237,19 @@ export function PetBackdrop({
           );
         }
       };
-      if (AppState.currentState === 'active') start();
+      // Sheets, dialogs and the lock cover pause it like leaving the screen.
+      const shown = (state: string | null | undefined) =>
+        state === 'active' && !covered && !backdropCoveredNow();
+      if (shown(AppState.currentState)) start();
       const subscription = AppState.addEventListener('change', (state) => {
-        if (state === 'active') start();
+        if (shown(state)) start();
         else stop();
       });
       return () => {
         subscription.remove();
         stop();
       };
-    }, [preview, reducedMotion, night, drift, breathe, flight, twinkle]),
+    }, [preview, reducedMotion, covered, night, drift, breathe, flight, twinkle]),
   );
 
   const scene = useMemo(() => {

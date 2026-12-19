@@ -16,12 +16,12 @@ import { useFocusEffect } from 'expo-router';
 import {
   useDerivedValue,
   useFrameCallback,
-  useReducedMotion,
   useSharedValue,
   type FrameInfo,
   type SharedValue,
 } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
+import { backdropCoveredNow, useBackdropCovered } from './backdrop-covered';
 import { MEADOW_PALETTES } from '~/lib/theme/theme-tokens';
 import { MEADOW_SKY_SHADER } from './meadow-sky-shader';
 import {
@@ -34,6 +34,7 @@ import {
   MOTH_WINGS,
   type MeadowBlade,
 } from './meadow-art';
+import { useBackdropReducedMotion } from './backdrop-still';
 
 const skyEffect = Skia.RuntimeEffect.Make(MEADOW_SKY_SHADER);
 export type SkyMode = 'day' | 'night';
@@ -69,7 +70,9 @@ export function SkyBackdrop({
   preview?: boolean;
 }) {
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useBackdropReducedMotion();
+  // Sheets, dialogs and the lock cover pause the meadow like leaving the screen.
+  const covered = useBackdropCovered();
   const background = useCSSVariable('--color-background') as string;
   const night = mode === 'night';
   const palette = MEADOW_PALETTES[mode];
@@ -111,7 +114,9 @@ export function SkyBackdrop({
     useCallback(() => {
       let timer: ReturnType<typeof setTimeout> | undefined;
       let keyboardOpen = Keyboard.isVisible();
-      let active = AppState.currentState === 'active';
+      const shown = (state: string | null | undefined) =>
+        state === 'active' && !covered && !backdropCoveredNow();
+      let active = shown(AppState.currentState);
       let disposed = false;
       const clearVisit = () => {
         clearTimeout(timer);
@@ -154,7 +159,7 @@ export function SkyBackdrop({
       };
       start();
       const app = AppState.addEventListener('change', (state) => {
-        active = state === 'active';
+        active = shown(state);
         start();
       });
       const show = Keyboard.addListener('keyboardDidShow', () => {
@@ -177,6 +182,7 @@ export function SkyBackdrop({
     }, [
       preview,
       reducedMotion,
+      covered,
       layers,
       frame,
       running,

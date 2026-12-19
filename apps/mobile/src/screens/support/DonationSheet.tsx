@@ -26,6 +26,7 @@ import {
 } from '~/lib/purchases/donor-note';
 import type { SupportCatalogTier } from '~/lib/purchases/support-catalog';
 import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
+import { BackdropCover } from '~/lib/backdropCover';
 
 /**
  * Opens from a paid tier and leads straight to the store's own payment sheet,
@@ -179,6 +180,7 @@ export function DonationSheet({
         onClose();
       }}
       maxContentWidth={Platform.OS === 'android' ? 480 : undefined}>
+      <BackdropCover />
       <ScrollView
         ref={scrollRef}
         className="bg-background"

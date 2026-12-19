@@ -16,6 +16,7 @@ import { getFullPhotoUri } from '~/lib/photoUtils';
 import { trackPhotoViewer } from '~/lib/photoViewer';
 import { useExportMediaFile } from '~/lib/sharing/use-export-media-file';
 import { ZoomableImage } from './ZoomableImage';
+import { useCoverBackdrop } from '~/lib/backdropCover';
 
 // Define a generic interface for photos to make the component modular
 export interface ImageViewerPhoto {
@@ -85,6 +86,7 @@ export function ImageViewerModal({
   useEffect(() => {
     if (visible) return trackPhotoViewer();
   }, [visible]);
+  useCoverBackdrop(visible);
 
   return (
     <Modal

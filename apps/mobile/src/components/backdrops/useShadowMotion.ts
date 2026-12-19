@@ -4,16 +4,18 @@ import { useFocusEffect } from 'expo-router';
 import {
   cancelAnimation,
   Easing,
-  useReducedMotion,
   useSharedValue,
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { usePetInteraction } from './PetInteraction';
+import { backdropCoveredNow, useBackdropCovered } from './backdrop-covered';
+import { useBackdropReducedMotion } from './backdrop-still';
 
 export function useShadowMotion(preview: boolean) {
-  const reduced = useReducedMotion();
+  const reduced = useBackdropReducedMotion();
+  const covered = useBackdropCovered();
   const idle = useSharedValue(0);
   const performance = useSharedValue(0);
   const variant = useSharedValue(0);
@@ -79,15 +81,18 @@ export function useShadowMotion(preview: boolean) {
           );
         unregister = register?.(play);
       };
-      if (AppState.currentState === 'active') start();
+      // Sheets, dialogs and the lock cover pause it like leaving the screen.
+      const shown = (state: string | null | undefined) =>
+        state === 'active' && !covered && !backdropCoveredNow();
+      if (shown(AppState.currentState)) start();
       const subscription = AppState.addEventListener('change', (state) =>
-        state === 'active' ? start() : stop(),
+        shown(state) ? start() : stop(),
       );
       return () => {
         subscription.remove();
         stop();
       };
-    }, [preview, reduced, idle, performance, variant, register, setBusy]),
+    }, [preview, reduced, covered, idle, performance, variant, register, setBusy]),
   );
   return { idle, performance, variant };
 }

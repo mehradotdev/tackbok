@@ -4,6 +4,7 @@ import { FadeIn, FadeOut } from 'react-native-reanimated';
 import { FullWindowOverlay as RNFullWindowOverlay } from 'react-native-screens';
 import { cn } from 'tailwind-variants';
 import { NativeOnlyAnimatedView } from '~/components/ui/native-only-animated-view';
+import { useCoverBackdrop } from '~/lib/backdropCover';
 
 export type AndroidOverlayStrategy = 'portal' | 'modal';
 
@@ -76,6 +77,8 @@ export function DialogOverlayFrame({
   onRequestClose,
   overlay,
 }: DialogOverlayFrameProps) {
+  // Mounted only while the dialog is open; the theme backdrop pauses under it.
+  useCoverBackdrop(true);
   return (
     <OverlayHost
       androidOverlayStrategy={androidOverlayStrategy}

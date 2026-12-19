@@ -18,6 +18,7 @@ import { Text } from '~/components/ui/text';
 import { Button } from '~/components/ui/button';
 import { Icon } from '~/components/ui/icon';
 import { Textarea } from '~/components/ui/textarea';
+import { BackdropCover } from '~/lib/backdropCover';
 
 interface WorksheetTemplateModalProps {
   onApplyTemplate?: () => void;
@@ -160,6 +161,7 @@ export function WorksheetTemplateModal({ onApplyTemplate }: WorksheetTemplateMod
       }}
       backgroundStyle={{ backgroundColor: backgroundColor as string }}
       onDidDismiss={handleDismiss}>
+      <BackdropCover />
       <View className="bg-background pt-2">
         <View className="flex-row items-center justify-between px-4 py-3 border-b border-border">
           {/* Left side: Back button (only in edit view) or empty space */}

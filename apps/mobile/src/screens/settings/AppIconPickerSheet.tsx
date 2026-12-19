@@ -25,6 +25,7 @@ import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
 import { Icon } from '~/components/ui/icon';
 import { Text } from '~/components/ui/text';
 import { Button } from '~/components/ui/button';
+import { BackdropCover } from '~/lib/backdropCover';
 
 const APP_ICON_PREVIEWS: Record<AppIconName, ImageSourcePropType> = {
   Classic: require('../../../assets/images/app-icons/classic.png'),
@@ -120,6 +121,7 @@ export function AppIconPickerSheet() {
         adaptive: false,
       }}
       backgroundStyle={{ backgroundColor: backgroundColor as string }}>
+      <BackdropCover />
       <View className="bg-background pt-2 pb-8">
         <View className="flex-row items-center justify-between px-5 pt-3 pb-3">
           <Text className="text-xl font-body-bold text-foreground">

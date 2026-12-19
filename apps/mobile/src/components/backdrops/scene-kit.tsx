@@ -3,7 +3,6 @@ import { AppState, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import {
   useFrameCallback,
-  useReducedMotion,
   useSharedValue,
   type FrameInfo,
 } from 'react-native-reanimated';
@@ -18,7 +17,9 @@ import {
   type SkRect,
   type SkRuntimeEffect,
 } from 'react-native-skia';
+import { backdropCoveredNow, useBackdropCovered } from './backdrop-covered';
 import { WRAP_SECONDS } from './loop-phase';
+import { useBackdropReducedMotion } from './backdrop-still';
 
 // Shared plumbing for the shader-painted backdrops (friend and festive themes).
 
@@ -135,11 +136,26 @@ export function useWhileFocused(onChange: (active: boolean) => (() => void) | vo
 }
 
 /**
+ * Like `useWhileFocused`, but `active` is also false while a sheet, dialog,
+ * modal or the app-lock cover hides the backdrop (see `useBackdropCovered`).
+ */
+export function useWhileShown(onChange: (active: boolean) => (() => void) | void) {
+  const covered = useBackdropCovered();
+  useWhileFocused(
+    useCallback(
+      (active: boolean) => onChange(active && !covered && !backdropCoveredNow()),
+      [onChange, covered],
+    ),
+  );
+}
+
+/**
  * Seconds of forward motion (falling snow, rising bubbles) while the scene is on
- * screen; frozen for previews, Reduce Motion, unfocused screens and the background.
+ * screen; frozen for previews, Reduce Motion, unfocused or covered screens and
+ * the background.
  */
 export function useForwardTime(preview: boolean) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useBackdropReducedMotion();
   const time = useSharedValue(0);
   const running = useSharedValue(false);
   const frame = useFrameCallback(
@@ -155,7 +171,7 @@ export function useForwardTime(preview: boolean) {
     ),
     false,
   );
-  useWhileFocused(
+  useWhileShown(
     useCallback(
       (active: boolean) => {
         if (!active || preview || reducedMotion) return;

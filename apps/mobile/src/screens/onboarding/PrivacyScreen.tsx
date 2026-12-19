@@ -22,6 +22,7 @@ import { Text } from '~/components/ui/text';
 import { OnboardingScaffold } from './OnboardingScaffold';
 import { useOnboardingStepView } from './useOnboardingStepView';
 import { useNavigateOnce } from './useNavigateOnce';
+import { BackdropCover } from '~/lib/backdropCover';
 
 const PRIVACY_POLICY_URL = 'https://tackbok.org/privacy';
 
@@ -42,6 +43,7 @@ function AnalyticsDetailsSheet() {
       grabber={true}
       grabberOptions={{ topMargin: 8, color: mutedFgColor as string, adaptive: false }}
       backgroundStyle={{ backgroundColor: backgroundColor as string }}>
+      <BackdropCover />
       <View className="bg-background pb-8 pt-2">
         <View className="flex-row items-center justify-between px-5 pb-2 pt-3">
           <Text className="text-xl font-body-bold text-foreground">
