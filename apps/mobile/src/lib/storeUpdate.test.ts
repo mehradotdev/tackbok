@@ -253,6 +253,21 @@ describe('getStoreRelease', () => {
     expect((await getStoreRelease('ios', { now: now + 2000 }))?.latest).toBe('2.0.1');
   });
 
+  test('an earlier check that answers first still counts', async () => {
+    let failLater: (error: Error) => void = () => {};
+    const first = getStoreRelease('ios', { now });
+    while (fetchMock.mock.calls.length === 0) await Promise.resolve();
+    fetchMock.mockImplementationOnce(
+      () => new Promise((_resolve, reject) => (failLater = reject)),
+    );
+    const later = getStoreRelease('ios', { now: now + 1000, refresh: true });
+    expect((await first)?.latest).toBe('2.0.1');
+    failLater(new Error('timeout'));
+    expect((await later)?.latest).toBe('2.0.1');
+    expect((await getStoreRelease('ios', { now: now + 2000 }))?.latest).toBe('2.0.1');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   test('a slow earlier check does not overwrite a later one', async () => {
     let failSlow: (error: Error) => void = () => {};
     fetchMock.mockImplementationOnce(

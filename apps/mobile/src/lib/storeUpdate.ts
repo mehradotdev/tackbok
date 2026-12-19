@@ -123,6 +123,7 @@ async function fetchVersionFile(url: string): Promise<unknown> {
 }
 
 let latestFetch = 0;
+let lastWrittenFetch = 0;
 
 interface CachedCheck {
   checkedAt: number;
@@ -162,9 +163,11 @@ export async function getStoreRelease(
   const file = await fetchVersionFile(url);
   const release = readStoreRelease(file, store);
   // Uncached checks (a dev test file) must not stand in for the real one later,
-  // and a fetch started later (launch and manual checks overlap) owns the cache.
-  if (!useCache || attempt !== latestFetch) return release;
+  // and a later-started fetch that already answered (launch and manual checks
+  // overlap) owns the cache.
+  if (!useCache || attempt < lastWrittenFetch) return release;
   if (refresh && release === null) return (await readCache(store))?.release ?? null;
+  lastWrittenFetch = attempt;
   try {
     await kvStorage.setItem(CACHE_KEY, JSON.stringify({ checkedAt: now, file }));
   } catch {
@@ -200,6 +203,7 @@ const IS_BETA_BUILD = Constants.expoConfig?.extra?.appVariant === 'beta';
 const DEV_VERSION_URL = __DEV__ ? process.env.EXPO_PUBLIC_APP_VERSION_URL : undefined;
 
 let latestCheck = 0;
+let lastAppliedCheck = 0;
 
 /**
  * The newer store version for this build, if any, ignoring "Not now". Never on
@@ -221,8 +225,10 @@ export async function findStoreUpdate({
     release,
     null,
   );
-  // A later check (launch and manual can overlap) owns the shared state.
-  if (check !== latestCheck) return useStoreUpdateStore.getState().available;
+  // A later-started check that already answered (launch and manual can overlap)
+  // owns the shared state.
+  if (check < lastAppliedCheck) return useStoreUpdateStore.getState().available;
+  lastAppliedCheck = check;
   useStoreUpdateStore.setState({ available });
   return available;
 }
