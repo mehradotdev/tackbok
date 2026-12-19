@@ -68,3 +68,18 @@ test('the card goes once the installed version catches up', async () => {
   expect(await findStoreUpdate({ refresh: true })).toBeNull();
   expect(useStoreUpdateStore.getState().available).toBeNull();
 });
+
+test('a slow launch check that finds an update still shows it after a failed manual check', async () => {
+  const { findStoreUpdate, useStoreUpdateStore } = load({}, '2.0.0');
+  let answerSlow: (value: Awaited<ReturnType<typeof mockFetch>>) => void = () => {};
+  mockFetch.mockImplementationOnce(
+    () => new Promise((resolve) => (answerSlow = resolve)),
+  );
+  const launch = findStoreUpdate();
+  while (mockFetch.mock.calls.length === 0) await Promise.resolve();
+  mockFetch.mockImplementationOnce(async () => Promise.reject(new Error('offline')));
+  expect(await findStoreUpdate({ refresh: true })).toBeNull();
+  answerSlow(await (mockFetch.getMockImplementation() as typeof mockFetch)());
+  expect(await launch).toMatchObject({ latest: '2.0.1' });
+  expect(useStoreUpdateStore.getState().available).toMatchObject({ latest: '2.0.1' });
+});

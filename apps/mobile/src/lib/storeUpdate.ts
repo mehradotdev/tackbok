@@ -226,9 +226,13 @@ export async function findStoreUpdate({
     null,
   );
   // A later-started check that already answered (launch and manual can overlap)
-  // owns the shared state.
-  if (check < lastAppliedCheck) return useStoreUpdateStore.getState().available;
-  lastAppliedCheck = check;
+  // owns the shared state, unless it found nothing (it may have failed) and this
+  // one found an update.
+  const superseded = check < lastAppliedCheck;
+  if (superseded && (!available || useStoreUpdateStore.getState().available)) {
+    return useStoreUpdateStore.getState().available;
+  }
+  lastAppliedCheck = Math.max(lastAppliedCheck, check);
   useStoreUpdateStore.setState({ available });
   return available;
 }
