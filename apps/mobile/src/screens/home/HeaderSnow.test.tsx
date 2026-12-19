@@ -49,9 +49,16 @@ jest.mock('react-native-skia', () => ({
     Path: { Stroke: () => ({}) },
   },
 }));
+const mockAppState = { listeners: new Set<(state: string) => void>() };
 jest.mock('react-native', () => ({
   View: 'View',
   StyleSheet: { create: <T,>(styles: T) => styles, absoluteFill: {} },
+  AppState: {
+    addEventListener: (_: string, listener: (state: string) => void) => {
+      mockAppState.listeners.add(listener);
+      return { remove: () => mockAppState.listeners.delete(listener) };
+    },
+  },
 }));
 jest.mock('react-native-svg', () => ({ __esModule: true, default: 'Svg', Path: 'Path' }));
 let mockRTL = false;
@@ -79,13 +86,29 @@ const { HeaderSnowfall, SnowLedge } = require('./HeaderSnow');
 const { mockSplash } = require('~/lib/splash');
 const { useSettingsStore } = require('~/lib/settings');
 const { useAppLockStore } = require('~/lib/appLock');
-const { snowCue } = require('./header-winter');
+const { snowCue, useSnowOnReturn } = require('./header-winter');
 
 let root: ReactTestRenderer | null = null;
 
-function mount() {
+// Home's navigation focus (useIsFocused), which app-state changes leave alone.
+const mockNavigation = { listeners: new Set<(focused: boolean) => void>() };
+
+/** Home as it really is: it arms the cue (useSnowOnReturn) around the snowfall. */
+function Home() {
+  const [focused, setFocused] = React.useState(true);
+  React.useEffect(() => {
+    mockNavigation.listeners.add(setFocused);
+    return () => {
+      mockNavigation.listeners.delete(setFocused);
+    };
+  }, []);
+  useSnowOnReturn(focused);
+  return React.createElement(HeaderSnowfall);
+}
+
+function mount(element = React.createElement(HeaderSnowfall)) {
   act(() => {
-    root = create(React.createElement(HeaderSnowfall));
+    root = create(element);
   });
   // The snow only draws once the header has a size.
   act(() => {
@@ -101,6 +124,13 @@ const setFocus = (active: boolean) =>
   act(() => {
     mockFocus.active = active;
     mockFocus.listeners.forEach((listener) => listener(active));
+  });
+/** Another screen covers Home, then goes: both navigation focus and the snowfall's focus change. */
+const navigate = (focused: boolean) =>
+  act(() => {
+    mockNavigation.listeners.forEach((listener) => listener(focused));
+    mockFocus.active = focused;
+    mockFocus.listeners.forEach((listener) => listener(focused));
   });
 const lastRunning = () => mockClock.setRunning.mock.calls.at(-1)?.[0];
 
@@ -188,6 +218,56 @@ test('waits for the app-lock cover to go', () => {
   act(() => useAppLockStore.setState({ isLocked: false }));
   expect(snowing()).toBe(true);
   expect(lastRunning()).toBe(true);
+});
+
+test('waits for the app-lock cover on a later return too', () => {
+  useSettingsStore.setState({ biometricUnlockEnabled: true });
+  useAppLockStore.setState({ isLocked: false });
+  mount();
+  act(() => mockSettle!(true, false));
+  // Away long enough to lock; Home comes back under the lock cover.
+  setFocus(false);
+  snowCue.arm();
+  act(() => useAppLockStore.setState({ isLocked: true }));
+  setFocus(true);
+  expect(snowing()).toBe(false);
+  expect(mockClock.reset).toHaveBeenCalledTimes(1);
+
+  act(() => useAppLockStore.setState({ isLocked: false }));
+  expect(snowing()).toBe(true);
+  expect(mockClock.reset).toHaveBeenCalledTimes(2);
+});
+
+describe('on the Home screen', () => {
+  test('snows again when Home comes back from another screen', () => {
+    mount(React.createElement(Home));
+    act(() => mockSettle!(true, false));
+    navigate(false);
+    navigate(true);
+    expect(mockClock.reset).toHaveBeenCalledTimes(2);
+    expect(snowing()).toBe(true);
+  });
+
+  test('snows again after a trip to the background, not after an inactive blip', () => {
+    mount(React.createElement(Home));
+    act(() => mockSettle!(true, false));
+    // useWhileFocused's own AppState listener is mocked by setFocus.
+    const appState = (state: string) => {
+      act(() => mockAppState.listeners.forEach((listener) => listener(state)));
+      setFocus(state === 'active');
+    };
+
+    // A system alert or Control Center: Home pauses, but nothing new falls.
+    appState('inactive');
+    appState('active');
+    expect(mockClock.reset).toHaveBeenCalledTimes(1);
+    expect(snowing()).toBe(false);
+
+    appState('background');
+    appState('active');
+    expect(mockClock.reset).toHaveBeenCalledTimes(2);
+    expect(snowing()).toBe(true);
+  });
 });
 
 describe('SnowLedge', () => {
