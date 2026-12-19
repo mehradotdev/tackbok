@@ -1,3 +1,4 @@
+import type { SharedValue } from 'react-native-reanimated';
 import { useShiroMotion } from './useShiroMotion';
 
 let mockReducedMotion = false;
@@ -21,6 +22,7 @@ const mockTiming = jest.fn(
 );
 const mockCancel = jest.fn();
 const mockRemove = jest.fn();
+const mockTime = { value: 0 } as SharedValue<number>;
 
 jest.mock('react', () => ({ useCallback: (callback: unknown) => callback }));
 jest.mock('expo-router', () => ({
@@ -41,7 +43,11 @@ jest.mock('react-native-reanimated', () => ({
   useSharedValue: (value: number) => ({ value }),
   cancelAnimation: (value: unknown) => mockCancel(value),
   withTiming: (...args: Parameters<typeof mockTiming>) => mockTiming(...args),
-  withRepeat: (value: unknown) => value,
+  useDerivedValue: (updater: () => number) => ({
+    get value() {
+      return updater();
+    },
+  }),
   Easing: { linear: 'linear' },
 }));
 jest.mock('react-native-worklets', () => ({
@@ -66,6 +72,7 @@ beforeEach(() => {
   mockCovered = false;
   mockPlay = undefined;
   mockCompletions = [];
+  mockTime.value = 0;
 });
 afterEach(() => {
   mockCleanup?.();
@@ -73,7 +80,7 @@ afterEach(() => {
 });
 
 it('ignores repeated presses until the performance finishes', () => {
-  useShiroMotion(false);
+  useShiroMotion(false, mockTime);
   mockPlay!();
   mockPlay!();
   mockPlay!();
@@ -86,7 +93,7 @@ it('ignores repeated presses until the performance finishes', () => {
 });
 
 it('cancels on background, rejects stale completion, and does not replay on resume', () => {
-  const motion = useShiroMotion(false);
+  const motion = useShiroMotion(false, mockTime);
   mockPlay!();
   const stalePlay = mockPlay!;
   mockAppState('background');
@@ -105,7 +112,7 @@ it('cancels on background, rejects stale completion, and does not replay on resu
 
 it('shows only a timed still expression in reduced motion, then restores rest', () => {
   mockReducedMotion = true;
-  const motion = useShiroMotion(false);
+  const motion = useShiroMotion(false, mockTime);
   mockPlay!();
   mockPlay!();
   expect(mockTiming).not.toHaveBeenCalled();
@@ -118,14 +125,14 @@ it('shows only a timed still expression in reduced motion, then restores rest', 
 
 it('cleans up a still timer on blur and keeps previews unregistered and frozen', () => {
   mockReducedMotion = true;
-  const motion = useShiroMotion(false);
+  const motion = useShiroMotion(false, mockTime);
   mockPlay!();
   mockCleanup();
   expect(jest.getTimerCount()).toBe(0);
   expect(motion.performance.value).toBe(0);
   expect(mockRemove).toHaveBeenCalled();
   jest.clearAllMocks();
-  useShiroMotion(true);
+  useShiroMotion(true, mockTime);
   expect(mockRegister).not.toHaveBeenCalled();
   expect(mockTiming).not.toHaveBeenCalled();
 });
@@ -133,7 +140,7 @@ it('cleans up a still timer on blur and keeps previews unregistered and frozen',
 it('schedules random single/double bursts with a fresh quiet pause after completion', () => {
   const random = jest.spyOn(Math, 'random').mockReturnValue(0);
   try {
-    const motion = useShiroMotion(false);
+    const motion = useShiroMotion(false, mockTime);
     jest.advanceTimersByTime(1999);
     expect(mockCompletions).toHaveLength(0);
     jest.advanceTimersByTime(1);
@@ -168,8 +175,16 @@ it('schedules random single/double bursts with a fresh quiet pause after complet
 
 it('stays still while a sheet or the lock covers the backdrop', () => {
   mockCovered = true;
-  useShiroMotion(false);
+  useShiroMotion(false, mockTime);
   expect(mockRegister).not.toHaveBeenCalled();
   mockAppState('active');
   expect(mockRegister).not.toHaveBeenCalled();
+});
+
+it('takes the idle loop from the backdrop clock, and holds it at rest when still', () => {
+  mockTime.value = 31.2 + 5;
+  expect(useShiroMotion(false, mockTime).idle.value).toBeCloseTo(5);
+  expect(useShiroMotion(true, mockTime).idle.value).toBe(0);
+  mockReducedMotion = true;
+  expect(useShiroMotion(false, mockTime).idle.value).toBe(0);
 });

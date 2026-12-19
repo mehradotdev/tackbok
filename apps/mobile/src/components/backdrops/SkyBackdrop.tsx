@@ -15,12 +15,11 @@ import {
 import { useFocusEffect } from 'expo-router';
 import {
   useDerivedValue,
-  useFrameCallback,
   useSharedValue,
-  type FrameInfo,
   type SharedValue,
 } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
+import { useFrameClock } from '~/hooks/useFrameClock';
 import { backdropCoveredNow, useBackdropCovered } from './backdrop-covered';
 import { MEADOW_PALETTES } from '~/lib/theme/theme-tokens';
 import { MEADOW_SKY_SHADER } from './meadow-sky-shader';
@@ -35,6 +34,7 @@ import {
   type MeadowBlade,
 } from './meadow-art';
 import { useBackdropReducedMotion } from './backdrop-still';
+import { BACKDROP_FPS } from './backdrop-fps';
 
 const skyEffect = Skia.RuntimeEffect.Make(MEADOW_SKY_SHADER);
 export type SkyMode = 'day' | 'night';
@@ -91,24 +91,13 @@ export function SkyBackdrop({
       ),
     [width, height],
   );
-  const time = useSharedValue(0);
-  const running = useSharedValue(false);
+  // Meadow time is unbounded: visits compare it with their start time.
+  const { time, setRunning } = useFrameClock(BACKDROP_FPS);
   const visitorStart = useSharedValue(-100);
   const duration = useSharedValue(10);
   const direction = useSharedValue(1);
   const targets = useSharedValue([3, 6, 9]);
   const visible = useSharedValue(false);
-  // Keep the registration stable across timeline and layout rerenders.
-  const frame = useFrameCallback(
-    useCallback(
-      ({ timeSincePreviousFrame }: FrameInfo) => {
-        'worklet';
-        if (running.value) time.value += Math.min(timeSincePreviousFrame ?? 0, 50) / 1000;
-      },
-      [running, time],
-    ),
-    false,
-  );
 
   useFocusEffect(
     useCallback(() => {
@@ -150,11 +139,7 @@ export function SkyBackdrop({
         );
       };
       const start = () => {
-        // Use the same JS decision for both controls; shared-value writes are
-        // scheduled on the UI thread, so an immediate read can still be stale.
-        const shouldRun = !preview && !reducedMotion && active;
-        running.value = shouldRun;
-        frame.setActive(shouldRun);
+        setRunning(!preview && !reducedMotion && active);
         schedule();
       };
       start();
@@ -173,8 +158,7 @@ export function SkyBackdrop({
       return () => {
         disposed = true;
         clearVisit();
-        running.value = false;
-        frame.setActive(false);
+        setRunning(false);
         app.remove();
         show.remove();
         hide.remove();
@@ -184,8 +168,7 @@ export function SkyBackdrop({
       reducedMotion,
       covered,
       layers,
-      frame,
-      running,
+      setRunning,
       time,
       visible,
       visitorStart,
