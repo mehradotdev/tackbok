@@ -275,18 +275,20 @@ function DeniseScene({
   );
 }
 
-export function BeaBackdrop({ preview = false }: { preview?: boolean }) {
-  return (
-    <MeasuredHost>{(size) => <BeaScene {...size} preview={preview} />}</MeasuredHost>
-  );
+/**
+ * Bea is always still, as Reduce Motion shows her: her fog drifted too subtly
+ * to notice, and on Android every animated frame redraws the whole window.
+ */
+export function BeaBackdrop(_props: { preview?: boolean }) {
+  return <MeasuredHost>{(size) => <BeaScene {...size} />}</MeasuredHost>;
 }
 
-function BeaScene({ width, height, preview }: Size & { preview: boolean }) {
+function BeaScene({ width, height }: Size) {
   const [background, foreground] = useCSSVariable([
     '--color-background',
     '--color-foreground',
   ]);
-  const time = useAmbientTime(preview);
+  const time = useAmbientTime(true);
   const sky = typeof background === 'string' ? background : BEA_PALETTE.fog;
   const ink = typeof foreground === 'string' ? foreground : BEA_PALETTE.near;
   const scene = useMemo(
