@@ -5,7 +5,6 @@ let mockReducedMotion = false;
 let mockCleanup: () => void;
 let mockAppState: (state: string) => void;
 let mockPlay: (() => void) | undefined;
-let mockCompletions: ((finished: boolean) => void)[] = [];
 const mockBusy = jest.fn();
 const mockUnregister = jest.fn(() => {
   mockPlay = undefined;
@@ -14,17 +13,28 @@ const mockRegister = jest.fn((play: () => void) => {
   mockPlay = play;
   return mockUnregister;
 });
-const mockTiming = jest.fn(
-  (target: number, _config: unknown, callback?: (finished: boolean) => void) => {
-    if (callback) mockCompletions.push(callback);
-    return target;
-  },
-);
-const mockCancel = jest.fn();
 const mockRemove = jest.fn();
 const mockTime = { value: 0 } as SharedValue<number>;
+// Animated reactions, run by `advance` as the UI thread would after each frame.
+let mockReactions: {
+  prepare: () => unknown;
+  react: (value: unknown, previous: unknown) => void;
+  previous: unknown;
+}[] = [];
+/** Moves the backdrop clock on by `seconds`, then runs the reactions. */
+function advance(seconds: number) {
+  mockTime.value += seconds;
+  for (const reaction of mockReactions) {
+    const value = reaction.prepare();
+    reaction.react(value, reaction.previous);
+    reaction.previous = value;
+  }
+}
 
-jest.mock('react', () => ({ useCallback: (callback: unknown) => callback }));
+jest.mock('react', () => ({
+  useCallback: (callback: unknown) => callback,
+  useRef: (current: unknown) => ({ current }),
+}));
 jest.mock('expo-router', () => ({
   useFocusEffect: (effect: () => () => void) => {
     mockCleanup = effect();
@@ -40,18 +50,23 @@ jest.mock('react-native', () => ({
   },
 }));
 jest.mock('react-native-reanimated', () => ({
-  useSharedValue: (value: number) => ({ value }),
-  cancelAnimation: (value: unknown) => mockCancel(value),
-  withTiming: (...args: Parameters<typeof mockTiming>) => mockTiming(...args),
-  useDerivedValue: (updater: () => number) => ({
+  useSharedValue: (value: unknown) => ({ value }),
+  useDerivedValue: (updater: () => unknown) => ({
     get value() {
       return updater();
     },
   }),
-  Easing: { linear: 'linear' },
+  useAnimatedReaction: (
+    prepare: () => unknown,
+    react: (value: unknown, previous: unknown) => void,
+  ) => {
+    mockReactions.push({ prepare, react, previous: null });
+  },
 }));
 jest.mock('react-native-worklets', () => ({
-  scheduleOnRN: (callback: () => void) => callback(),
+  scheduleOnRN: (callback: (...args: unknown[]) => void, ...args: unknown[]) =>
+    callback(...args),
+  scheduleOnUI: (callback: () => void) => callback(),
 }));
 jest.mock('./backdrop-still', () => ({
   useBackdropReducedMotion: () => mockReducedMotion,
@@ -71,7 +86,7 @@ beforeEach(() => {
   mockReducedMotion = false;
   mockCovered = false;
   mockPlay = undefined;
-  mockCompletions = [];
+  mockReactions = [];
   mockTime.value = 0;
 });
 afterEach(() => {
@@ -80,16 +95,30 @@ afterEach(() => {
 });
 
 it('ignores repeated presses until the performance finishes', () => {
-  useShadowMotion(false, mockTime);
+  const motion = useShadowMotion(false, mockTime);
+  mockPlay!();
+  advance(1);
   mockPlay!();
   mockPlay!();
-  mockPlay!();
-  expect(mockCompletions).toHaveLength(1);
+  expect(motion.performance.value).toBe(1);
   expect(mockBusy).toHaveBeenLastCalledWith(true);
-  mockCompletions[0](true);
+  advance(3);
   expect(mockBusy).toHaveBeenLastCalledWith(false);
+  expect(motion.performance.value).toBe(0);
   mockPlay!();
-  expect(mockCompletions).toHaveLength(2);
+  advance(0.5);
+  expect(motion.performance.value).toBe(0.5);
+});
+
+it('steps the performance with the backdrop clock, the same linear 0 to 4 s ramp', () => {
+  const motion = useShadowMotion(false, mockTime);
+  mockTime.value = 100;
+  mockPlay!();
+  expect(motion.performance.value).toBe(0);
+  for (const seconds of [1 / 30, 0.5, 2.25, 3.99]) {
+    mockTime.value = 100 + seconds;
+    expect(motion.performance.value).toBeCloseTo(seconds);
+  }
 });
 
 it('cancels on background, rejects stale completion, and does not replay on resume', () => {
@@ -100,13 +129,14 @@ it('cancels on background, rejects stale completion, and does not replay on resu
   expect(mockPlay).toBeUndefined();
   expect(motion.performance.value).toBe(0);
   stalePlay();
-  expect(mockCompletions).toHaveLength(1);
+  advance(5);
+  expect(motion.performance.value).toBe(0);
   mockAppState('active');
   expect(motion.performance.value).toBe(0);
   mockPlay!();
-  mockCompletions[0](true);
+  advance(2);
   expect(mockBusy).toHaveBeenLastCalledWith(true);
-  mockCompletions[1](true);
+  advance(2);
   expect(mockBusy).toHaveBeenLastCalledWith(false);
 });
 
@@ -115,7 +145,6 @@ it('shows only a timed still expression in reduced motion, then restores rest', 
   const motion = useShadowMotion(false, mockTime);
   mockPlay!();
   mockPlay!();
-  expect(mockTiming).not.toHaveBeenCalled();
   expect(motion.idle.value).toBe(0);
   expect(motion.performance.value).toBe(-1);
   jest.advanceTimersByTime(1800);
@@ -132,9 +161,10 @@ it('cleans up a still timer on blur and keeps previews unregistered and frozen',
   expect(motion.performance.value).toBe(0);
   expect(mockRemove).toHaveBeenCalled();
   jest.clearAllMocks();
-  useShadowMotion(true, mockTime);
+  const preview = useShadowMotion(true, mockTime);
   expect(mockRegister).not.toHaveBeenCalled();
-  expect(mockTiming).not.toHaveBeenCalled();
+  advance(10);
+  expect(preview.performance.value).toBe(0);
 });
 
 it('selects either performance with equal probability and permits repeats', () => {
@@ -143,11 +173,11 @@ it('selects either performance with equal probability and permits repeats', () =
     const motion = useShadowMotion(false, mockTime);
     mockPlay!();
     expect(motion.variant.value).toBe(0);
-    mockCompletions[0](true);
+    advance(4);
     random.mockReturnValue(0.8);
     mockPlay!();
     expect(motion.variant.value).toBe(1);
-    mockCompletions[1](true);
+    advance(4);
     mockPlay!();
     expect(motion.variant.value).toBe(1);
   } finally {
