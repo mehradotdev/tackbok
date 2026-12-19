@@ -153,14 +153,8 @@ function resumeSwing(from: number, duration: number, easing: EasingFunction) {
 function resumeCycle(from: number, duration: number) {
   return withSequence(
     withTiming(1, { duration: (1 - from) * duration, easing: Easing.linear }),
-    withRepeat(
-      withSequence(
-        withTiming(0, { duration: 0 }),
-        withTiming(1, { duration, easing: Easing.linear }),
-      ),
-      -1,
-      false,
-    ),
+    withTiming(0, { duration: 0 }),
+    withRepeat(withTiming(1, { duration, easing: Easing.linear }), -1, false),
   );
 }
 
