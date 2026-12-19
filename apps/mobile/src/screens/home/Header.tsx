@@ -2,6 +2,8 @@ import React from 'react';
 import { HeaderGreeting, HeaderMotion, useHeaderGreeting } from './header-greeting';
 import { useCoachMarkTarget } from './coachMarkTargets';
 import { TITLE_COPY_PROPS, useTitleHat } from './TitleHat';
+import { HeaderSnowfall } from './HeaderSnow';
+import { useHeaderWinter } from './header-winter';
 import { View, ScrollView } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import Constants from 'expo-constants';
@@ -68,6 +70,7 @@ export const Header: React.FC<IHeaderProps> = ({
   const { t, isRTL } = useTranslation();
   const { snapshot } = useCloudSyncSnapshot();
   const titleHat = useTitleHat(isRTL);
+  const winter = useHeaderWinter();
   const titleProps = {
     variant: 'h2',
     numberOfLines: 1,
@@ -179,6 +182,7 @@ export const Header: React.FC<IHeaderProps> = ({
     <View
       onLayout={greetingState.onLayout}
       className="relative w-full overflow-hidden bg-header">
+      {winter.snow && <HeaderSnowfall />}
       <View
         pointerEvents={motion.active ? 'none' : 'auto'}
         accessibilityElementsHidden={motion.active}

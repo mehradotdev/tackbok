@@ -19,6 +19,8 @@ import { useSplashIsDark, useSplashUncovered } from '~/lib/splash';
 import { isThemeDark } from '~/lib/theme/themes';
 import { statusBarStyleFor } from '~/lib/theme/statusBarStyle';
 import { Header } from './Header';
+import { SnowLedge } from './HeaderSnow';
+import { useHeaderWinter } from './header-winter';
 import { SearchResults } from './SearchResults';
 import { GratitudeTimeline } from './GratitudeTimeline';
 import { GratitudeActionDock } from './GratitudeActionDock';
@@ -41,6 +43,7 @@ export default function HomeScreen() {
   const headerForeground = useCSSVariable('--color-header-foreground');
   const homeBarStyle = statusBarStyleFor(headerForeground, appBarStyle);
   const focused = useIsFocused();
+  const winter = useHeaderWinter();
   // The launch animation keeps its own icons: light over the black frame, then
   // the theme's over its background until it fades out.
   const splashIsDark = useSplashIsDark();
@@ -173,6 +176,7 @@ export default function HomeScreen() {
         selectedTagIds={selectedTagIds}
         onTagsChange={setSelectedTagIds}
       />
+      {winter.ledge && !isSearchMode && <SnowLedge />}
 
       {isSearchMode ? (
         <KeyboardAvoidingView

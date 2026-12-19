@@ -22,6 +22,7 @@ import {
   type SeasonalEffect,
 } from '~/lib/seasonal/events';
 import { FestiveEffect } from './FestiveEffect';
+import { useHeaderWinter } from './header-winter';
 import {
   chooseGreeting,
   chooseGreetingEmoji,
@@ -313,10 +314,14 @@ export function HeaderGreeting({
   reducedMotion,
 }: ReturnType<typeof useHeaderGreeting>) {
   const { isRTL } = useTranslation();
+  // The header's own snowfall replaces the greeting's short burst of snow.
+  const snowing = useHeaderWinter().snow;
   if (!messages) return null;
   return (
     <>
-      {effect && !reducedMotion && <FestiveEffect kind={effect} progress={progress} />}
+      {effect && !reducedMotion && !(effect === 'snow' && snowing) && (
+        <FestiveEffect kind={effect} progress={progress} />
+      )}
       {messages.map((message, messageIndex) => (
         <View
           key={messageIndex}
