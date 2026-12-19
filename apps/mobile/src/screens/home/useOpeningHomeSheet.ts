@@ -10,14 +10,11 @@ import { somethingElseOnHome } from './homePrompts';
 
 /** Lets Home settle after the launch animation, the lock or an achievement. */
 const SETTLE_MS = 800;
-/**
- * One opening-Home sheet per JS runtime, shared by "What's new" and the store
- * update, so they never meet and a remount of Home doesn't ask again.
- */
+/** One opening-Home sheet per JS runtime, so a remount of Home doesn't ask again. */
 let offeredThisLaunch = false;
 export const openingHomeSheetOffered = () => offeredThisLaunch;
 let storeCheck: Promise<StoreUpdatePrompt | null> | undefined;
-/** The store check, once per launch: both sheets need its answer to take turns. */
+/** The store check, once per launch, however often Home mounts. */
 export function storeUpdateThisLaunch(): Promise<StoreUpdatePrompt | null> {
   storeCheck ??= checkForStoreUpdate().catch(() => null);
   return storeCheck;

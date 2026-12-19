@@ -2,7 +2,7 @@ import {
   featureDotKeys,
   newDotKeys,
   wasAnnouncedBefore,
-  withStoreUpdate,
+  withProfileCards,
   type NewFeature,
 } from './newFeatures';
 
@@ -65,7 +65,7 @@ describe('wasAnnouncedBefore', () => {
   });
 });
 
-describe('withStoreUpdate', () => {
+describe('withProfileCards', () => {
   const update = (latest: string) => ({
     latest,
     storeUrl: 'https://apps.apple.com/x',
@@ -73,8 +73,8 @@ describe('withStoreUpdate', () => {
   });
 
   it('dots the avatar for a store update until the menu is opened for that version', () => {
-    expect(newDotKeys('profileMenu', [], withStoreUpdate(null, []))).toEqual([]);
-    const withUpdate = withStoreUpdate(update('2.0.1'), []);
+    expect(newDotKeys('profileMenu', [], withProfileCards(null, null, []))).toEqual([]);
+    const withUpdate = withProfileCards(update('2.0.1'), null, []);
     expect(newDotKeys('profileMenu', [], withUpdate)).toEqual([
       'profileMenu:storeUpdate@2.0.1',
     ]);
@@ -82,14 +82,27 @@ describe('withStoreUpdate', () => {
     const seen = newDotKeys('profileMenu', [], withUpdate);
     expect(newDotKeys('profileMenu', seen, withUpdate)).toEqual([]);
     // A newer store version brings the dot back.
-    expect(newDotKeys('profileMenu', seen, withStoreUpdate(update('2.0.2'), []))).toEqual(
-      ['profileMenu:storeUpdate@2.0.2'],
-    );
+    expect(
+      newDotKeys('profileMenu', seen, withProfileCards(update('2.0.2'), null, [])),
+    ).toEqual(['profileMenu:storeUpdate@2.0.2']);
   });
 
-  it('keeps the feature markers alongside it', () => {
+  it('dots the avatar for "What\'s new" until the menu is opened for that version', () => {
+    const cards = withProfileCards(null, '2.1.0', []);
+    expect(newDotKeys('profileMenu', [], cards)).toEqual(['profileMenu:whatsNew@2.1.0']);
+    expect(newDotKeys('profileMenu', ['profileMenu:whatsNew@2.1.0'], cards)).toEqual([]);
     expect(
-      newDotKeys('profileMenu', [], withStoreUpdate(update('2.0.1'), features)),
+      newDotKeys(
+        'profileMenu',
+        ['profileMenu:whatsNew@2.1.0'],
+        withProfileCards(null, '2.2.0', []),
+      ),
+    ).toEqual(['profileMenu:whatsNew@2.2.0']);
+  });
+
+  it('keeps the feature markers alongside them', () => {
+    expect(
+      newDotKeys('profileMenu', [], withProfileCards(update('2.0.1'), null, features)),
     ).toEqual([
       'profileMenu:themes@2.0.0',
       'profileMenu:cloudBackup@2.1.0',

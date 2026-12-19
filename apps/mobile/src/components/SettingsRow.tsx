@@ -76,7 +76,9 @@ export function SettingsRow({
       disabled={disabled}
       className={cn(
         'w-full flex-row items-center justify-between gap-2 px-3 py-3',
-        trailingAction ? 'w-auto flex-1' : border,
+        // min-w-56: the narrowest the label gets before the action wraps under it
+        // (large text).
+        trailingAction ? 'w-auto min-w-56 flex-1' : border,
         !onPress && 'active:bg-transparent',
         className,
       )}
@@ -144,9 +146,10 @@ export function SettingsRow({
 
   if (!trailingAction) return row;
   return (
-    <View className={cn('w-full flex-row items-center pe-3', border)}>
+    <View
+      className={cn('w-full flex-row flex-wrap items-center justify-end pe-3', border)}>
       {row}
-      {trailingAction}
+      <View className="my-2">{trailingAction}</View>
     </View>
   );
 }

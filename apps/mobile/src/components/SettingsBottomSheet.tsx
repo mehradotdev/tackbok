@@ -41,6 +41,7 @@ import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
 import { markFeatureFound, markNewDotSeen, useNewDot } from '~/lib/newFeatures';
 import { useStoreUpdateStore } from '~/lib/storeUpdateState';
+import { CHANGELOG_URL, whatsNewCardVersion } from '~/lib/whatsNew';
 import { NewBadge, NewDot } from '~/components/NewMarker';
 import {
   pickPhotos,
@@ -310,31 +311,63 @@ function ProfileSection({
 
 // ─── NoticeCard ───────────────────────────────────────────────────────────────
 
-/** A quiet notice under the name, with one action (the store update). */
+/**
+ * A quiet notice under the name with one action: the store update, or "What's
+ * new", which can also be closed.
+ */
 function NoticeCard({
+  title,
   message,
   actionLabel,
   onAction,
+  onClose,
 }: {
+  title?: string;
   message: string;
   actionLabel: string;
   onAction: () => void;
+  onClose?: () => void;
 }) {
+  const { t } = useTranslation();
+  const about = title ?? message;
   return (
-    // The button wraps under the message when both no longer fit (large text).
-    <View className="mx-5 mt-3 flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg border border-border bg-card px-4 py-3">
-      <Text className="min-w-40 flex-1 text-sm font-body-medium text-foreground">
-        {message}
-      </Text>
-      <Button
-        variant="secondary"
-        size="sm"
-        className="h-auto min-h-9 max-w-full py-1"
-        // Read on its own, "Update" needs the card's message to make sense.
-        accessibilityHint={message}
-        onPress={onAction}>
-        <Text className="shrink text-center text-sm">{actionLabel}</Text>
-      </Button>
+    <View className="mx-5 mt-3 flex-row items-start gap-2 rounded-lg border border-border bg-card py-3 ps-4 pe-3">
+      {/* The button wraps under the text when both no longer fit (large text). */}
+      <View className="flex-1 flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <View className="min-w-40 flex-1 gap-0.5">
+          {title && (
+            <Text className="text-sm font-body-semibold text-foreground">{title}</Text>
+          )}
+          <Text
+            className={cn(
+              'text-sm',
+              title ? 'text-foreground/75' : 'font-body-medium text-foreground',
+            )}>
+            {message}
+          </Text>
+        </View>
+        <Button
+          variant="secondary"
+          size="sm"
+          className="h-auto min-h-9 max-w-full py-1"
+          // Read on its own, the button needs the card's text to make sense.
+          accessibilityHint={about}
+          onPress={onAction}>
+          <Text className="shrink text-center text-sm">{actionLabel}</Text>
+        </Button>
+      </View>
+      {onClose && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-7 -mt-1"
+          onPress={onClose}
+          accessibilityLabel={t('common.close')}
+          accessibilityHint={about}
+          hitSlop={8}>
+          <Icon as={X} className="text-muted-foreground size-4" />
+        </Button>
+      )}
     </View>
   );
 }
@@ -453,6 +486,10 @@ export function SettingsBottomSheet({ cloudConfigured }: { cloudConfigured: bool
 
   // Stays while the store has a newer version; only the avatar dot clears.
   const storeUpdate = useStoreUpdateStore((s) => s.available);
+  // Until read or closed, for two weeks at most, and never beside a store update.
+  const whatsNewCard = useSettingsStore((s) => s.whatsNewCard);
+  const setWhatsNewCard = useSettingsStore((s) => s.setWhatsNewCard);
+  const whatsNewVersion = whatsNewCardVersion(whatsNewCard, storeUpdate);
   const menuIsNew = useNewDot('profileMenu');
   const appearanceIsNew = useNewDot('appearance');
   const settingsIsNew = useNewDot('settings');
@@ -513,6 +550,11 @@ export function SettingsBottomSheet({ cloudConfigured }: { cloudConfigured: bool
     Linking.openURL(storeUpdate.storeUrl).catch(() => {
       toast.error(t('appInfo.unableToOpenTheStore'), { useModal: true });
     });
+  };
+
+  const handleSeeWhatsNew = () => {
+    setWhatsNewCard(null);
+    Linking.openURL(CHANGELOG_URL).catch(() => {});
   };
 
   const handleReloadApp = async () => {
@@ -690,6 +732,15 @@ export function SettingsBottomSheet({ cloudConfigured }: { cloudConfigured: bool
                   message={t('storeUpdate.title')}
                   actionLabel={t('storeUpdate.update')}
                   onAction={handleStoreUpdate}
+                />
+              )}
+              {whatsNewVersion && (
+                <NoticeCard
+                  title={t('whatsNew.title')}
+                  message={t('whatsNew.message', { version: whatsNewVersion })}
+                  actionLabel={t('whatsNew.seeWhatsNew')}
+                  onAction={handleSeeWhatsNew}
+                  onClose={() => setWhatsNewCard(null)}
                 />
               )}
               <View className="border-t border-border mt-3">

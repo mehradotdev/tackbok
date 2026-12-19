@@ -14,7 +14,7 @@ import {
 /**
  * The welcome show once more for people who used Tackbok before 2.0, on the
  * first launch after the update, so they see it too. It ends on Continue, which
- * opens Home (and its "What's new" sheet).
+ * opens Home (the profile menu then has a "What's new" card).
  */
 export function WelcomeBackScreen({ onContinue }: { onContinue: () => void }) {
   const { t } = useTranslation();

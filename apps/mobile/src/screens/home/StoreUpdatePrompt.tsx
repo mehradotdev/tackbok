@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Linking } from 'react-native';
 import { useTranslation } from '~/lib/i18n';
-import { appUpdatedThisLaunch } from '~/lib/appVersion';
 import { setNotNowVersion, type StoreUpdatePrompt as Prompt } from '~/lib/storeUpdate';
 import { toast } from '~/components/ui/toast';
 import { OpeningHomeSheetView } from './OpeningHomeSheetView';
@@ -31,10 +30,7 @@ export function StoreUpdatePrompt({ blocked }: { blocked: boolean }) {
     if (openingHomeSheetOffered()) return;
     let cancelled = false;
     void storeUpdateThisLaunch().then((next) => {
-      // "What's new" has the first launch after an update; an optional update
-      // asks on a later launch, a required one goes first.
-      if (cancelled || (next && !next.required && appUpdatedThisLaunch())) return;
-      setDue(next);
+      if (!cancelled) setDue(next);
     });
     return () => {
       cancelled = true;

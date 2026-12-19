@@ -23,7 +23,7 @@ export interface DevSetup {
   coachMarks?: boolean;
   /**
    * On: act as an update from 1.x, so this launch opens on the 2.0 greeting,
-   * then "What's new" on Home.
+   * with the "What's new" card in the profile menu.
    */
   whatsNew?: boolean;
   greeting?: boolean;

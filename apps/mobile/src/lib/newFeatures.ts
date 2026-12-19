@@ -1,6 +1,7 @@
 import { useSettingsStore } from '~/lib/settings';
 import type { StoreUpdatePrompt } from '~/lib/storeUpdate';
 import { useStoreUpdateStore } from '~/lib/storeUpdateState';
+import { whatsNewCardVersion } from '~/lib/whatsNew';
 
 /**
  * "New" markers (#170) that help everyone, new or updating, find features they
@@ -20,7 +21,12 @@ export type NewDotSurface =
   | 'appIconRow'
   | 'cloudBackupRow';
 
-export type NewFeatureId = 'themes' | 'appIcon' | 'cloudBackup' | 'storeUpdate';
+export type NewFeatureId =
+  | 'themes'
+  | 'appIcon'
+  | 'cloudBackup'
+  | 'storeUpdate'
+  | 'whatsNew';
 
 export type NewFeature = {
   id: NewFeatureId;
@@ -44,22 +50,35 @@ export const NEW_FEATURES: readonly NewFeature[] = [
 ];
 
 /**
- * A newer store version is announced like a feature, by its version: opening
- * the profile menu clears the avatar dot until the next store version, while
- * the menu's update card stays for as long as the update is available.
+ * The profile menu's cards are announced like features, by version: opening the
+ * menu clears the avatar dot until the next version, whether or not the card
+ * itself stays (the store update stays until installed; "What's new" until read,
+ * closed or two weeks old).
  */
-export function withStoreUpdate(
-  available: StoreUpdatePrompt | null,
+export function withProfileCards(
+  storeUpdate: StoreUpdatePrompt | null,
+  whatsNewVersion: string | null,
   features: readonly NewFeature[] = NEW_FEATURES,
 ): readonly NewFeature[] {
-  if (!available) return features;
-  return [
-    ...features,
-    { id: 'storeUpdate', version: available.latest, surfaces: ['profileMenu'] },
-  ];
+  const cards: NewFeature[] = [];
+  if (storeUpdate) {
+    cards.push({
+      id: 'storeUpdate',
+      version: storeUpdate.latest,
+      surfaces: ['profileMenu'],
+    });
+  }
+  if (whatsNewVersion) {
+    cards.push({ id: 'whatsNew', version: whatsNewVersion, surfaces: ['profileMenu'] });
+  }
+  return cards.length ? [...features, ...cards] : features;
 }
 
-const currentFeatures = () => withStoreUpdate(useStoreUpdateStore.getState().available);
+const currentFeatures = () => {
+  const storeUpdate = useStoreUpdateStore.getState().available;
+  const { whatsNewCard } = useSettingsStore.getState();
+  return withProfileCards(storeUpdate, whatsNewCardVersion(whatsNewCard, storeUpdate));
+};
 
 const dotKey = (surface: NewDotSurface, feature: NewFeature) =>
   `${surface}:${feature.id}@${feature.version}`;
@@ -88,10 +107,14 @@ export function featureDotKeys(
 
 /** Whether `surface` shows a "New" marker. */
 export function useNewDot(surface: NewDotSurface): boolean {
-  const available = useStoreUpdateStore((s) => s.available);
+  const storeUpdate = useStoreUpdateStore((s) => s.available);
   return useSettingsStore(
     (s) =>
-      newDotKeys(surface, s.newFeatureDotsSeen, withStoreUpdate(available)).length > 0,
+      newDotKeys(
+        surface,
+        s.newFeatureDotsSeen,
+        withProfileCards(storeUpdate, whatsNewCardVersion(s.whatsNewCard, storeUpdate)),
+      ).length > 0,
   );
 }
 
