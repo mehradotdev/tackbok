@@ -103,14 +103,19 @@ export const SETTLE_SECONDS = Math.max(...FLAKES.map((flake) => flake.fall));
 
 // ── Ledge ─────────────────────────────────────────────────────────────────
 
+type Range = readonly [number, number];
+
 /** Room for snow above the header's bottom edge, and below it, in dp. */
 export const LEDGE_ABOVE = 16;
 export const LEDGE_BELOW = 9;
 export const LEDGE_HEIGHT = LEDGE_ABOVE + LEDGE_BELOW;
 /** The most the snow may hang below the edge, clear of the first date pill. */
 export const LEDGE_MAX_OVERHANG = 7;
-/** Keep the snow this far below the avatar's bottom edge, measured from its centre. */
-const AVATAR_FROM_RIGHT = 38;
+/**
+ * The cloud and avatar buttons sit within this span from the header's end
+ * edge, in dp (a wider gap between them on tablets): the snow stays low here.
+ */
+const ICONS_FROM_END: Range = [8, 112];
 
 const smoothStep = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -120,7 +125,6 @@ const smoothStep = (a: number, b: number, x: number) => {
 const cap = (s: number, power: number) =>
   Math.abs(s) >= 1 ? 0 : Math.sqrt(1 - s * s) ** power;
 
-type Range = readonly [number, number];
 const pick = ([low, high]: Range, r: number) => low + (high - low) * r;
 
 interface LedgeStyle {
@@ -134,8 +138,8 @@ interface LedgeStyle {
   step: Range;
   /** Share of mounds left out, for thin stretches. */
   gapChance: number;
-  /** Highest mound under the avatar. */
-  avatarCap: number;
+  /** Highest mound under the cloud and avatar buttons. */
+  iconCap: number;
   corner: { radius: number; height: number };
   roundness: number;
   /** How far the rim hangs below the edge between drips. */
@@ -155,7 +159,7 @@ const CLUMPS: LedgeStyle = {
   height: [4, 8.5],
   step: [1, 2],
   gapChance: 0.28,
-  avatarCap: 5,
+  iconCap: 5,
   corner: { radius: 15, height: 10.5 },
   roundness: 0.9,
   lip: 2.2,
@@ -166,7 +170,7 @@ const CLUMPS: LedgeStyle = {
   dripLength: [3, 6.5],
 };
 
-/** A wind-blown drift that deepens toward the right. */
+/** A wind-blown drift that deepens away from the icons. */
 const DRIFT: LedgeStyle = {
   base: (u) => 1.5 + 4.5 * smoothStep(0.05, 1, u),
   weight: (u) => 0.3 + 0.9 * smoothStep(0.15, 1, u),
@@ -174,7 +178,7 @@ const DRIFT: LedgeStyle = {
   height: [2.5, 6],
   step: [0.8, 1.2],
   gapChance: 0.05,
-  avatarCap: 3,
+  iconCap: 3,
   corner: { radius: 22, height: 8 },
   roundness: 1,
   lip: 2,
@@ -199,8 +203,8 @@ function mounds(width: number, style: LedgeStyle, salt: number): Mound[] {
     const weight = style.weight(x / width);
     const radius = pick(style.radius, r(1));
     let height = pick(style.height, r(2)) * weight;
-    if (Math.abs(x - (width - AVATAR_FROM_RIGHT)) < 26) {
-      height = Math.min(height, style.avatarCap);
+    if (x >= ICONS_FROM_END[0] && x <= ICONS_FROM_END[1]) {
+      height = Math.min(height, style.iconCap);
     }
     if (r(4) > style.gapChance) {
       list.push({ at: x, radius: radius * (0.7 + 0.3 * weight), height });
@@ -235,7 +239,10 @@ function drips(width: number, style: LedgeStyle, salt: number): Drip[] {
   return list;
 }
 
-/** How high the snow rises above the edge and hangs below it at each x. */
+/**
+ * How high the snow rises above the edge and hangs below it at each x, where
+ * x runs from the icons' end of the header (0) to the far end (`width`).
+ */
 function profile(width: number, style: LedgeStyle, salt: number) {
   const tops = mounds(width, style, salt);
   const hangs = drips(width, style, salt + 1);
@@ -276,19 +283,28 @@ function smoothOutline(top: [number, number][], bottom: [number, number][]) {
 
 /**
  * The ledge for a header `width` dp wide, in a box LEDGE_HEIGHT tall whose
- * y = LEDGE_ABOVE is the header's bottom edge: chunky clumps with thin gaps on
- * the left blend into a deeper wind drift on the right, with rounded drips
- * hanging over the edge. `body` is the whole cap (drawn in its shade colour)
+ * y = LEDGE_ABOVE is the header's bottom edge: a deep wind drift on the left
+ * blends into chunky clumps with thin gaps on the right, which stay low under
+ * the cloud and avatar buttons, with rounded drips hanging over the edge.
+ * Mirror it in RTL, where those buttons are on the left. `body` is the whole cap (drawn in its shade colour)
  * and `crest` its upper part (drawn lighter over it). The same width always
  * gives the same shape.
  */
 export function snowLedgePaths(width: number) {
-  const left = profile(width, CLUMPS, 1);
-  const right = profile(width, DRIFT, 1);
-  const mix = (x: number) => smoothStep(0.38, 0.68, x / width);
-  const rise = (x: number) => left.rise(x) * (1 - mix(x)) + right.rise(x) * mix(x);
-  const hang = (x: number) =>
-    left.hang(x) * (1 - mix(x)) + right.hang(x) * mix(x) + 0.5 * Math.sin(x / 13 + 1);
+  // The profiles run from the icons' end, so x here is measured from the right.
+  const near = profile(width, CLUMPS, 1);
+  const far = profile(width, DRIFT, 1);
+  const mix = (e: number) => smoothStep(0.38, 0.68, e / width);
+  const rise = (x: number) => {
+    const e = width - x;
+    return near.rise(e) * (1 - mix(e)) + far.rise(e) * mix(e);
+  };
+  const hang = (x: number) => {
+    const e = width - x;
+    return (
+      near.hang(e) * (1 - mix(e)) + far.hang(e) * mix(e) + 0.5 * Math.sin(e / 13 + 1)
+    );
+  };
   const step = 2;
   const xs: number[] = [];
   for (let x = -step; x < width + step; x += step) xs.push(x);

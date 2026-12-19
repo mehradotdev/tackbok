@@ -91,15 +91,18 @@ describe('snowLedgePaths', () => {
     }
   });
 
-  test.each([320, 402, 1024])('stays low under the avatar at %i dp', (width) => {
-    const top = outlinePoints(snowLedgePaths(width).body).filter(
-      ([x, y]) => y < LEDGE_ABOVE && x >= width - 50 && x <= width - 26,
-    );
-    expect(top.length).toBeGreaterThan(0);
-    for (const [, y] of top) expect(LEDGE_ABOVE - y).toBeLessThanOrEqual(9.5);
-  });
+  test.each([320, 360, 402, 768, 1024])(
+    'stays low under the cloud and avatar buttons at %i dp',
+    (width) => {
+      const top = outlinePoints(snowLedgePaths(width).body).filter(
+        ([x, y]) => y < LEDGE_ABOVE && x >= width - 112 && x <= width - 8,
+      );
+      expect(top.length).toBeGreaterThan(0);
+      for (const [, y] of top) expect(LEDGE_ABOVE - y).toBeLessThanOrEqual(9);
+    },
+  );
 
-  test('is deeper on the right than on the left', () => {
+  test('is deeper on the left, away from the buttons, than on the right', () => {
     const top = outlinePoints(snowLedgePaths(WIDTH).body).filter(
       ([, y]) => y < LEDGE_ABOVE,
     );
@@ -107,6 +110,6 @@ describe('snowLedgePaths', () => {
       const ys = top.filter(([x]) => x >= from && x < to).map(([, y]) => LEDGE_ABOVE - y);
       return ys.reduce((a, b) => a + b, 0) / ys.length;
     };
-    expect(depth(WIDTH * 0.7, WIDTH)).toBeGreaterThan(depth(0, WIDTH * 0.3));
+    expect(depth(0, WIDTH * 0.3)).toBeGreaterThan(depth(WIDTH * 0.7, WIDTH));
   });
 });
