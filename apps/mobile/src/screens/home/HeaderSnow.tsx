@@ -194,7 +194,8 @@ export function SnowLedge() {
           width={width}
           height={LEDGE_HEIGHT}
           style={[styles.ledge, isRTL && styles.mirrored]}>
-          <Path d={paths.body} fill="#000000" fillOpacity={0.14} y={1.5} />
+          {/* A soft shadow 1 dp down, so it still ends above the first date pill (8 dp). */}
+          <Path d={paths.body} fill="#000000" fillOpacity={0.14} y={1} />
           <Path d={paths.body} fill={SNOW_SHADE} />
           <Path d={paths.crest} fill={SNOW} />
         </Svg>

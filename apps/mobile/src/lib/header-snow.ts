@@ -249,9 +249,9 @@ function profile(width: number, style: LedgeStyle, salt: number) {
   };
 }
 
-/** A smooth closed path through the top points, then the bottom points back. */
 const clampY = (y: number) => Math.min(LEDGE_ABOVE + LEDGE_MAX_OVERHANG, Math.max(0, y));
 
+/** A smooth closed path through the top points, then the bottom points back. */
 function smoothOutline(top: [number, number][], bottom: [number, number][]) {
   const fmt = (v: number) => Math.round(v * 100) / 100;
   const curve = (points: [number, number][]) => {

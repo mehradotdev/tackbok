@@ -61,7 +61,8 @@ jest.mock('react-native', () => ({
   },
 }));
 jest.mock('react-native-svg', () => ({ __esModule: true, default: 'Svg', Path: 'Path' }));
-jest.mock('~/lib/i18n', () => ({ useTranslation: () => ({ isRTL: false }) }));
+let mockRTL = false;
+jest.mock('~/lib/i18n', () => ({ useTranslation: () => ({ isRTL: mockRTL }) }));
 jest.mock('~/lib/splash', () => {
   const { create } = require('zustand');
   const mockSplash = create(() => ({ uncovered: false }));
@@ -85,10 +86,11 @@ jest.mock('~/lib/externalAuthentication', () => {
 
 const React = require('react');
 const { act, create } = require('react-test-renderer');
-const { HeaderSnowfall } = require('./HeaderSnow');
+const { HeaderSnowfall, SnowLedge } = require('./HeaderSnow');
 const { mockSplash } = require('~/lib/splash');
 const { useSettingsStore } = require('~/lib/settings');
 const { useAppLockStore } = require('~/lib/appLock');
+const { useExternalAuthentication } = require('~/lib/externalAuthentication');
 const { SNOW_AWAY_MS, snowCue } = require('./header-winter');
 
 let root: ReactTestRenderer | null = null;
@@ -122,6 +124,8 @@ beforeEach(() => {
   mockSplash.setState({ uncovered: true });
   useSettingsStore.setState({ biometricUnlockEnabled: false });
   useAppLockStore.setState({ isLocked: null });
+  useExternalAuthentication.setState({ active: false });
+  mockRTL = false;
   // A fresh launch: the module-level cue is armed again.
   snowCue.left(false);
   (Date.now as jest.Mock).mockReturnValue(SNOW_AWAY_MS);
@@ -214,4 +218,45 @@ test('waits for the app-lock cover to go', () => {
   act(() => useAppLockStore.setState({ isLocked: false }));
   expect(snowing()).toBe(true);
   expect(lastRunning()).toBe(true);
+});
+
+test('does not count time away in a sign-in or purchase flow', () => {
+  mount();
+  act(() => mockSettle!(true, false));
+  setFocus(false);
+  useExternalAuthentication.setState({ active: true });
+  mockAppState!('background');
+  (Date.now as jest.Mock).mockReturnValue(2 * SNOW_AWAY_MS);
+  mockAppState!('active');
+  useExternalAuthentication.setState({ active: false });
+  setFocus(true);
+  expect(snowing()).toBe(false);
+});
+
+describe('SnowLedge', () => {
+  function renderLedge() {
+    act(() => {
+      root = create(React.createElement(SnowLedge));
+    });
+    const host = root!.root.findByProps({ pointerEvents: 'none' });
+    expect(host.props.importantForAccessibility).toBe('no-hide-descendants');
+    expect(root!.root.findAll((node) => String(node.type) === 'Svg')).toHaveLength(0);
+    act(() =>
+      host.props.onLayout({ nativeEvent: { layout: { width: 402, height: 0 } } }),
+    );
+    return root!.root.find((node) => String(node.type) === 'Svg');
+  }
+  const mirrored = (svg: { props: Record<string, unknown> }) =>
+    [svg.props.style].flat(2).some((style) => JSON.stringify(style)?.includes('scaleX'));
+
+  test('draws once it has a width, left to right', () => {
+    const svg = renderLedge();
+    expect(svg.props.width).toBe(402);
+    expect(mirrored(svg)).toBe(false);
+  });
+
+  test('is mirrored in RTL, so the low snow stays under the avatar', () => {
+    mockRTL = true;
+    expect(mirrored(renderLedge())).toBe(true);
+  });
 });

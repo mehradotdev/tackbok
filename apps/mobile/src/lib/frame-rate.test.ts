@@ -1,11 +1,13 @@
 import { cappedFrameStep } from './frame-rate';
 
 /** Runs `frames` display frames at `hz` and returns the clock steps taken. */
-function steps(hz: number, fps: number | null, frames: number) {
+function steps(hz: number, fps: number | null, frames: number, jitter = 0) {
   const taken: number[] = [];
   let pending = 0;
   for (let i = 0; i < frames; i++) {
-    const step = cappedFrameStep(pending, 1 / hz, fps);
+    // Alternately early and late frames, as on a real display.
+    const frame = (1 / hz) * (1 + (i % 2 ? jitter : -jitter));
+    const step = cappedFrameStep(pending, frame, fps);
     pending = step.pending;
     if (step.advance > 0) taken.push(step.advance);
   }
@@ -21,6 +23,16 @@ describe('cappedFrameStep', () => {
     const taken = steps(hz, 30, hz);
     expect(taken).toHaveLength(30);
     for (const advance of taken) expect(advance).toBeCloseTo(every / hz);
+  });
+
+  test.each([60, 90, 120])('keeps the cadence at %i Hz with uneven frames', (hz) => {
+    expect(steps(hz, 30, hz, 0.1)).toHaveLength(30);
+  });
+
+  test.each([40, 45, 48, 50, 72, 144])('stays at or under 30 fps at %i Hz', (hz) => {
+    const taken = steps(hz, 30, hz * 10);
+    expect(taken.length).toBeLessThanOrEqual(300);
+    expect(taken.length).toBeGreaterThanOrEqual(200);
   });
 
   test('keeps all the time it skips', () => {
