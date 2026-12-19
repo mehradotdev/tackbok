@@ -10,7 +10,6 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
-import { useAppLockStore } from '~/lib/appLock';
 import { useSettingsStore } from '~/lib/settings';
 import { useSplashActive } from '~/lib/splash';
 import { CHRISTMAS_PALETTE, NEW_YEAR_PALETTE } from '~/lib/theme/theme-tokens';
@@ -42,6 +41,7 @@ import {
   newYearClockRegion,
 } from './new-year-shader';
 import { useBackdropReducedMotion } from './backdrop-still';
+import { backdropCoveredNow, useBackdropCovered } from './backdrop-covered';
 
 const christmasScene = Skia.RuntimeEffect.Make(CHRISTMAS_SCENE);
 const christmasLights = Skia.RuntimeEffect.Make(CHRISTMAS_LIGHTS);
@@ -54,10 +54,7 @@ const newYearConfetti = Skia.RuntimeEffect.Make(NEW_YEAR_CONFETTI);
 
 type SceneProps = Size & { preview: boolean; celebrate: boolean };
 
-const coveredNow = () =>
-  useSplashActive.getState().active ||
-  (useSettingsStore.getState().biometricUnlockEnabled &&
-    useAppLockStore.getState().isLocked !== false);
+const coveredNow = () => useSplashActive.getState().active || backdropCoveredNow();
 
 /**
  * Seconds into the special-day celebration on the home screen, or -1. It plays
@@ -68,13 +65,13 @@ const coveredNow = () =>
 function useCelebration(enabled: boolean, seconds: number) {
   const festive = useSettingsStore((s) => s.festiveTouchesEnabled);
   const reducedMotion = useBackdropReducedMotion();
-  // Wait until the launch animation and any app-lock cover are out of the way.
+  // Wait until the launch animation, any sheet or dialog and any app-lock cover
+  // are out of the way; one that opens mid-show ends it, like leaving Home.
   // `covered` re-runs the effect when they go; `coveredNow()` catches a lock that
   // engages in the same AppState change, before this component re-renders.
   const splashing = useSplashActive((s) => s.active);
-  const lockEnabled = useSettingsStore((s) => s.biometricUnlockEnabled);
-  const isLocked = useAppLockStore((s) => s.isLocked);
-  const covered = splashing || (lockEnabled && isLocked !== false);
+  const backdropCovered = useBackdropCovered();
+  const covered = splashing || backdropCovered;
   const party = useSharedValue(-1);
   const [playing, setPlaying] = useState(false);
   useWhileFocused(
@@ -129,7 +126,9 @@ function useLocalClock(preview: boolean) {
     useCallback(
       (active: boolean) => {
         const tick = () => {
-          clock.value = readClock(new Date(), ticking);
+          // Only a changed reading redraws the clock (and, on Android, the window).
+          const next = readClock(new Date(), ticking);
+          if (next.some((part, i) => part !== clock.value[i])) clock.value = next;
         };
         tick();
         if (!active || preview) return;

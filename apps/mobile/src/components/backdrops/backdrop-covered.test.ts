@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { setBackdropCover } from '~/lib/backdropCover';
+import { setBackdropCover, useBackdropCoverStore } from '~/lib/backdropCover';
 import { backdropCoveredNow } from './backdrop-covered';
 
 const mockLock = create<{ isLocked: boolean | null }>(() => ({ isLocked: false }));
@@ -18,6 +18,7 @@ jest.mock('~/lib/settings', () => ({
 }));
 
 beforeEach(() => {
+  useBackdropCoverStore.setState({ covers: [] });
   mockLock.setState({ isLocked: false });
   mockSettings.setState({ biometricUnlockEnabled: false });
 });

@@ -14,14 +14,16 @@ import {
   vec,
 } from 'react-native-skia';
 import { useFocusEffect } from 'expo-router';
-import type { SharedValue } from 'react-native-reanimated';
 import {
+  type SharedValue,
   cancelAnimation,
   Easing,
   useDerivedValue,
   useSharedValue,
   withRepeat,
+  withSequence,
   withTiming,
+  type EasingFunction,
 } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
 import { SKY_SHADER } from './sky-shader';
@@ -135,6 +137,33 @@ function TwinkleStar({
   return <Circle cx={x} cy={y} r={r} color={color} opacity={opacity} />;
 }
 
+/** A 0 ↔ 1 swing resumed from `from`: finish this leg up to 1, then swing
+ *  1 → 0 → 1. (Repeating from the paused value would only swing between it and 1.) */
+function resumeSwing(from: number, duration: number, easing: EasingFunction) {
+  return withSequence(
+    withTiming(1, {
+      duration: (1 - from) * duration,
+      easing: from === 0 ? easing : Easing.out(Easing.sin),
+    }),
+    withRepeat(withTiming(0, { duration, easing }), -1, true),
+  );
+}
+
+/** A repeating 0 → 1 ramp resumed from `from`: finish this ramp, then restart at 0. */
+function resumeCycle(from: number, duration: number) {
+  return withSequence(
+    withTiming(1, { duration: (1 - from) * duration, easing: Easing.linear }),
+    withRepeat(
+      withSequence(
+        withTiming(0, { duration: 0 }),
+        withTiming(1, { duration, easing: Easing.linear }),
+      ),
+      -1,
+      false,
+    ),
+  );
+}
+
 /** Static previews render this same scene frozen at rest, like SkyBackdrop. */
 export function PetBackdrop({
   mode,
@@ -202,40 +231,19 @@ export function PetBackdrop({
       }
       const start = () => {
         stop();
-        drift.value = withRepeat(
-          withTiming(1, {
-            duration: night ? 60000 : 48000,
-            easing: Easing.inOut(Easing.sin),
-          }),
-          -1,
-          true,
+        // Resume from the paused point over each loop's full range: repeating
+        // from the paused value would shrink the swing on every pause.
+        drift.value = resumeSwing(
+          drift.value,
+          night ? 60000 : 48000,
+          Easing.inOut(Easing.sin),
         );
         // Tiny breathing anchored at the paws, shared by both pet styles.
-        breathe.value = withRepeat(
-          withTiming(1, { duration: 4200, easing: Easing.inOut(Easing.sin) }),
-          -1,
-          true,
-        );
-        twinkle.value = withRepeat(
-          withTiming(1, { duration: 3200, easing: Easing.linear }),
-          -1,
-          false,
-        );
-        if (night) {
-          // Shooting star: brief streak in each 70s cycle.
-          flight.value = withRepeat(
-            withTiming(1, { duration: 70000, easing: Easing.linear }),
-            -1,
-            false,
-          );
-        } else {
-          // Butterfly hover/wing cycles share a 52s clock.
-          flight.value = withRepeat(
-            withTiming(1, { duration: 52000, easing: Easing.linear }),
-            -1,
-            false,
-          );
-        }
+        breathe.value = resumeSwing(breathe.value, 4200, Easing.inOut(Easing.sin));
+        twinkle.value = resumeCycle(twinkle.value, 3200);
+        // Night: shooting star, a brief streak in each 70s cycle. Day: the
+        // butterfly's hover and wing cycles share a 52s clock.
+        flight.value = resumeCycle(flight.value, night ? 70000 : 52000);
       };
       // Sheets, dialogs and the lock cover pause it like leaving the screen.
       const shown = (state: string | null | undefined) =>
