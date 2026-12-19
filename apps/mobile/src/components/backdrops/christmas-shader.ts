@@ -318,30 +318,86 @@ half4 main(float2 xy) {
 }
 `;
 
+/**
+ * Falling snow in the spirit of the Home header's: dots and small six-armed
+ * stars of varied size at three depths (far flakes smaller, slower and fainter).
+ * Each column of cells falls at its own speed and each flake sways on its own
+ * seeded path, so there is no shared curve. Every pixel runs this, so the
+ * per-pixel part stays plain arithmetic, and the sway and shape are only worked
+ * out near a flake: on a low-end Android phone it costs no more than the
+ * simpler snow it replaced.
+ */
 export const CHRISTMAS_SNOW = `
 uniform float time;
 ${SHARED}
+// Coverage of a six-armed star: arms arm long, halfWidth wide, the first along dir.
+float star(float2 d, float arm, float halfWidth, float2 dir, float aa) {
+  float c = 0.0;
+  for (int i = 0; i < 3; i++) {
+    float along = abs(dot(d, dir));
+    float across = abs(dot(d, float2(-dir.y, dir.x)));
+    c = max(c, (1.0 - smoothstep(halfWidth - aa, halfWidth + aa, across)) * (1.0 - smoothstep(arm - aa, arm + aa, along)));
+    dir = float2(dir.x * 0.5 - dir.y * 0.8660254, dir.x * 0.8660254 + dir.y * 0.5);  // turn 60 degrees
+  }
+  return c;
+}
+// Four hash values of a small cell id without sin() (Dave Hoskins' "hash
+// without sine"): cheaper per pixel, and the same on every GPU.
+float4 hash42(float2 p) {
+  float4 p4 = fract(p.xyxy * float4(0.1031, 0.1030, 0.0973, 0.1099));
+  p4 += dot(p4, p4.wzxy + 33.33);
+  return fract((p4.xxyz + p4.yzzw) * p4.zywx);
+}
 half4 main(float2 xy) {
   float scale = sceneScale();
+  float aa = 0.45;
   float alpha = 0.0;
-  // Falling snow at three depths, swaying a little.
   for (int k = 0; k < 3; k++) {
     float fk = float(k);
-    float rows = 34.0 - fk * 9.0;
-    float cell = rows * scale;
-    // The fall wraps after 256 rows, and the rows' hashes repeat with it, so
-    // the wrap is seamless and sin() in the hash keeps small, precise inputs.
-    float2 p = xy;
-    p.y -= mod(time * (14.0 + fk * 12.0), rows * 256.0) * scale;
-    p.x += sin(time * 0.31 + fk * 2.0 + xy.y / (60.0 * scale)) * 8.0 * scale;
-    float2 c = floor(p / cell);
-    float2 id = float2(c.x, mod(c.y, 256.0));
-    if (hash2(id + fk * 17.0) < 0.22 + fk * 0.08) {
-      float2 fp = (c + 0.15 + 0.7 * float2(hash2(id + 3.1 + fk), hash2(id + 8.7 + fk))) * cell;
-      float r = (0.7 + fk * 0.7 + hash2(id + 5.5) * 0.6) * scale;
-      float a = (1.0 - smoothstep(r * 0.3, r, length(p - fp))) * (0.3 + fk * 0.2);
-      alpha = alpha + a * (1.0 - alpha);
+    float cellPt = 26.0 + 13.0 * fk + 4.0 * fk * fk;
+    float cell = cellPt * scale;
+    // A light breeze carries each depth sideways; ids repeat every 256 cells, so
+    // wrapping the drift there is seamless.
+    float drift = mod(time * (2.0 + 2.0 * fk) / cellPt, 256.0);
+    float qx = xy.x / cell - drift;
+    float col = floor(qx);
+    float colId = mod(col, 256.0);
+    // Each column falls at its own speed, from its own starting row; steps of the
+    // golden ratio and the plastic constant spread the speeds and starts evenly.
+    float2 c = fract((colId + 1.0) * float2(0.618034, 0.754878) + fk * float2(0.31, 0.57));
+    float speed = 16.0 + 12.0 * fk + 2.0 * fk * fk + (8.0 + 4.0 * fk) * c.x;
+    float fall = mod(time * speed / cellPt + 256.0 * c.y, 256.0);
+    float qy = xy.y / cell - fall;
+    float row = floor(qy);
+    float2 id = float2(colId, mod(row, 256.0)) + fk * 17.0;
+    float4 h = hash42(id);
+    // About one cell in six holds a flake far away, nearly two in five up close.
+    if (h.x >= 0.168 + 0.108 * fk) continue;
+    // Skip the sway and shape for pixels too far from the flake: much of the cell.
+    float maxSize = 2.6 + 0.9 * fk;
+    float swayRoom = 0.2 * cellPt;
+    float2 inCell = float2(qx - col, qy - row) * cellPt;
+    float2 home = float2(0.3 + 0.4 * h.y, 0.3 + 0.4 * h.z) * cellPt;
+    float2 off = abs(inCell - home);
+    if (off.y > maxSize + aa || off.x > swayRoom + maxSize + aa) continue;
+    float4 g = hash42(id + 51.7);
+    bool isStar = g.z < 0.08 + 0.135 * fk;
+    float sizePt = isStar ? 2.0 + 0.8 * fk + (0.6 + 0.1 * fk) * h.w
+                          : 1.0 + 0.45 * fk + (0.4 + 0.1 * fk) * h.w;
+    // Sway: a slow wander and a quicker flutter, each with its own rate and phase.
+    float room = max(0.0, swayRoom - sizePt);
+    float sway = room * (0.65 * sin(time * (0.3 + 0.7 * g.x) + g.y * 6.2832)
+                       + 0.35 * sin(time * (1.3 + 1.8 * g.y) + g.x * 6.2832));
+    float2 d = inCell - home - float2(sway, 0.0);
+    float a;
+    if (isStar) {
+      float rot = h.y * 6.2832 + time * (h.z - 0.5) * 1.2;
+      a = star(d, sizePt, 0.45 + 0.06 * sizePt, float2(cos(rot), sin(rot)), aa);
+    } else {
+      a = 1.0 - smoothstep(sizePt - aa, sizePt + aa, length(d));
     }
+    a *= 0.46 + 0.12 * fk + 0.12 * step(0.5, g.w);
+    alpha = alpha + a * (1.0 - alpha);
   }
   return half4(half3(0.9, 0.94, 0.97) * alpha, alpha);
 }
