@@ -98,11 +98,11 @@ const lockedNow = () =>
 
 /**
  * A short snowfall behind the header's controls, filling its parent. It starts
- * when Home first shows after launch and after the app returns from the
- * background for a while (see `snowCue`), then settles and stops drawing. One Skia picture
- * is re-recorded on the UI thread from closed-form positions whenever the
- * clock ticks, so the JS thread stays idle; it pauses while Home is out of
- * focus or the app is in the background.
+ * when Home first shows after launch and each time Home comes back, from
+ * another screen or from the background (see `snowCue`), then settles and stops
+ * drawing. One Skia picture is re-recorded on the UI thread from closed-form
+ * positions whenever the clock ticks, so the JS thread stays idle; it pauses
+ * while Home is out of focus or the app is not active.
  */
 export function HeaderSnowfall() {
   const [size, setSize] = useState<Size | null>(null);
@@ -134,7 +134,8 @@ export function HeaderSnowfall() {
         } else if (!falling) {
           return;
         }
-        // A snowfall cut short by leaving Home carries on where it was.
+        // Otherwise a snowfall under way (just started, or held for the lock
+        // cover) carries on where it was.
         setRunning(true);
         return () => setRunning(false);
       },

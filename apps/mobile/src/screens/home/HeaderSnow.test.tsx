@@ -49,14 +49,14 @@ jest.mock('react-native-skia', () => ({
     Path: { Stroke: () => ({}) },
   },
 }));
-let mockAppState: ((state: string) => void) | null = null;
+const mockAppState = { listeners: new Set<(state: string) => void>() };
 jest.mock('react-native', () => ({
   View: 'View',
   StyleSheet: { create: <T,>(styles: T) => styles, absoluteFill: {} },
   AppState: {
     addEventListener: (_: string, listener: (state: string) => void) => {
-      mockAppState = listener;
-      return { remove: () => {} };
+      mockAppState.listeners.add(listener);
+      return { remove: () => mockAppState.listeners.delete(listener) };
     },
   },
 }));
@@ -79,10 +79,6 @@ jest.mock('~/lib/appLock', () => {
   const { create } = require('zustand');
   return { useAppLockStore: create(() => ({ isLocked: null })) };
 });
-jest.mock('~/lib/externalAuthentication', () => {
-  const { create } = require('zustand');
-  return { useExternalAuthentication: create(() => ({ active: false })) };
-});
 
 const React = require('react');
 const { act, create } = require('react-test-renderer');
@@ -90,14 +86,29 @@ const { HeaderSnowfall, SnowLedge } = require('./HeaderSnow');
 const { mockSplash } = require('~/lib/splash');
 const { useSettingsStore } = require('~/lib/settings');
 const { useAppLockStore } = require('~/lib/appLock');
-const { useExternalAuthentication } = require('~/lib/externalAuthentication');
-const { SNOW_AWAY_MS, snowCue } = require('./header-winter');
+const { snowCue, useSnowOnReturn } = require('./header-winter');
 
 let root: ReactTestRenderer | null = null;
 
-function mount() {
+// Home's navigation focus (useIsFocused), which app-state changes leave alone.
+const mockNavigation = { listeners: new Set<(focused: boolean) => void>() };
+
+/** Home as it really is: it arms the cue (useSnowOnReturn) around the snowfall. */
+function Home() {
+  const [focused, setFocused] = React.useState(true);
+  React.useEffect(() => {
+    mockNavigation.listeners.add(setFocused);
+    return () => {
+      mockNavigation.listeners.delete(setFocused);
+    };
+  }, []);
+  useSnowOnReturn(focused);
+  return React.createElement(HeaderSnowfall);
+}
+
+function mount(element = React.createElement(HeaderSnowfall)) {
   act(() => {
-    root = create(React.createElement(HeaderSnowfall));
+    root = create(element);
   });
   // The snow only draws once the header has a size.
   act(() => {
@@ -114,23 +125,30 @@ const setFocus = (active: boolean) =>
     mockFocus.active = active;
     mockFocus.listeners.forEach((listener) => listener(active));
   });
+/** Another screen covers Home, then goes: both navigation focus and the snowfall's focus change. */
+const navigate = (focused: boolean) =>
+  act(() => {
+    mockNavigation.listeners.forEach((listener) => listener(focused));
+    mockFocus.active = focused;
+    mockFocus.listeners.forEach((listener) => listener(focused));
+  });
+/** An AppState change; useWhileFocused's own AppState listener is mocked by setFocus. */
+const appState = (state: string) => {
+  act(() => mockAppState.listeners.forEach((listener) => listener(state)));
+  setFocus(state === 'active');
+};
 const lastRunning = () => mockClock.setRunning.mock.calls.at(-1)?.[0];
 
 beforeEach(() => {
-  jest.spyOn(Date, 'now').mockReturnValue(0);
   mockFocus.active = true;
   mockClock.setRunning.mockClear();
   mockClock.reset.mockClear();
   mockSplash.setState({ uncovered: true });
   useSettingsStore.setState({ biometricUnlockEnabled: false });
   useAppLockStore.setState({ isLocked: null });
-  useExternalAuthentication.setState({ active: false });
   mockRTL = false;
   // A fresh launch: the module-level cue is armed again.
-  snowCue.left(false);
-  (Date.now as jest.Mock).mockReturnValue(SNOW_AWAY_MS);
-  snowCue.returned();
-  (Date.now as jest.Mock).mockReturnValue(0);
+  snowCue.arm();
 });
 
 afterEach(() => {
@@ -155,7 +173,27 @@ test('waits for the launch animation, then snows once and settles', () => {
   expect(lastRunning()).toBe(false);
 });
 
-test('does not snow again when Home regains focus', () => {
+test('snows again, from the start, each time Home comes back from another screen', () => {
+  mount();
+  act(() => mockSettle!(true, false));
+  // Home lost focus to the editor, or the app went to the background:
+  // useSnowOnReturn arms the cue.
+  setFocus(false);
+  snowCue.arm();
+  setFocus(true);
+  expect(mockClock.reset).toHaveBeenCalledTimes(2);
+  expect(snowing()).toBe(true);
+  expect(lastRunning()).toBe(true);
+
+  // Left again mid-fall: it starts over.
+  setFocus(false);
+  snowCue.arm();
+  setFocus(true);
+  expect(mockClock.reset).toHaveBeenCalledTimes(3);
+  expect(snowing()).toBe(true);
+});
+
+test('does not snow again after a pause unless the cue was armed', () => {
   mount();
   act(() => mockSettle!(true, false));
   setFocus(false);
@@ -165,46 +203,13 @@ test('does not snow again when Home regains focus', () => {
   expect(lastRunning()).toBe(false);
 });
 
-test('a snowfall cut short by leaving Home carries on when it comes back', () => {
+test('a paused snowfall carries on where it was unless the cue was armed', () => {
   mount();
   setFocus(false);
   expect(lastRunning()).toBe(false);
   setFocus(true);
   expect(lastRunning()).toBe(true);
   expect(mockClock.reset).toHaveBeenCalledTimes(1);
-  expect(snowing()).toBe(true);
-});
-
-test('snows again after the app was away long enough, not after a short trip', () => {
-  mount();
-  act(() => mockSettle!(true, false));
-
-  mockAppState!('background');
-  setFocus(false);
-  (Date.now as jest.Mock).mockReturnValue(SNOW_AWAY_MS - 1);
-  mockAppState!('active');
-  setFocus(true);
-  expect(snowing()).toBe(false);
-
-  mockAppState!('background');
-  setFocus(false);
-  (Date.now as jest.Mock).mockReturnValue(2 * SNOW_AWAY_MS);
-  mockAppState!('active');
-  setFocus(true);
-  expect(mockClock.reset).toHaveBeenCalledTimes(2);
-  expect(snowing()).toBe(true);
-});
-
-test('counts a trip away made while the snowfall is not mounted, as in search mode', () => {
-  mount();
-  act(() => mockSettle!(true, false));
-  act(() => root!.unmount());
-  root = null;
-
-  mockAppState!('background');
-  (Date.now as jest.Mock).mockReturnValue(SNOW_AWAY_MS);
-  mockAppState!('active');
-  mount();
   expect(snowing()).toBe(true);
 });
 
@@ -220,17 +225,49 @@ test('waits for the app-lock cover to go', () => {
   expect(lastRunning()).toBe(true);
 });
 
-test('does not count time away in a sign-in or purchase flow', () => {
-  mount();
+test('waits for the app-lock cover on a later return too', () => {
+  useSettingsStore.setState({ biometricUnlockEnabled: true });
+  useAppLockStore.setState({ isLocked: false });
+  mount(React.createElement(Home));
   act(() => mockSettle!(true, false));
-  setFocus(false);
-  useExternalAuthentication.setState({ active: true });
-  mockAppState!('background');
-  (Date.now as jest.Mock).mockReturnValue(2 * SNOW_AWAY_MS);
-  mockAppState!('active');
-  useExternalAuthentication.setState({ active: false });
-  setFocus(true);
+  // Away long enough to lock; Home comes back under the lock cover.
+  appState('background');
+  act(() => useAppLockStore.setState({ isLocked: true }));
+  appState('active');
   expect(snowing()).toBe(false);
+  expect(mockClock.reset).toHaveBeenCalledTimes(1);
+
+  act(() => useAppLockStore.setState({ isLocked: false }));
+  expect(snowing()).toBe(true);
+  expect(mockClock.reset).toHaveBeenCalledTimes(2);
+});
+
+describe('on the Home screen', () => {
+  test('snows again when Home comes back from another screen', () => {
+    mount(React.createElement(Home));
+    act(() => mockSettle!(true, false));
+    navigate(false);
+    navigate(true);
+    expect(mockClock.reset).toHaveBeenCalledTimes(2);
+    expect(snowing()).toBe(true);
+  });
+
+  test('snows again after the app was inactive or in the background', () => {
+    mount(React.createElement(Home));
+    act(() => mockSettle!(true, false));
+
+    // An iOS permission dialog or purchase sheet.
+    appState('inactive');
+    appState('active');
+    expect(mockClock.reset).toHaveBeenCalledTimes(2);
+    expect(snowing()).toBe(true);
+
+    act(() => mockSettle!(true, false));
+    appState('background');
+    appState('active');
+    expect(mockClock.reset).toHaveBeenCalledTimes(3);
+    expect(snowing()).toBe(true);
+  });
 });
 
 describe('SnowLedge', () => {

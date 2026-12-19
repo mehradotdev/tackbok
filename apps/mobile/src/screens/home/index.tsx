@@ -20,7 +20,7 @@ import { isThemeDark } from '~/lib/theme/themes';
 import { statusBarStyleFor } from '~/lib/theme/statusBarStyle';
 import { Header } from './Header';
 import { SnowLedge } from './HeaderSnow';
-import { useHeaderWinter } from './header-winter';
+import { useHeaderWinter, useSnowOnReturn } from './header-winter';
 import { SearchResults } from './SearchResults';
 import { GratitudeTimeline } from './GratitudeTimeline';
 import { GratitudeActionDock } from './GratitudeActionDock';
@@ -44,6 +44,7 @@ export default function HomeScreen() {
   const homeBarStyle = statusBarStyleFor(headerForeground, appBarStyle);
   const focused = useIsFocused();
   const winter = useHeaderWinter();
+  useSnowOnReturn(focused);
   // The launch animation keeps its own icons: light over the black frame, then
   // the theme's over its background until it fades out.
   const splashIsDark = useSplashIsDark();

@@ -6,7 +6,13 @@ jest.mock('react-native-reanimated', () => ({ useReducedMotion: () => mockReduce
 
 const React = require('react');
 const { act, create } = require('react-test-renderer');
-const { createSnowCue, SNOW_AWAY_MS, useHeaderWinter } = require('./header-winter');
+const { AppState } = require('react-native');
+const {
+  createSnowCue,
+  snowCue,
+  useHeaderWinter,
+  useSnowOnReturn,
+} = require('./header-winter');
 
 type Winter = { ledge: boolean; snow: boolean };
 
@@ -47,76 +53,63 @@ describe('useHeaderWinter', () => {
 });
 
 describe('createSnowCue', () => {
-  let clock = 0;
-  const now = () => clock;
+  test('snows once after launch, then once each time it is armed again', () => {
+    const cue = createSnowCue();
+    expect(cue.take()).toBe(true);
+    expect(cue.take()).toBe(false);
+    cue.arm();
+    cue.arm();
+    expect(cue.take()).toBe(true);
+    expect(cue.take()).toBe(false);
+  });
+});
+
+describe('useSnowOnReturn', () => {
+  let appStateListener: ((state: string) => void) | null = null;
+  let root: ReturnType<typeof create>;
+
+  function SnowOnReturn({ focused }: { focused: boolean }) {
+    useSnowOnReturn(focused);
+    return null;
+  }
+  const render = (focused: boolean) =>
+    act(() => root!.update(React.createElement(SnowOnReturn, { focused })));
+
   beforeEach(() => {
-    clock = 0;
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
+      appStateListener = listener as (state: string) => void;
+      return { remove: jest.fn() } as never;
+    });
+    act(() => {
+      root = create(React.createElement(SnowOnReturn, { focused: true }));
+    });
+    snowCue.take();
   });
 
-  test('snows once after launch, not on every return to Home', () => {
-    const cue = createSnowCue(now);
-    expect(cue.take()).toBe(true);
-    expect(cue.take()).toBe(false);
-    expect(cue.take()).toBe(false);
+  afterEach(() => {
+    act(() => root!.unmount());
+    jest.restoreAllMocks();
   });
 
-  test('snows once more after the app was away long enough', () => {
-    const cue = createSnowCue(now);
-    cue.take();
-    cue.left(false);
-    clock += SNOW_AWAY_MS;
-    cue.returned();
-    expect(cue.take()).toBe(true);
-    expect(cue.take()).toBe(false);
+  test('snows again when Home comes back from another screen', () => {
+    render(true);
+    expect(snowCue.take()).toBe(false);
+    render(false);
+    render(true);
+    expect(snowCue.take()).toBe(true);
+    expect(snowCue.take()).toBe(false);
   });
 
-  test('measures the trip at the return, whichever of returned and take runs first', () => {
-    const cue = createSnowCue(now);
-    cue.take();
-    cue.left(false);
-    clock += SNOW_AWAY_MS;
-    expect(cue.take()).toBe(true);
-    cue.returned();
-    expect(cue.take()).toBe(false);
-  });
-
-  test('keeps the time away from a later visit to Home', () => {
-    const cue = createSnowCue(now);
-    cue.take();
-    cue.left(false);
-    clock += 5_000;
-    // Back in the editor; Home only shows a minute later.
-    cue.returned();
-    clock += 60_000;
-    expect(cue.take()).toBe(false);
-  });
-
-  test('stays quiet after a short trip, such as a share sheet or a picker', () => {
-    const cue = createSnowCue(now);
-    cue.take();
-    cue.left(false);
-    clock += SNOW_AWAY_MS - 1;
-    cue.returned();
-    expect(cue.take()).toBe(false);
-  });
-
-  test('ignores time away in a sign-in or purchase flow', () => {
-    const cue = createSnowCue(now);
-    cue.take();
-    cue.left(true);
-    clock += 120_000;
-    cue.returned();
-    expect(cue.take()).toBe(false);
-  });
-
-  test('counts from the first background of a trip', () => {
-    const cue = createSnowCue(now);
-    cue.take();
-    cue.left(false);
-    clock += 20_000;
-    cue.left(false);
-    clock += 10_000;
-    cue.returned();
-    expect(cue.take()).toBe(true);
+  test('snows again whenever the app was not active, however briefly', () => {
+    appStateListener!('active');
+    expect(snowCue.take()).toBe(false);
+    // An iOS permission dialog or purchase sheet only makes the app inactive.
+    appStateListener!('inactive');
+    appStateListener!('active');
+    expect(snowCue.take()).toBe(true);
+    appStateListener!('background');
+    appStateListener!('active');
+    expect(snowCue.take()).toBe(true);
+    expect(snowCue.take()).toBe(false);
   });
 });
