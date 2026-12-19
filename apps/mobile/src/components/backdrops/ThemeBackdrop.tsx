@@ -15,6 +15,7 @@ import {
 } from './FriendBackdrops';
 import { HelenaBackdrop, PoonamBackdrop } from './SkyBackdrop';
 import { ShiroBackdrop, ShadowBackdrop } from './PetBackdrop';
+import { BackdropStillContext } from './backdrop-still';
 
 /** Every backdrop component renders the full scene; `preview` freezes all
  *  animation for static contexts like the theme picker's stills. `celebrate` lets
@@ -69,14 +70,22 @@ export const BACKDROPS: Record<BackdropId, ComponentType<BackdropProps>> = {
 export function ThemeBackdrop({
   celebrate = false,
   underHeader = false,
+  still = false,
 }: {
   celebrate?: boolean;
   underHeader?: boolean;
+  /** Show the art the way Reduce Motion does: for secondary screens, where
+   *  animating it isn't worth the battery (#359). */
+  still?: boolean;
 }) {
   const themeId = useSettingsStore((s) => s.theme);
   const backdropId = getThemeConfig(themeId).backdropId;
   if (!backdropId) return null;
 
   const Backdrop = BACKDROPS[backdropId];
-  return <Backdrop celebrate={celebrate} underHeader={underHeader} />;
+  return (
+    <BackdropStillContext value={still}>
+      <Backdrop celebrate={celebrate} underHeader={underHeader} />
+    </BackdropStillContext>
+  );
 }

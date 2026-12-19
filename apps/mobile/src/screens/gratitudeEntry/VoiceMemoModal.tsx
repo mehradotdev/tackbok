@@ -32,6 +32,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '~/components/ui/alert-dialog';
+import { BackdropCover } from '~/lib/backdropCover';
 
 // ============================================================================
 // Types
@@ -392,6 +393,7 @@ export function VoiceMemoModal({ onVoiceMemoSaved }: IVoiceMemoModalProps) {
         dismissible={phase === 'idle'}
         backgroundStyle={{ backgroundColor: backgroundColor as string }}
         onDidDismiss={handleDismiss}>
+        <BackdropCover />
         <View className="px-6 pt-4 pb-4">
           {/* Close button */}
           {phase === 'idle' && (

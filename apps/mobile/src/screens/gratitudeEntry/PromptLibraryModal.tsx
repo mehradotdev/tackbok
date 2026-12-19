@@ -38,6 +38,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '~/components/ui/alert-dialog';
+import { BackdropCover } from '~/lib/backdropCover';
 
 interface PromptLibraryModalProps {
   onPromptSelect: (promptTitle: string) => void;
@@ -407,6 +408,7 @@ export function PromptLibraryModal({ onPromptSelect }: PromptLibraryModalProps) 
           setPromptInputValue('');
           setEditingPrompt(null);
         }}>
+        <BackdropCover />
         <View className="pt-2">
           <View className="flex-row items-center justify-between px-4 py-3 border-b border-border">
             <View className="w-10">
@@ -478,6 +480,7 @@ export function PromptLibraryModal({ onPromptSelect }: PromptLibraryModalProps) 
         }}
         backgroundStyle={{ backgroundColor: backgroundColor as string }}
         onDidDismiss={handleDismiss}>
+        <BackdropCover />
         <View className="bg-background pt-2">
           {renderHeader()}
           {renderBrowseView()}

@@ -16,6 +16,7 @@ import { Text } from '~/components/ui/text';
 import { Button } from '~/components/ui/button';
 import { Icon } from '~/components/ui/icon';
 import { toast } from '~/components/ui/toast';
+import { BackdropCover } from '~/lib/backdropCover';
 
 const MIN_FOCUS_AREAS = 2;
 
@@ -73,6 +74,7 @@ export function JournalFocusAreasSheet() {
       }}
       backgroundStyle={{ backgroundColor: backgroundColor as string }}
       onDidPresent={handlePresent}>
+      <BackdropCover />
       <View className="bg-background pt-2">
         {/* Header */}
         <View className="flex-row items-center justify-between px-4 py-3 border-b border-border">

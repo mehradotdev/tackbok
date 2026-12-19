@@ -168,7 +168,7 @@ export default function OtherVersionsScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top', 'left', 'right']}>
-      <ThemeBackdrop />
+      <ThemeBackdrop still />
       <View className="flex-row items-center gap-2 px-4 py-3 border-b border-border">
         <Button
           onPress={() => router.back()}

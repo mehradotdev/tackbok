@@ -42,6 +42,7 @@ import {
 import { ThemeDial } from './welcome/ThemeDial';
 import { canShowStills } from './welcome/show-stills';
 import { useThemeCycle } from './welcome/useThemeCycle';
+import { BackdropCover } from '~/lib/backdropCover';
 
 const APP_VERSION =
   Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? '';
@@ -99,6 +100,7 @@ function ImportSourceSheet({
       grabber={true}
       grabberOptions={{ topMargin: 8, color: mutedFgColor as string, adaptive: false }}
       backgroundStyle={{ backgroundColor: backgroundColor as string }}>
+      <BackdropCover />
       <View className="bg-background pt-2 pb-8">
         {/* Header */}
         <View className="flex-row items-center justify-between px-5 pt-3 pb-2">

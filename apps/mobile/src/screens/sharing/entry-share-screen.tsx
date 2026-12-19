@@ -79,7 +79,7 @@ export function EntryShareScreen({ noteId }: { noteId?: string }) {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top', 'left', 'right']}>
-      <ThemeBackdrop />
+      <ThemeBackdrop still />
       <View className="flex-row items-center border-b border-border px-4 py-2">
         <View className="w-12">
           <Button

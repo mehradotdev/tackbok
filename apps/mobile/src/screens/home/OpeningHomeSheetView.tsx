@@ -7,6 +7,7 @@ import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
 import { AppIconTile } from '~/screens/settings/AppIconPickerSheet';
 import { Button } from '~/components/ui/button';
 import { Text } from '~/components/ui/text';
+import { BackdropCover } from '~/lib/backdropCover';
 
 export interface OpeningHomeSheetContent {
   title: string;
@@ -79,6 +80,7 @@ export function OpeningHomeSheetView({
       footerStyle={{ backgroundColor: backgroundColor as string }}
       onDidDismiss={onDidDismiss}
       maxContentWidth={Platform.OS === 'android' ? 480 : undefined}>
+      <BackdropCover />
       <ScrollView ref={scrollRef} className="bg-background">
         {content ? (
           // A readable width on iPad, where the sheet spans the page.

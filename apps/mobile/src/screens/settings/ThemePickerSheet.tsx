@@ -25,6 +25,7 @@ import type { BackdropId } from '~/lib/theme/registry';
 import { currentAppVersion } from '~/lib/appVersion';
 import { groupThemes } from '~/lib/theme/newThemes';
 import { chooseTheme } from '~/lib/theme/chooseTheme';
+import { BackdropCover } from '~/lib/backdropCover';
 
 /**
  * A still of the theme's backdrop, not the live scene: starting a Skia scene
@@ -252,6 +253,7 @@ export function ThemePickerSheet({
       scrollableRef={scrollViewRef}
       style={{ flex: 1 }}
       backgroundStyle={{ backgroundColor: backgroundColor as string }}>
+      <BackdropCover />
       <View
         className={cn(
           'flex-1 bg-background overflow-hidden',

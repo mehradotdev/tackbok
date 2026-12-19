@@ -32,6 +32,7 @@ import {
   type TargetRect,
 } from './coachMarkTargets';
 import { placeCoachMark, type CoachMarkPlacement } from './coachMarkLayout';
+import { useCoverBackdrop } from '~/lib/backdropCover';
 
 type CoachMark = {
   key: string;
@@ -73,6 +74,8 @@ export function HomeCoachMarks() {
   // Steps are fixed when the tour starts, so entries arriving mid-tour can't
   // shift or shorten them.
   const [tour, setTour] = useState<{ includesEntry: boolean } | null>(null);
+  // The tour dims Home like a dialog, so the theme backdrop pauses under it.
+  useCoverBackdrop(tour !== null);
   const [placement, setPlacement] = useState<{
     step: number;
     value: CoachMarkPlacement | null;

@@ -38,7 +38,6 @@ jest.mock('react-native', () => ({
   },
 }));
 jest.mock('react-native-reanimated', () => ({
-  useReducedMotion: () => mockReducedMotion,
   useSharedValue: (value: number) => ({ value }),
   cancelAnimation: (value: unknown) => mockCancel(value),
   withTiming: (...args: Parameters<typeof mockTiming>) => mockTiming(...args),
@@ -48,6 +47,14 @@ jest.mock('react-native-reanimated', () => ({
 jest.mock('react-native-worklets', () => ({
   scheduleOnRN: (callback: () => void) => callback(),
 }));
+jest.mock('./backdrop-still', () => ({
+  useBackdropReducedMotion: () => mockReducedMotion,
+}));
+let mockCovered = false;
+jest.mock('./backdrop-covered', () => ({
+  useBackdropCovered: () => mockCovered,
+  backdropCoveredNow: () => mockCovered,
+}));
 jest.mock('./PetInteraction', () => ({
   usePetInteraction: () => ({ register: mockRegister, setBusy: mockBusy }),
 }));
@@ -56,6 +63,7 @@ beforeEach(() => {
   jest.useFakeTimers();
   jest.clearAllMocks();
   mockReducedMotion = false;
+  mockCovered = false;
   mockPlay = undefined;
   mockCompletions = [];
 });
@@ -138,4 +146,12 @@ it('selects either performance with equal probability and permits repeats', () =
   } finally {
     random.mockRestore();
   }
+});
+
+it('stays still while a sheet or the lock covers the backdrop', () => {
+  mockCovered = true;
+  useShadowMotion(false);
+  expect(mockRegister).not.toHaveBeenCalled();
+  mockAppState('active');
+  expect(mockRegister).not.toHaveBeenCalled();
 });

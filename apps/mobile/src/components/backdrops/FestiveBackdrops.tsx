@@ -5,13 +5,13 @@ import {
   cancelAnimation,
   Easing,
   useDerivedValue,
-  useReducedMotion,
   useSharedValue,
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
 import { useAppLockStore } from '~/lib/appLock';
+import { useBackdropCoverStore } from '~/lib/backdropCover';
 import { useSettingsStore } from '~/lib/settings';
 import { useSplashActive } from '~/lib/splash';
 import { CHRISTMAS_PALETTE, NEW_YEAR_PALETTE } from '~/lib/theme/theme-tokens';
@@ -29,6 +29,7 @@ import {
   useForwardTime,
   useShaderTexture,
   useWhileFocused,
+  useWhileShown,
   type Size,
 } from './scene-kit';
 import {
@@ -41,6 +42,8 @@ import {
   newYearBaubleRegion,
   newYearClockRegion,
 } from './new-year-shader';
+import { useBackdropReducedMotion } from './backdrop-still';
+import { backdropCoveredNow } from './backdrop-covered';
 
 const christmasScene = Skia.RuntimeEffect.Make(CHRISTMAS_SCENE);
 const christmasLights = Skia.RuntimeEffect.Make(CHRISTMAS_LIGHTS);
@@ -53,10 +56,7 @@ const newYearConfetti = Skia.RuntimeEffect.Make(NEW_YEAR_CONFETTI);
 
 type SceneProps = Size & { preview: boolean; celebrate: boolean };
 
-const coveredNow = () =>
-  useSplashActive.getState().active ||
-  (useSettingsStore.getState().biometricUnlockEnabled &&
-    useAppLockStore.getState().isLocked !== false);
+const coveredNow = () => useSplashActive.getState().active || backdropCoveredNow();
 
 /**
  * Seconds into the special-day celebration on the home screen, or -1. It plays
@@ -66,16 +66,21 @@ const coveredNow = () =>
  */
 function useCelebration(enabled: boolean, seconds: number) {
   const festive = useSettingsStore((s) => s.festiveTouchesEnabled);
-  const reducedMotion = useReducedMotion();
-  // Wait until the launch animation and any app-lock cover are out of the way.
-  // `covered` re-runs the effect when they go; `coveredNow()` catches a lock that
-  // engages in the same AppState change, before this component re-renders.
+  const reducedMotion = useBackdropReducedMotion();
+  const party = useSharedValue(-1);
+  const [playing, setPlaying] = useState(false);
+  // Wait until the launch animation, any sheet or dialog and any app-lock cover
+  // are out of the way. `covered` re-runs the effect when they go; `coveredNow()`
+  // catches a lock that engages in the same AppState change, before this
+  // component re-renders. The lock ends a show like leaving Home does, but a
+  // sheet or dialog only delays the start: a "What's new" sheet opening just
+  // after the launch would otherwise cut the once-per-opening show short.
   const splashing = useSplashActive((s) => s.active);
   const lockEnabled = useSettingsStore((s) => s.biometricUnlockEnabled);
   const isLocked = useAppLockStore((s) => s.isLocked);
-  const covered = splashing || (lockEnabled && isLocked !== false);
-  const party = useSharedValue(-1);
-  const [playing, setPlaying] = useState(false);
+  const sheetCovered = useBackdropCoverStore((s) => s.covers.length > 0);
+  const covered =
+    splashing || (lockEnabled && isLocked !== false) || (sheetCovered && !playing);
   useWhileFocused(
     useCallback(
       (active: boolean) => {
@@ -121,14 +126,19 @@ const readClock = (now: Date, seconds: boolean) => [
 /** The real local time for New Year's clock: hours, minutes, seconds (-1 hides the
  *  second hand, which stays still for previews and Reduce Motion). */
 function useLocalClock(preview: boolean) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useBackdropReducedMotion();
   const ticking = !preview && !reducedMotion;
   const clock = useSharedValue(readClock(new Date(), ticking));
-  useWhileFocused(
+  useWhileShown(
     useCallback(
       (active: boolean) => {
+        // Only a changed reading redraws the clock (and, on Android, the window).
+        let last: number[] | undefined;
         const tick = () => {
-          clock.value = readClock(new Date(), ticking);
+          const next = readClock(new Date(), ticking);
+          if (last?.every((part, i) => part === next[i])) return;
+          last = next;
+          clock.value = next;
         };
         tick();
         if (!active || preview) return;
@@ -235,7 +245,7 @@ function NewYearScene({ width, height, preview, celebrate }: SceneProps) {
   const swaying = useMemo(() => newYearBaubleRegion(width, height), [width, height]);
   const time = useForwardTime(preview);
   // Steady lights and still baubles under Reduce Motion and in previews.
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useBackdropReducedMotion();
   const still = preview || reducedMotion ? 1 : 0;
   const clock = useLocalClock(preview);
   const { party, playing } = useCelebration(

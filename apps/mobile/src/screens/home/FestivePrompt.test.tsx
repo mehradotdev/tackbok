@@ -59,7 +59,12 @@ jest.mock('@lodev09/react-native-true-sheet', () => {
         props.onDidDismiss();
       },
     }));
-    return [props.children, props.footer];
+    return (
+      <>
+        {props.children}
+        {props.footer}
+      </>
+    );
   });
   return { TrueSheet };
 });

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AppState, PixelRatio, StyleSheet } from 'react-native';
+import { PixelRatio, StyleSheet } from 'react-native';
 import {
   Canvas,
   Group,
@@ -10,12 +10,10 @@ import {
   useImage,
   type SkImage,
 } from 'react-native-skia';
-import { useFocusEffect } from 'expo-router';
 import {
   cancelAnimation,
   Easing,
   useDerivedValue,
-  useReducedMotion,
   useSharedValue,
   withRepeat,
   withSequence,
@@ -64,8 +62,10 @@ import {
   rgb,
   useForwardTime,
   useShaderTexture,
+  useWhileShown,
   type Size,
 } from './scene-kit';
+import { useBackdropReducedMotion } from './backdrop-still';
 
 const deniseRoom = Skia.RuntimeEffect.Make(DENISE_ROOM);
 const deniseStill = Skia.RuntimeEffect.Make(DENISE_STILL);
@@ -92,20 +92,19 @@ const erikaLantern = Skia.RuntimeEffect.Make(ERIKA_LANTERN);
 const CYCLE = 60;
 
 /** Seconds of ambient motion, easing back and forth; frozen for previews,
- *  Reduce Motion, unfocused screens and the background. */
+ *  Reduce Motion, unfocused or covered screens and the background. */
 function useAmbientTime(preview: boolean) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useBackdropReducedMotion();
   const phase = useSharedValue(0);
-  useFocusEffect(
-    useCallback(() => {
-      const stop = () => cancelAnimation(phase);
-      if (preview || reducedMotion) {
-        stop();
-        phase.value = 0;
-        return stop;
-      }
-      const start = () => {
-        stop();
+  useWhileShown(
+    useCallback(
+      (active: boolean) => {
+        if (preview || reducedMotion) {
+          cancelAnimation(phase);
+          phase.value = 0;
+          return;
+        }
+        if (!active) return;
         // Resume from the paused point: finish this leg, then swing 1 → 0 → 1.
         // (Repeating from the paused value would only swing between it and 1.)
         const from = phase.value;
@@ -120,17 +119,10 @@ function useAmbientTime(preview: boolean) {
             true,
           ),
         );
-      };
-      if (AppState.currentState === 'active') start();
-      const subscription = AppState.addEventListener('change', (state) => {
-        if (state === 'active') start();
-        else stop();
-      });
-      return () => {
-        subscription.remove();
-        stop();
-      };
-    }, [preview, reducedMotion, phase]),
+        return () => cancelAnimation(phase);
+      },
+      [preview, reducedMotion, phase],
+    ),
   );
   return useDerivedValue(() => phase.value * CYCLE);
 }

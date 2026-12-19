@@ -63,6 +63,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '~/components/ui/alert-dialog';
+import { BackdropCover } from '~/lib/backdropCover';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -605,6 +606,7 @@ export function SettingsBottomSheet({ cloudConfigured }: { cloudConfigured: bool
         // preferredContentSize + prefersPageSizing=NO, which turns the iPad
         // sheet into a narrow centered form sheet instead of a bottom sheet.
         maxContentWidth={Platform.OS === 'android' ? 400 : undefined}>
+        <BackdropCover />
         <ScrollView
           ref={scrollViewRef}
           style={isLandscape ? { flex: 1 } : undefined}

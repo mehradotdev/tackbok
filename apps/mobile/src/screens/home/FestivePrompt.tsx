@@ -16,6 +16,7 @@ import { AppIconTile } from '~/screens/settings/AppIconPickerSheet';
 import { somethingElseOnHome } from './homePrompts';
 import { Button } from '~/components/ui/button';
 import { Text } from '~/components/ui/text';
+import { BackdropCover } from '~/lib/backdropCover';
 
 /** Lets the screen transition and any post-save achievement settle first. */
 const SETTLE_MS = 800;
@@ -201,6 +202,7 @@ export function FestivePrompt() {
         setPrompt(null);
       }}
       maxContentWidth={Platform.OS === 'android' ? 480 : undefined}>
+      <BackdropCover />
       <ScrollView ref={scrollRef} className="bg-background">
         {prompt ? (
           // A readable width on iPad, where the sheet spans the page.

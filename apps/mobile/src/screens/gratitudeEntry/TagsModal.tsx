@@ -31,6 +31,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '~/components/ui/alert-dialog';
+import { BackdropCover } from '~/lib/backdropCover';
 
 // ============================================================================
 // Types
@@ -475,6 +476,7 @@ export function TagsModal({
         }}
         backgroundStyle={{ backgroundColor: backgroundColor as string }}
         onDidFocus={processQueuedSubmission}>
+        <BackdropCover />
         <View className="pt-2">
           {renderHeader({
             title: t('tags.addATag'),
@@ -502,6 +504,7 @@ export function TagsModal({
           }, 200);
         }}
         onDidDismiss={handleEditorSheetDismiss}>
+        <BackdropCover />
         <View className="pt-2">
           {renderHeader({
             title: editorMode === 'edit' ? t('tags.editTag') : t('tags.createNewTag'),

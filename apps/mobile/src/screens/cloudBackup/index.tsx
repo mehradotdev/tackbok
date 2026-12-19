@@ -88,6 +88,7 @@ import {
   statusLabel,
   syncNowUnavailableReason,
 } from './copy';
+import { BackdropCover } from '~/lib/backdropCover';
 
 type SetupStage = 'overview' | 'disclosure' | 'authorizing' | 'choose' | 'working';
 type DataAction = 'delete-backup' | 'delete-journal' | 'reset-device';
@@ -995,6 +996,7 @@ export default function CloudBackupScreen() {
           adaptive: false,
         }}
         backgroundStyle={{ backgroundColor: sheetBackgroundColor as string }}>
+        <BackdropCover />
         <View className="bg-background pt-2 pb-8">
           <View className="flex-row items-center justify-between px-5 pt-3 pb-2">
             <Text className="text-xl font-body-bold text-foreground">
