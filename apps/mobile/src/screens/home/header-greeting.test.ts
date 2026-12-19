@@ -19,6 +19,10 @@ jest.mock('expo-sqlite/kv-store', () => ({
 let mockFestive = false;
 jest.mock('~/components/ui/text', () => ({ Text: 'Text' }));
 jest.mock('./FestiveEffect', () => ({ FestiveEffect: 'FestiveEffect' }));
+let mockHeaderSnow = false;
+jest.mock('./header-winter', () => ({
+  useHeaderWinter: () => ({ ledge: mockHeaderSnow, snow: mockHeaderSnow }),
+}));
 jest.mock('~/lib/settings', () => ({
   useSettingsStore: (selector: (state: unknown) => unknown) =>
     selector({
@@ -88,6 +92,7 @@ beforeEach(() => {
   mockListeners.clear();
   mockFocused = true;
   mockReduced = false;
+  mockHeaderSnow = false;
   mockRTL = false;
   mockFestive = false;
   mockSplashActive = false;
@@ -487,6 +492,31 @@ describe('festive greetings', () => {
       ),
     );
     expect(root!.root.findAllByType('FestiveEffect')).toHaveLength(0);
+    act(() => root!.unmount());
+  });
+
+  it('leaves the snow burst to the falling header snow, but keeps sparkles', () => {
+    mockHeaderSnow = true;
+    const React = require('react');
+    const { act, create } = require('react-test-renderer');
+    const { HeaderGreeting } = require('./header-greeting');
+    const props = {
+      messages: [{ label: 'a' }, { label: 'Merry Christmas! 🎁' }],
+      onMessageReady: jest.fn(),
+      step: 1,
+      effect: 'snow',
+      progress: { value: 0 },
+      reducedMotion: false,
+    };
+    let root: ReturnType<typeof create>;
+    act(() => {
+      root = create(React.createElement(HeaderGreeting, props));
+    });
+    expect(root!.root.findAllByType('FestiveEffect')).toHaveLength(0);
+    act(() =>
+      root!.update(React.createElement(HeaderGreeting, { ...props, effect: 'sparkle' })),
+    );
+    expect(root!.root.findAllByType('FestiveEffect')).toHaveLength(1);
     act(() => root!.unmount());
   });
 });

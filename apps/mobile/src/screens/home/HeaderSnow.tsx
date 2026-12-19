@@ -1,0 +1,199 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AppState, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { useAnimatedReaction, useDerivedValue } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
+import {
+  Canvas,
+  createPicture,
+  Picture,
+  Skia,
+  StrokeCap,
+  type SkCanvas,
+  type SkPaint,
+  type SkPath,
+} from 'react-native-skia';
+import Svg, { Path } from 'react-native-svg';
+import { useWhileFocused } from '~/components/backdrops/scene-kit';
+import { useFrameClock } from '~/hooks/useFrameClock';
+import {
+  FLAKES,
+  flakePose,
+  LEDGE_ABOVE,
+  LEDGE_HEIGHT,
+  SETTLE_SECONDS,
+  snowLedgePaths,
+} from '~/lib/header-snow';
+import { useSplashUncovered } from '~/lib/splash';
+import { snowCue } from './header-winter';
+
+/** Snow, as on a winter morning: white with a hint of sky in the shade. */
+const SNOW = '#ffffff';
+const SNOW_SHADE = '#b9d9ef';
+const FLAKE_COLOR = '#f6fbff';
+
+/**
+ * The snow redraws at this rate. Each frame of it makes Android redraw the
+ * Home window, so it is kept low and the snow only falls for a short while.
+ */
+const SNOW_FPS = 30;
+/** Seconds after the snow starts that new flakes stop; it is gone by this plus SETTLE_SECONDS. */
+const SNOW_STOP_AFTER = 4;
+
+const decorative = {
+  pointerEvents: 'none',
+  accessible: false,
+  accessibilityElementsHidden: true,
+  importantForAccessibility: 'no-hide-descendants',
+} as const;
+
+function starPath(arm: number): SkPath {
+  const builder = Skia.PathBuilder.Make();
+  for (let i = 0; i < 3; i++) {
+    const a = (i * Math.PI) / 3;
+    builder.moveTo(-Math.cos(a) * arm, -Math.sin(a) * arm);
+    builder.lineTo(Math.cos(a) * arm, Math.sin(a) * arm);
+  }
+  const lines = builder.build();
+  return (
+    Skia.Path.Stroke(lines, { width: 0.9 + arm * 0.12, cap: StrokeCap.Round }) ?? lines
+  );
+}
+
+function drawSnow(
+  canvas: SkCanvas,
+  paths: (SkPath | null)[],
+  paint: SkPaint,
+  t: number,
+  width: number,
+  height: number,
+) {
+  'worklet';
+  for (let i = 0; i < FLAKES.length; i++) {
+    const flake = FLAKES[i]!;
+    const pose = flakePose(flake, t, width, height, SNOW_STOP_AFTER);
+    if (pose.alpha <= 0.01) continue;
+    paint.setAlphaf(pose.alpha);
+    const path = paths[i];
+    if (!path) {
+      canvas.drawCircle(pose.x, pose.y, flake.size, paint);
+      continue;
+    }
+    canvas.save();
+    canvas.translate(pose.x, pose.y);
+    canvas.rotate((pose.rotation * 180) / Math.PI, 0, 0);
+    canvas.drawPath(path, paint);
+    canvas.restore();
+  }
+}
+
+type Size = { width: number; height: number };
+
+/**
+ * A short snowfall behind the header's controls, filling its parent. It starts
+ * when Home first shows after launch and after the app returns from the
+ * background (see `snowCue`), then settles and stops drawing. One Skia picture
+ * is re-recorded on the UI thread from closed-form positions whenever the
+ * clock ticks, so the JS thread stays idle; it pauses while Home is out of
+ * focus or the app is in the background.
+ */
+export function HeaderSnowfall() {
+  const [size, setSize] = useState<Size | null>(null);
+  const [falling, setFalling] = useState(false);
+  const uncovered = useSplashUncovered();
+  const { reset, setRunning, time } = useFrameClock(SNOW_FPS);
+  const paths = useMemo(
+    () => FLAKES.map((flake) => (flake.kind === 'star' ? starPath(flake.size) : null)),
+    [],
+  );
+  const paint = useMemo(() => {
+    const p = Skia.Paint();
+    p.setAntiAlias(true);
+    p.setColor(Skia.Color(FLAKE_COLOR));
+    return p;
+  }, []);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'background') snowCue.arm();
+    });
+    return () => subscription.remove();
+  }, []);
+  useWhileFocused(
+    useCallback(
+      (active: boolean) => {
+        // Wait for the launch animation to uncover Home, so the snow is seen.
+        if (!active || !uncovered) return;
+        if (snowCue.take()) {
+          reset();
+          setFalling(true);
+        } else if (!falling) {
+          return;
+        }
+        // A snowfall cut short by leaving Home carries on where it was.
+        setRunning(true);
+        return () => setRunning(false);
+      },
+      [falling, reset, setRunning, uncovered],
+    ),
+  );
+  const settle = useCallback(() => setFalling(false), []);
+  useAnimatedReaction(
+    () => time.value > SNOW_STOP_AFTER + SETTLE_SECONDS,
+    (done, wasDone) => {
+      if (done && !wasDone) scheduleOnRN(settle);
+    },
+  );
+
+  const picture = useDerivedValue(() =>
+    createPicture(
+      (canvas) =>
+        size && drawSnow(canvas, paths, paint, time.value, size.width, size.height),
+      size ?? { width: 0, height: 0 },
+    ),
+  );
+  const onLayout = useCallback((event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout;
+    setSize((prev) =>
+      prev && prev.width === width && prev.height === height ? prev : { width, height },
+    );
+  }, []);
+
+  return (
+    <View {...decorative} style={StyleSheet.absoluteFill} onLayout={onLayout}>
+      {size && falling && (
+        <Canvas style={StyleSheet.absoluteFill}>
+          <Picture picture={picture} />
+        </Canvas>
+      )}
+    </View>
+  );
+}
+
+/**
+ * A cap of snow along the header's bottom edge, overhanging it a little.
+ * Place it right after the header; it draws over the top of the content below
+ * without taking space or touches.
+ */
+export function SnowLedge() {
+  const [width, setWidth] = useState(0);
+  const paths = useMemo(() => (width > 0 ? snowLedgePaths(width) : null), [width]);
+  return (
+    <View
+      {...decorative}
+      style={styles.ledgeHost}
+      onLayout={(event) => setWidth(Math.round(event.nativeEvent.layout.width))}>
+      {paths && (
+        <Svg width={width} height={LEDGE_HEIGHT} style={styles.ledge}>
+          <Path d={paths.body} fill="#000000" fillOpacity={0.14} y={1.5} />
+          <Path d={paths.body} fill={SNOW_SHADE} />
+          <Path d={paths.crest} fill={SNOW} />
+        </Svg>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  ledgeHost: { height: 0, width: '100%', zIndex: 10 },
+  ledge: { position: 'absolute', top: -LEDGE_ABOVE, left: 0 },
+});
