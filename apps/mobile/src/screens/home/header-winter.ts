@@ -39,8 +39,10 @@ export const snowCue = createSnowCue();
 
 /**
  * Snows again each time Home comes back: arms the cue when Home loses focus to
- * another screen (the editor, an entry, Settings) and when the app goes to the
- * background. Call it from the Home screen, which stays mounted while the
+ * another screen (the editor, an entry, Settings) and whenever the app stops
+ * being active. That includes iOS system sheets that only make the app
+ * inactive (permission dialogs, sign-in prompts, purchase sheets, Control
+ * Center), as well as every trip to the background. Call it from the Home screen, which stays mounted while the
  * header snow comes and goes (in search mode, say).
  */
 export function useSnowOnReturn(focused: boolean) {
@@ -49,7 +51,7 @@ export function useSnowOnReturn(focused: boolean) {
   }, [focused]);
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'background') snowCue.arm();
+      if (state !== 'active') snowCue.arm();
     });
     return () => subscription.remove();
   }, []);

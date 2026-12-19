@@ -134,8 +134,8 @@ export function HeaderSnowfall() {
         } else if (!falling) {
           return;
         }
-        // A snowfall paused without leaving Home (an iOS system alert, say)
-        // carries on where it was.
+        // Otherwise a snowfall under way (just started, or held for the lock
+        // cover) carries on where it was.
         setRunning(true);
         return () => setRunning(false);
       },

@@ -95,10 +95,12 @@ describe('snowLedgePaths', () => {
     'stays low under the cloud and avatar buttons at %i dp',
     (width) => {
       const top = outlinePoints(snowLedgePaths(width).body).filter(
-        ([x, y]) => y < LEDGE_ABOVE && x >= width - 112 && x <= width - 8,
+        // Up to 160 dp from the end: the buttons move inwards by the safe-area
+        // inset in landscape on a notched iPhone.
+        ([x, y]) => y < LEDGE_ABOVE && x >= width - 160 && x <= width - 8,
       );
       expect(top.length).toBeGreaterThan(0);
-      for (const [, y] of top) expect(LEDGE_ABOVE - y).toBeLessThanOrEqual(9);
+      for (const [, y] of top) expect(LEDGE_ABOVE - y).toBeLessThanOrEqual(7);
     },
   );
 

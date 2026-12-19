@@ -100,12 +100,16 @@ describe('useSnowOnReturn', () => {
     expect(snowCue.take()).toBe(false);
   });
 
-  test('snows again after any trip to the background, however short', () => {
-    appStateListener!('inactive');
+  test('snows again whenever the app was not active, however briefly', () => {
     appStateListener!('active');
     expect(snowCue.take()).toBe(false);
+    // An iOS permission dialog or purchase sheet only makes the app inactive.
+    appStateListener!('inactive');
+    appStateListener!('active');
+    expect(snowCue.take()).toBe(true);
     appStateListener!('background');
     appStateListener!('active');
     expect(snowCue.take()).toBe(true);
+    expect(snowCue.take()).toBe(false);
   });
 });

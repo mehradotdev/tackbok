@@ -111,11 +111,6 @@ export const LEDGE_BELOW = 9;
 export const LEDGE_HEIGHT = LEDGE_ABOVE + LEDGE_BELOW;
 /** The most the snow may hang below the edge, clear of the first date pill. */
 export const LEDGE_MAX_OVERHANG = 7;
-/**
- * The cloud and avatar buttons sit within this span from the header's end
- * edge, in dp (a wider gap between them on tablets): the snow stays low here.
- */
-const ICONS_FROM_END: Range = [8, 112];
 
 const smoothStep = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -138,8 +133,6 @@ interface LedgeStyle {
   step: Range;
   /** Share of mounds left out, for thin stretches. */
   gapChance: number;
-  /** Highest mound under the cloud and avatar buttons. */
-  iconCap: number;
   corner: { radius: number; height: number };
   roundness: number;
   /** How far the rim hangs below the edge between drips. */
@@ -151,7 +144,10 @@ interface LedgeStyle {
   dripLength: Range;
 }
 
-/** Separate clumps with thin stretches between them. */
+/**
+ * Separate clumps with thin stretches between them, lowest at the icons' end so
+ * the snow stays under 7 dp beneath the cloud and avatar buttons.
+ */
 const CLUMPS: LedgeStyle = {
   base: () => 2.2,
   weight: (u) => 0.65 + 0.45 * smoothStep(0.35, 1, u),
@@ -159,7 +155,6 @@ const CLUMPS: LedgeStyle = {
   height: [4, 8.5],
   step: [1, 2],
   gapChance: 0.28,
-  iconCap: 5,
   corner: { radius: 15, height: 10.5 },
   roundness: 0.9,
   lip: 2.2,
@@ -178,7 +173,6 @@ const DRIFT: LedgeStyle = {
   height: [2.5, 6],
   step: [0.8, 1.2],
   gapChance: 0.05,
-  iconCap: 3,
   corner: { radius: 22, height: 8 },
   roundness: 1,
   lip: 2,
@@ -202,10 +196,7 @@ function mounds(width: number, style: LedgeStyle, salt: number): Mound[] {
     const r = (k: number) => spread(i * 3 + salt * 11, k);
     const weight = style.weight(x / width);
     const radius = pick(style.radius, r(1));
-    let height = pick(style.height, r(2)) * weight;
-    if (x >= ICONS_FROM_END[0] && x <= ICONS_FROM_END[1]) {
-      height = Math.min(height, style.iconCap);
-    }
+    const height = pick(style.height, r(2)) * weight;
     if (r(4) > style.gapChance) {
       list.push({ at: x, radius: radius * (0.7 + 0.3 * weight), height });
     }

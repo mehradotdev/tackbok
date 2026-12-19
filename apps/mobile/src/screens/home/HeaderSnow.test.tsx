@@ -188,7 +188,7 @@ test('snows again, from the start, each time Home comes back from another screen
   expect(snowing()).toBe(true);
 });
 
-test('does not snow again after a pause that never left Home', () => {
+test('does not snow again after a pause unless the cue was armed', () => {
   mount();
   act(() => mockSettle!(true, false));
   setFocus(false);
@@ -198,7 +198,7 @@ test('does not snow again after a pause that never left Home', () => {
   expect(lastRunning()).toBe(false);
 });
 
-test('a snowfall paused without leaving Home carries on where it was', () => {
+test('a paused snowfall carries on where it was unless the cue was armed', () => {
   mount();
   setFocus(false);
   expect(lastRunning()).toBe(false);
@@ -248,7 +248,7 @@ describe('on the Home screen', () => {
     expect(snowing()).toBe(true);
   });
 
-  test('snows again after a trip to the background, not after an inactive blip', () => {
+  test('snows again after the app was inactive or in the background', () => {
     mount(React.createElement(Home));
     act(() => mockSettle!(true, false));
     // useWhileFocused's own AppState listener is mocked by setFocus.
@@ -257,15 +257,16 @@ describe('on the Home screen', () => {
       setFocus(state === 'active');
     };
 
-    // A system alert or Control Center: Home pauses, but nothing new falls.
+    // An iOS permission dialog or purchase sheet.
     appState('inactive');
     appState('active');
-    expect(mockClock.reset).toHaveBeenCalledTimes(1);
-    expect(snowing()).toBe(false);
+    expect(mockClock.reset).toHaveBeenCalledTimes(2);
+    expect(snowing()).toBe(true);
 
+    act(() => mockSettle!(true, false));
     appState('background');
     appState('active');
-    expect(mockClock.reset).toHaveBeenCalledTimes(2);
+    expect(mockClock.reset).toHaveBeenCalledTimes(3);
     expect(snowing()).toBe(true);
   });
 });
