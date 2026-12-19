@@ -362,8 +362,8 @@ half4 main(float2 xy) {
     float qx = xy.x / cell - drift;
     float col = floor(qx);
     float colId = mod(col, 256.0);
-    // Each column falls at its own speed, from its own starting row; golden-ratio
-    // steps spread the speeds and starts evenly.
+    // Each column falls at its own speed, from its own starting row; steps of the
+    // golden ratio and the plastic constant spread the speeds and starts evenly.
     float2 c = fract((colId + 1.0) * float2(0.618034, 0.754878) + fk * float2(0.31, 0.57));
     float speed = 16.0 + 12.0 * fk + 2.0 * fk * fk + (8.0 + 4.0 * fk) * c.x;
     float fall = mod(time * speed / cellPt + 256.0 * c.y, 256.0);
@@ -371,9 +371,9 @@ half4 main(float2 xy) {
     float row = floor(qy);
     float2 id = float2(colId, mod(row, 256.0)) + fk * 17.0;
     float4 h = hash42(id);
-    // About one cell in six holds a flake far away, two in five up close.
+    // About one cell in six holds a flake far away, nearly two in five up close.
     if (h.x >= 0.168 + 0.108 * fk) continue;
-    // Skip the sway and shape for pixels too far from the flake: most of the cell.
+    // Skip the sway and shape for pixels too far from the flake: much of the cell.
     float maxSize = 2.6 + 0.9 * fk;
     float swayRoom = 0.2 * cellPt;
     float2 inCell = float2(qx - col, qy - row) * cellPt;
