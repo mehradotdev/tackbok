@@ -13,9 +13,11 @@ const MAX_FRAME_MS = 50;
  * A UI-thread clock in seconds for frame-driven animations. It only ticks
  * while running (start it from a focus or AppState effect), and with `fps` it
  * moves in steps of about `1 / fps` seconds, so anything derived from `time`
- * redraws at that rate rather than at the display's refresh rate.
+ * redraws at that rate rather than at the display's refresh rate. With
+ * `wrapSeconds` the clock wraps to 0 there, which keeps float precision for
+ * shaders on a screen left open for hours.
  */
-export function useFrameClock(fps: number | null = null) {
+export function useFrameClock(fps: number | null = null, wrapSeconds?: number) {
   const time = useSharedValue(0);
   const pending = useSharedValue(0);
   const running = useSharedValue(false);
@@ -27,9 +29,11 @@ export function useFrameClock(fps: number | null = null) {
         const seconds = Math.min(timeSincePreviousFrame ?? 0, MAX_FRAME_MS) / 1000;
         const step = cappedFrameStep(pending.value, seconds, fps);
         pending.value = step.pending;
-        if (step.advance > 0) time.value += step.advance;
+        if (step.advance <= 0) return;
+        const next = time.value + step.advance;
+        time.value = wrapSeconds === undefined ? next : next % wrapSeconds;
       },
-      [fps, pending, running, time],
+      [fps, wrapSeconds, pending, running, time],
     ),
     false,
   );

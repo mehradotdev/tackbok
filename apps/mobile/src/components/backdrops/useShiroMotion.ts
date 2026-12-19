@@ -4,9 +4,10 @@ import { useFocusEffect } from 'expo-router';
 import {
   cancelAnimation,
   Easing,
+  useDerivedValue,
   useSharedValue,
-  withRepeat,
   withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { usePetInteraction } from './PetInteraction';
@@ -21,10 +22,11 @@ import {
 import { backdropCoveredNow, useBackdropCovered } from './backdrop-covered';
 import { useBackdropReducedMotion } from './backdrop-still';
 
-export function useShiroMotion(preview: boolean) {
+/** `time` is the backdrop's clock: the idle loop follows it, so it pauses and
+ *  redraws with the rest of the scene. */
+export function useShiroMotion(preview: boolean, time: SharedValue<number>) {
   const reducedMotion = useBackdropReducedMotion();
   const covered = useBackdropCovered();
-  const idle = useSharedValue(0);
   const performance = useSharedValue(0);
   const bark = useSharedValue(0);
   const barkCount = useSharedValue(1);
@@ -46,10 +48,8 @@ export function useShiroMotion(preview: boolean) {
         busy = false;
         clearTimeout(stillTimer);
         clearTimeout(barkTimer);
-        cancelAnimation(idle);
         cancelAnimation(bark);
         cancelAnimation(performance);
-        idle.value = 0;
         performance.value = 0;
         bark.value = 0;
         if (unregister) {
@@ -121,14 +121,7 @@ export function useShiroMotion(preview: boolean) {
         stop();
         if (preview) return;
         active = true;
-        if (!reducedMotion) {
-          // 31.2s contains exactly 26 tail cycles: no seam.
-          idle.value = withRepeat(
-            withTiming(31.2, { duration: 31200, easing: Easing.linear }),
-            -1,
-          );
-          scheduleBark();
-        }
+        if (!reducedMotion) scheduleBark();
         unregister = register?.(play);
       };
       // Sheets, dialogs and the lock cover pause it like leaving the screen.
@@ -147,7 +140,6 @@ export function useShiroMotion(preview: boolean) {
       preview,
       reducedMotion,
       covered,
-      idle,
       bark,
       barkCount,
       performance,
@@ -156,5 +148,8 @@ export function useShiroMotion(preview: boolean) {
     ]),
   );
 
+  // 31.2s contains exactly 26 tail cycles: no seam.
+  const still = preview || reducedMotion;
+  const idle = useDerivedValue(() => (still ? 0 : time.value % 31.2));
   return { idle, performance, bark, barkCount };
 }

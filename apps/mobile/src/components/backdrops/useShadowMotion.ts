@@ -4,19 +4,21 @@ import { useFocusEffect } from 'expo-router';
 import {
   cancelAnimation,
   Easing,
+  useDerivedValue,
   useSharedValue,
-  withRepeat,
   withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { usePetInteraction } from './PetInteraction';
 import { backdropCoveredNow, useBackdropCovered } from './backdrop-covered';
 import { useBackdropReducedMotion } from './backdrop-still';
 
-export function useShadowMotion(preview: boolean) {
+/** `time` is the backdrop's clock: the idle loop follows it, so it pauses and
+ *  redraws with the rest of the scene. */
+export function useShadowMotion(preview: boolean, time: SharedValue<number>) {
   const reduced = useBackdropReducedMotion();
   const covered = useBackdropCovered();
-  const idle = useSharedValue(0);
   const performance = useSharedValue(0);
   const variant = useSharedValue(0);
   const interaction = usePetInteraction();
@@ -34,9 +36,7 @@ export function useShadowMotion(preview: boolean) {
         busy = false;
         generation++;
         clearTimeout(timer);
-        cancelAnimation(idle);
         cancelAnimation(performance);
-        idle.value = 0;
         performance.value = 0;
         if (unregister) {
           unregister();
@@ -74,11 +74,6 @@ export function useShadowMotion(preview: boolean) {
         stop();
         if (preview) return;
         active = true;
-        if (!reduced)
-          idle.value = withRepeat(
-            withTiming(24, { duration: 24000, easing: Easing.linear }),
-            -1,
-          );
         unregister = register?.(play);
       };
       // Sheets, dialogs and the lock cover pause it like leaving the screen.
@@ -92,7 +87,9 @@ export function useShadowMotion(preview: boolean) {
         subscription.remove();
         stop();
       };
-    }, [preview, reduced, covered, idle, performance, variant, register, setBusy]),
+    }, [preview, reduced, covered, performance, variant, register, setBusy]),
   );
+  const still = preview || reduced;
+  const idle = useDerivedValue(() => (still ? 0 : time.value % 24));
   return { idle, performance, variant };
 }

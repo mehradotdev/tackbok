@@ -1,4 +1,10 @@
-import { delayedCycle, easeInOutQuad, easeInOutSine, pingPong } from './loop-phase';
+import {
+  delayedCycle,
+  easedSwing,
+  easeInOutQuad,
+  easeInOutSine,
+  pingPong,
+} from './loop-phase';
 
 // Reanimated's easings, as the old withTiming/withRepeat loops used them.
 const sin = (x: number) => 1 - Math.cos((x * Math.PI) / 2);
@@ -58,6 +64,17 @@ describe('loop phases', () => {
     expect(delayedCycle(13, 8, 10)).toBeCloseTo(0.5);
     expect(delayedCycle(18, 8, 10)).toBe(0);
     expect(delayedCycle(1009, 8, 10)).toBeCloseTo(0.1);
+  });
+
+  it('matches the ambient swing: out(sin) to 1, then inOut(sin) back and forth', () => {
+    const outSin = (x: number) => 1 - sin(1 - x);
+    for (const time of samples) {
+      const expected =
+        time < 60 ? outSin(time / 60) : 1 - reversingTiming(time - 60, 60, inOut(sin));
+      expect(easedSwing(time, 60)).toBeCloseTo(expected, 6);
+    }
+    expect(easedSwing(0, 60)).toBe(0);
+    expect(easedSwing(60, 60)).toBeCloseTo(1, 6);
   });
 
   it('keeps the still pose at time 0', () => {

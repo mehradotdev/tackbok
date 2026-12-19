@@ -10,16 +10,9 @@ import {
   useImage,
   type SkImage,
 } from 'react-native-skia';
-import {
-  cancelAnimation,
-  Easing,
-  useDerivedValue,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
+import { useDerivedValue } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
+import { useFrameClock } from '~/hooks/useFrameClock';
 import {
   ERIKA_TEXT_CONTRAST,
   DENISE_TEXT_CONTRAST,
@@ -66,6 +59,8 @@ import {
   type Size,
 } from './scene-kit';
 import { useBackdropReducedMotion } from './backdrop-still';
+import { easedSwing } from './loop-phase';
+import { BACKDROP_FPS } from './backdrop-fps';
 
 const deniseRoom = Skia.RuntimeEffect.Make(DENISE_ROOM);
 const deniseStill = Skia.RuntimeEffect.Make(DENISE_STILL);
@@ -95,36 +90,23 @@ const CYCLE = 60;
  *  Reduce Motion, unfocused or covered screens and the background. */
 function useAmbientTime(preview: boolean) {
   const reducedMotion = useBackdropReducedMotion();
-  const phase = useSharedValue(0);
+  // The swing is a function of a paused clock, so it resumes mid-swing.
+  const { time, setRunning, reset } = useFrameClock(BACKDROP_FPS);
   useWhileShown(
     useCallback(
       (active: boolean) => {
         if (preview || reducedMotion) {
-          cancelAnimation(phase);
-          phase.value = 0;
+          reset();
           return;
         }
         if (!active) return;
-        // Resume from the paused point: finish this leg, then swing 1 → 0 → 1.
-        // (Repeating from the paused value would only swing between it and 1.)
-        const from = phase.value;
-        phase.value = withSequence(
-          withTiming(1, {
-            duration: (1 - from) * CYCLE * 1000,
-            easing: Easing.out(Easing.sin),
-          }),
-          withRepeat(
-            withTiming(0, { duration: CYCLE * 1000, easing: Easing.inOut(Easing.sin) }),
-            -1,
-            true,
-          ),
-        );
-        return () => cancelAnimation(phase);
+        setRunning(true);
+        return () => setRunning(false);
       },
-      [preview, reducedMotion, phase],
+      [preview, reducedMotion, reset, setRunning],
     ),
   );
-  return useDerivedValue(() => phase.value * CYCLE);
+  return useDerivedValue(() => easedSwing(time.value, CYCLE) * CYCLE);
 }
 
 export function DeniseBackdrop({
