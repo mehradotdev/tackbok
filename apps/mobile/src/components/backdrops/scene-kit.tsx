@@ -159,6 +159,7 @@ export function useForwardTime(preview: boolean) {
       (active: boolean) => {
         // Turning on Reduce Motion mid-scene shows the rest pose, as a still does.
         if (preview || reducedMotion) {
+          setRunning(false);
           reset();
           return;
         }

@@ -180,6 +180,7 @@ export function PetBackdrop({
     useCallback(
       (active: boolean) => {
         if (preview || reducedMotion) {
+          setRunning(false);
           reset();
           return;
         }

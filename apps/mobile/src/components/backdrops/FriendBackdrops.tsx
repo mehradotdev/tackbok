@@ -96,6 +96,7 @@ function useAmbientTime(preview: boolean) {
     useCallback(
       (active: boolean) => {
         if (preview || reducedMotion) {
+          setRunning(false);
           reset();
           return;
         }
