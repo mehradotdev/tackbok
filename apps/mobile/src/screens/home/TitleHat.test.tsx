@@ -4,6 +4,7 @@ import {
   androidTitleLine,
   hatFrame,
   letterCapHeight,
+  TITLE_COPY_PROPS,
   useShowsTitleHat,
   useTitleHat,
   type TitleMetrics,
@@ -225,36 +226,60 @@ describe('useTitleHat', () => {
     );
   });
 
-  test("on Android, places the hat from the title copy's metrics", () => {
+  /** Renders the hook on Android and feeds it the title frame and its copy's line. */
+  function measureAndroid(titleWidth: number) {
     mockPlatform.OS = 'android';
     act(() => {
       root = create(<Harness isRTL={false} />);
     });
-    // The title's own lines are not measured: they can be for a 4 pt font.
-    expect(latest.onTextLayout).toBeUndefined();
     const { width, ascender, capHeight } = metrics.line;
     act(() => {
       latest.onAreaLayout(layout(0, 20));
-      latest.onLayout(layout(metrics.frame.x, metrics.frame.y, width, 36));
+      latest.onLayout(layout(metrics.frame.x, metrics.frame.y, titleWidth, 36));
       latest.onCopyTextLayout!({
         nativeEvent: {
           lines: [{ x: 0, y: 0, width, ascender, descender: 36 - ascender, capHeight }],
         },
       } as never);
     });
+  }
+
+  test("on Android, places the hat from the title copy's metrics", () => {
+    measureAndroid(metrics.line.width);
+    // The title's own lines are not measured: they can be for a 4 pt font.
+    expect(latest.onTextLayout).toBeUndefined();
     const placed = hatFrame({ ...metrics, headroom: 20 }, false)!;
     expect(hatView().props.style.width).toBeCloseTo(placed.width);
     expect(hatView().props.style.top).toBeCloseTo(placed.top);
     expect(hatView().props.style.left).toBeCloseTo(placed.left);
   });
 
-  test('on Android, drops the title copy once the hat is off', () => {
-    mockPlatform.OS = 'android';
+  test('on Android, shrinks the hat with a title shrunk to fit', () => {
+    measureAndroid(metrics.line.width / 2);
+    const full = hatFrame({ ...metrics, headroom: 20 }, false)!;
+    expect(hatView().props.style.width).toBeCloseTo(full.width / 2);
+  });
+
+  test('on Android, drops the title copy while the hat is off', () => {
+    measureAndroid(metrics.line.width);
+    expect(latest.onCopyTextLayout).toBeDefined();
     mockSettings.festiveTouchesEnabled = false;
-    act(() => {
-      root = create(<Harness isRTL={false} />);
-    });
+    act(() => root.update(<Harness isRTL={false} />));
     expect(latest.onCopyTextLayout).toBeUndefined();
+    expect(latest.hat).toBe(null);
+    mockSettings.festiveTouchesEnabled = true;
+    act(() => root.update(<Harness isRTL={false} />));
+    expect(latest.onCopyTextLayout).toBeDefined();
+  });
+
+  test('the title copy is hidden from accessibility and touches', () => {
+    expect(TITLE_COPY_PROPS).toMatchObject({
+      accessible: false,
+      accessibilityElementsHidden: true,
+      importantForAccessibility: 'no-hide-descendants',
+      pointerEvents: 'none',
+      style: { position: 'absolute', opacity: 0 },
+    });
   });
 
   test('is decorative: hidden from accessibility and touches', () => {

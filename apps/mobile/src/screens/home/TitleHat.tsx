@@ -112,6 +112,9 @@ export const TITLE_COPY_PROPS = {
   style: { position: 'absolute', top: 0, left: 0, width: 1000, opacity: 0 },
 } as const;
 
+/** The title view's frame in its row. */
+type TitleFrame = TitleMetrics['frame'] & { width: number; height: number };
+
 export interface TitleMetrics {
   /** Room above the title's row before the header clips, for a tall hat. */
   headroom: number;
@@ -159,20 +162,23 @@ export function useShowsTitleHat(now = new Date()) {
 
 /**
  * A Santa hat on the first letter of the header title, in the festive season.
- * Measure the title with `onLayout` and `onTextLayout`, and the view placing
- * its row in the header with `onAreaLayout`; the hat is drawn over the title
- * without changing its layout, and is decorative (no accessibility, no touches).
+ * Measure the title with `onLayout` and `onTextLayout` (left unset on Android),
+ * and the view placing its row in the header with `onAreaLayout`. While
+ * `onCopyTextLayout` is set (Android), also draw a copy of the title with
+ * `TITLE_COPY_PROPS` and that handler. The hat is drawn over the title without
+ * changing its layout, and is decorative (no accessibility, no touches).
  */
 export function useTitleHat(isRTL: boolean) {
   const shows = useShowsTitleHat();
   const android = Platform.OS === 'android';
-  const [frame, setFrame] = useState<
-    (TitleMetrics['frame'] & { width: number; height: number }) | null
-  >(null);
+  const [frame, setFrame] = useState<TitleFrame | null>(null);
   const [line, setLine] = useState<Line | null>(null);
-  const [copyLine, setCopyLine] = useState<MeasuredLine | null>(null);
   const [headroom, setHeadroom] = useState<number | null>(null);
   const fontFamily = String(useCSSVariable('--font-heading') ?? '').replace(/['"]/g, '');
+  // Kept with the font it was measured in: a copy remounted after the title
+  // font changed reports a layout later than the title does.
+  const [copy, setCopy] = useState<{ line: MeasuredLine; font: string } | null>(null);
+  const copyLine = copy?.font === fontFamily ? copy.line : null;
 
   const onLayout = useCallback((event: LayoutChangeEvent) => {
     const { x, y, width, height } = event.nativeEvent.layout;
@@ -205,20 +211,24 @@ export function useTitleHat(isRTL: boolean) {
         : { x, y, width, ascender, capHeight },
     );
   }, []);
-  const onCopyTextLayout = useCallback((event: TextLayoutEvent) => {
-    const first = event.nativeEvent.lines[0];
-    if (!first) return;
-    const { x, y, width, ascender, descender, capHeight } = first;
-    setCopyLine((prev) =>
-      prev &&
-      prev.width === width &&
-      prev.ascender === ascender &&
-      prev.descender === descender &&
-      prev.capHeight === capHeight
-        ? prev
-        : { x, y, width, ascender, descender, capHeight },
-    );
-  }, []);
+  const onCopyTextLayout = useCallback(
+    (event: TextLayoutEvent) => {
+      const first = event.nativeEvent.lines[0];
+      if (!first) return;
+      const { x, y, width, ascender, descender, capHeight } = first;
+      setCopy((prev) =>
+        prev &&
+        prev.font === fontFamily &&
+        prev.line.width === width &&
+        prev.line.ascender === ascender &&
+        prev.line.descender === descender &&
+        prev.line.capHeight === capHeight
+          ? prev
+          : { line: { x, y, width, ascender, descender, capHeight }, font: fontFamily },
+      );
+    },
+    [fontFamily],
+  );
 
   const titleLine = android
     ? copyLine && frame && androidTitleLine(copyLine, frame)
