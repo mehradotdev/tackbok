@@ -277,9 +277,9 @@ function smoothOutline(top: [number, number][], bottom: [number, number][]) {
  * y = LEDGE_ABOVE is the header's bottom edge: a deep wind drift on the left
  * blends into chunky clumps with thin gaps on the right, which stay low under
  * the cloud and avatar buttons, with rounded drips hanging over the edge.
- * Mirror it in RTL, where those buttons are on the left. `body` is the whole cap (drawn in its shade colour)
- * and `crest` its upper part (drawn lighter over it). The same width always
- * gives the same shape.
+ * Mirror it in RTL, where those buttons are on the left. `body` is the whole
+ * cap (drawn in its shade colour) and `crest` its upper part (drawn lighter
+ * over it). The same width always gives the same shape.
  */
 export function snowLedgePaths(width: number) {
   // The profiles run from the icons' end, so x here is measured from the right.

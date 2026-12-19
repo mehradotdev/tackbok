@@ -132,6 +132,11 @@ const navigate = (focused: boolean) =>
     mockFocus.active = focused;
     mockFocus.listeners.forEach((listener) => listener(focused));
   });
+/** An AppState change; useWhileFocused's own AppState listener is mocked by setFocus. */
+const appState = (state: string) => {
+  act(() => mockAppState.listeners.forEach((listener) => listener(state)));
+  setFocus(state === 'active');
+};
 const lastRunning = () => mockClock.setRunning.mock.calls.at(-1)?.[0];
 
 beforeEach(() => {
@@ -223,13 +228,12 @@ test('waits for the app-lock cover to go', () => {
 test('waits for the app-lock cover on a later return too', () => {
   useSettingsStore.setState({ biometricUnlockEnabled: true });
   useAppLockStore.setState({ isLocked: false });
-  mount();
+  mount(React.createElement(Home));
   act(() => mockSettle!(true, false));
   // Away long enough to lock; Home comes back under the lock cover.
-  setFocus(false);
-  snowCue.arm();
+  appState('background');
   act(() => useAppLockStore.setState({ isLocked: true }));
-  setFocus(true);
+  appState('active');
   expect(snowing()).toBe(false);
   expect(mockClock.reset).toHaveBeenCalledTimes(1);
 
@@ -251,11 +255,6 @@ describe('on the Home screen', () => {
   test('snows again after the app was inactive or in the background', () => {
     mount(React.createElement(Home));
     act(() => mockSettle!(true, false));
-    // useWhileFocused's own AppState listener is mocked by setFocus.
-    const appState = (state: string) => {
-      act(() => mockAppState.listeners.forEach((listener) => listener(state)));
-      setFocus(state === 'active');
-    };
 
     // An iOS permission dialog or purchase sheet.
     appState('inactive');

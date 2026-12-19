@@ -42,8 +42,9 @@ export const snowCue = createSnowCue();
  * another screen (the editor, an entry, Settings) and whenever the app stops
  * being active. That includes iOS system sheets that only make the app
  * inactive (permission dialogs, sign-in prompts, purchase sheets, Control
- * Center), as well as every trip to the background. Call it from the Home screen, which stays mounted while the
- * header snow comes and goes (in search mode, say).
+ * Center), as well as every trip to the background. Call it from the Home
+ * screen, which stays mounted while the header snow comes and goes (in search
+ * mode, say).
  */
 export function useSnowOnReturn(focused: boolean) {
   useEffect(() => {
