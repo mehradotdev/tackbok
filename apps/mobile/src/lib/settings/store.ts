@@ -22,6 +22,10 @@ import {
 } from '~/lib/journalPrompts';
 import type { Achievement } from '~/lib/achievements';
 import type { FestiveSwitch } from '~/lib/seasonal/festivePrompt';
+import {
+  runInCloudSyncTransaction,
+  updateProfileInTransaction,
+} from '~/lib/cloudSync/storage/repositories';
 
 /** The profile menu's "What's new" card (whatsNew.ts). */
 export interface WhatsNewCard {
@@ -29,10 +33,6 @@ export interface WhatsNewCard {
   /** When it appeared: the first launch after the update, in ms. */
   since: number;
 }
-import {
-  runInCloudSyncTransaction,
-  updateProfileInTransaction,
-} from '~/lib/cloudSync/storage/repositories';
 
 // Capture this before the app primes Uniwind with its temporary pre-hydration
 // theme. Uniwind can override React Native's reported color scheme when a fixed

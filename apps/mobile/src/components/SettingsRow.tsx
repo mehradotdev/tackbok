@@ -149,7 +149,7 @@ export function SettingsRow({
     <View
       className={cn('w-full flex-row flex-wrap items-center justify-end pe-3', border)}>
       {row}
-      <View className="my-2">{trailingAction}</View>
+      <View className="my-2 max-w-full ps-3">{trailingAction}</View>
     </View>
   );
 }
