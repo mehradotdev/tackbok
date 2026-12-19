@@ -34,6 +34,7 @@ function advance(seconds: number) {
 jest.mock('react', () => ({
   useCallback: (callback: unknown) => callback,
   useRef: (current: unknown) => ({ current }),
+  useMemo: (factory: () => unknown) => factory(),
 }));
 jest.mock('expo-router', () => ({
   useFocusEffect: (effect: () => () => void) => {
