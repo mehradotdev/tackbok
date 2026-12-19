@@ -93,7 +93,7 @@ export function SkyBackdrop({
   // Meadow time is unbounded: visits compare it with their start time. It is
   // not capped at BACKDROP_FPS: on the realme test phone its frames cost more
   // at 30 fps than at its usual ~40 (170% of a core against 155%).
-  const { time, setRunning } = useFrameClock();
+  const { time, setRunning, reset } = useFrameClock();
   const visitorStart = useSharedValue(-100);
   const duration = useSharedValue(10);
   const direction = useSharedValue(1);
@@ -140,7 +140,11 @@ export function SkyBackdrop({
         );
       };
       const start = () => {
-        setRunning(!preview && !reducedMotion && active);
+        // Reduce Motion turned on mid-scene shows the rest pose, as previews do.
+        if (preview || reducedMotion) {
+          setRunning(false);
+          reset();
+        } else setRunning(active);
         schedule();
       };
       start();
@@ -169,6 +173,7 @@ export function SkyBackdrop({
       reducedMotion,
       covered,
       layers,
+      reset,
       setRunning,
       time,
       visible,
