@@ -240,4 +240,31 @@ describe('getStoreRelease', () => {
     expect((await getStoreRelease('ios', { now: now + 2000 }))?.latest).toBe('2.0.1');
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
+
+  test('a refresh that gets an unusable file keeps the cached answer', async () => {
+    await getStoreRelease('ios', { now });
+    fetchMock.mockImplementation(async () => ({
+      status: 200,
+      text: async () => JSON.stringify({ ...file, ios: { latest: 'nope' } }),
+    }));
+    expect(
+      (await getStoreRelease('ios', { now: now + 1000, refresh: true }))?.latest,
+    ).toBe('2.0.1');
+    expect((await getStoreRelease('ios', { now: now + 2000 }))?.latest).toBe('2.0.1');
+  });
+
+  test('a slow earlier check does not overwrite a later one', async () => {
+    let failSlow: (error: Error) => void = () => {};
+    fetchMock.mockImplementationOnce(
+      () => new Promise((_resolve, reject) => (failSlow = reject)),
+    );
+    const slow = getStoreRelease('ios', { now });
+    while (fetchMock.mock.calls.length === 0) await Promise.resolve();
+    const fresh = await getStoreRelease('ios', { now: now + 1000, refresh: true });
+    expect(fresh?.latest).toBe('2.0.1');
+    failSlow(new Error('timeout'));
+    expect(await slow).toBeNull();
+    expect((await getStoreRelease('ios', { now: now + 2000 }))?.latest).toBe('2.0.1');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
 });

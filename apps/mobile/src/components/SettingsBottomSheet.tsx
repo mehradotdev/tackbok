@@ -684,6 +684,8 @@ export function SettingsBottomSheet({ cloudConfigured }: { cloudConfigured: bool
         backgroundStyle={{ backgroundColor: bgColor as string }}
         onDidDismiss={() => {
           sheetShowing = false;
+          // A card can appear while the sheet is open (a late store check).
+          markNewDotSeen('profileMenu');
         }}
         // maxContentWidth is Android only (mobile-only app, no web). On iOS it sets
         // preferredContentSize + prefersPageSizing=NO, which turns the iPad

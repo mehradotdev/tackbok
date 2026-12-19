@@ -122,6 +122,8 @@ async function fetchVersionFile(url: string): Promise<unknown> {
   }
 }
 
+let latestFetch = 0;
+
 interface CachedCheck {
   checkedAt: number;
   release: StoreRelease | null;
@@ -143,7 +145,7 @@ async function readCache(store: StoreKey): Promise<CachedCheck | null> {
  * This store's release, from a check at most once a day. A failed check counts
  * as a check, so a broken network or file is not retried on every launch.
  * `refresh` (a check the user asked for) skips the day's cached answer; if it
- * fails, the cached answer stands and is kept.
+ * fails or the file is unusable, the cached answer stands and is kept.
  */
 export async function getStoreRelease(
   store: StoreKey,
@@ -156,19 +158,19 @@ export async function getStoreRelease(
       return cached.release;
     }
   }
+  const attempt = ++latestFetch;
   const file = await fetchVersionFile(url);
-  if (useCache && refresh && file === null) {
-    return (await readCache(store))?.release ?? null;
+  const release = readStoreRelease(file, store);
+  // Uncached checks (a dev test file) must not stand in for the real one later,
+  // and a fetch started later (launch and manual checks overlap) owns the cache.
+  if (!useCache || attempt !== latestFetch) return release;
+  if (refresh && release === null) return (await readCache(store))?.release ?? null;
+  try {
+    await kvStorage.setItem(CACHE_KEY, JSON.stringify({ checkedAt: now, file }));
+  } catch {
+    // Unsaved, the next launch simply checks again.
   }
-  // Uncached checks (a dev test file) must not stand in for the real one later.
-  if (useCache) {
-    try {
-      await kvStorage.setItem(CACHE_KEY, JSON.stringify({ checkedAt: now, file }));
-    } catch {
-      // Unsaved, the next launch simply checks again.
-    }
-  }
-  return readStoreRelease(file, store);
+  return release;
 }
 
 export async function getNotNowVersion(): Promise<string | null> {
@@ -197,6 +199,8 @@ const IS_BETA_BUILD = Constants.expoConfig?.extra?.appVariant === 'beta';
  */
 const DEV_VERSION_URL = __DEV__ ? process.env.EXPO_PUBLIC_APP_VERSION_URL : undefined;
 
+let latestCheck = 0;
+
 /**
  * The newer store version for this build, if any, ignoring "Not now". Never on
  * beta builds. `refresh` skips the daily cache, for a check the user asked for.
@@ -207,6 +211,7 @@ export async function findStoreUpdate({
   if (IS_BETA_BUILD && !DEV_VERSION_URL) return null;
   const store = storeForBuild();
   if (!store) return null;
+  const check = ++latestCheck;
   const release = await getStoreRelease(
     store,
     DEV_VERSION_URL ? { url: DEV_VERSION_URL, useCache: false } : { refresh },
@@ -216,6 +221,8 @@ export async function findStoreUpdate({
     release,
     null,
   );
+  // A later check (launch and manual can overlap) owns the shared state.
+  if (check !== latestCheck) return useStoreUpdateStore.getState().available;
   useStoreUpdateStore.setState({ available });
   return available;
 }
