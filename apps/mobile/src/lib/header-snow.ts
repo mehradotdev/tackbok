@@ -250,6 +250,8 @@ function profile(width: number, style: LedgeStyle, salt: number) {
 }
 
 /** A smooth closed path through the top points, then the bottom points back. */
+const clampY = (y: number) => Math.min(LEDGE_ABOVE + LEDGE_MAX_OVERHANG, Math.max(0, y));
+
 function smoothOutline(top: [number, number][], bottom: [number, number][]) {
   const fmt = (v: number) => Math.round(v * 100) / 100;
   const curve = (points: [number, number][]) => {
@@ -259,9 +261,10 @@ function smoothOutline(top: [number, number][], bottom: [number, number][]) {
       const p1 = points[i]!;
       const p2 = points[i + 1]!;
       const p3 = points[Math.min(points.length - 1, i + 2)]!;
-      // Catmull-Rom to cubic Bézier.
-      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      // Catmull-Rom to cubic Bézier. A cubic stays within its control points,
+      // so clamping them keeps the curve inside the box and the overhang limit.
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, clampY(p1[1] + (p2[1] - p0[1]) / 6)];
+      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, clampY(p2[1] - (p3[1] - p1[1]) / 6)];
       d += `C${fmt(c1[0]!)} ${fmt(c1[1]!)} ${fmt(c2[0]!)} ${fmt(c2[1]!)} ${fmt(p2[0])} ${fmt(p2[1])}`;
     }
     return d;

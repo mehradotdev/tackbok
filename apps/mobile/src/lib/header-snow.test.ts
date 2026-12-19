@@ -12,10 +12,35 @@ const WIDTH = 402;
 const HEIGHT = 110;
 
 /** The on-curve points of an outline (the end point of each segment). */
+/** Points along an M/C/L/Z path, sampling each cubic, so overshoot between ends counts. */
 function outlinePoints(d: string) {
-  return [...d.matchAll(/(?:^M|C(?:\S+ \S+ ){2})(-?[\d.]+) (-?[\d.]+)/g)].map(
-    (m): [number, number] => [Number(m[1]), Number(m[2])],
-  );
+  const points: [number, number][] = [];
+  let at: [number, number] = [0, 0];
+  for (const [, cmd, args] of d.matchAll(/([MCLZ])([^MCLZ]*)/g)) {
+    const n = args!.trim().split(/\s+/).filter(Boolean).map(Number);
+    if (cmd === 'C') {
+      const [x1, y1, x2, y2, x, y] = n as [
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+      ];
+      for (let i = 1; i <= 24; i++) {
+        const t = i / 24;
+        const u = 1 - t;
+        const bez = (a: number, b: number, c: number, e: number) =>
+          u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * e;
+        points.push([bez(at[0], x1, x2, x), bez(at[1], y1, y2, y)]);
+      }
+      at = [x, y];
+    } else if (cmd === 'M' || cmd === 'L') {
+      at = [n[0]!, n[1]!];
+      points.push(at);
+    }
+  }
+  return points;
 }
 
 describe('flakePose', () => {

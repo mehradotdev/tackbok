@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AppState, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { useAnimatedReaction, useDerivedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import {
@@ -15,6 +15,7 @@ import {
 import Svg, { Path } from 'react-native-svg';
 import { useWhileFocused } from '~/components/backdrops/scene-kit';
 import { useFrameClock } from '~/hooks/useFrameClock';
+import { useAppLockStore } from '~/lib/appLock';
 import {
   FLAKES,
   flakePose,
@@ -23,6 +24,8 @@ import {
   SETTLE_SECONDS,
   snowLedgePaths,
 } from '~/lib/header-snow';
+import { useTranslation } from '~/lib/i18n';
+import { useSettingsStore } from '~/lib/settings';
 import { useSplashUncovered } from '~/lib/splash';
 import { snowCue } from './header-winter';
 
@@ -88,10 +91,15 @@ function drawSnow(
 
 type Size = { width: number; height: number };
 
+/** The app-lock cover is up, or about to be (it can engage in this AppState change). */
+const lockedNow = () =>
+  useSettingsStore.getState().biometricUnlockEnabled &&
+  useAppLockStore.getState().isLocked !== false;
+
 /**
  * A short snowfall behind the header's controls, filling its parent. It starts
  * when Home first shows after launch and after the app returns from the
- * background (see `snowCue`), then settles and stops drawing. One Skia picture
+ * background for a while (see `snowCue`), then settles and stops drawing. One Skia picture
  * is re-recorded on the UI thread from closed-form positions whenever the
  * clock ticks, so the JS thread stays idle; it pauses while Home is out of
  * focus or the app is in the background.
@@ -100,6 +108,9 @@ export function HeaderSnowfall() {
   const [size, setSize] = useState<Size | null>(null);
   const [falling, setFalling] = useState(false);
   const uncovered = useSplashUncovered();
+  const lockEnabled = useSettingsStore((s) => s.biometricUnlockEnabled);
+  const isLocked = useAppLockStore((s) => s.isLocked);
+  const locked = lockEnabled && isLocked !== false;
   const { reset, setRunning, time } = useFrameClock(SNOW_FPS);
   const paths = useMemo(
     () => FLAKES.map((flake) => (flake.kind === 'star' ? starPath(flake.size) : null)),
@@ -112,17 +123,11 @@ export function HeaderSnowfall() {
     return p;
   }, []);
 
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'background') snowCue.arm();
-    });
-    return () => subscription.remove();
-  }, []);
   useWhileFocused(
     useCallback(
       (active: boolean) => {
-        // Wait for the launch animation to uncover Home, so the snow is seen.
-        if (!active || !uncovered) return;
+        // Wait for the launch animation and any app-lock cover, so the snow is seen.
+        if (!active || !uncovered || locked || lockedNow()) return;
         if (snowCue.take()) {
           reset();
           setFalling(true);
@@ -133,7 +138,7 @@ export function HeaderSnowfall() {
         setRunning(true);
         return () => setRunning(false);
       },
-      [falling, reset, setRunning, uncovered],
+      [falling, locked, reset, setRunning, uncovered],
     ),
   );
   const settle = useCallback(() => setFalling(false), []);
@@ -160,7 +165,7 @@ export function HeaderSnowfall() {
 
   return (
     <View {...decorative} style={StyleSheet.absoluteFill} onLayout={onLayout}>
-      {size && falling && (
+      {size && size.width > 0 && size.height > 0 && falling && (
         <Canvas style={StyleSheet.absoluteFill}>
           <Picture picture={picture} />
         </Canvas>
@@ -175,6 +180,7 @@ export function HeaderSnowfall() {
  * without taking space or touches.
  */
 export function SnowLedge() {
+  const { isRTL } = useTranslation();
   const [width, setWidth] = useState(0);
   const paths = useMemo(() => (width > 0 ? snowLedgePaths(width) : null), [width]);
   return (
@@ -183,7 +189,11 @@ export function SnowLedge() {
       style={styles.ledgeHost}
       onLayout={(event) => setWidth(Math.round(event.nativeEvent.layout.width))}>
       {paths && (
-        <Svg width={width} height={LEDGE_HEIGHT} style={styles.ledge}>
+        // Mirrored in RTL, so the low snow stays under the avatar.
+        <Svg
+          width={width}
+          height={LEDGE_HEIGHT}
+          style={[styles.ledge, isRTL && styles.mirrored]}>
           <Path d={paths.body} fill="#000000" fillOpacity={0.14} y={1.5} />
           <Path d={paths.body} fill={SNOW_SHADE} />
           <Path d={paths.crest} fill={SNOW} />
@@ -196,4 +206,5 @@ export function SnowLedge() {
 const styles = StyleSheet.create({
   ledgeHost: { height: 0, width: '100%', zIndex: 10 },
   ledge: { position: 'absolute', top: -LEDGE_ABOVE, left: 0 },
+  mirrored: { transform: [{ scaleX: -1 }] },
 });
