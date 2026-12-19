@@ -216,4 +216,28 @@ describe('getStoreRelease', () => {
     await getStoreRelease('ios', { now: now - 1000 });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
+
+  test('a check the user asked for skips the cache and refreshes it', async () => {
+    await getStoreRelease('ios', { now });
+    fetchMock.mockImplementation(async () => ({
+      status: 200,
+      text: async () =>
+        JSON.stringify({ ...file, ios: { ...file.ios, latest: '2.0.3' } }),
+    }));
+    expect(
+      (await getStoreRelease('ios', { now: now + 1000, refresh: true }))?.latest,
+    ).toBe('2.0.3');
+    expect((await getStoreRelease('ios', { now: now + 2000 }))?.latest).toBe('2.0.3');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  test('a failed refresh keeps the cached answer', async () => {
+    await getStoreRelease('ios', { now });
+    fetchMock.mockImplementation(async () => Promise.reject(new Error('offline')));
+    expect(
+      (await getStoreRelease('ios', { now: now + 1000, refresh: true }))?.latest,
+    ).toBe('2.0.1');
+    expect((await getStoreRelease('ios', { now: now + 2000 }))?.latest).toBe('2.0.1');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
 });

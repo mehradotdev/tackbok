@@ -571,7 +571,6 @@ export const de: Translations = {
   'appInfo.lastCheckedTime': 'Zuletzt geprüft: {time}',
   'appInfo.never': 'Nie',
   'appInfo.restart': 'Neu starten',
-  'appInfo.restartToApply': 'Zum Anwenden neu starten',
   'appInfo.updateDownloadedRestartToApplyIt':
     'Update heruntergeladen. Starte die App neu, um es anzuwenden.',
   'appInfo.youAlreadyHaveTheLatestVersion': 'Du hast bereits die neueste Version',

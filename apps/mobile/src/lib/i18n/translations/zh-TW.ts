@@ -506,7 +506,6 @@ export const zhTW: Translations = {
   'appInfo.lastCheckedTime': '上次檢查：{time}',
   'appInfo.never': '從未',
   'appInfo.restart': '重新啟動',
-  'appInfo.restartToApply': '重新啟動以套用',
   'appInfo.updateDownloadedRestartToApplyIt': '更新已下載。重新啟動以套用。',
   'appInfo.youAlreadyHaveTheLatestVersion': '你已使用最新版本',
   'appInfo.unableToUpdate': '無法更新',

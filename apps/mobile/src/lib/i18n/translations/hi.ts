@@ -479,7 +479,6 @@ export const hi = {
   'appInfo.lastCheckedTime': 'अंतिम बार जाँच की गई: {time}',
   'appInfo.never': 'कभी नहीं',
   'appInfo.restart': 'पुनः आरंभ करें',
-  'appInfo.restartToApply': 'आवेदन करने के लिए पुनः प्रारंभ करें',
   'appInfo.updateDownloadedRestartToApplyIt':
     'अद्यतन डाउनलोड किया गया. इसे लागू करने के लिए पुनः प्रारंभ करें.',
   'appInfo.youAlreadyHaveTheLatestVersion': 'आपके पास पहले से ही नवीनतम संस्करण है',

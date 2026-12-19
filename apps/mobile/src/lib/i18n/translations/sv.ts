@@ -491,7 +491,6 @@ export const sv = {
   'appInfo.lastCheckedTime': 'Senast kontrollerad: {time}',
   'appInfo.never': 'Aldrig',
   'appInfo.restart': 'Starta om',
-  'appInfo.restartToApply': 'Starta om för att tillämpa',
   'appInfo.updateDownloadedRestartToApplyIt':
     'Uppdatering nedladdad. Starta om för att tillämpa den.',
   'appInfo.youAlreadyHaveTheLatestVersion': 'Du har redan den senaste versionen',

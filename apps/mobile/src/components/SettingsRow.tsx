@@ -31,6 +31,11 @@ type SettingsRowProps = Omit<ButtonProps, 'children' | 'size' | 'variant'> & {
    * the row as an on/off switch, with the description as its hint.
    */
   checked?: boolean;
+  /**
+   * A button beside the row (e.g. Restart), kept outside the row's own button
+   * so screen readers reach both.
+   */
+  trailingAction?: React.ReactNode;
 };
 
 export function SettingsRow({
@@ -44,6 +49,7 @@ export function SettingsRow({
   icon,
   isNew = false,
   checked,
+  trailingAction,
   className,
   onPress,
   accessibilityLabel: accessibilityLabelProp,
@@ -60,7 +66,9 @@ export function SettingsRow({
       }
     : {};
 
-  return (
+  const border = !isLast && 'border-b border-border';
+
+  const row = (
     <Button
       variant="ghost"
       size="flex"
@@ -68,7 +76,7 @@ export function SettingsRow({
       disabled={disabled}
       className={cn(
         'w-full flex-row items-center justify-between gap-2 px-3 py-3',
-        !isLast && 'border-b border-border',
+        trailingAction ? 'w-auto flex-1' : border,
         !onPress && 'active:bg-transparent',
         className,
       )}
@@ -132,6 +140,14 @@ export function SettingsRow({
         </View>
       )}
     </Button>
+  );
+
+  if (!trailingAction) return row;
+  return (
+    <View className={cn('w-full flex-row items-center pe-3', border)}>
+      {row}
+      {trailingAction}
+    </View>
   );
 }
 

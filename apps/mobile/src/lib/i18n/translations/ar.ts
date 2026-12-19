@@ -522,7 +522,6 @@ export const ar: Translations = {
   'appInfo.lastCheckedTime': 'آخر تحقق: {time}',
   'appInfo.never': 'أبدًا',
   'appInfo.restart': 'إعادة التشغيل',
-  'appInfo.restartToApply': 'أعد التشغيل للتطبيق',
   'appInfo.updateDownloadedRestartToApplyIt': 'تم تنزيل التحديث. أعد التشغيل لتطبيقه.',
   'appInfo.youAlreadyHaveTheLatestVersion': 'لديك أحدث إصدار بالفعل',
   'appInfo.unableToUpdate': 'تعذّر التحديث',

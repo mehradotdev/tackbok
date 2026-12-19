@@ -503,7 +503,6 @@ export const es = {
   'appInfo.lastCheckedTime': 'Última comprobación: {time}',
   'appInfo.never': 'Nunca',
   'appInfo.restart': 'Reiniciar',
-  'appInfo.restartToApply': 'Reiniciar para aplicar',
   'appInfo.updateDownloadedRestartToApplyIt':
     'Actualización descargada. Reinicie para aplicarlo.',
   'appInfo.youAlreadyHaveTheLatestVersion': 'Ya tienes la última versión.',

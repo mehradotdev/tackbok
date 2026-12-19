@@ -493,7 +493,6 @@ export const ko = {
   'appInfo.lastCheckedTime': '마지막 확인: {time}',
   'appInfo.never': '없음',
   'appInfo.restart': '다시 시작',
-  'appInfo.restartToApply': '다시 시작해서 적용',
   'appInfo.updateDownloadedRestartToApplyIt':
     '업데이트를 다운로드했어요. 다시 시작하면 적용돼요.',
   'appInfo.youAlreadyHaveTheLatestVersion': '이미 최신 버전이에요',

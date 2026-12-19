@@ -524,7 +524,6 @@ export const it = {
   'appInfo.lastCheckedTime': 'Ultimo controllo: {time}',
   'appInfo.never': 'Mai',
   'appInfo.restart': 'Riavvia',
-  'appInfo.restartToApply': 'Riavvia per applicare',
   'appInfo.updateDownloadedRestartToApplyIt':
     'Aggiornamento scaricato. Riavvia per applicarlo.',
   'appInfo.youAlreadyHaveTheLatestVersion': 'Hai già la versione più recente',

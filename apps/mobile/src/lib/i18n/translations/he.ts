@@ -519,7 +519,6 @@ export const he: Translations = {
   'appInfo.lastCheckedTime': 'בדיקה אחרונה: {time}',
   'appInfo.never': 'מעולם לא',
   'appInfo.restart': 'הפעלה מחדש',
-  'appInfo.restartToApply': 'הפעלה מחדש להחלה',
   'appInfo.updateDownloadedRestartToApplyIt': 'העדכון ירד. הפעל מחדש כדי להחיל אותו.',
   'appInfo.youAlreadyHaveTheLatestVersion': 'הגרסה האחרונה כבר מותקנת',
   'appInfo.unableToUpdate': 'לא ניתן לעדכן',

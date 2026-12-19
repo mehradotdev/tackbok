@@ -12,7 +12,6 @@ import {
   BarChart3,
   Info,
   CloudDownload,
-  RefreshCw,
   RotateCcw,
 } from 'lucide-react-native';
 import { useTranslation } from '~/lib/i18n';
@@ -21,9 +20,13 @@ import {
   checkForAppUpdate,
   restartToApplyAppUpdate,
   useAppUpdates,
+  type AppUpdateCheckResult,
 } from '~/lib/appUpdates';
+import { findStoreUpdate } from '~/lib/storeUpdate';
+import { useStoreUpdateStore } from '~/lib/storeUpdateState';
 import { toast } from '~/components/ui/toast';
 import { Text } from '~/components/ui/text';
+import { Button } from '~/components/ui/button';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -51,6 +54,7 @@ export function AppInfoSection() {
   const [isManualCheckRunning, setIsManualCheckRunning] = useState(false);
   const [showReplayOnboardingDialog, setShowReplayOnboardingDialog] = useState(false);
   const { isChecking, isDownloading, isUpdatePending } = useAppUpdates();
+  const storeUpdate = useStoreUpdateStore((s) => s.available);
 
   const appVersion =
     Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? '1.0.0';
@@ -82,15 +86,45 @@ export function AppInfoSection() {
     }
   };
 
+  const openStore = (storeUrl: string) => {
+    Linking.openURL(storeUrl).catch(() => {
+      toast.error(t('appInfo.unableToOpenTheStore'));
+    });
+  };
+
   const handleCheckForUpdates = async () => {
     setIsManualCheckRunning(true);
+    // The user asked, so the store is checked afresh (not the daily cache) while
+    // the OTA check runs. A failed store check keeps the last known answer.
+    const storeCheck = findStoreUpdate({ refresh: true }).catch(
+      () => useStoreUpdateStore.getState().available,
+    );
     try {
-      const result = await checkForAppUpdate();
+      let result: AppUpdateCheckResult | 'failed';
+      try {
+        result = await checkForAppUpdate();
+      } catch (error) {
+        console.warn('Failed to check for or download an app update:', error);
+        result = 'failed';
+      }
+      const storeResult = await storeCheck;
       if (result === 'current' || result === 'downloaded') {
         setLastUpdateCheckAt(new Date().toISOString());
       }
 
-      if (result === 'unavailable') {
+      if (storeResult) {
+        // A store update is the bigger one: it wins over a downloaded OTA, which
+        // still applies on the next cold start.
+        const { storeUrl } = storeResult;
+        toast.info(t('storeUpdate.title'), {
+          action: {
+            label: t('storeUpdate.update'),
+            onPress: () => openStore(storeUrl),
+          },
+        });
+      } else if (result === 'failed') {
+        toast.error(t('appInfo.unableToUpdate'));
+      } else if (result === 'unavailable') {
         // This path only runs in Expo Go/development builds, so it does not
         // need to expand the end-user translation catalog.
         toast.info('Updates are unavailable in development builds');
@@ -104,13 +138,31 @@ export function AppInfoSection() {
       } else {
         toast.success(t('appInfo.youAlreadyHaveTheLatestVersion'));
       }
-    } catch (error) {
-      console.warn('Failed to check for or download an app update:', error);
-      toast.error(t('appInfo.unableToUpdate'));
     } finally {
       setIsManualCheckRunning(false);
     }
   };
+
+  // The store update wins over a downloaded OTA here too.
+  const updateAction = storeUpdate ? (
+    <Button
+      variant="secondary"
+      size="sm"
+      className="h-auto min-h-9 max-w-full py-1"
+      accessibilityHint={t('storeUpdate.title')}
+      onPress={() => openStore(storeUpdate.storeUrl)}>
+      <Text className="shrink text-center text-sm">{t('storeUpdate.update')}</Text>
+    </Button>
+  ) : isUpdatePending ? (
+    <Button
+      variant="secondary"
+      size="sm"
+      className="h-auto min-h-9 max-w-full py-1"
+      accessibilityHint={t('appInfo.updateDownloadedRestartToApplyIt')}
+      onPress={() => void handleRestart()}>
+      <Text className="shrink text-center text-sm">{t('appInfo.restart')}</Text>
+    </Button>
+  ) : undefined;
 
   const handleShare = async () => {
     try {
@@ -137,11 +189,33 @@ export function AppInfoSection() {
   return (
     <SettingsSection title={t('appInfo.appInformation')}>
       <SettingsRow
+        label={t('appInfo.version')}
+        description={displayedVersion}
+        icon={Info}
+      />
+      <SettingsRow
+        label={
+          isUpdateBusy ? t('appInfo.checkingForUpdates') : t('appInfo.checkForUpdates')
+        }
+        description={t('appInfo.lastCheckedTime', { time: lastUpdateCheckTime })}
+        icon={CloudDownload}
+        onPress={handleCheckForUpdates}
+        disabled={isUpdateBusy}
+        trailingAction={updateAction}
+      />
+      <SettingsRow
         label={t('appInfo.shareTackbok')}
         description={t('appInfo.shareTheAppWithFriendsAndFamily')}
         icon={Share2}
         onPress={handleShare}
         showChevron
+      />
+      <SettingsRow
+        label={t('appInfo.analytics')}
+        description={t('appInfo.analyticsDescription')}
+        icon={BarChart3}
+        onPress={() => setAnalyticsEnabled(!analyticsEnabled)}
+        checked={analyticsEnabled}
       />
       <SettingsRow
         label={t('appInfo.faq')}
@@ -166,34 +240,6 @@ export function AppInfoSection() {
           Linking.openURL('https://tackbok.org/privacy');
         }}
         isExternalLink
-      />
-      <SettingsRow
-        label={t('appInfo.analytics')}
-        description={t('appInfo.analyticsDescription')}
-        icon={BarChart3}
-        onPress={() => setAnalyticsEnabled(!analyticsEnabled)}
-        checked={analyticsEnabled}
-      />
-      <SettingsRow
-        label={
-          isUpdateBusy ? t('appInfo.checkingForUpdates') : t('appInfo.checkForUpdates')
-        }
-        description={t('appInfo.lastCheckedTime', { time: lastUpdateCheckTime })}
-        icon={CloudDownload}
-        onPress={handleCheckForUpdates}
-        disabled={isUpdateBusy}
-      />
-      {isUpdatePending && (
-        <SettingsRow
-          label={t('appInfo.restartToApply')}
-          icon={RefreshCw}
-          onPress={handleRestart}
-        />
-      )}
-      <SettingsRow
-        label={t('appInfo.version')}
-        description={displayedVersion}
-        icon={Info}
       />
       <SettingsRow
         label={t('onboarding.replayOnboarding')}

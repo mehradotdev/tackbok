@@ -2,6 +2,7 @@ import {
   featureDotKeys,
   newDotKeys,
   wasAnnouncedBefore,
+  withStoreUpdate,
   type NewFeature,
 } from './newFeatures';
 
@@ -61,5 +62,38 @@ describe('wasAnnouncedBefore', () => {
     expect(wasAnnouncedBefore('cloudBackup', ['settings:themes@2.0.0'], features)).toBe(
       false,
     );
+  });
+});
+
+describe('withStoreUpdate', () => {
+  const update = (latest: string) => ({
+    latest,
+    storeUrl: 'https://apps.apple.com/x',
+    required: false,
+  });
+
+  it('dots the avatar for a store update until the menu is opened for that version', () => {
+    expect(newDotKeys('profileMenu', [], withStoreUpdate(null, []))).toEqual([]);
+    const withUpdate = withStoreUpdate(update('2.0.1'), []);
+    expect(newDotKeys('profileMenu', [], withUpdate)).toEqual([
+      'profileMenu:storeUpdate@2.0.1',
+    ]);
+    expect(newDotKeys('settings', [], withUpdate)).toEqual([]);
+    const seen = newDotKeys('profileMenu', [], withUpdate);
+    expect(newDotKeys('profileMenu', seen, withUpdate)).toEqual([]);
+    // A newer store version brings the dot back.
+    expect(newDotKeys('profileMenu', seen, withStoreUpdate(update('2.0.2'), []))).toEqual(
+      ['profileMenu:storeUpdate@2.0.2'],
+    );
+  });
+
+  it('keeps the feature markers alongside it', () => {
+    expect(
+      newDotKeys('profileMenu', [], withStoreUpdate(update('2.0.1'), features)),
+    ).toEqual([
+      'profileMenu:themes@2.0.0',
+      'profileMenu:cloudBackup@2.1.0',
+      'profileMenu:storeUpdate@2.0.1',
+    ]);
   });
 });

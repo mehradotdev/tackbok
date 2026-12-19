@@ -1,4 +1,6 @@
 import { useSettingsStore } from '~/lib/settings';
+import type { StoreUpdatePrompt } from '~/lib/storeUpdate';
+import { useStoreUpdateStore } from '~/lib/storeUpdateState';
 
 /**
  * "New" markers (#170) that help everyone, new or updating, find features they
@@ -18,7 +20,7 @@ export type NewDotSurface =
   | 'appIconRow'
   | 'cloudBackupRow';
 
-export type NewFeatureId = 'themes' | 'appIcon' | 'cloudBackup';
+export type NewFeatureId = 'themes' | 'appIcon' | 'cloudBackup' | 'storeUpdate';
 
 export type NewFeature = {
   id: NewFeatureId;
@@ -40,6 +42,24 @@ export const NEW_FEATURES: readonly NewFeature[] = [
     surfaces: ['profileMenu', 'settings', 'cloudBackupRow'],
   },
 ];
+
+/**
+ * A newer store version is announced like a feature, by its version: opening
+ * the profile menu clears the avatar dot until the next store version, while
+ * the menu's update card stays for as long as the update is available.
+ */
+export function withStoreUpdate(
+  available: StoreUpdatePrompt | null,
+  features: readonly NewFeature[] = NEW_FEATURES,
+): readonly NewFeature[] {
+  if (!available) return features;
+  return [
+    ...features,
+    { id: 'storeUpdate', version: available.latest, surfaces: ['profileMenu'] },
+  ];
+}
+
+const currentFeatures = () => withStoreUpdate(useStoreUpdateStore.getState().available);
 
 const dotKey = (surface: NewDotSurface, feature: NewFeature) =>
   `${surface}:${feature.id}@${feature.version}`;
@@ -68,13 +88,17 @@ export function featureDotKeys(
 
 /** Whether `surface` shows a "New" marker. */
 export function useNewDot(surface: NewDotSurface): boolean {
-  return useSettingsStore((s) => newDotKeys(surface, s.newFeatureDotsSeen).length > 0);
+  const available = useStoreUpdateStore((s) => s.available);
+  return useSettingsStore(
+    (s) =>
+      newDotKeys(surface, s.newFeatureDotsSeen, withStoreUpdate(available)).length > 0,
+  );
 }
 
 /** Clears `surface`'s marker; call when the user opens it. */
 export function markNewDotSeen(surface: NewDotSurface): void {
   const { newFeatureDotsSeen, markNewFeatureDotsSeen } = useSettingsStore.getState();
-  const keys = newDotKeys(surface, newFeatureDotsSeen);
+  const keys = newDotKeys(surface, newFeatureDotsSeen, currentFeatures());
   if (keys.length) markNewFeatureDotsSeen(keys);
 }
 

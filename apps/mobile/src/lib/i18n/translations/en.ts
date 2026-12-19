@@ -559,7 +559,6 @@ export const en = {
   'appInfo.lastCheckedTime': 'Last checked: {time}',
   'appInfo.never': 'Never',
   'appInfo.restart': 'Restart',
-  'appInfo.restartToApply': 'Restart to apply',
   'appInfo.updateDownloadedRestartToApplyIt': 'Update downloaded. Restart to apply it.',
   'appInfo.youAlreadyHaveTheLatestVersion': 'You already have the latest version',
   'appInfo.unableToUpdate': 'Unable to update',

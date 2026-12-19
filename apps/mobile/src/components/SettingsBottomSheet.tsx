@@ -40,6 +40,7 @@ import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
 import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
 import { markFeatureFound, markNewDotSeen, useNewDot } from '~/lib/newFeatures';
+import { useStoreUpdateStore } from '~/lib/storeUpdateState';
 import { NewBadge, NewDot } from '~/components/NewMarker';
 import {
   pickPhotos,
@@ -307,6 +308,37 @@ function ProfileSection({
   );
 }
 
+// ─── NoticeCard ───────────────────────────────────────────────────────────────
+
+/** A quiet notice under the name, with one action (the store update). */
+function NoticeCard({
+  message,
+  actionLabel,
+  onAction,
+}: {
+  message: string;
+  actionLabel: string;
+  onAction: () => void;
+}) {
+  return (
+    // The button wraps under the message when both no longer fit (large text).
+    <View className="mx-5 mt-3 flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg border border-border bg-card px-4 py-3">
+      <Text className="min-w-40 flex-1 text-sm font-body-medium text-foreground">
+        {message}
+      </Text>
+      <Button
+        variant="secondary"
+        size="sm"
+        className="h-auto min-h-9 max-w-full py-1"
+        // Read on its own, "Update" needs the card's message to make sense.
+        accessibilityHint={message}
+        onPress={onAction}>
+        <Text className="shrink text-center text-sm">{actionLabel}</Text>
+      </Button>
+    </View>
+  );
+}
+
 // ─── TriggerAvatar ────────────────────────────────────────────────────────────
 
 /** Small avatar shown in the header bar as the trigger button. */
@@ -419,6 +451,8 @@ export function SettingsBottomSheet({ cloudConfigured }: { cloudConfigured: bool
     message: string;
   }>({ isOpen: false, title: '', message: '' });
 
+  // Stays while the store has a newer version; only the avatar dot clears.
+  const storeUpdate = useStoreUpdateStore((s) => s.available);
   const menuIsNew = useNewDot('profileMenu');
   const appearanceIsNew = useNewDot('appearance');
   const settingsIsNew = useNewDot('settings');
@@ -472,6 +506,13 @@ export function SettingsBottomSheet({ cloudConfigured }: { cloudConfigured: bool
     } catch {
       // Silently fail if no email client is configured
     }
+  };
+
+  const handleStoreUpdate = () => {
+    if (!storeUpdate) return;
+    Linking.openURL(storeUpdate.storeUrl).catch(() => {
+      toast.error(t('appInfo.unableToOpenTheStore'), { useModal: true });
+    });
   };
 
   const handleReloadApp = async () => {
@@ -644,6 +685,13 @@ export function SettingsBottomSheet({ cloudConfigured }: { cloudConfigured: bool
               name={profileName}
               onAvatarPress={handleAvatarPress}
               onSaveName={handleSaveName}>
+              {storeUpdate && (
+                <NoticeCard
+                  message={t('storeUpdate.title')}
+                  actionLabel={t('storeUpdate.update')}
+                  onAction={handleStoreUpdate}
+                />
+              )}
               <View className="border-t border-border mt-3">
                 <ActionRow
                   label={t('appInfo.supportTackbok')}

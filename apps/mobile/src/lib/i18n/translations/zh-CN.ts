@@ -504,7 +504,6 @@ export const zhCN: Translations = {
   'appInfo.lastCheckedTime': '上次检查：{time}',
   'appInfo.never': '从未',
   'appInfo.restart': '重启',
-  'appInfo.restartToApply': '重启以应用',
   'appInfo.updateDownloadedRestartToApplyIt': '更新已下载。重启以应用。',
   'appInfo.youAlreadyHaveTheLatestVersion': '你已使用最新版本',
   'appInfo.unableToUpdate': '无法更新',

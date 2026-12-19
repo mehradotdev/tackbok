@@ -534,7 +534,6 @@ export const fr = {
   'appInfo.lastCheckedTime': 'Dernière vérification : {time}',
   'appInfo.never': 'Jamais',
   'appInfo.restart': 'Redémarrer',
-  'appInfo.restartToApply': 'Redémarrer pour appliquer',
   'appInfo.updateDownloadedRestartToApplyIt':
     'Mise à jour téléchargée. Redémarre pour l’appliquer.',
   'appInfo.youAlreadyHaveTheLatestVersion': 'Tu as déjà la dernière version',

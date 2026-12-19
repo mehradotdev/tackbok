@@ -535,7 +535,6 @@ export const ru = {
   'appInfo.lastCheckedTime': 'Последняя проверка: {time}',
   'appInfo.never': 'Никогда',
   'appInfo.restart': 'Перезапустить',
-  'appInfo.restartToApply': 'Перезапустить, чтобы применить',
   'appInfo.updateDownloadedRestartToApplyIt':
     'Обновление загружено. Перезапусти приложение, чтобы применить его.',
   'appInfo.youAlreadyHaveTheLatestVersion': 'У тебя уже последняя версия',

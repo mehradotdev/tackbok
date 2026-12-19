@@ -3,6 +3,7 @@ import * as Application from 'expo-application';
 import Constants from 'expo-constants';
 import { kvStorage } from '~/lib/kvStorage';
 import { compareVersions, parseVersion } from '~/lib/appVersion';
+import { useStoreUpdateStore } from '~/lib/storeUpdateState';
 
 /**
  * The live store versions, kept by hand in `apps/website/public/app-version.json`
@@ -141,12 +142,14 @@ async function readCache(store: StoreKey): Promise<CachedCheck | null> {
 /**
  * This store's release, from a check at most once a day. A failed check counts
  * as a check, so a broken network or file is not retried on every launch.
+ * `refresh` (a check the user asked for) skips the day's cached answer; if it
+ * fails, the cached answer stands and is kept.
  */
 export async function getStoreRelease(
   store: StoreKey,
-  { now = Date.now(), url = APP_VERSION_URL, useCache = true } = {},
+  { now = Date.now(), url = APP_VERSION_URL, useCache = true, refresh = false } = {},
 ): Promise<StoreRelease | null> {
-  if (useCache) {
+  if (useCache && !refresh) {
     const cached = await readCache(store);
     // A clock set back also asks again.
     if (cached && now >= cached.checkedAt && now - cached.checkedAt < CHECK_INTERVAL_MS) {
@@ -154,6 +157,9 @@ export async function getStoreRelease(
     }
   }
   const file = await fetchVersionFile(url);
+  if (useCache && refresh && file === null) {
+    return (await readCache(store))?.release ?? null;
+  }
   // Uncached checks (a dev test file) must not stand in for the real one later.
   if (useCache) {
     try {
@@ -191,18 +197,32 @@ const IS_BETA_BUILD = Constants.expoConfig?.extra?.appVariant === 'beta';
  */
 const DEV_VERSION_URL = __DEV__ ? process.env.EXPO_PUBLIC_APP_VERSION_URL : undefined;
 
-/** The prompt due now, if any. Never on beta builds. */
-export async function checkForStoreUpdate(): Promise<StoreUpdatePrompt | null> {
+/**
+ * The newer store version for this build, if any, ignoring "Not now". Never on
+ * beta builds. `refresh` skips the daily cache, for a check the user asked for.
+ */
+export async function findStoreUpdate({
+  refresh = false,
+}: { refresh?: boolean } = {}): Promise<StoreUpdatePrompt | null> {
   if (IS_BETA_BUILD && !DEV_VERSION_URL) return null;
   const store = storeForBuild();
   if (!store) return null;
   const release = await getStoreRelease(
     store,
-    DEV_VERSION_URL ? { url: DEV_VERSION_URL, useCache: false } : {},
+    DEV_VERSION_URL ? { url: DEV_VERSION_URL, useCache: false } : { refresh },
   );
-  return storeUpdatePromptFor(
+  const available = storeUpdatePromptFor(
     Application.nativeApplicationVersion,
     release,
-    await getNotNowVersion(),
+    null,
   );
+  useStoreUpdateStore.setState({ available });
+  return available;
+}
+
+/** The prompt due now, if any: the available update unless "Not now" covers it. */
+export async function checkForStoreUpdate(): Promise<StoreUpdatePrompt | null> {
+  const available = await findStoreUpdate();
+  if (!available || available.required) return available;
+  return (await getNotNowVersion()) === available.latest ? null : available;
 }
