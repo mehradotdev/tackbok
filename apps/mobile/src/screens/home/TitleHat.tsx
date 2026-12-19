@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react';
 import {
   I18nManager,
   Image,
+  Platform,
   View,
   type LayoutChangeEvent,
   type TextLayoutEvent,
@@ -66,6 +67,51 @@ export function letterCapHeight(capHeight: number, fontFamily: string, platform:
   );
 }
 
+type Line = TitleMetrics['line'];
+interface MeasuredLine extends Line {
+  descender: number;
+}
+
+/**
+ * The title's first line on Android, from an unshrunk copy of the title.
+ *
+ * Android measures `onTextLayout` lines in a fresh layout exactly the size of
+ * the text's frame, and with `adjustsFontSizeToFit` it fits the font to that
+ * frame again. At some densities and font scales the fixed line height,
+ * rounded up to whole pixels, comes out a fraction of a pixel taller than the
+ * frame, so every size "overflows" and the reported metrics are for a 4 pt
+ * font. A copy of the title without `adjustsFontSizeToFit` reports its
+ * real metrics; when the title itself shrinks to fit (large text), they are
+ * scaled to its frame. The line box keeps the title's height, with the
+ * ascender and descender centred in it as Android's line height does.
+ */
+export function androidTitleLine(
+  copy: MeasuredLine,
+  title: { width: number; height: number },
+): Line {
+  const scale = Math.min(1, title.width / copy.width);
+  return {
+    x: 0,
+    y: 0,
+    width: copy.width * scale,
+    ascender: (title.height + (copy.ascender - copy.descender) * scale) / 2,
+    capHeight: copy.capHeight * scale,
+  };
+}
+
+/**
+ * A hidden copy of the title, drawn without `adjustsFontSizeToFit` so that
+ * Android reports its real metrics (see `androidTitleLine`). Wide enough that
+ * it never wraps or shrinks.
+ */
+export const TITLE_COPY_PROPS = {
+  accessible: false,
+  accessibilityElementsHidden: true,
+  importantForAccessibility: 'no-hide-descendants',
+  pointerEvents: 'none',
+  style: { position: 'absolute', top: 0, left: 0, width: 1000, opacity: 0 },
+} as const;
+
 export interface TitleMetrics {
   /** Room above the title's row before the header clips, for a tall hat. */
   headroom: number;
@@ -119,14 +165,26 @@ export function useShowsTitleHat(now = new Date()) {
  */
 export function useTitleHat(isRTL: boolean) {
   const shows = useShowsTitleHat();
-  const [frame, setFrame] = useState<TitleMetrics['frame'] | null>(null);
-  const [line, setLine] = useState<TitleMetrics['line'] | null>(null);
+  const android = Platform.OS === 'android';
+  const [frame, setFrame] = useState<
+    (TitleMetrics['frame'] & { width: number; height: number }) | null
+  >(null);
+  const [line, setLine] = useState<Line | null>(null);
+  const [copyLine, setCopyLine] = useState<MeasuredLine | null>(null);
   const [headroom, setHeadroom] = useState<number | null>(null);
   const fontFamily = String(useCSSVariable('--font-heading') ?? '').replace(/['"]/g, '');
 
   const onLayout = useCallback((event: LayoutChangeEvent) => {
-    const { x, y } = event.nativeEvent.layout;
-    setFrame((prev) => (prev && prev.x === x && prev.y === y ? prev : { x, y }));
+    const { x, y, width, height } = event.nativeEvent.layout;
+    setFrame((prev) =>
+      prev &&
+      prev.x === x &&
+      prev.y === y &&
+      prev.width === width &&
+      prev.height === height
+        ? prev
+        : { x, y, width, height },
+    );
   }, []);
   /** For the view that places the title's row in the header. */
   const onAreaLayout = useCallback((event: LayoutChangeEvent) => {
@@ -147,20 +205,34 @@ export function useTitleHat(isRTL: boolean) {
         : { x, y, width, ascender, capHeight },
     );
   }, []);
+  const onCopyTextLayout = useCallback((event: TextLayoutEvent) => {
+    const first = event.nativeEvent.lines[0];
+    if (!first) return;
+    const { x, y, width, ascender, descender, capHeight } = first;
+    setCopyLine((prev) =>
+      prev &&
+      prev.width === width &&
+      prev.ascender === ascender &&
+      prev.descender === descender &&
+      prev.capHeight === capHeight
+        ? prev
+        : { x, y, width, ascender, descender, capHeight },
+    );
+  }, []);
+
+  const titleLine = android
+    ? copyLine && frame && androidTitleLine(copyLine, frame)
+    : line;
 
   const placed =
-    shows && frame && line && headroom !== null
+    shows && frame && titleLine && headroom !== null
       ? hatFrame(
           {
             headroom,
             frame,
             line: {
-              ...line,
-              capHeight: letterCapHeight(
-                line.capHeight,
-                fontFamily,
-                process.env.EXPO_OS ?? '',
-              ),
+              ...titleLine,
+              capHeight: letterCapHeight(titleLine.capHeight, fontFamily, Platform.OS),
             },
           },
           isRTL,
@@ -196,5 +268,13 @@ export function useTitleHat(isRTL: boolean) {
 
   // Always measure: a layout event only comes when the layout changes, so a
   // title measured only once Festive touches turns on would never get one.
-  return { onAreaLayout, onLayout, onTextLayout, hat };
+  // The copy is drawn only while the hat shows; it is measured when it mounts.
+  return {
+    onAreaLayout,
+    onLayout,
+    onTextLayout: android ? undefined : onTextLayout,
+    /** For a copy of the title with `TITLE_COPY_PROPS`, when set (Android). */
+    onCopyTextLayout: android && shows ? onCopyTextLayout : undefined,
+    hat,
+  };
 }

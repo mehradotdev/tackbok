@@ -1,7 +1,7 @@
 import React from 'react';
 import { HeaderGreeting, HeaderMotion, useHeaderGreeting } from './header-greeting';
 import { useCoachMarkTarget } from './coachMarkTargets';
-import { useTitleHat } from './TitleHat';
+import { TITLE_COPY_PROPS, useTitleHat } from './TitleHat';
 import { View, ScrollView } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import Constants from 'expo-constants';
@@ -68,6 +68,13 @@ export const Header: React.FC<IHeaderProps> = ({
   const { t, isRTL } = useTranslation();
   const { snapshot } = useCloudSyncSnapshot();
   const titleHat = useTitleHat(isRTL);
+  const titleProps = {
+    variant: 'h2',
+    numberOfLines: 1,
+    maxFontSizeMultiplier: BAR_MAX_FONT_SCALE,
+    className: 'shrink text-header-foreground font-heading',
+    children: t('common.tackbok'),
+  } as const;
   const { data: allTags } = useTags();
   // Only once the launch greeting has brought the controls in; until then the
   // tip uses its fixed spot and finds the button when it appears.
@@ -196,21 +203,24 @@ export const Header: React.FC<IHeaderProps> = ({
           <HeaderMotion {...motion} index={1} className="items-center w-full">
             <View className="flex-row items-start max-w-[42%]">
               <Text
-                variant="h2"
-                numberOfLines={1}
+                {...titleProps}
                 adjustsFontSizeToFit
-                maxFontSizeMultiplier={BAR_MAX_FONT_SCALE}
                 onLayout={titleHat.onLayout}
                 onTextLayout={titleHat.onTextLayout}
-                className="shrink text-header-foreground font-heading">
-                {t('common.tackbok')}
-              </Text>
+              />
               {IS_BETA_BUILD && !betaBadgeHidden && (
                 <Text
                   maxFontSizeMultiplier={BAR_MAX_FONT_SCALE}
                   className="shrink-0 ms-0.5 mt-1 text-xs leading-4 tracking-wider text-header-foreground font-body-semibold">
                   BETA
                 </Text>
+              )}
+              {titleHat.onCopyTextLayout && (
+                <Text
+                  {...titleProps}
+                  {...TITLE_COPY_PROPS}
+                  onTextLayout={titleHat.onCopyTextLayout}
+                />
               )}
               {titleHat.hat}
             </View>
