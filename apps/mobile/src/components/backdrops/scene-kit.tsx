@@ -153,15 +153,20 @@ export function useWhileShown(onChange: (active: boolean) => (() => void) | void
  */
 export function useForwardTime(preview: boolean) {
   const reducedMotion = useBackdropReducedMotion();
-  const { time, setRunning } = useFrameClock(BACKDROP_FPS, WRAP_SECONDS);
+  const { time, setRunning, reset } = useFrameClock(BACKDROP_FPS, WRAP_SECONDS);
   useWhileShown(
     useCallback(
       (active: boolean) => {
-        if (!active || preview || reducedMotion) return;
+        // Turning on Reduce Motion mid-scene shows the rest pose, as a still does.
+        if (preview || reducedMotion) {
+          reset();
+          return;
+        }
+        if (!active) return;
         setRunning(true);
         return () => setRunning(false);
       },
-      [preview, reducedMotion, setRunning],
+      [preview, reducedMotion, reset, setRunning],
     ),
   );
   return time;
