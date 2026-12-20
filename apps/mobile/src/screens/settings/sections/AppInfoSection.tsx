@@ -162,7 +162,8 @@ export function AppInfoSection() {
         }
       : null;
   const updateAction = pendingAction ? (
-    <View className="flex-row items-center gap-2">
+    // -m-1 p-1: room for both buttons' hitSlop inside this row, with no visual change.
+    <View className="-m-1 flex-row items-center gap-2 p-1">
       <Button
         variant="ghost"
         size="icon"
