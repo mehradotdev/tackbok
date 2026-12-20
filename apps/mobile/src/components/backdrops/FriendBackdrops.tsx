@@ -27,7 +27,10 @@ import {
   ERIKA_LIGHT,
   ERIKA_MIST,
   ERIKA_SCENE,
+  erikaCeilTop,
   erikaLanternBox,
+  erikaLanternMotion,
+  erikaLightFrame,
 } from './erika-shader';
 import {
   DENISE_AIR,
@@ -526,13 +529,19 @@ function ErikaScene({ width, height, preview }: Size & { preview: boolean }) {
   const full = useMemo(() => ({ x: 0, y: 0, width, height }), [width, height]);
   const lanternBox = useMemo(() => erikaLanternBox(width, height), [width, height]);
   const texture = useShaderTexture(erikaScene, scene, full, PixelRatio.get());
+  const ceilTop = useMemo(() => erikaCeilTop(scene.ink, scene.ceilRatio), [scene]);
   const mist = useDerivedValue(() => ({ size: scene.size, time: time.value }));
-  const light = useDerivedValue(() => ({ ...scene, time: time.value }));
+  const light = useDerivedValue(() => ({
+    size: scene.size,
+    bg: scene.bg,
+    ceilTop,
+    ...erikaLightFrame(width, height, time.value),
+  }));
   const lantern = useDerivedValue(() => ({
     size: scene.size,
-    time: time.value,
     ink: scene.ink,
     ceilRatio: scene.ceilRatio,
+    ...erikaLanternMotion(time.value),
   }));
 
   return (
