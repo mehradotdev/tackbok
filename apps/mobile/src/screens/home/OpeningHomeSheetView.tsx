@@ -8,6 +8,7 @@ import { AppIconTile } from '~/screens/settings/AppIconPickerSheet';
 import { Button } from '~/components/ui/button';
 import { Text } from '~/components/ui/text';
 import { BackdropCover } from '~/lib/backdropCover';
+import { BAR_MAX_FONT_SCALE } from '~/constants';
 
 export interface OpeningHomeSheetContent {
   title: string;
@@ -43,20 +44,25 @@ export function OpeningHomeSheetView({
 
   const buttons = content ? (
     <View className="bg-background w-full max-w-lg gap-2 self-center px-6 pb-2 pt-5">
-      {/* Labels can wrap at large text sizes. */}
+      {/* Pinned like bar chrome, so capped (at AX5 they took half the sheet and hid
+          the text); labels can still wrap. */}
       <Button
         variant="primary"
         size="lg"
         className="h-auto min-h-11 py-2.5"
         onPress={content.onPrimary}>
-        <Text className="text-center text-lg">{content.primaryLabel}</Text>
+        <Text className="text-center text-lg" maxFontSizeMultiplier={BAR_MAX_FONT_SCALE}>
+          {content.primaryLabel}
+        </Text>
       </Button>
       <Button
         variant="ghost"
         size="lg"
         className="h-auto min-h-11 py-2.5"
         onPress={content.onSecondary}>
-        <Text className="text-center text-lg text-foreground">
+        <Text
+          className="text-center text-lg text-foreground"
+          maxFontSizeMultiplier={BAR_MAX_FONT_SCALE}>
           {content.secondaryLabel}
         </Text>
       </Button>

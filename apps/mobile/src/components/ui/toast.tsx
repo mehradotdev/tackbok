@@ -6,6 +6,7 @@ import {
   Modal,
   TouchableWithoutFeedback,
   StyleSheet,
+  useWindowDimensions,
 } from 'react-native';
 import { FullWindowOverlay as RNFullWindowOverlay } from 'react-native-screens';
 import Animated, {
@@ -416,7 +417,33 @@ const styles = StyleSheet.create({
   list: { position: 'absolute', zIndex: 50, gap: 8 },
 });
 
+/** Above this system text scale, a toast's action button sits under its text. */
+const TOAST_ACTION_STACK_FONT_SCALE = 1.3;
+
+/**
+ * Whether the action button goes under the text: beside it at large text sizes,
+ * it squeezed the text until words broke mid-word.
+ */
+export function stacksToastAction(fontScale: number) {
+  return fontScale > TOAST_ACTION_STACK_FONT_SCALE;
+}
+
 function ToastCard({ toast: t, onDismiss }: { toast: ToastData; onDismiss: () => void }) {
+  const { fontScale } = useWindowDimensions();
+  const stacked = stacksToastAction(fontScale);
+  const action = t.action && (
+    <ToastPrimitive.Action
+      // Stacked, it lines up with the text (icon 20 + gap 12).
+      className={cn(
+        'bg-primary rounded px-3 py-1.5',
+        stacked ? 'ms-8 mt-3 max-w-full self-start' : 'ml-3',
+      )}
+      onPress={t.action.onPress}>
+      <Text className="text-primary-foreground text-xs font-body-semibold">
+        {t.action.label}
+      </Text>
+    </ToastPrimitive.Action>
+  );
   return (
     <ToastPrimitive.Root
       open={true}
@@ -428,39 +455,34 @@ function ToastCard({ toast: t, onDismiss }: { toast: ToastData; onDismiss: () =>
         'bg-card border-border shadow-foreground/5 flex-row items-center justify-between rounded-xl border border-l-4 p-4 shadow-xl',
         getTypeStyles(t.type),
       )}>
-      <View className="flex-1 flex-row items-center gap-3">
-        <View>
-          {t.type === 'loading' ? (
-            <ActivityIndicator size="small" colorClassName="accent-primary" />
-          ) : (
-            <Icon
-              as={TOAST_ICONS[t.type].icon}
-              className={TOAST_ICONS[t.type].className}
-            />
-          )}
-        </View>
+      <View className="flex-1">
+        <View className="flex-row items-center gap-3">
+          <View>
+            {t.type === 'loading' ? (
+              <ActivityIndicator size="small" colorClassName="accent-primary" />
+            ) : (
+              <Icon
+                as={TOAST_ICONS[t.type].icon}
+                className={TOAST_ICONS[t.type].className}
+              />
+            )}
+          </View>
 
-        <View className="flex-1 gap-1">
-          <ToastPrimitive.Title className="text-foreground text-sm font-body-semibold">
-            {t.title}
-          </ToastPrimitive.Title>
-          {t.description && (
-            <ToastPrimitive.Description className="text-foreground text-sm">
-              {t.description}
-            </ToastPrimitive.Description>
-          )}
+          <View className="flex-1 gap-1">
+            <ToastPrimitive.Title className="text-foreground text-sm font-body-semibold">
+              {t.title}
+            </ToastPrimitive.Title>
+            {t.description && (
+              <ToastPrimitive.Description className="text-foreground text-sm">
+                {t.description}
+              </ToastPrimitive.Description>
+            )}
+          </View>
         </View>
+        {stacked && action}
       </View>
 
-      {t.action && (
-        <ToastPrimitive.Action
-          className="bg-primary ml-3 rounded px-3 py-1.5"
-          onPress={t.action.onPress}>
-          <Text className="text-primary-foreground text-xs font-body-semibold">
-            {t.action.label}
-          </Text>
-        </ToastPrimitive.Action>
-      )}
+      {!stacked && action}
 
       {/* A loading toast has no close button; it ends with its work (or a swipe). */}
       {t.type !== 'loading' && (
