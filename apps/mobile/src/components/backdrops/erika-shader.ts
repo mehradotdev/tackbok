@@ -204,6 +204,19 @@ half4 main(float2 xy) {
 }
 `;
 
+/** Sixteen firefly uniforms, fly0 to fly15: x, y and brightness, all 0 while
+ *  that firefly is dark. Separate uniforms and unrolled code, not an array
+ *  read in a loop: on the realme's Mali GPU that loop made frames take 200 ms. */
+const FLY_COUNT = 16;
+const FLY_UNIFORMS = Array.from(
+  { length: FLY_COUNT },
+  (_, i) => `uniform float3 fly${i};`,
+).join('\n');
+const FLY_SUM = Array.from(
+  { length: FLY_COUNT },
+  (_, i) => `    addFly(xy, fly${i}, s, fly, core);`,
+).join('\n');
+
 /** The lamplight (a warm halo, stronger on the bark and the trunk's rim) and
  *  sixteen fireflies drifting on slow loops, each blinking on its own rhythm.
  *  Additive: draw it with blend mode `plus` over the whole scene.
@@ -217,9 +230,17 @@ uniform float3 bg;
 uniform float2 flame;
 uniform float flick;
 uniform float ceilTop;
-// Lit fireflies first: x, y and brightness; the rest are 0.
-uniform float3 flies[16];
+${FLY_UNIFORMS}
 ${COMMON}${CEIL_TO}
+// One firefly's glow and bright core; a dark one (z 0) adds nothing.
+void addFly(float2 xy, float3 f, float s, inout float3 fly, inout float core) {
+  if (f.z <= 0.0) return;
+  float fd = length(xy - f.xy) / s;
+  // Past 80 design points a firefly's glow is under half an 8-bit step.
+  if (fd > 80.0) return;
+  core = max(core, fall(2.3, 0.8, fd) * f.z);
+  fly += float3(0.62, 0.85, 0.30) * (exp(-fd / 5.0) * 0.5 + exp(-fd / 16.0) * 0.22) * f.z;
+}
 half4 main(float2 xy) {
   float W = size.x, H = size.y;
   float s = sceneScale(size);
@@ -251,15 +272,7 @@ half4 main(float2 xy) {
   // No firefly (home at least 0.34 H, drifting 16 up) or its glow reaches
   // more than 80 design points above the highest one.
   if (xy.y >= H * 0.34 - 96.0 * s) {
-    for (int i = 0; i < 16; i++) {
-      float on = flies[i].z;
-      if (on <= 0.0) break;
-      float fd = length(xy - flies[i].xy) / s;
-      // Past 80 design points a firefly's glow is under half an 8-bit step.
-      if (fd > 80.0) continue;
-      core = max(core, fall(2.3, 0.8, fd) * on);
-      fly += float3(0.62, 0.85, 0.30) * (exp(-fd / 5.0) * 0.5 + exp(-fd / 16.0) * 0.22) * on;
-    }
+${FLY_SUM}
   }
 
   float3 lit = mix(below + light + fly, float3(0.90, 1.0, 0.62), core);
@@ -385,7 +398,7 @@ export function erikaCeilTop(ink: number[], ceilRatio: number) {
 /** A firefly's fixed home (fractions of the screen), drift periods and blink
  *  phase. A sine hash, but run here in double precision, so every device
  *  places them alike. */
-const FIREFLIES = Array.from({ length: 16 }, (_, i) => {
+const FIREFLIES = Array.from({ length: FLY_COUNT }, (_, i) => {
   const hash = (n: number) => fract(Math.sin(n * 91.7) * 43758.5453);
   return {
     hx: 0.22 + 0.76 * hash(i + 1),
@@ -397,32 +410,32 @@ const FIREFLIES = Array.from({ length: 16 }, (_, i) => {
   };
 });
 
-/** ERIKA_LIGHT's per-frame uniforms: the flame, its flicker and the lit
- *  fireflies (x, y, brightness), brightest work first and dark ones as zeros. */
+/** ERIKA_LIGHT's per-frame uniforms: the flame, its flicker and each firefly
+ *  as `fly0` to `fly15` (x, y and brightness; all 0 while it is dark). */
 export function erikaLightFrame(width: number, height: number, time: number) {
   'worklet';
   const { s, x, y } = erikaHook(width, height);
   const { sway, flick } = erikaLanternMotion(time);
   // flameAt() in COMMON: 60 design points below the hook, times LANTERN_SCALE.
   const reach = 60 * s * 1.35;
-  const flies: number[] = [];
+  const frame: { flame: number[]; flick: number } & Record<`fly${number}`, number[]> = {
+    flame: [x - Math.sin(sway) * reach, y + Math.cos(sway) * reach],
+    flick,
+  };
   for (let i = 0; i < FIREFLIES.length; i++) {
     const f = FIREFLIES[i];
     const ph = fract(time / f.per + f.phase);
     const on = smoothstep(0, 0.08, ph) * (1 - smoothstep(0.12, 0.38, ph));
-    if (on <= 0) continue;
-    flies.push(
-      width * f.hx + Math.sin((time * TAU) / f.px + i * 2.1) * 26 * s,
-      height * f.hy + Math.cos((time * TAU) / f.py + i * 1.3) * 16 * s,
-      on,
-    );
+    frame[`fly${i}`] =
+      on <= 0
+        ? [0, 0, 0]
+        : [
+            width * f.hx + Math.sin((time * TAU) / f.px + i * 2.1) * 26 * s,
+            height * f.hy + Math.cos((time * TAU) / f.py + i * 1.3) * 16 * s,
+            on,
+          ];
   }
-  while (flies.length < 48) flies.push(0);
-  return {
-    flame: [x - Math.sin(sway) * reach, y + Math.cos(sway) * reach],
-    flick,
-    flies,
-  };
+  return frame;
 }
 
 /** The rectangle ERIKA_LANTERN must cover: the lantern reaches 86 design points

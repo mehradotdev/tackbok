@@ -1,4 +1,5 @@
 import {
+  ERIKA_LIGHT,
   erikaCeilTop,
   erikaLanternBox,
   erikaLanternMotion,
@@ -6,22 +7,30 @@ import {
 } from './erika-shader';
 
 describe('erikaLightFrame', () => {
-  it('packs the lit fireflies first and pads the rest with zeros', () => {
+  it('sets every firefly uniform the shader declares', () => {
+    const declared = [...ERIKA_LIGHT.matchAll(/uniform float3 (fly\d+);/g)].map(
+      (m) => m[1],
+    );
+    expect(declared).toHaveLength(16);
+    let lit = 0;
     for (let time = 0; time < 30; time += 0.37) {
-      const { flies } = erikaLightFrame(393, 852, time);
-      expect(flies).toHaveLength(48);
-      const brightness = flies.filter((_, i) => i % 3 === 2);
-      const lit = brightness.findIndex((on) => on <= 0);
-      const count = lit === -1 ? 16 : lit;
-      expect(brightness.slice(0, count).every((on) => on > 0 && on <= 1)).toBe(true);
-      expect(flies.slice(count * 3).every((v) => v === 0)).toBe(true);
-      // Lit fireflies stay on screen (their homes plus the drift).
-      for (let i = 0; i < count; i++) {
-        expect(flies[i * 3]).toBeGreaterThan(0);
-        expect(flies[i * 3]).toBeLessThan(393 + 26);
-        expect(flies[i * 3 + 1]).toBeGreaterThan(852 * 0.34 - 16);
+      const frame = erikaLightFrame(393, 852, time);
+      for (const name of declared) {
+        const [x, y, on] = frame[name as `fly${number}`];
+        expect(on).toBeGreaterThanOrEqual(0);
+        expect(on).toBeLessThanOrEqual(1);
+        if (on === 0) {
+          expect([x, y]).toEqual([0, 0]);
+          continue;
+        }
+        lit++;
+        // Lit fireflies stay on screen (their homes plus the drift).
+        expect(x).toBeGreaterThan(0);
+        expect(x).toBeLessThan(393 + 26);
+        expect(y).toBeGreaterThan(852 * 0.34 - 16);
       }
     }
+    expect(lit).toBeGreaterThan(0);
   });
 
   it('hangs the flame 81 design points below the hook when the lantern is still', () => {
