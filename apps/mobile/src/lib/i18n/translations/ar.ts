@@ -517,6 +517,7 @@ export const ar: Translations = {
   'appInfo.analytics': 'جمع بيانات التحليلات',
   'appInfo.analyticsDescription':
     'شارك بيانات استخدام مجهولة الهوية للمساعدة في اكتشاف الأخطاء وتحسين تاكبوك',
+  'appInfo.check': 'التحقق',
   'appInfo.checkForUpdates': 'التحقق من التحديثات',
   'appInfo.checkingForUpdates': 'جارٍ التحقق من التحديثات…',
   'appInfo.lastCheckedTime': 'آخر تحقق: {time}',

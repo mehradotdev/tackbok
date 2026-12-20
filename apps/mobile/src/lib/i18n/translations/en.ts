@@ -554,6 +554,7 @@ export const en = {
   'appInfo.analytics': 'Analytics data collection',
   'appInfo.analyticsDescription':
     'Share anonymous usage data to help find bugs and improve Tackbok',
+  'appInfo.check': 'Check',
   'appInfo.checkForUpdates': 'Check for updates',
   'appInfo.checkingForUpdates': 'Checking for updates…',
   'appInfo.lastCheckedTime': 'Last checked: {time}',

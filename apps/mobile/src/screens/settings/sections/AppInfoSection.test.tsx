@@ -62,6 +62,7 @@ jest.mock('~/lib/sharing/share-app', () => ({ shareTackbok: jest.fn() }));
 jest.mock('~/lib/versionLabel', () => ({ formatVersionLabel: () => '2.0.0 (1)' }));
 jest.mock('~/components/ui/text', () => ({ Text: 'Text' }));
 jest.mock('~/components/ui/button', () => ({ Button: 'Button' }));
+jest.mock('~/components/ui/icon', () => ({ Icon: 'Icon' }));
 jest.mock('~/components/ui/alert-dialog', () => ({
   AlertDialog: 'AlertDialog',
   AlertDialogAction: 'AlertDialogAction',
@@ -99,18 +100,29 @@ function render() {
 const labels = (renderer: ReactTestRenderer) =>
   renderer.root.findAllByType('SettingsRow' as never).map((row) => row.props.label);
 
+// Second row; its label reads "Checking…" while a check runs.
 const checkRow = (renderer: ReactTestRenderer) =>
-  renderer.root
-    .findAllByType('SettingsRow' as never)
-    .find((row) => row.props.label === mockEn['appInfo.checkForUpdates'])!;
+  renderer.root.findAllByType('SettingsRow' as never)[1];
 
-/** The trailing button's text, if the check row has one. */
-function rowAction(renderer: ReactTestRenderer): string | undefined {
-  const action = checkRow(renderer).props.trailingAction as React.ReactElement<{
-    children: React.ReactElement<{ children: string }>;
-  }>;
-  return action?.props.children.props.children;
+/** The check row's trailing buttons: their text (or a11y label) and props. */
+function rowButtons(renderer: ReactTestRenderer) {
+  const action = checkRow(renderer).props.trailingAction as React.ReactElement;
+  let inner: ReactTestRenderer | undefined;
+  act(() => {
+    inner = create(action);
+  });
+  const buttons = inner!.root.findAllByType('Button' as never).map((button) => ({
+    label:
+      (button.props.accessibilityLabel as string | undefined) ??
+      (button.findByType('Text' as never).props.children as string),
+    props: button.props as Record<string, unknown>,
+  }));
+  act(() => inner!.unmount());
+  return buttons;
 }
+
+const rowAction = (renderer: ReactTestRenderer) =>
+  rowButtons(renderer).map((button) => button.label);
 
 async function pressCheck(renderer: ReactTestRenderer) {
   await act(async () => {
@@ -143,17 +155,45 @@ test('lists version and updates first, then share and analytics', () => {
   ]);
 });
 
-test('a downloaded OTA puts Restart in the check row', () => {
+test('the check row offers Check until there is something to do', () => {
+  expect(rowAction(render())).toEqual([mockEn['appInfo.check']]);
+});
+
+test('a downloaded OTA shows Restart beside a check icon', () => {
   mockUpdatePending = true;
-  expect(rowAction(render())).toBe(mockEn['appInfo.restart']);
+  expect(rowAction(render())).toEqual([
+    mockEn['appInfo.checkForUpdates'],
+    mockEn['appInfo.restart'],
+  ]);
+});
+
+test('Check is disabled while checking', async () => {
+  let finish: (value: 'current') => void = () => {};
+  mockOta = () => new Promise((resolve) => (finish = resolve));
+  const renderer = render();
+  const [check] = rowButtons(renderer);
+  let pending: Promise<void> | undefined;
+  act(() => {
+    pending = (check.props.onPress as () => Promise<void>)();
+  });
+  expect(checkRow(renderer).props.label).toBe(mockEn['appInfo.checkingForUpdates']);
+  expect(rowButtons(renderer)[0].props.disabled).toBe(true);
+  await act(async () => {
+    finish('current');
+    await pending;
+  });
+  expect(rowButtons(renderer)[0].props.disabled).toBe(false);
 });
 
 test('a store update wins over a downloaded OTA', () => {
   mockUpdatePending = true;
   useStoreUpdateStore.setState({ available: storeUpdate });
   const renderer = render();
-  expect(rowAction(renderer)).toBe(mockEn['storeUpdate.update']);
-  checkRow(renderer).props.trailingAction.props.onPress();
+  expect(rowAction(renderer)).toEqual([
+    mockEn['appInfo.checkForUpdates'],
+    mockEn['storeUpdate.update'],
+  ]);
+  (rowButtons(renderer)[1].props.onPress as () => void)();
   expect(mockOpenURL).toHaveBeenCalledWith(storeUpdate.storeUrl);
 });
 
@@ -161,7 +201,7 @@ test('the manual check asks the store afresh and offers its update', async () =>
   mockStore = storeUpdate;
   mockOta = async () => 'downloaded';
   const renderer = render();
-  expect(rowAction(renderer)).toBeUndefined();
+  expect(rowAction(renderer)).toEqual([mockEn['appInfo.check']]);
   await pressCheck(renderer);
   expect(mockFindStoreUpdate).toHaveBeenCalledWith({ refresh: true });
   expect(mockToast.info).toHaveBeenCalledWith(
@@ -171,7 +211,10 @@ test('the manual check asks the store afresh and offers its update', async () =>
     }),
   );
   expect(mockToast.success).not.toHaveBeenCalled();
-  expect(rowAction(renderer)).toBe(mockEn['storeUpdate.update']);
+  expect(rowAction(renderer)).toEqual([
+    mockEn['appInfo.checkForUpdates'],
+    mockEn['storeUpdate.update'],
+  ]);
 });
 
 test('without a store update, the OTA result is reported as before', async () => {

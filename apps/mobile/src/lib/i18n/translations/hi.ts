@@ -474,6 +474,7 @@ export const hi = {
   'appInfo.analytics': 'विश्लेषिकी डेटा संग्रह',
   'appInfo.analyticsDescription':
     'बग खोजने और ताकबूक को बेहतर बनाने में मदद के लिए गुमनाम उपयोग डेटा साझा करें',
+  'appInfo.check': 'जाँचें',
   'appInfo.checkForUpdates': 'अद्यतन के लिए जाँच',
   'appInfo.checkingForUpdates': 'अपडेट के लिए जांच कर रहा है…',
   'appInfo.lastCheckedTime': 'अंतिम बार जाँच की गई: {time}',

@@ -514,6 +514,7 @@ export const he: Translations = {
   'appInfo.analytics': 'איסוף נתוני ניתוח',
   'appInfo.analyticsDescription':
     'שיתוף נתוני שימוש אנונימיים כדי לעזור למצוא באגים ולשפר את טאקבוק',
+  'appInfo.check': 'בדיקה',
   'appInfo.checkForUpdates': 'בדיקת עדכונים',
   'appInfo.checkingForUpdates': 'בודק עדכונים…',
   'appInfo.lastCheckedTime': 'בדיקה אחרונה: {time}',

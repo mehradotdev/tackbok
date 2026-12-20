@@ -501,6 +501,7 @@ export const zhTW: Translations = {
   'appInfo.termsConditions': '條款與條件',
   'appInfo.analytics': '分析資料收集',
   'appInfo.analyticsDescription': '分享匿名使用資料，協助發現問題並改進塔克布克',
+  'appInfo.check': '檢查',
   'appInfo.checkForUpdates': '檢查更新',
   'appInfo.checkingForUpdates': '正在檢查更新…',
   'appInfo.lastCheckedTime': '上次檢查：{time}',

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Linking } from 'react-native';
+import { Linking, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 import * as Application from 'expo-application';
@@ -13,6 +13,7 @@ import {
   Info,
   CloudDownload,
   RotateCcw,
+  RefreshCw,
 } from 'lucide-react-native';
 import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
@@ -27,6 +28,7 @@ import { useStoreUpdateStore } from '~/lib/storeUpdateState';
 import { toast } from '~/components/ui/toast';
 import { Text } from '~/components/ui/text';
 import { Button } from '~/components/ui/button';
+import { Icon } from '~/components/ui/icon';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -143,26 +145,54 @@ export function AppInfoSection() {
     }
   };
 
-  // The store update wins over a downloaded OTA here too.
-  const updateAction = storeUpdate ? (
+  // Check by default; once there is something to do, Check shrinks to an icon
+  // beside Restart or Update. The store update wins over a downloaded OTA, which
+  // still applies on the next cold start.
+  const pendingAction = storeUpdate
+    ? {
+        label: t('storeUpdate.update'),
+        hint: t('storeUpdate.title'),
+        onPress: () => openStore(storeUpdate.storeUrl),
+      }
+    : isUpdatePending
+      ? {
+          label: t('appInfo.restart'),
+          hint: t('appInfo.updateDownloadedRestartToApplyIt'),
+          onPress: () => void handleRestart(),
+        }
+      : null;
+  const updateAction = pendingAction ? (
+    <View className="flex-row items-center gap-2">
+      <Button
+        variant="ghost"
+        size="icon"
+        className="size-9"
+        hitSlop={4}
+        disabled={isUpdateBusy}
+        accessibilityLabel={t('appInfo.checkForUpdates')}
+        onPress={() => void handleCheckForUpdates()}>
+        <Icon as={RefreshCw} className="text-muted-foreground size-5" />
+      </Button>
+      <Button
+        variant="secondary"
+        size="sm"
+        className="h-auto min-h-9 shrink py-1"
+        accessibilityHint={pendingAction.hint}
+        onPress={pendingAction.onPress}>
+        <Text className="shrink text-center text-sm">{pendingAction.label}</Text>
+      </Button>
+    </View>
+  ) : (
     <Button
       variant="secondary"
       size="sm"
       className="h-auto min-h-9 max-w-full py-1"
-      accessibilityHint={t('storeUpdate.title')}
-      onPress={() => openStore(storeUpdate.storeUrl)}>
-      <Text className="shrink text-center text-sm">{t('storeUpdate.update')}</Text>
+      disabled={isUpdateBusy}
+      accessibilityHint={t('appInfo.checkForUpdates')}
+      onPress={() => void handleCheckForUpdates()}>
+      <Text className="shrink text-center text-sm">{t('appInfo.check')}</Text>
     </Button>
-  ) : isUpdatePending ? (
-    <Button
-      variant="secondary"
-      size="sm"
-      className="h-auto min-h-9 max-w-full py-1"
-      accessibilityHint={t('appInfo.updateDownloadedRestartToApplyIt')}
-      onPress={() => void handleRestart()}>
-      <Text className="shrink text-center text-sm">{t('appInfo.restart')}</Text>
-    </Button>
-  ) : undefined;
+  );
 
   const handleShare = async () => {
     try {

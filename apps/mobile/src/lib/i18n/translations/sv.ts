@@ -486,6 +486,7 @@ export const sv = {
   'appInfo.analytics': 'Insamling av analysdata',
   'appInfo.analyticsDescription':
     'Dela anonym användningsdata för att hjälpa till att hitta buggar och förbättra Tackbok',
+  'appInfo.check': 'Sök',
   'appInfo.checkForUpdates': 'Sök efter uppdateringar',
   'appInfo.checkingForUpdates': 'Söker efter uppdateringar...',
   'appInfo.lastCheckedTime': 'Senast kontrollerad: {time}',

@@ -498,6 +498,7 @@ export const es = {
   'appInfo.analytics': 'Recopilación de datos analíticos',
   'appInfo.analyticsDescription':
     'Comparte datos de uso anónimos para ayudar a encontrar errores y mejorar Tackbok',
+  'appInfo.check': 'Buscar',
   'appInfo.checkForUpdates': 'Buscar actualizaciones',
   'appInfo.checkingForUpdates': 'Buscando actualizaciones...',
   'appInfo.lastCheckedTime': 'Última comprobación: {time}',

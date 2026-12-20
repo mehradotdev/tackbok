@@ -499,6 +499,7 @@ export const zhCN: Translations = {
   'appInfo.termsConditions': '条款和条件',
   'appInfo.analytics': '分析数据收集',
   'appInfo.analyticsDescription': '分享匿名使用数据，帮助发现问题并改进塔克布克',
+  'appInfo.check': '检查',
   'appInfo.checkForUpdates': '检查更新',
   'appInfo.checkingForUpdates': '正在检查更新…',
   'appInfo.lastCheckedTime': '上次检查：{time}',

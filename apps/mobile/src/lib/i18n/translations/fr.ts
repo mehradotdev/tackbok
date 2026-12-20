@@ -529,6 +529,7 @@ export const fr = {
   'appInfo.analytics': 'Collecte de données d’utilisation',
   'appInfo.analyticsDescription':
     'Partage des données d’utilisation anonymes pour aider à trouver des bugs et à améliorer Tackbok',
+  'appInfo.check': 'Rechercher',
   'appInfo.checkForUpdates': 'Rechercher des mises à jour',
   'appInfo.checkingForUpdates': 'Recherche de mises à jour…',
   'appInfo.lastCheckedTime': 'Dernière vérification : {time}',
