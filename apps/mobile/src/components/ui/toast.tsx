@@ -417,7 +417,7 @@ const styles = StyleSheet.create({
   list: { position: 'absolute', zIndex: 50, gap: 8 },
 });
 
-/** Above this system text scale, a toast's action button sits under its text. */
+/** From this system text scale (Android "Large"), a toast's action button sits under its text. */
 const TOAST_ACTION_STACK_FONT_SCALE = 1.3;
 
 /**
@@ -425,7 +425,7 @@ const TOAST_ACTION_STACK_FONT_SCALE = 1.3;
  * it squeezed the text until words broke mid-word.
  */
 export function stacksToastAction(fontScale: number) {
-  return fontScale > TOAST_ACTION_STACK_FONT_SCALE;
+  return fontScale >= TOAST_ACTION_STACK_FONT_SCALE;
 }
 
 function ToastCard({ toast: t, onDismiss }: { toast: ToastData; onDismiss: () => void }) {
@@ -433,11 +433,8 @@ function ToastCard({ toast: t, onDismiss }: { toast: ToastData; onDismiss: () =>
   const stacked = stacksToastAction(fontScale);
   const action = t.action && (
     <ToastPrimitive.Action
-      // Stacked, it lines up with the text (icon 20 + gap 12).
-      className={cn(
-        'bg-primary rounded px-3 py-1.5',
-        stacked ? 'ms-8 mt-3 max-w-full self-start' : 'ml-3',
-      )}
+      className={cn('bg-primary rounded px-3 py-1.5', stacked ? 'max-w-full' : 'ms-3')}
+      hitSlop={8}
       onPress={t.action.onPress}>
       <Text className="text-primary-foreground text-xs font-body-semibold">
         {t.action.label}
@@ -479,7 +476,9 @@ function ToastCard({ toast: t, onDismiss }: { toast: ToastData; onDismiss: () =>
             )}
           </View>
         </View>
-        {stacked && action}
+        {/* Indented to line up with the text (icon 20 + gap 12); padding, not a margin
+            on the button, so max-w-full keeps a long label inside the card. */}
+        {stacked && action && <View className="mt-3 items-start ps-8">{action}</View>}
       </View>
 
       {!stacked && action}

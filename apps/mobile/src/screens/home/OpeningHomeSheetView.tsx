@@ -45,11 +45,13 @@ export function OpeningHomeSheetView({
   const buttons = content ? (
     <View className="bg-background w-full max-w-lg gap-2 self-center px-6 pb-2 pt-5">
       {/* Pinned like bar chrome, so capped (at AX5 they took half the sheet and hid
-          the text); labels can still wrap. */}
+          the text); labels can still wrap, and the large content viewer shows them full size. */}
       <Button
         variant="primary"
         size="lg"
         className="h-auto min-h-11 py-2.5"
+        accessibilityShowsLargeContentViewer
+        accessibilityLargeContentTitle={content.primaryLabel}
         onPress={content.onPrimary}>
         <Text className="text-center text-lg" maxFontSizeMultiplier={BAR_MAX_FONT_SCALE}>
           {content.primaryLabel}
@@ -59,6 +61,8 @@ export function OpeningHomeSheetView({
         variant="ghost"
         size="lg"
         className="h-auto min-h-11 py-2.5"
+        accessibilityShowsLargeContentViewer
+        accessibilityLargeContentTitle={content.secondaryLabel}
         onPress={content.onSecondary}>
         <Text
           className="text-center text-lg text-foreground"

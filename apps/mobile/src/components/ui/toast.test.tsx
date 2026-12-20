@@ -262,25 +262,28 @@ describe('action button at large text sizes', () => {
     const action = renderer!.root.find((node) => (node.type as unknown) === 'Action');
     const besideText = (action.parent?.type as unknown) === 'Root';
     const className: string = action.props.className;
+    const wrapperClassName: string | undefined = besideText
+      ? undefined
+      : action.parent?.props.className;
     act(() => renderer!.unmount());
-    return { besideText, className };
+    return { besideText, className, wrapperClassName };
   };
 
   it('keeps the action beside the text up to the cap', () => {
     const { stacksToastAction } = require('./toast');
     expect(stacksToastAction(1)).toBe(false);
-    expect(stacksToastAction(1.3)).toBe(false);
-    expect(stacksToastAction(1.31)).toBe(true);
-    expect(renderActionToast()).toEqual({
+    expect(stacksToastAction(1.15)).toBe(false);
+    expect(stacksToastAction(1.3)).toBe(true);
+    expect(renderActionToast()).toMatchObject({
       besideText: true,
-      className: expect.stringContaining('ml-3'),
+      className: expect.stringContaining('ms-3'),
     });
   });
 
   it('puts the action under the text at large text sizes', () => {
     mockFontScale = 3.1;
-    const { besideText, className } = renderActionToast();
+    const { besideText, wrapperClassName } = renderActionToast();
     expect(besideText).toBe(false);
-    expect(className).toContain('ms-8');
+    expect(wrapperClassName).toContain('ps-8');
   });
 });
