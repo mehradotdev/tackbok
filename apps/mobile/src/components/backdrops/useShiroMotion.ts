@@ -130,8 +130,10 @@ export function useShiroMotion(preview: boolean, time: SharedValue<number>) {
   const still = preview || reducedMotion;
   const idle = useDerivedValue(() => (still ? 0 : time.value % 31.2));
   // -1 is the still greeting; otherwise seconds into the 4 s performance.
+  // Only the shared value goes into the worklet, not the ramp's JS callbacks.
+  const performanceSeconds = performanceRamp.value;
   const performance = useDerivedValue(() =>
-    stillGreeting.value ? -1 : performanceRamp.value.value,
+    stillGreeting.value ? -1 : performanceSeconds.value,
   );
   return { idle, performance, bark: barkRamp.value, barkCount };
 }

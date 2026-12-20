@@ -30,7 +30,6 @@ const float3 AFTERGLOW = float3(0.33, 0.25, 0.28);
 const float3 MIST = float3(0.19, 0.24, 0.23);
 const float3 FAR_TRUNK = float3(0.10, 0.14, 0.13);
 
-float hash1(float n) { return fract(sin(n * 91.7) * 43758.5453); }
 float hash2(float2 p) { return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
 float noise(float2 p) {
   float2 i = floor(p), f = fract(p);
@@ -85,17 +84,10 @@ float branchCov(float2 xy, float W, float H, float s) {
 }
 
 // The lantern hangs 96 pt in from the right edge, drawn 1.35 times its
-// design size, and sways a little on a 10 s swing.
+// design size (erikaLanternMotion sways it).
 const float LANTERN_SCALE = 1.35;
 float2 lanternHook(float W, float H, float s) {
   return float2(W - 96.0 * s, branchY(96.0, H, s) + 4.0 * s);
-}
-float lanternSway(float t) { return 0.035 * sin(t * TAU / 10.0); }
-// A one-minute loop keeps the noise input small (GPU sin loses precision on
-// large inputs); the restart each minute is lost in the flicker.
-float lanternFlicker(float t) {
-  float tf = mod(t, 60.0);
-  return 0.86 + 0.14 * noise(float2(tf * 3.1, 0.5)) + 0.06 * sin(tf * TAU * 3.0);
 }
 // The flame sits 60 design points below the hook.
 float2 flameAt(float2 hook, float sway, float s) {
@@ -103,18 +95,24 @@ float2 flameAt(float2 hook, float sway, float s) {
 }
 `;
 
-/** The soft-knee ceiling; needs the `ink` and `ceilRatio` uniforms. */
-const CEILING = `
-float3 ceilColor(float3 col) {
-  if (ceilRatio <= 1.01) return col;
-  float ceilLum = (luma(toLinear(ink)) + 0.05) / ceilRatio - 0.05;
+/** The soft knee below a ceiling luminance `top` (linear). */
+const CEIL_TO = `
+float3 ceilTo(float3 col, float top) {
   float3 lin = toLinear(col);
   float L = luma(lin);
-  float knee = 0.5 * ceilLum;
+  float knee = 0.5 * top;
   if (L <= knee) return col;
-  float room = ceilLum - knee;
+  float room = top - knee;
   lin *= (knee + room * (1.0 - exp(-(L - knee) / room))) / L;
   return toSrgb(lin);
+}
+`;
+
+/** The soft-knee ceiling; needs the `ink` and `ceilRatio` uniforms. */
+const CEILING = `${CEIL_TO}
+float3 ceilColor(float3 col) {
+  if (ceilRatio <= 1.01) return col;
+  return ceilTo(col, (luma(toLinear(ink)) + 0.05) / ceilRatio - 0.05);
 }
 `;
 
@@ -206,20 +204,46 @@ half4 main(float2 xy) {
 }
 `;
 
+/** Sixteen firefly uniforms, fly0 to fly15: x, y and brightness, all 0 while
+ *  that firefly is dark. Separate uniforms and unrolled code, not an array
+ *  read in a loop: on the realme's Mali GPU that loop made frames take 200 ms. */
+const FLY_COUNT = 16;
+const FLY_UNIFORMS = Array.from(
+  { length: FLY_COUNT },
+  (_, i) => `uniform float3 fly${i};`,
+).join('\n');
+const FLY_SUM = Array.from(
+  { length: FLY_COUNT },
+  (_, i) => `    addFly(xy, fly${i}, s, fly, core);`,
+).join('\n');
+
 /** The lamplight (a warm halo, stronger on the bark and the trunk's rim) and
  *  sixteen fireflies drifting on slow loops, each blinking on its own rhythm.
- *  Additive: draw it with blend mode `plus` over the whole scene. */
+ *  Additive: draw it with blend mode `plus` over the whole scene.
+ *
+ *  It covers the whole screen, so everything that is the same for every pixel
+ *  comes in as uniforms from `erikaLightFrame`, computed once per frame: the
+ *  flame, its flicker, the ceiling and the lit fireflies (#359). */
 export const ERIKA_LIGHT = `
 uniform float2 size;
-uniform float time;
 uniform float3 bg;
-uniform float3 ink;
-uniform float ceilRatio;
-${COMMON}${CEILING}
+uniform float2 flame;
+uniform float flick;
+uniform float ceilTop;
+${FLY_UNIFORMS}
+${COMMON}${CEIL_TO}
+// One firefly's glow and bright core; a dark one (z 0) adds nothing.
+void addFly(float2 xy, float3 f, float s, inout float3 fly, inout float core) {
+  if (f.z <= 0.0) return;
+  float fd = length(xy - f.xy) / s;
+  // Past 80 design points a firefly's glow is under half an 8-bit step.
+  if (fd > 80.0) return;
+  core = max(core, fall(2.3, 0.8, fd) * f.z);
+  fly += float3(0.62, 0.85, 0.30) * (exp(-fd / 5.0) * 0.5 + exp(-fd / 16.0) * 0.22) * f.z;
+}
 half4 main(float2 xy) {
   float W = size.x, H = size.y;
   float s = sceneScale(size);
-  float t = time;
 
   // The brightest the scene below can be here: the sky or a hazy far trunk
   // (which can be a touch lighter than the sky low in the frame) under the
@@ -229,13 +253,16 @@ half4 main(float2 xy) {
   float3 bright = max(sky, mix(sky, FAR_TRUNK, 0.75));
   float3 below = mix(bright, MIST, 0.8 * mistBand(xy.y, H)) + 0.01;
 
-  float sway = lanternSway(t);
-  float flick = lanternFlicker(t);
-  float d = length(xy - flameAt(lanternHook(W, H, s), sway, s)) / s;
+  float d = length(xy - flame) / s;
   float halo = (0.6 * exp(-d / 30.0) + 0.5 * exp(-d / 110.0)) * flick;
-  float trunk = trunkCov(xy, W, s);
-  float wood = max(trunk, branchCov(xy, W, H, s));
-  float rim = fall(8.0 * s, 0.0, abs(xy.x - (trunkX(xy.y, W, s) - 23.0 * s))) * trunk;
+  // The near trunk and the branch stay within 215 design points of the right edge.
+  float wood = 0.0, rim = 0.0;
+  if (xy.x > W - 215.0 * s) {
+    float tx = trunkX(xy.y, W, s);
+    float trunk = fall(24.0 * s, 23.0 * s, abs(xy.x - tx));
+    wood = max(trunk, branchCov(xy, W, H, s));
+    rim = fall(8.0 * s, 0.0, abs(xy.x - (tx - 23.0 * s))) * trunk;
+  }
   float3 light = mix(float3(1.0, 0.60, 0.24) * 0.38,
                      float3(0.55, 0.32, 0.12) * 0.9 + float3(0.40, 0.24, 0.10) * 1.2 * rim,
                      wood) * halo;
@@ -244,48 +271,31 @@ half4 main(float2 xy) {
   float core = 0.0;
   // No firefly (home at least 0.34 H, drifting 16 up) or its glow reaches
   // more than 80 design points above the highest one.
-  for (int i = 0; i < 16; i++) {
-    if (xy.y < H * 0.34 - 96.0 * s) break;
-    float fi = float(i);
-    float2 home = float2(W * (0.22 + 0.76 * hash1(fi + 1.0)), H * (0.34 + 0.62 * hash1(fi + 7.0)));
-    float px = i < 6 ? 24.0 : (i < 11 ? 36.0 : 45.0);
-    float py = i < 4 ? 30.0 : (i < 10 ? 40.0 : 20.0);
-    float per = mod(fi, 3.0) < 1.0 ? 5.0 : (mod(fi, 3.0) < 2.0 ? 6.0 : 8.0);
-    float ph = fract(t / per + hash1(fi + 13.0));
-    float on = smoothstep(0.0, 0.08, ph) * fall(0.38, 0.12, ph);
-    // Dark fireflies add nothing; this is the same for every pixel.
-    if (on <= 0.0) continue;
-    float2 pos = home + float2(sin(t * TAU / px + fi * 2.1) * 26.0,
-                               cos(t * TAU / py + fi * 1.3) * 16.0) * s;
-    float fd = length(xy - pos) / s;
-    // Past 80 design points a firefly's glow is under half an 8-bit step.
-    if (fd > 80.0) continue;
-    core = max(core, fall(2.3, 0.8, fd) * on);
-    fly += float3(0.62, 0.85, 0.30) * (exp(-fd / 5.0) * 0.5 + exp(-fd / 16.0) * 0.22) * on;
+  if (xy.y >= H * 0.34 - 96.0 * s) {
+${FLY_SUM}
   }
 
   float3 lit = mix(below + light + fly, float3(0.90, 1.0, 0.62), core);
   // Alpha 1 under plus keeps the colour valid premultiplied (as in Giuseppe's
   // bokeh); the destination is opaque, so the sum is the same.
-  return half4(half3(max(ceilColor(lit) - below, 0.0)), 1.0);
+  return half4(half3(max(ceilTo(lit, ceilTop) - below, 0.0)), 1.0);
 }
 `;
 
 /** The brass lantern on its chain, swaying; its frame keeps the ceiling and
- *  its glass glows above it. Draw it inside `erikaLanternBox`. */
+ *  its glass glows above it. Draw it inside `erikaLanternBox`. `sway` and
+ *  `flick` come from `erikaLanternMotion`, like the lamplight's. */
 export const ERIKA_LANTERN = `
 uniform float2 size;
-uniform float time;
+uniform float sway;
+uniform float flick;
 uniform float3 ink;
 uniform float ceilRatio;
 ${COMMON}${CEILING}
 half4 main(float2 xy) {
   float W = size.x, H = size.y;
   float s = sceneScale(size);
-  float t = time;
   float2 hook = lanternHook(W, H, s);
-  float sway = lanternSway(t);
-  float flick = lanternFlicker(t);
   float2 lp = xy - hook;
   lp = float2(cos(sway) * lp.x + sin(sway) * lp.y, -sin(sway) * lp.x + cos(sway) * lp.y);
   lp /= LANTERN_SCALE;
@@ -326,14 +336,113 @@ half4 main(float2 xy) {
 }
 `;
 
+const TAU = Math.PI * 2;
+
+function fract(x: number) {
+  'worklet';
+  return x - Math.floor(x);
+}
+function smoothstep(lo: number, hi: number, x: number) {
+  'worklet';
+  const t = Math.min(1, Math.max(0, (x - lo) / (hi - lo)));
+  return t * t * (3 - 2 * t);
+}
+/** The shaders' hash2 and value noise, on the CPU. */
+function hash2(x: number, y: number) {
+  'worklet';
+  return fract(Math.sin(x * 127.1 + y * 311.7) * 43758.5453);
+}
+function noise(x: number, y: number) {
+  'worklet';
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  let fx = x - ix;
+  let fy = y - iy;
+  fx = fx * fx * (3 - 2 * fx);
+  fy = fy * fy * (3 - 2 * fy);
+  const top = hash2(ix, iy) + (hash2(ix + 1, iy) - hash2(ix, iy)) * fx;
+  const bottom = hash2(ix, iy + 1) + (hash2(ix + 1, iy + 1) - hash2(ix, iy + 1)) * fx;
+  return top + (bottom - top) * fy;
+}
+
+/** The scene scale and the lantern's hook: lanternHook() and branchY() in COMMON. */
+function erikaHook(width: number, height: number) {
+  'worklet';
+  const s = Math.min(width / 390, height / 700);
+  const x = width - 96 * s;
+  const y =
+    height * 0.2 + (96 * 0.1 + 96 * 96 * 0.00055 + 3 * Math.sin(96 / 23)) * s + 4 * s;
+  return { s, x, y };
+}
+
+/** The lantern's sway (radians, a 10 s swing) and its flame's flicker. The
+ *  flicker's noise loops each minute; the restart is lost in the flicker. */
+export function erikaLanternMotion(time: number) {
+  'worklet';
+  const minute = time - 60 * Math.floor(time / 60);
+  return {
+    sway: 0.035 * Math.sin((time * TAU) / 10),
+    flick: 0.86 + 0.14 * noise(minute * 3.1, 0.5) + 0.06 * Math.sin(minute * TAU * 3),
+  };
+}
+
+/** The linear luminance ERIKA_LIGHT's soft knee tops out at (CEILING's ceilColor). */
+export function erikaCeilTop(ink: number[], ceilRatio: number) {
+  const linear = (c: number) => (c < 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  // No ceiling: far above any colour, so the knee never bends.
+  if (ceilRatio <= 1.01) return 1e4;
+  const L = 0.2126 * linear(ink[0]) + 0.7152 * linear(ink[1]) + 0.0722 * linear(ink[2]);
+  return (L + 0.05) / ceilRatio - 0.05;
+}
+
+/** A firefly's fixed home (fractions of the screen), drift periods and blink
+ *  phase. A sine hash, but run here in double precision, so every device
+ *  places them alike. */
+const FIREFLIES = Array.from({ length: FLY_COUNT }, (_, i) => {
+  const hash = (n: number) => fract(Math.sin(n * 91.7) * 43758.5453);
+  return {
+    hx: 0.22 + 0.76 * hash(i + 1),
+    hy: 0.34 + 0.62 * hash(i + 7),
+    px: i < 6 ? 24 : i < 11 ? 36 : 45,
+    py: i < 4 ? 30 : i < 10 ? 40 : 20,
+    per: i % 3 === 0 ? 5 : i % 3 === 1 ? 6 : 8,
+    phase: hash(i + 13),
+  };
+});
+
+/** ERIKA_LIGHT's per-frame uniforms: the flame, its flicker and each firefly
+ *  as `fly0` to `fly15` (x, y and brightness; all 0 while it is dark). */
+export function erikaLightFrame(width: number, height: number, time: number) {
+  'worklet';
+  const { s, x, y } = erikaHook(width, height);
+  const { sway, flick } = erikaLanternMotion(time);
+  // flameAt() in COMMON: 60 design points below the hook, times LANTERN_SCALE.
+  const reach = 60 * s * 1.35;
+  const frame: { flame: number[]; flick: number } & Record<`fly${number}`, number[]> = {
+    flame: [x - Math.sin(sway) * reach, y + Math.cos(sway) * reach],
+    flick,
+  };
+  for (let i = 0; i < FIREFLIES.length; i++) {
+    const f = FIREFLIES[i];
+    const ph = fract(time / f.per + f.phase);
+    const on = smoothstep(0, 0.08, ph) * (1 - smoothstep(0.12, 0.38, ph));
+    frame[`fly${i}`] =
+      on <= 0
+        ? [0, 0, 0]
+        : [
+            width * f.hx + Math.sin((time * TAU) / f.px + i * 2.1) * 26 * s,
+            height * f.hy + Math.cos((time * TAU) / f.py + i * 1.3) * 16 * s,
+            on,
+          ];
+  }
+  return frame;
+}
+
 /** The rectangle ERIKA_LANTERN must cover: the lantern reaches 86 design points
  *  below its hook (times LANTERN_SCALE) and 16 to each side, plus room for the
  *  sway. Mirrors lanternHook() and branchY() in COMMON. */
 export function erikaLanternBox(width: number, height: number) {
-  const s = Math.min(width / 390, height / 700);
-  const hookX = width - 96 * s;
-  const hookY =
-    height * 0.2 + (96 * 0.1 + 96 * 96 * 0.00055 + 3 * Math.sin(96 / 23)) * s + 4 * s;
+  const { s, x: hookX, y: hookY } = erikaHook(width, height);
   const x = Math.max(0, Math.floor(hookX - 30 * s));
   const y = Math.max(0, Math.floor(hookY - 4 * s));
   return {
