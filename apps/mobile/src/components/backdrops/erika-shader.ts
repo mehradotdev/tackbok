@@ -388,7 +388,7 @@ export function erikaLanternMotion(time: number) {
 
 /** The linear luminance ERIKA_LIGHT's soft knee tops out at (CEILING's ceilColor). */
 export function erikaCeilTop(ink: number[], ceilRatio: number) {
-  const linear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const linear = (c: number) => (c < 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   // No ceiling: far above any colour, so the knee never bends.
   if (ceilRatio <= 1.01) return 1e4;
   const L = 0.2126 * linear(ink[0]) + 0.7152 * linear(ink[1]) + 0.0722 * linear(ink[2]);

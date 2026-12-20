@@ -7,16 +7,42 @@ import {
   erikaLightFrame,
 } from './erika-shader';
 
+/** Each uniform's name and how many numbers it takes (float, float2, float3). */
 const uniforms = (shader: string) =>
-  [...shader.matchAll(/^uniform \w+ (\w+);/gm)].map((m) => m[1]).sort();
+  Object.fromEntries(
+    [...shader.matchAll(/^uniform float(\d?) (\w+);/gm)].map((m) => [
+      m[2],
+      Number(m[1] || 1),
+    ]),
+  );
+const sizes = (values: Record<string, number | number[]>) =>
+  Object.fromEntries(
+    Object.entries(values).map(([name, v]) => [name, Array.isArray(v) ? v.length : 1]),
+  );
 
 describe('Erika uniforms', () => {
-  it('gives each shader exactly the uniforms it declares', () => {
-    // ErikaScene (FriendBackdrops.tsx) adds the scene's own values to the frame's.
-    const light = ['size', 'bg', 'ceilTop', ...Object.keys(erikaLightFrame(390, 700, 3))];
-    const lantern = ['size', 'ink', 'ceilRatio', ...Object.keys(erikaLanternMotion(3))];
-    expect(light.sort()).toEqual(uniforms(ERIKA_LIGHT));
-    expect(lantern.sort()).toEqual(uniforms(ERIKA_LANTERN));
+  it('gives each shader exactly the uniforms it declares, at the right sizes', () => {
+    // As ErikaScene (FriendBackdrops.tsx) adds the scene's own values to the frame's.
+    const scene = {
+      size: [390, 700],
+      bg: [0.1, 0.1, 0.1],
+      ink: [1, 1, 1],
+      ceilRatio: 4.5,
+    };
+    const light = {
+      size: scene.size,
+      bg: scene.bg,
+      ceilTop: erikaCeilTop(scene.ink, scene.ceilRatio),
+      ...erikaLightFrame(390, 700, 3),
+    };
+    const lantern = {
+      size: scene.size,
+      ink: scene.ink,
+      ceilRatio: scene.ceilRatio,
+      ...erikaLanternMotion(3),
+    };
+    expect(sizes(light)).toEqual(uniforms(ERIKA_LIGHT));
+    expect(sizes(lantern)).toEqual(uniforms(ERIKA_LANTERN));
   });
 });
 
@@ -47,6 +73,23 @@ describe('erikaLightFrame', () => {
     expect(lit).toBeGreaterThan(0);
   });
 
+  it('places fireflies as the old shader did, in double precision', () => {
+    // Worked out independently from the old SkSL loop (homes, drift, blink) in
+    // Python, at 390 x 700 (scale 1) and 12 s.
+    const frame = erikaLightFrame(390, 700, 12);
+    const expected: Record<string, number[]> = {
+      fly5: [299.23182502489226, 442.87624540447706, 1],
+      fly12: [154.07241727427174, 370.5475733175626, 0.9859243781286375],
+      fly0: [0, 0, 0],
+    };
+    for (const [name, [x, y, on]] of Object.entries(expected)) {
+      const [fx, fy, fon] = frame[name as `fly${number}`];
+      expect(fx).toBeCloseTo(x, 6);
+      expect(fy).toBeCloseTo(y, 6);
+      expect(fon).toBeCloseTo(on, 6);
+    }
+  });
+
   it('hangs the flame 81 design points below the hook, swung by the sway', () => {
     // lanternHook() and branchY() in the shader, at scale 1.
     const hookX = 390 - 96;
@@ -74,6 +117,13 @@ describe('erikaLanternMotion', () => {
     }
   });
 
+  it('sways and flickers as the old shader did', () => {
+    // Worked out independently from lanternSway() and lanternFlicker() in Python.
+    expect(erikaLanternMotion(7).sway).toBeCloseTo(-0.033286978070330375, 9);
+    expect(erikaLanternMotion(7).flick).toBeCloseTo(0.905463650019614, 9);
+    expect(erikaLanternMotion(41.3).flick).toBeCloseTo(0.9004594909311199, 9);
+  });
+
   it('keeps the flicker in its range', () => {
     for (let time = 0; time < 120; time += 0.13) {
       const { flick } = erikaLanternMotion(time);
@@ -85,7 +135,7 @@ describe('erikaLanternMotion', () => {
 
 describe('erikaCeilTop', () => {
   it('leaves the light unbent without a ceiling', () => {
-    expect(erikaCeilTop([1, 1, 1], 1)).toBeGreaterThan(100);
+    expect(erikaCeilTop([1, 1, 1], 1)).toBe(1e4);
   });
 
   it('keeps the ceiling ceilRatio below the ink', () => {
