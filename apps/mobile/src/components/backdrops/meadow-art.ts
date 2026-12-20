@@ -44,10 +44,13 @@ export function bladeBend(blade: MeadowBlade, time: number) {
   return blade.height * (0.07 + Math.sin(time * 1.8 + blade.phase) * 0.08 + gust * 0.16);
 }
 
-/** A coordinate for the SVG path, to 0.1 pt (a third of a pixel at 3x). */
+/**
+ * A coordinate for the SVG path, to 0.1 pt (a third of a pixel at 3x).
+ * Non-finite values become 0 so the path data always parses.
+ */
 function svgNumber(value: number) {
   'worklet';
-  return Math.round(value * 10) / 10;
+  return Number.isFinite(value) ? Math.round(value * 10) / 10 : 0;
 }
 
 /**
@@ -84,7 +87,11 @@ export function meadowPathData(blades: MeadowBlade[], time: number) {
   return data;
 }
 
-/** One batched path per depth layer. */
+/**
+ * One batched path per depth layer. Native Skia throws on path data it can't
+ * parse (only CanvasKit returns null); svgNumber keeps every coordinate a
+ * plain finite number, so the data always parses.
+ */
 export function meadowPath(blades: MeadowBlade[], time: number) {
   'worklet';
   return Skia.Path.MakeFromSVGString(meadowPathData(blades, time)) ?? Skia.Path.Make();

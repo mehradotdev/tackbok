@@ -28,11 +28,23 @@ describe('meadowPathData', () => {
     expect(data.match(/Z/g)).toHaveLength(6);
   });
 
-  it('keeps coordinates to 0.1 pt so the string stays short', () => {
+  // Every coordinate, split on the path commands and the separating spaces.
+  const coordinates = (data: string) => data.split(/[MCQZ ]/).filter(Boolean);
+
+  it('keeps coordinates to plain numbers at 0.1 pt so the string stays short', () => {
     const blades = meadowBlades(393, 852, 2);
-    const data = meadowPathData(blades, 12.345);
-    for (const value of data.match(/-?\d+(\.\d+)?/g) ?? []) {
-      expect(value.split('.')[1]?.length ?? 0).toBeLessThanOrEqual(1);
-    }
+    const values = coordinates(meadowPathData(blades, 12.345));
+    expect(values.length).toBeGreaterThan(500);
+    expect(values.some((value) => value.startsWith('-'))).toBe(true);
+    for (const value of values) expect(value).toMatch(/^-?\d+(\.\d)?$/);
+  });
+
+  it('writes non-finite coordinates as 0, because native Skia throws on unparsable data', () => {
+    const data = meadowPathData([{ ...blade, height: Number.NaN, width: Infinity }], 0);
+    for (const value of coordinates(data)) expect(value).toMatch(/^-?\d+(\.\d)?$/);
+  });
+
+  it('gives empty data for no blades', () => {
+    expect(meadowPathData([], 0)).toBe('');
   });
 });

@@ -43,8 +43,8 @@ const rgb = (color: string) => Array.from(Skia.Color(color)).slice(0, 3);
 /**
  * One depth layer of grass. No blur on the far layers: a blur pass every
  * frame cost about a sixth of a core on Android and barely showed under the
- * journal (#359). `opacity` sets the paint's alpha; one path never overlaps
- * itself, so that matches a Group's opacity without an offscreen layer.
+ * journal (#359). `opacity` multiplies the paint's alpha, which is all a
+ * Group's opacity does in react-native-skia, so it looks the same.
  */
 function GrassLayer({
   blades,
