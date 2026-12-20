@@ -40,25 +40,25 @@ const skyEffect = Skia.RuntimeEffect.Make(MEADOW_SKY_SHADER);
 export type SkyMode = 'day' | 'night';
 const rgb = (color: string) => Array.from(Skia.Color(color)).slice(0, 3);
 
+/**
+ * One depth layer of grass. No blur on the far layers: a blur pass every
+ * frame cost about a sixth of a core on Android and barely showed under the
+ * journal (#359). `opacity` sets the paint's alpha; one path never overlaps
+ * itself, so that matches a Group's opacity without an offscreen layer.
+ */
 function GrassLayer({
   blades,
   time,
   color,
-  blur,
+  opacity,
 }: {
   blades: MeadowBlade[];
   time: SharedValue<number>;
   color: string;
-  // Omitted on the front layers: a sub-pixel blur is invisible there but
-  // costs a full blur pass every frame.
-  blur?: number;
+  opacity?: number;
 }) {
   const path = useDerivedValue(() => meadowPath(blades, time.value));
-  return (
-    <Path path={path} color={color}>
-      {blur ? <BlurMask blur={blur} style="normal" /> : null}
-    </Path>
-  );
+  return <Path path={path} color={color} opacity={opacity} />;
 }
 
 /** A single measured canvas serves phone/tablet screens and the picker stills' renders. */
@@ -90,6 +90,10 @@ export function SkyBackdrop({
         meadowBlades(Math.max(1, width), Math.max(1, height), layer),
       ),
     [width, height],
+  );
+  const highlightBlades = useMemo(
+    () => layers[2].filter((_, i) => i % 4 === 0),
+    [layers],
   );
   // Meadow time is unbounded: visits compare it with their start time.
   const { time, setRunning, reset } = useFrameClock(BACKDROP_FPS);
@@ -277,26 +281,15 @@ export function SkyBackdrop({
               colors={['transparent', palette.distant]}
             />
           </Rect>
-          <GrassLayer
-            blades={layers[0]}
-            time={time}
-            color={palette.distant}
-            blur={unit * 0.005}
-          />
-          <GrassLayer
-            blades={layers[1]}
-            time={time}
-            color={palette.middle}
-            blur={unit * 0.002}
-          />
+          <GrassLayer blades={layers[0]} time={time} color={palette.distant} />
+          <GrassLayer blades={layers[1]} time={time} color={palette.middle} />
           <GrassLayer blades={layers[2]} time={time} color={palette.grass} />
-          <Group opacity={0.22}>
-            <GrassLayer
-              blades={layers[2].filter((_, i) => i % 4 === 0)}
-              time={time}
-              color={palette.highlight}
-            />
-          </Group>
+          <GrassLayer
+            blades={highlightBlades}
+            time={time}
+            color={palette.highlight}
+            opacity={0.22}
+          />
           <Rect
             x={0}
             y={0}
