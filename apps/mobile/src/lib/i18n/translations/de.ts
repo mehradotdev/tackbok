@@ -566,12 +566,12 @@ export const de: Translations = {
   'appInfo.analytics': 'Erfassung von Analysedaten',
   'appInfo.analyticsDescription':
     'Anonyme Nutzungsdaten teilen, damit wir Fehler finden und Tackbok verbessern können',
+  'appInfo.check': 'Prüfen',
   'appInfo.checkForUpdates': 'Nach Updates suchen',
   'appInfo.checkingForUpdates': 'Updates werden gesucht …',
   'appInfo.lastCheckedTime': 'Zuletzt geprüft: {time}',
   'appInfo.never': 'Nie',
   'appInfo.restart': 'Neu starten',
-  'appInfo.restartToApply': 'Zum Anwenden neu starten',
   'appInfo.updateDownloadedRestartToApplyIt':
     'Update heruntergeladen. Starte die App neu, um es anzuwenden.',
   'appInfo.youAlreadyHaveTheLatestVersion': 'Du hast bereits die neueste Version',

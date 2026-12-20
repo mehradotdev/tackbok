@@ -27,6 +27,13 @@ import {
   updateProfileInTransaction,
 } from '~/lib/cloudSync/storage/repositories';
 
+/** The profile menu's "What's new" card (whatsNew.ts). */
+export interface WhatsNewCard {
+  version: string;
+  /** When it appeared: the first launch after the update, in ms. */
+  since: number;
+}
+
 // Capture this before the app primes Uniwind with its temporary pre-hydration
 // theme. Uniwind can override React Native's reported color scheme when a fixed
 // theme is selected.
@@ -119,6 +126,12 @@ interface SettingsState {
    * install; read it through `appUpdatedThisLaunch`, not directly.
    */
   lastSeenAppVersion: string | null;
+  /**
+   * The profile menu's "What's new" card: the version it announces and when it
+   * appeared (ms). Set on the first launch after an update, cleared once read or
+   * closed (whatsNew.ts).
+   */
+  whatsNewCard: WhatsNewCard | null;
   /** `surface:feature@version` keys of "New" markers already cleared (newFeatures.ts). */
   newFeatureDotsSeen: string[];
 
@@ -165,6 +178,7 @@ interface SettingsState {
   setSampleEntriesBannerDismissed: (dismissed: boolean) => void;
   setHasSeenHomeCoachMarks: (seen: boolean) => void;
   setLastSeenAppVersion: (version: string | null) => void;
+  setWhatsNewCard: (card: WhatsNewCard | null) => void;
   markNewFeatureDotsSeen: (keys: string[]) => void;
   setPendingAchievement: (achievement: Achievement | null) => void;
   setFestivePromptSeason: (season: string | null) => void;
@@ -204,6 +218,7 @@ const DEFAULT_SETTINGS_VALUES = {
   sampleEntriesBannerDismissed: false,
   hasSeenHomeCoachMarks: false,
   lastSeenAppVersion: null as string | null,
+  whatsNewCard: null as WhatsNewCard | null,
   newFeatureDotsSeen: [] as string[],
   pendingAchievement: null,
   festivePromptSeason: null as string | null,
@@ -309,6 +324,7 @@ export const useSettingsStore = create<SettingsState>()(
         set({ sampleEntriesBannerDismissed: dismissed }),
       setHasSeenHomeCoachMarks: (seen) => set({ hasSeenHomeCoachMarks: seen }),
       setLastSeenAppVersion: (version) => set({ lastSeenAppVersion: version }),
+      setWhatsNewCard: (card) => set({ whatsNewCard: card }),
       markNewFeatureDotsSeen: (keys) =>
         set((state) => {
           const added = keys.filter((key) => !state.newFeatureDotsSeen.includes(key));
@@ -417,6 +433,7 @@ export const useSettingsStore = create<SettingsState>()(
         sampleEntriesBannerDismissed: state.sampleEntriesBannerDismissed,
         hasSeenHomeCoachMarks: state.hasSeenHomeCoachMarks,
         lastSeenAppVersion: state.lastSeenAppVersion,
+        whatsNewCard: state.whatsNewCard,
         newFeatureDotsSeen: state.newFeatureDotsSeen,
         pendingAchievement: state.pendingAchievement,
         festivePromptSeason: state.festivePromptSeason,

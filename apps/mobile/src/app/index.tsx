@@ -14,7 +14,7 @@ let indexMounted = false;
 export default function Home() {
   const hasCompletedOnboarding = useSettingsStore((s) => s.hasCompletedOnboarding);
   // Once, on the first launch after updating from 1.x. Shown in place of Home,
-  // so Home still opens as the launch's first Home (its "What's new" sheet
+  // so Home still opens as the launch's first Home (its store update sheet
   // only appears there).
   const [welcomeBack, setWelcomeBack] = useState(
     () => !indexMounted && hasCompletedOnboarding && appUpdatedFromBefore(2),

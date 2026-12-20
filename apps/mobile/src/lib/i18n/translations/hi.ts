@@ -474,12 +474,12 @@ export const hi = {
   'appInfo.analytics': 'विश्लेषिकी डेटा संग्रह',
   'appInfo.analyticsDescription':
     'बग खोजने और ताकबूक को बेहतर बनाने में मदद के लिए गुमनाम उपयोग डेटा साझा करें',
+  'appInfo.check': 'जाँचें',
   'appInfo.checkForUpdates': 'अद्यतन के लिए जाँच',
   'appInfo.checkingForUpdates': 'अपडेट के लिए जांच कर रहा है…',
   'appInfo.lastCheckedTime': 'अंतिम बार जाँच की गई: {time}',
   'appInfo.never': 'कभी नहीं',
   'appInfo.restart': 'पुनः आरंभ करें',
-  'appInfo.restartToApply': 'आवेदन करने के लिए पुनः प्रारंभ करें',
   'appInfo.updateDownloadedRestartToApplyIt':
     'अद्यतन डाउनलोड किया गया. इसे लागू करने के लिए पुनः प्रारंभ करें.',
   'appInfo.youAlreadyHaveTheLatestVersion': 'आपके पास पहले से ही नवीनतम संस्करण है',

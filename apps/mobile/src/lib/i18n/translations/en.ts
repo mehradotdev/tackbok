@@ -554,12 +554,12 @@ export const en = {
   'appInfo.analytics': 'Analytics data collection',
   'appInfo.analyticsDescription':
     'Share anonymous usage data to help find bugs and improve Tackbok',
+  'appInfo.check': 'Check',
   'appInfo.checkForUpdates': 'Check for updates',
   'appInfo.checkingForUpdates': 'Checking for updates…',
   'appInfo.lastCheckedTime': 'Last checked: {time}',
   'appInfo.never': 'Never',
   'appInfo.restart': 'Restart',
-  'appInfo.restartToApply': 'Restart to apply',
   'appInfo.updateDownloadedRestartToApplyIt': 'Update downloaded. Restart to apply it.',
   'appInfo.youAlreadyHaveTheLatestVersion': 'You already have the latest version',
   'appInfo.unableToUpdate': 'Unable to update',

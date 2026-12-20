@@ -73,7 +73,7 @@ function useCelebration(enabled: boolean, seconds: number) {
   // are out of the way. `covered` re-runs the effect when they go; `coveredNow()`
   // catches a lock that engages in the same AppState change, before this
   // component re-renders. The lock ends a show like leaving Home does, but a
-  // sheet or dialog only delays the start: a "What's new" sheet opening just
+  // sheet or dialog only delays the start: a store update sheet opening just
   // after the launch would otherwise cut the once-per-opening show short.
   const splashing = useSplashActive((s) => s.active);
   const lockEnabled = useSettingsStore((s) => s.biometricUnlockEnabled);

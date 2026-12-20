@@ -488,12 +488,12 @@ export const ko = {
   'appInfo.analytics': '분석 데이터 수집',
   'appInfo.analyticsDescription':
     '익명 사용 데이터를 공유해서 버그를 찾고 Tackbok을 개선하는 데 도움을 주세요',
+  'appInfo.check': '지금 확인',
   'appInfo.checkForUpdates': '업데이트 확인',
   'appInfo.checkingForUpdates': '업데이트 확인 중…',
   'appInfo.lastCheckedTime': '마지막 확인: {time}',
   'appInfo.never': '없음',
   'appInfo.restart': '다시 시작',
-  'appInfo.restartToApply': '다시 시작해서 적용',
   'appInfo.updateDownloadedRestartToApplyIt':
     '업데이트를 다운로드했어요. 다시 시작하면 적용돼요.',
   'appInfo.youAlreadyHaveTheLatestVersion': '이미 최신 버전이에요',

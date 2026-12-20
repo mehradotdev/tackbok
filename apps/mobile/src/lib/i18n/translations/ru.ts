@@ -530,12 +530,12 @@ export const ru = {
   'appInfo.analytics': 'Сбор аналитики',
   'appInfo.analyticsDescription':
     'Делиться анонимными данными об использовании, чтобы помочь находить ошибки и улучшать Tackbok',
+  'appInfo.check': 'Проверить',
   'appInfo.checkForUpdates': 'Проверить обновления',
   'appInfo.checkingForUpdates': 'Проверяем обновления…',
   'appInfo.lastCheckedTime': 'Последняя проверка: {time}',
   'appInfo.never': 'Никогда',
   'appInfo.restart': 'Перезапустить',
-  'appInfo.restartToApply': 'Перезапустить, чтобы применить',
   'appInfo.updateDownloadedRestartToApplyIt':
     'Обновление загружено. Перезапусти приложение, чтобы применить его.',
   'appInfo.youAlreadyHaveTheLatestVersion': 'У тебя уже последняя версия',

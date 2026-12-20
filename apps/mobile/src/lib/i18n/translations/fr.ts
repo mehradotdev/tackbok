@@ -529,12 +529,12 @@ export const fr = {
   'appInfo.analytics': 'Collecte de données d’utilisation',
   'appInfo.analyticsDescription':
     'Partage des données d’utilisation anonymes pour aider à trouver des bugs et à améliorer Tackbok',
+  'appInfo.check': 'Rechercher',
   'appInfo.checkForUpdates': 'Rechercher des mises à jour',
   'appInfo.checkingForUpdates': 'Recherche de mises à jour…',
   'appInfo.lastCheckedTime': 'Dernière vérification : {time}',
   'appInfo.never': 'Jamais',
   'appInfo.restart': 'Redémarrer',
-  'appInfo.restartToApply': 'Redémarrer pour appliquer',
   'appInfo.updateDownloadedRestartToApplyIt':
     'Mise à jour téléchargée. Redémarre pour l’appliquer.',
   'appInfo.youAlreadyHaveTheLatestVersion': 'Tu as déjà la dernière version',

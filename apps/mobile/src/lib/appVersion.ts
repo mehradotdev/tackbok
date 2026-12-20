@@ -59,13 +59,18 @@ export function resetAppUpdatedThisLaunch() {
   updatedFromMajor = null;
 }
 
-/** Records this launch's version; see `lastSeenAppVersion` in the settings store. */
-export function recordLastSeenAppVersion(): void {
+/**
+ * Records this launch's version (see `lastSeenAppVersion` in the settings store)
+ * and, on the first launch after an update, puts up the "What's new" card.
+ */
+export function recordLastSeenAppVersion(now: number = Date.now()): void {
   // Decide before the write below hides an update.
-  appUpdatedThisLaunch();
+  const updated = appUpdatedThisLaunch();
   const version = currentAppVersion();
   const settings = useSettingsStore.getState();
   if (version && settings.lastSeenAppVersion !== version) {
     settings.setLastSeenAppVersion(version);
+    // The profile menu's "What's new" card, until read, closed or two weeks old.
+    if (updated) settings.setWhatsNewCard({ version, since: now });
   }
 }

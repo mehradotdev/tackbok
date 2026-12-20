@@ -519,12 +519,12 @@ export const it = {
   'appInfo.analytics': 'Raccolta dati di utilizzo',
   'appInfo.analyticsDescription':
     'Condividi dati di utilizzo anonimi per aiutare a trovare bug e migliorare Tackbok',
+  'appInfo.check': 'Cerca',
   'appInfo.checkForUpdates': 'Cerca aggiornamenti',
   'appInfo.checkingForUpdates': 'Ricerca di aggiornamenti…',
   'appInfo.lastCheckedTime': 'Ultimo controllo: {time}',
   'appInfo.never': 'Mai',
   'appInfo.restart': 'Riavvia',
-  'appInfo.restartToApply': 'Riavvia per applicare',
   'appInfo.updateDownloadedRestartToApplyIt':
     'Aggiornamento scaricato. Riavvia per applicarlo.',
   'appInfo.youAlreadyHaveTheLatestVersion': 'Hai già la versione più recente',

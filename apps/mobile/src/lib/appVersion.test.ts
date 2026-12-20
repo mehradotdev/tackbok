@@ -9,9 +9,14 @@ let mockSettings: { hasCompletedOnboarding: boolean; lastSeenAppVersion: string 
 const mockSetLastSeen = jest.fn((version: string) => {
   mockSettings.lastSeenAppVersion = version;
 });
+const mockSetWhatsNewCard = jest.fn();
 jest.mock('~/lib/settings', () => ({
   useSettingsStore: {
-    getState: () => ({ ...mockSettings, setLastSeenAppVersion: mockSetLastSeen }),
+    getState: () => ({
+      ...mockSettings,
+      setLastSeenAppVersion: mockSetLastSeen,
+      setWhatsNewCard: mockSetWhatsNewCard,
+    }),
   },
 }));
 let mockVersion = '2.0.0';
@@ -23,6 +28,7 @@ jest.mock('expo-constants', () => ({
 
 beforeEach(() => {
   mockVersion = '2.0.0';
+  mockSetWhatsNewCard.mockClear();
 });
 
 function launch(hasCompletedOnboarding: boolean, lastSeenAppVersion: string | null) {
@@ -73,4 +79,23 @@ test('an update within 2.x is not an update from before 2', () => {
   launch(true, '2.0.0');
   expect(appUpdatedThisLaunch()).toBe(true);
   expect(appUpdatedFromBefore(2)).toBe(false);
+});
+
+test('the first launch after an update puts up the "What\'s new" card, once', () => {
+  launch(true, '1.9.9');
+  recordLastSeenAppVersion(1000);
+  expect(mockSetWhatsNewCard).toHaveBeenCalledWith({ version: '2.0.0', since: 1000 });
+  mockSetWhatsNewCard.mockClear();
+  // The same launch records again (a dev setup): nothing changes.
+  recordLastSeenAppVersion(2000);
+  expect(mockSetWhatsNewCard).not.toHaveBeenCalled();
+});
+
+test.each([
+  ['a fresh install', false, null],
+  ['the same version again', true, '2.0.0'],
+] as const)('no "What\'s new" card for %s', (_name, onboarded, lastSeen) => {
+  launch(onboarded, lastSeen);
+  recordLastSeenAppVersion();
+  expect(mockSetWhatsNewCard).not.toHaveBeenCalled();
 });
