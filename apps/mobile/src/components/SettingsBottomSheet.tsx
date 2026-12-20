@@ -332,9 +332,9 @@ function NoticeCard({
   const about = title ?? message;
   return (
     <View className="mx-5 mt-3 flex-row items-start gap-2 rounded-lg border border-border bg-card py-3 ps-4 pe-3">
-      {/* The button wraps under the text when both no longer fit (large text). */}
-      <View className="flex-1 flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <View className="min-w-40 flex-1 gap-0.5">
+      {/* Button always under the text: wrapping beside it squeezed the text on some fonts. */}
+      <View className="flex-1 items-start gap-2">
+        <View className="gap-0.5 self-stretch">
           {title && (
             <Text className="text-sm font-body-semibold text-foreground">{title}</Text>
           )}
