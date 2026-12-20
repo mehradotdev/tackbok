@@ -34,6 +34,7 @@ import {
   type MeadowBlade,
 } from './meadow-art';
 import { useBackdropReducedMotion } from './backdrop-still';
+import { BACKDROP_FPS } from './backdrop-fps';
 
 const skyEffect = Skia.RuntimeEffect.Make(MEADOW_SKY_SHADER);
 export type SkyMode = 'day' | 'night';
@@ -90,10 +91,8 @@ export function SkyBackdrop({
       ),
     [width, height],
   );
-  // Meadow time is unbounded: visits compare it with their start time. It is
-  // not capped at BACKDROP_FPS: on the realme test phone its frames cost more
-  // at 30 fps than at its usual ~40 (170% of a core against 155%).
-  const { time, setRunning, reset } = useFrameClock();
+  // Meadow time is unbounded: visits compare it with their start time.
+  const { time, setRunning, reset } = useFrameClock(BACKDROP_FPS);
   const visitorStart = useSharedValue(-100);
   const duration = useSharedValue(10);
   const direction = useSharedValue(1);
