@@ -39,5 +39,12 @@ module.exports = {
       filePath: 'assets/icons/notification-icon.png',
       reasons: ['expoNotificationsIcon'],
     },
+    // plugins/withAlternateAppIcons.js copies these into the native projects at
+    // prebuild; the config never names them, so the fingerprint can't see them.
+    {
+      type: 'dir',
+      filePath: 'assets/icons/alternate',
+      reasons: ['alternateAppIcons'],
+    },
   ],
 };
