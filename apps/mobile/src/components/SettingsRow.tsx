@@ -149,7 +149,8 @@ export function SettingsRow({
     <View
       className={cn('w-full flex-row flex-wrap items-center justify-end pe-3', border)}>
       {row}
-      <View className="my-2 max-w-full ps-3">{trailingAction}</View>
+      {/* Padding, not margin: a 36 pt button's hitSlop reaches 44 pt only inside its parent. */}
+      <View className="my-1 max-w-full py-1 ps-3">{trailingAction}</View>
     </View>
   );
 }

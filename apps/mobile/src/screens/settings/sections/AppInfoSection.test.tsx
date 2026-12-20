@@ -1,6 +1,7 @@
 import React from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { en as mockEn } from '~/lib/i18n/translations/en';
+import { restartToApplyAppUpdate } from '~/lib/appUpdates';
 import { useStoreUpdateStore } from '~/lib/storeUpdateState';
 import type { StoreUpdatePrompt } from '~/lib/storeUpdate';
 import { AppInfoSection } from './AppInfoSection';
@@ -159,12 +160,34 @@ test('the check row offers Check until there is something to do', () => {
   expect(rowAction(render())).toEqual([mockEn['appInfo.check']]);
 });
 
-test('a downloaded OTA shows Restart beside a check icon', () => {
+test('a downloaded OTA shows Restart beside a check icon that checks again', async () => {
   mockUpdatePending = true;
-  expect(rowAction(render())).toEqual([
+  let finish: (value: 'current') => void = () => {};
+  mockOta = () => new Promise((resolve) => (finish = resolve));
+  const renderer = render();
+  expect(rowAction(renderer)).toEqual([
     mockEn['appInfo.checkForUpdates'],
     mockEn['appInfo.restart'],
   ]);
+  const checkIcon = rowButtons(renderer)[0];
+  let pending: Promise<void> | undefined;
+  act(() => {
+    pending = (checkIcon.props.onPress as () => Promise<void>)();
+  });
+  expect(mockFindStoreUpdate).toHaveBeenCalledWith({ refresh: true });
+  const [icon, restart] = rowButtons(renderer);
+  expect(icon.props.disabled).toBe(true);
+  expect(restart.props.disabled).toBeFalsy();
+  await act(async () => {
+    finish('current');
+    await pending;
+  });
+  expect(rowButtons(renderer)[0].props.disabled).toBe(false);
+  const restartNow = rowButtons(renderer)[1].props.onPress as () => void;
+  await act(async () => {
+    restartNow();
+  });
+  expect(restartToApplyAppUpdate).toHaveBeenCalled();
 });
 
 test('Check is disabled while checking', async () => {
@@ -177,6 +200,7 @@ test('Check is disabled while checking', async () => {
     pending = (check.props.onPress as () => Promise<void>)();
   });
   expect(checkRow(renderer).props.label).toBe(mockEn['appInfo.checkingForUpdates']);
+  expect(checkRow(renderer).props.disabled).toBe(true);
   expect(rowButtons(renderer)[0].props.disabled).toBe(true);
   await act(async () => {
     finish('current');

@@ -170,13 +170,14 @@ export function AppInfoSection() {
         hitSlop={4}
         disabled={isUpdateBusy}
         accessibilityLabel={t('appInfo.checkForUpdates')}
-        onPress={() => void handleCheckForUpdates()}>
+        onPress={handleCheckForUpdates}>
         <Icon as={RefreshCw} className="text-muted-foreground size-5" />
       </Button>
       <Button
         variant="secondary"
         size="sm"
         className="h-auto min-h-9 shrink py-1"
+        hitSlop={4}
         accessibilityHint={pendingAction.hint}
         onPress={pendingAction.onPress}>
         <Text className="shrink text-center text-sm">{pendingAction.label}</Text>
@@ -187,9 +188,9 @@ export function AppInfoSection() {
       variant="secondary"
       size="sm"
       className="h-auto min-h-9 max-w-full py-1"
+      hitSlop={4}
       disabled={isUpdateBusy}
-      accessibilityHint={t('appInfo.checkForUpdates')}
-      onPress={() => void handleCheckForUpdates()}>
+      onPress={handleCheckForUpdates}>
       <Text className="shrink text-center text-sm">{t('appInfo.check')}</Text>
     </Button>
   );
