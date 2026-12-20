@@ -272,8 +272,9 @@ describe('action button at large text sizes', () => {
   it('keeps the action beside the text up to the cap', () => {
     const { stacksToastAction } = require('./toast');
     expect(stacksToastAction(1)).toBe(false);
-    expect(stacksToastAction(1.15)).toBe(false);
-    expect(stacksToastAction(1.3)).toBe(true);
+    // As Android reports them (float32): "Default+1" and "Large".
+    expect(stacksToastAction(Math.fround(1.15))).toBe(false);
+    expect(stacksToastAction(Math.fround(1.3))).toBe(true);
     expect(renderActionToast()).toMatchObject({
       besideText: true,
       className: expect.stringContaining('ms-3'),

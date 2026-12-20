@@ -425,7 +425,8 @@ const TOAST_ACTION_STACK_FONT_SCALE = 1.3;
  * it squeezed the text until words broke mid-word.
  */
 export function stacksToastAction(fontScale: number) {
-  return fontScale >= TOAST_ACTION_STACK_FONT_SCALE;
+  // Android sends its scale as a float: "Large" arrives as 1.2999999523162842.
+  return fontScale >= TOAST_ACTION_STACK_FONT_SCALE - 0.01;
 }
 
 function ToastCard({ toast: t, onDismiss }: { toast: ToastData; onDismiss: () => void }) {
