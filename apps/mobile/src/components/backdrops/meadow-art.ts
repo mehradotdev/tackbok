@@ -50,7 +50,9 @@ export function bladeBend(blade: MeadowBlade, time: number) {
  */
 function svgNumber(value: number) {
   'worklet';
-  return Number.isFinite(value) ? Math.round(value * 10) / 10 : 0;
+  // Checked after rounding: a huge finite value overflows to Infinity at * 10.
+  const rounded = Math.round(value * 10) / 10;
+  return Number.isFinite(rounded) ? rounded : 0;
 }
 
 /**

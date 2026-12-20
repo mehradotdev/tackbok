@@ -40,7 +40,13 @@ describe('meadowPathData', () => {
   });
 
   it('writes non-finite coordinates as 0, because native Skia throws on unparsable data', () => {
-    const data = meadowPathData([{ ...blade, height: Number.NaN, width: Infinity }], 0);
+    const data = meadowPathData(
+      [
+        { ...blade, height: Number.NaN, width: Infinity },
+        { ...blade, x: 1e308 },
+      ],
+      0,
+    );
     for (const value of coordinates(data)) expect(value).toMatch(/^-?\d+(\.\d)?$/);
   });
 
