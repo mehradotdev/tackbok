@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
+import type { ReactTestInstance } from 'react-test-renderer';
 jest.mock('react-native', () => ({
   ActivityIndicator: 'ActivityIndicator',
   Modal: 'Modal',
@@ -6,7 +7,9 @@ jest.mock('react-native', () => ({
   StyleSheet: { create: <T,>(styles: T) => styles, absoluteFill: {} },
   TouchableWithoutFeedback: 'TouchableWithoutFeedback',
   View: 'View',
+  useWindowDimensions: () => ({ fontScale: mockFontScale }),
 }));
+let mockFontScale = 1;
 jest.mock('~/components/primitives/portal', () => ({ Portal: 'Portal' }));
 jest.mock('react-native-screens', () => ({ FullWindowOverlay: 'FullWindowOverlay' }));
 jest.mock('react-native-reanimated', () => {
@@ -87,6 +90,7 @@ let store: ToastModule['useToastStore'];
 
 beforeEach(() => {
   mockTimingFinished = true;
+  mockFontScale = 1;
   mockPans.length = 0;
   jest.resetModules();
   jest.useFakeTimers();
@@ -241,5 +245,46 @@ describe('swiping a toast', () => {
     pan.onFinalize!();
     expect(ids()).toEqual([]);
     unmount();
+  });
+});
+
+describe('action button at large text sizes', () => {
+  // The Action and whether it sits beside the text (a child of Root) or under it.
+  const renderActionToast = () => {
+    const React = require('react');
+    const { act, create } = require('react-test-renderer');
+    const { Toaster } = require('./toast');
+    toast.info('Update downloaded', { action: { label: 'Restart', onPress: () => {} } });
+    let renderer: { root: ReactTestInstance; unmount(): void } | undefined;
+    act(() => {
+      renderer = create(React.createElement(Toaster));
+    });
+    const action = renderer!.root.find((node) => (node.type as unknown) === 'Action');
+    const besideText = (action.parent?.type as unknown) === 'Root';
+    const className: string = action.props.className;
+    const wrapperClassName: string | undefined = besideText
+      ? undefined
+      : action.parent?.props.className;
+    act(() => renderer!.unmount());
+    return { besideText, className, wrapperClassName };
+  };
+
+  it('keeps the action beside the text up to the cap', () => {
+    const { stacksToastAction } = require('./toast');
+    expect(stacksToastAction(1)).toBe(false);
+    // As Android reports them (float32): "Default+1" and "Large".
+    expect(stacksToastAction(Math.fround(1.15))).toBe(false);
+    expect(stacksToastAction(Math.fround(1.3))).toBe(true);
+    expect(renderActionToast()).toMatchObject({
+      besideText: true,
+      className: expect.stringContaining('ms-3'),
+    });
+  });
+
+  it('puts the action under the text at large text sizes', () => {
+    mockFontScale = 3.1;
+    const { besideText, wrapperClassName } = renderActionToast();
+    expect(besideText).toBe(false);
+    expect(wrapperClassName).toContain('ps-8');
   });
 });

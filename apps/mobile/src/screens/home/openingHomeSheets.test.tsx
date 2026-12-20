@@ -270,3 +270,17 @@ it('shows nothing when no update is due', async () => {
   await settle();
   expect(isOpen()).toBe(false);
 });
+
+it('caps the pinned buttons like bar chrome, with the large content viewer', async () => {
+  const { BAR_MAX_FONT_SCALE } = jest.requireActual('~/constants');
+  await mount();
+  await settle();
+  const buttons = tree.root.findAllByType('Button' as never);
+  expect(buttons).toHaveLength(2);
+  for (const button of buttons) {
+    expect(button.props.accessibilityShowsLargeContentViewer).toBe(true);
+    const label = button.findByType('Text' as never);
+    expect(button.props.accessibilityLargeContentTitle).toBe(label.props.children);
+    expect(label.props.maxFontSizeMultiplier).toBe(BAR_MAX_FONT_SCALE);
+  }
+});
