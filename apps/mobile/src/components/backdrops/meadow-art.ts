@@ -44,51 +44,59 @@ export function bladeBend(blade: MeadowBlade, time: number) {
   return blade.height * (0.07 + Math.sin(time * 1.8 + blade.phase) * 0.08 + gust * 0.16);
 }
 
-/** One batched path per depth layer; roots stay fixed while tips bend. */
-export function meadowPath(blades: MeadowBlade[], time: number) {
+/**
+ * A coordinate for the SVG path, to 0.1 pt (a third of a pixel at 3x).
+ * Non-finite values become 0 so the path data always parses.
+ */
+function svgNumber(value: number) {
   'worklet';
-  const path = Skia.PathBuilder.Make();
+  // Checked after rounding: a huge finite value overflows to Infinity at * 10.
+  const rounded = Math.round(value * 10) / 10;
+  return Number.isFinite(rounded) ? rounded : 0;
+}
+
+/**
+ * One depth layer's blades and seed heads as SVG path data; roots stay fixed
+ * while tips bend. Built as a string because it runs every frame: one native
+ * parse of the whole layer costs far less than hundreds of PathBuilder calls,
+ * each crossing JSI under the worklet runtime's lock (#359).
+ */
+export function meadowPathData(blades: MeadowBlade[], time: number) {
+  'worklet';
+  const n = svgNumber;
+  let data = '';
   for (const blade of blades) {
     const { x, base, height, width, seed } = blade;
     const bend = bladeBend(blade, time);
     const tipX = x + bend;
     const tipY = base - height;
-    path.moveTo(x - width, base);
-    path.cubicTo(
-      x - width,
-      base - height * 0.35,
-      x + bend * 0.45,
-      tipY + height * 0.15,
-      tipX,
-      tipY,
-    );
-    path.cubicTo(
-      x + bend * 0.72,
-      tipY + height * 0.3,
-      x + width,
-      base - height * 0.25,
-      x + width,
-      base,
-    );
-    path.close();
+    data +=
+      `M${n(x - width)} ${n(base)}` +
+      `C${n(x - width)} ${n(base - height * 0.35)} ${n(x + bend * 0.45)} ${n(tipY + height * 0.15)} ${n(tipX)} ${n(tipY)}` +
+      `C${n(x + bend * 0.72)} ${n(tipY + height * 0.3)} ${n(x + width)} ${n(base - height * 0.25)} ${n(x + width)} ${n(base)}Z`;
     if (seed) {
       for (let j = 0; j < 5; j++) {
         const y = tipY + j * width * 2.2;
         const stemX = tipX - j * width * 0.15;
         const side = j % 2 ? -1 : 1;
-        path.moveTo(stemX, y + width * 2);
-        path.quadTo(
-          stemX + side * width * 4,
-          y - width * 2,
-          stemX + side * width * 2.3,
-          y - width * 3,
-        );
-        path.quadTo(stemX, y - width, stemX, y + width * 2);
-        path.close();
+        data +=
+          `M${n(stemX)} ${n(y + width * 2)}` +
+          `Q${n(stemX + side * width * 4)} ${n(y - width * 2)} ${n(stemX + side * width * 2.3)} ${n(y - width * 3)}` +
+          `Q${n(stemX)} ${n(y - width)} ${n(stemX)} ${n(y + width * 2)}Z`;
       }
     }
   }
-  return path.detach();
+  return data;
+}
+
+/**
+ * One batched path per depth layer. Native Skia throws on path data it can't
+ * parse (only CanvasKit returns null); svgNumber keeps every coordinate a
+ * plain finite number, so the data always parses.
+ */
+export function meadowPath(blades: MeadowBlade[], time: number) {
+  'worklet';
+  return Skia.Path.MakeFromSVGString(meadowPathData(blades, time)) ?? Skia.Path.Make();
 }
 
 export const DRAGONFLY_BODY =

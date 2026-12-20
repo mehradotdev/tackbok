@@ -96,8 +96,9 @@ the older shader used by pet scenes and Camino.
 `meadow-art.ts` builds three batched layers of rooted grass blades and seed heads.
 Individual tips bend with continuous sway and phased traveling gusts. Actual
 container dimensions determine plant count and depth: tablet/landscape layouts
-reveal additional meadow instead of stretching phone art. Soft distance blur and
-a palette wash keep transparent journal content readable.
+reveal additional meadow instead of stretching phone art. Paler distant layers and
+a palette wash keep transparent journal content readable. The grass has no blur:
+on Android a blur pass every frame cost about a sixth of a core (#359).
 
 The sky uses elapsed active seconds for continuous left-to-right clouds (about
 75 seconds per phone-width), without a reversing loop. Thin clouds veil the

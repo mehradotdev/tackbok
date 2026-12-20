@@ -66,12 +66,9 @@ for (const ext of ['.ts', '.tsx'])
         const unit = Math.min(width, height, 620);
         const surface = headless.makeOffscreenSurface(width, height);
         const layers = [0, 1, 2].map((layer) => meadowBlades(width, height, layer));
-        const grass = (blades, color, blur) =>
-          e(
-            headless.Path,
-            { path: meadowPath(blades, shimmer), color },
-            blur ? e(headless.BlurMask, { blur, style: 'normal' }) : null,
-          );
+        // Matches SkyBackdrop's GrassLayer: plain fills, no blur (#359).
+        const grass = (blades, color, opacity) =>
+          e(headless.Path, { path: meadowPath(blades, shimmer), color, opacity });
         const scene = e(
           headless.Group,
           null,
@@ -100,16 +97,13 @@ for (const ext of ['.ts', '.tsx'])
               colors: ['transparent', palette.distant],
             }),
           ),
-          grass(layers[0], palette.distant, unit * 0.005),
-          grass(layers[1], palette.middle, unit * 0.002),
+          grass(layers[0], palette.distant),
+          grass(layers[1], palette.middle),
           grass(layers[2], palette.grass),
-          e(
-            headless.Group,
-            { opacity: 0.22 },
-            grass(
-              layers[2].filter((_, i) => i % 4 === 0),
-              palette.highlight,
-            ),
+          grass(
+            layers[2].filter((_, i) => i % 4 === 0),
+            palette.highlight,
+            0.22,
           ),
           e(headless.Rect, {
             x: 0,
