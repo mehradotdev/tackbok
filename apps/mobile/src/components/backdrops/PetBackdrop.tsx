@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { AppState, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   BlurMask,
   Canvas,
@@ -13,27 +13,19 @@ import {
   Skia,
   vec,
 } from 'react-native-skia';
-import { useFocusEffect } from 'expo-router';
-import {
-  type SharedValue,
-  cancelAnimation,
-  Easing,
-  useDerivedValue,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withTiming,
-  type EasingFunction,
-} from 'react-native-reanimated';
+import { type SharedValue, useDerivedValue } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
+import { useFrameClock } from '~/hooks/useFrameClock';
 import { SKY_SHADER } from './sky-shader';
 import { STONE_SHADER } from './stone-shader';
 import { ShiroDogArt } from './ShiroDog';
 import { useShiroMotion } from './useShiroMotion';
 import { useShadowMotion } from './useShadowMotion';
 import { ShadowCatArt } from './ShadowCat';
-import { backdropCoveredNow, useBackdropCovered } from './backdrop-covered';
 import { useBackdropReducedMotion } from './backdrop-still';
+import { BACKDROP_FPS } from './backdrop-fps';
+import { easeInOutSine, pingPong } from './loop-phase';
+import { useWhileShown } from './scene-kit';
 
 const skyEffect = Skia.RuntimeEffect.Make(SKY_SHADER);
 const stoneEffect = Skia.RuntimeEffect.Make(STONE_SHADER);
@@ -137,27 +129,6 @@ function TwinkleStar({
   return <Circle cx={x} cy={y} r={r} color={color} opacity={opacity} />;
 }
 
-/** A 0 ↔ 1 swing resumed from `from`: finish this leg up to 1, then swing
- *  1 → 0 → 1. (Repeating from the paused value would only swing between it and 1.) */
-function resumeSwing(from: number, duration: number, easing: EasingFunction) {
-  return withSequence(
-    withTiming(1, {
-      duration: (1 - from) * duration,
-      easing: from === 0 ? easing : Easing.out(Easing.sin),
-    }),
-    withRepeat(withTiming(0, { duration, easing }), -1, true),
-  );
-}
-
-/** A repeating 0 → 1 ramp resumed from `from`: finish this ramp, then restart at 0. */
-function resumeCycle(from: number, duration: number) {
-  return withSequence(
-    withTiming(1, { duration: (1 - from) * duration, easing: Easing.linear }),
-    withTiming(0, { duration: 0 }),
-    withRepeat(withTiming(1, { duration, easing: Easing.linear }), -1, false),
-  );
-}
-
 /** Static previews render this same scene frozen at rest, like SkyBackdrop. */
 export function PetBackdrop({
   mode,
@@ -168,11 +139,13 @@ export function PetBackdrop({
 }) {
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const reducedMotion = useBackdropReducedMotion();
-  const covered = useBackdropCovered();
   const night = mode === 'night';
+  // One clock drives every loop on this canvas, so they all redraw on the same
+  // frames, and a paused scene resumes where it was.
+  const { time, setRunning, reset } = useFrameClock(BACKDROP_FPS);
   // Navigation and interaction contexts belong above the Canvas renderer.
-  const dogMotion = useShiroMotion(preview || night);
-  const catMotion = useShadowMotion(preview || !night);
+  const dogMotion = useShiroMotion(preview || night, time);
+  const catMotion = useShadowMotion(preview || !night, time);
   const [background, accent, primary, muted, border, card, ring, secondary] =
     useCSSVariable([
       '--color-background',
@@ -202,57 +175,35 @@ export function PetBackdrop({
     [background, accent, primary, muted, border, card, ring, secondary, night],
   );
 
-  const drift = useSharedValue(0);
-  const breathe = useSharedValue(0);
-  const flight = useSharedValue(0);
-  const twinkle = useSharedValue(0);
-
-  useFocusEffect(
-    useCallback(() => {
-      const stop = () => {
-        cancelAnimation(drift);
-        cancelAnimation(breathe);
-        cancelAnimation(flight);
-        cancelAnimation(twinkle);
-      };
-      if (preview || reducedMotion) {
-        stop();
-        drift.value = 0;
-        breathe.value = 0;
-        flight.value = 0;
-        twinkle.value = 0;
-        return stop;
-      }
-      const start = () => {
-        stop();
-        // Resume from the paused point over each loop's full range: repeating
-        // from the paused value would shrink the swing on every pause.
-        drift.value = resumeSwing(
-          drift.value,
-          night ? 60000 : 48000,
-          Easing.inOut(Easing.sin),
-        );
-        // Tiny breathing anchored at the paws, shared by both pet styles.
-        breathe.value = resumeSwing(breathe.value, 4200, Easing.inOut(Easing.sin));
-        twinkle.value = resumeCycle(twinkle.value, 3200);
-        // Night: shooting star, a brief streak in each 70s cycle. Day: the
-        // butterfly's hover and wing cycles share a 52s clock.
-        flight.value = resumeCycle(flight.value, night ? 70000 : 52000);
-      };
-      // Sheets, dialogs and the lock cover pause it like leaving the screen.
-      const shown = (state: string | null | undefined) =>
-        state === 'active' && !covered && !backdropCoveredNow();
-      if (shown(AppState.currentState)) start();
-      const subscription = AppState.addEventListener('change', (state) => {
-        if (shown(state)) start();
-        else stop();
-      });
-      return () => {
-        subscription.remove();
-        stop();
-      };
-    }, [preview, reducedMotion, covered, night, drift, breathe, flight, twinkle]),
+  // Sheets, dialogs and the lock cover pause it like leaving the screen.
+  useWhileShown(
+    useCallback(
+      (active: boolean) => {
+        if (preview || reducedMotion) {
+          setRunning(false);
+          reset();
+          return;
+        }
+        if (!active) return;
+        setRunning(true);
+        return () => setRunning(false);
+      },
+      [preview, reducedMotion, reset, setRunning],
+    ),
   );
+  // 0 ↔ 1 swings eased with inOut(sin), and 0 → 1 ramps.
+  const drift = useDerivedValue(() =>
+    easeInOutSine(pingPong(time.value, night ? 60 : 48)),
+  );
+  // Tiny breathing anchored at the paws, shared by both pet styles.
+  const breathe = useDerivedValue(() => easeInOutSine(pingPong(time.value, 4.2)));
+  const twinkle = useDerivedValue(() => (time.value % 3.2) / 3.2);
+  // Night: shooting star, a brief streak in each 70s cycle. Day: the
+  // butterfly's hover and wing cycles share a 52s clock.
+  const flight = useDerivedValue(() => {
+    const period = night ? 70 : 52;
+    return (time.value % period) / period;
+  });
 
   const scene = useMemo(() => {
     const w = width;

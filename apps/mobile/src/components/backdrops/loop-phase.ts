@@ -29,3 +29,11 @@ export function delayedCycle(time: number, delay: number, period: number) {
   'worklet';
   return time < delay ? -1 : ((time - delay) % period) / period;
 }
+
+/** 0 → 1 with Easing.out(Easing.sin) over the first `halfPeriod` seconds, then
+ *  1 ↔ 0 with Easing.inOut(Easing.sin): a slow swing that sets off at once. */
+export function easedSwing(time: number, halfPeriod: number) {
+  'worklet';
+  if (time < halfPeriod) return Math.sin((time / halfPeriod) * (Math.PI / 2));
+  return easeInOutSine(pingPong(time, halfPeriod));
+}

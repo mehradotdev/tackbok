@@ -2,14 +2,12 @@ import { useCallback } from 'react';
 import { AppState } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import {
-  cancelAnimation,
-  Easing,
+  useDerivedValue,
   useSharedValue,
-  withRepeat,
-  withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
 import { usePetInteraction } from './PetInteraction';
+import { useClockRamp } from './useClockRamp';
 import {
   nextShiroBarkCount,
   nextShiroBarkDelay,
@@ -21,12 +19,15 @@ import {
 import { backdropCoveredNow, useBackdropCovered } from './backdrop-covered';
 import { useBackdropReducedMotion } from './backdrop-still';
 
-export function useShiroMotion(preview: boolean) {
+/** `time` is the backdrop's clock: the idle loop, barks and tap performances
+ *  all follow it, so they pause and redraw with the rest of the scene. */
+export function useShiroMotion(preview: boolean, time: SharedValue<number>) {
   const reducedMotion = useBackdropReducedMotion();
   const covered = useBackdropCovered();
-  const idle = useSharedValue(0);
-  const performance = useSharedValue(0);
-  const bark = useSharedValue(0);
+  const barkRamp = useClockRamp(time);
+  const performanceRamp = useClockRamp(time);
+  // Reduce Motion's greeting: a still expression instead of the performance.
+  const stillGreeting = useSharedValue(false);
   const barkCount = useSharedValue(1);
   const interaction = usePetInteraction();
   const register = interaction?.register;
@@ -46,12 +47,9 @@ export function useShiroMotion(preview: boolean) {
         busy = false;
         clearTimeout(stillTimer);
         clearTimeout(barkTimer);
-        cancelAnimation(idle);
-        cancelAnimation(bark);
-        cancelAnimation(performance);
-        idle.value = 0;
-        performance.value = 0;
-        bark.value = 0;
+        barkRamp.clear();
+        performanceRamp.clear();
+        stillGreeting.value = false;
         if (unregister) {
           unregister();
           setBusy?.(false);
@@ -64,25 +62,14 @@ export function useShiroMotion(preview: boolean) {
         const currentGeneration = generation;
         barkTimer = setTimeout(() => {
           if (!active || busy || generation !== currentGeneration) return;
-          bark.value = 0;
-          barkCount.value = nextShiroBarkCount();
-          const duration =
-            barkCount.value === 1 ? SHIRO_SINGLE_BARK_MS : SHIRO_IDLE_BARK_MS;
-          const finishedBarking = () => {
+          const count = nextShiroBarkCount();
+          barkCount.value = count;
+          const duration = count === 1 ? SHIRO_SINGLE_BARK_MS : SHIRO_IDLE_BARK_MS;
+          barkRamp.run(duration / 1000, () => {
             if (!active || busy || generation !== currentGeneration) return;
-            bark.value = 0;
+            barkRamp.clear();
             scheduleBark();
-          };
-          bark.value = withTiming(
-            duration / 1000,
-            {
-              duration,
-              easing: Easing.linear,
-            },
-            (finished) => {
-              if (finished) scheduleOnRN(finishedBarking);
-            },
-          );
+          });
         }, nextShiroBarkDelay());
       };
       const play = () => {
@@ -91,44 +78,27 @@ export function useShiroMotion(preview: boolean) {
         setBusy?.(true);
         const currentGeneration = ++generation;
         clearTimeout(barkTimer);
-        cancelAnimation(bark);
-        bark.value = 0;
+        barkRamp.clear();
         const finish = () => {
           if (!active || currentGeneration !== generation) return;
-          performance.value = 0;
+          performanceRamp.clear();
+          stillGreeting.value = false;
           busy = false;
           setBusy?.(false);
           scheduleBark();
         };
         if (reducedMotion) {
-          performance.value = -1;
+          stillGreeting.value = true;
           stillTimer = setTimeout(finish, SHIRO_STILL_MS);
         } else {
-          performance.value = 0;
-          performance.value = withTiming(
-            4,
-            {
-              duration: SHIRO_PERFORMANCE_MS,
-              easing: Easing.linear,
-            },
-            (finished) => {
-              if (finished) scheduleOnRN(finish);
-            },
-          );
+          performanceRamp.run(SHIRO_PERFORMANCE_MS / 1000, finish);
         }
       };
       const start = () => {
         stop();
         if (preview) return;
         active = true;
-        if (!reducedMotion) {
-          // 31.2s contains exactly 26 tail cycles: no seam.
-          idle.value = withRepeat(
-            withTiming(31.2, { duration: 31200, easing: Easing.linear }),
-            -1,
-          );
-          scheduleBark();
-        }
+        if (!reducedMotion) scheduleBark();
         unregister = register?.(play);
       };
       // Sheets, dialogs and the lock cover pause it like leaving the screen.
@@ -147,14 +117,21 @@ export function useShiroMotion(preview: boolean) {
       preview,
       reducedMotion,
       covered,
-      idle,
-      bark,
+      barkRamp,
       barkCount,
-      performance,
+      performanceRamp,
+      stillGreeting,
       register,
       setBusy,
     ]),
   );
 
-  return { idle, performance, bark, barkCount };
+  // 31.2s contains exactly 26 tail cycles: no seam.
+  const still = preview || reducedMotion;
+  const idle = useDerivedValue(() => (still ? 0 : time.value % 31.2));
+  // -1 is the still greeting; otherwise seconds into the 4 s performance.
+  const performance = useDerivedValue(() =>
+    stillGreeting.value ? -1 : performanceRamp.value.value,
+  );
+  return { idle, performance, bark: barkRamp.value, barkCount };
 }

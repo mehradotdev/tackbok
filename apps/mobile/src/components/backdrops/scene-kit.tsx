@@ -2,11 +2,6 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import {
-  useFrameCallback,
-  useSharedValue,
-  type FrameInfo,
-} from 'react-native-reanimated';
-import {
   Group,
   ImageShader,
   Rect,
@@ -17,7 +12,9 @@ import {
   type SkRect,
   type SkRuntimeEffect,
 } from 'react-native-skia';
+import { useFrameClock } from '~/hooks/useFrameClock';
 import { backdropCoveredNow, useBackdropCovered } from './backdrop-covered';
+import { BACKDROP_FPS } from './backdrop-fps';
 import { WRAP_SECONDS } from './loop-phase';
 import { useBackdropReducedMotion } from './backdrop-still';
 
@@ -151,38 +148,26 @@ export function useWhileShown(onChange: (active: boolean) => (() => void) | void
 
 /**
  * Seconds of forward motion (falling snow, rising bubbles) while the scene is on
- * screen; frozen for previews, Reduce Motion, unfocused or covered screens and
- * the background.
+ * screen, ticking at `BACKDROP_FPS`; frozen for previews, Reduce Motion,
+ * unfocused or covered screens and the background.
  */
 export function useForwardTime(preview: boolean) {
   const reducedMotion = useBackdropReducedMotion();
-  const time = useSharedValue(0);
-  const running = useSharedValue(false);
-  const frame = useFrameCallback(
-    useCallback(
-      ({ timeSincePreviousFrame }: FrameInfo) => {
-        'worklet';
-        if (running.value)
-          time.value =
-            (time.value + Math.min(timeSincePreviousFrame ?? 0, 50) / 1000) %
-            WRAP_SECONDS;
-      },
-      [running, time],
-    ),
-    false,
-  );
+  const { time, setRunning, reset } = useFrameClock(BACKDROP_FPS, WRAP_SECONDS);
   useWhileShown(
     useCallback(
       (active: boolean) => {
-        if (!active || preview || reducedMotion) return;
-        running.value = true;
-        frame.setActive(true);
-        return () => {
-          running.value = false;
-          frame.setActive(false);
-        };
+        // Turning on Reduce Motion mid-scene shows the rest pose, as a still does.
+        if (preview || reducedMotion) {
+          setRunning(false);
+          reset();
+          return;
+        }
+        if (!active) return;
+        setRunning(true);
+        return () => setRunning(false);
       },
-      [preview, reducedMotion, running, frame],
+      [preview, reducedMotion, reset, setRunning],
     ),
   );
   return time;

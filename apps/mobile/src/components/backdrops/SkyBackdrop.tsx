@@ -15,12 +15,11 @@ import {
 import { useFocusEffect } from 'expo-router';
 import {
   useDerivedValue,
-  useFrameCallback,
   useSharedValue,
-  type FrameInfo,
   type SharedValue,
 } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
+import { useFrameClock } from '~/hooks/useFrameClock';
 import { backdropCoveredNow, useBackdropCovered } from './backdrop-covered';
 import { MEADOW_PALETTES } from '~/lib/theme/theme-tokens';
 import { MEADOW_SKY_SHADER } from './meadow-sky-shader';
@@ -91,24 +90,15 @@ export function SkyBackdrop({
       ),
     [width, height],
   );
-  const time = useSharedValue(0);
-  const running = useSharedValue(false);
+  // Meadow time is unbounded: visits compare it with their start time. It is
+  // not capped at BACKDROP_FPS: on the realme test phone its frames cost more
+  // at 30 fps than at its usual ~40 (170% of a core against 155%).
+  const { time, setRunning, reset } = useFrameClock();
   const visitorStart = useSharedValue(-100);
   const duration = useSharedValue(10);
   const direction = useSharedValue(1);
   const targets = useSharedValue([3, 6, 9]);
   const visible = useSharedValue(false);
-  // Keep the registration stable across timeline and layout rerenders.
-  const frame = useFrameCallback(
-    useCallback(
-      ({ timeSincePreviousFrame }: FrameInfo) => {
-        'worklet';
-        if (running.value) time.value += Math.min(timeSincePreviousFrame ?? 0, 50) / 1000;
-      },
-      [running, time],
-    ),
-    false,
-  );
 
   useFocusEffect(
     useCallback(() => {
@@ -150,11 +140,11 @@ export function SkyBackdrop({
         );
       };
       const start = () => {
-        // Use the same JS decision for both controls; shared-value writes are
-        // scheduled on the UI thread, so an immediate read can still be stale.
-        const shouldRun = !preview && !reducedMotion && active;
-        running.value = shouldRun;
-        frame.setActive(shouldRun);
+        // Reduce Motion turned on mid-scene shows the rest pose, as previews do.
+        if (preview || reducedMotion) {
+          setRunning(false);
+          reset();
+        } else setRunning(active);
         schedule();
       };
       start();
@@ -173,8 +163,7 @@ export function SkyBackdrop({
       return () => {
         disposed = true;
         clearVisit();
-        running.value = false;
-        frame.setActive(false);
+        setRunning(false);
         app.remove();
         show.remove();
         hide.remove();
@@ -184,8 +173,8 @@ export function SkyBackdrop({
       reducedMotion,
       covered,
       layers,
-      frame,
-      running,
+      reset,
+      setRunning,
       time,
       visible,
       visitorStart,

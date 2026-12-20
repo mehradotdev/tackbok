@@ -2,22 +2,23 @@ import { useCallback } from 'react';
 import { AppState } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import {
-  cancelAnimation,
-  Easing,
+  useDerivedValue,
   useSharedValue,
-  withRepeat,
-  withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
 import { usePetInteraction } from './PetInteraction';
+import { useClockRamp } from './useClockRamp';
 import { backdropCoveredNow, useBackdropCovered } from './backdrop-covered';
 import { useBackdropReducedMotion } from './backdrop-still';
 
-export function useShadowMotion(preview: boolean) {
+/** `time` is the backdrop's clock: the idle loop and tap performances follow
+ *  it, so they pause and redraw with the rest of the scene. */
+export function useShadowMotion(preview: boolean, time: SharedValue<number>) {
   const reduced = useBackdropReducedMotion();
   const covered = useBackdropCovered();
-  const idle = useSharedValue(0);
-  const performance = useSharedValue(0);
+  const performanceRamp = useClockRamp(time);
+  // Reduce Motion's greeting: a still expression instead of the performance.
+  const stillGreeting = useSharedValue(false);
   const variant = useSharedValue(0);
   const interaction = usePetInteraction();
   const register = interaction?.register;
@@ -34,10 +35,8 @@ export function useShadowMotion(preview: boolean) {
         busy = false;
         generation++;
         clearTimeout(timer);
-        cancelAnimation(idle);
-        cancelAnimation(performance);
-        idle.value = 0;
-        performance.value = 0;
+        performanceRamp.clear();
+        stillGreeting.value = false;
         if (unregister) {
           unregister();
           setBusy?.(false);
@@ -52,33 +51,22 @@ export function useShadowMotion(preview: boolean) {
         variant.value = Math.random() < 0.5 ? 0 : 1;
         const finish = () => {
           if (!active || ticket !== generation) return;
-          performance.value = 0;
+          performanceRamp.clear();
+          stillGreeting.value = false;
           busy = false;
           setBusy?.(false);
         };
         if (reduced) {
-          performance.value = -1;
+          stillGreeting.value = true;
           timer = setTimeout(finish, 1800);
         } else {
-          performance.value = 0;
-          performance.value = withTiming(
-            4,
-            { duration: 4000, easing: Easing.linear },
-            (done) => {
-              if (done) scheduleOnRN(finish);
-            },
-          );
+          performanceRamp.run(4, finish);
         }
       };
       const start = () => {
         stop();
         if (preview) return;
         active = true;
-        if (!reduced)
-          idle.value = withRepeat(
-            withTiming(24, { duration: 24000, easing: Easing.linear }),
-            -1,
-          );
         unregister = register?.(play);
       };
       // Sheets, dialogs and the lock cover pause it like leaving the screen.
@@ -92,7 +80,22 @@ export function useShadowMotion(preview: boolean) {
         subscription.remove();
         stop();
       };
-    }, [preview, reduced, covered, idle, performance, variant, register, setBusy]),
+    }, [
+      preview,
+      reduced,
+      covered,
+      performanceRamp,
+      stillGreeting,
+      variant,
+      register,
+      setBusy,
+    ]),
+  );
+  const still = preview || reduced;
+  const idle = useDerivedValue(() => (still ? 0 : time.value % 24));
+  // -1 is the still greeting; otherwise seconds into the 4 s performance.
+  const performance = useDerivedValue(() =>
+    stillGreeting.value ? -1 : performanceRamp.value.value,
   );
   return { idle, performance, variant };
 }
