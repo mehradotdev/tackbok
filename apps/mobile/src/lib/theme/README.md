@@ -189,8 +189,11 @@ sheer granite wall, in the spirit of El Capitan, above a misty pine valley
 Bagel Fat One, with a magenta header bar) and Erika's forest at dusk, where a
 brass lantern hangs from a branch and fireflies blink (dark, Baskervville).
 KitchenWiz is a collaboration with KitchenWiz (kitchenwiz.se): a
-sunny kitchen counter with a steaming green enamel pot, basil, tomatoes, a
-cutting board and a blue tea towel (light, Figtree, with a green header bar).
+sunny kitchen counter seen from a little above, with a wall rail of utensils
+and a maple board, a steaming jade enamel pot, a walnut board of vegetables
+and a blue tea towel (light, Figtree, with a green header bar). The KW
+monogram on the maple board is a vector path (`KITCHENWIZ_MONOGRAM`) drawn
+over the texture at `kitchenwizMonogramRect`.
 The detailed layers (`BEA_SCENE`, `DENISE_ROOM`, `DENISE_FIGURE`,
 `DENISE_HEAD`, `GIUSEPPE_LAKE`, `GIUSEPPE_CAIRN`, `KRISTEN_SCENE`, `ERIKA_SCENE`,
 `KITCHENWIZ_SCENE`)
@@ -248,15 +251,18 @@ lantern glass glows above the ceiling (the owner's choice), so text crossing
 it drops below 4.5:1 for a moment.
 KitchenWiz lifts its still life the way Bea and Kristen do, toward the wall,
 to `KITCHENWIZ_TEXT_CONTRAST` (4.6, so 4.5:1 after the dither); its colours
-are chosen light enough that the lift barely touches them. Its steam only
-lightens the scene. Its muted text is not covered.
+are chosen light enough that the lift barely touches them. The bare walnut
+board is left dark (the owner's choice), so text over it drops to about 2:1;
+the vegetables on it keep the lift. Its steam only lightens the scene. Its
+muted text is not covered.
 Giuseppe has no such lift (the owner kept it as is): its lit cairn reaches
 about 2:1 and the sun glow on the lake about 3:1.
 
 Run `node scripts/art/render-friends.cjs` from the mobile directory to compile
 all the shaders and render the seven scenes at phone, iPad, landscape and
 picker sizes in `/tmp/friend-previews`. It exits 1 if body text over Bea,
-Denise, Kristen, Higa, KitchenWiz or Erika (outside `erikaLanternBox`) drops below 4.5:1 (or below a lower Kristen `floor`; it checks
+Denise, Kristen, Higa, KitchenWiz (outside `kitchenwizBoardRect`) or Erika (outside
+`erikaLanternBox`) drops below 4.5:1 (or below a lower Kristen `floor`; it checks
 `--color-foreground` only), if Kristen's hiker or hawk strays outside
 `kristenLifeBand`, if KitchenWiz's steam strays outside `kitchenwizSteamBox`,
 or if a Denise layer draws outside its box. Giuseppe's lowest contrast is only reported. The headless renderer is CPU-only and slow (about 15

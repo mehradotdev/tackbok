@@ -95,6 +95,9 @@ for (const ext of ['.ts', '.tsx'])
     );
     if (!deniseStills[name]) throw Error(`could not decode ${file}`);
   }
+  // Drawn over KitchenWiz's board, as the app does; throws on bad path data.
+  const kitchenwizMonogram = Skia.Path.MakeFromSVGString(shaders.KITCHENWIZ_MONOGRAM);
+  if (!kitchenwizMonogram) throw Error('KITCHENWIZ_MONOGRAM is not a valid path');
   const out = process.argv[2] || '/tmp/friend-previews';
   fs.mkdirSync(out, { recursive: true });
   const e = React.createElement;
@@ -160,6 +163,7 @@ for (const ext of ['.ts', '.tsx'])
       const lifeBand = shaders.kristenLifeBand(width, height);
       const kw = tokens('kitchenwiz');
       const steamBox = shaders.kitchenwizSteamBox(width, height);
+      const monogramRect = shaders.kitchenwizMonogramRect(width, height);
       const scenes = [
         {
           name: 'bea',
@@ -400,6 +404,7 @@ for (const ext of ['.ts', '.tsx'])
           name: 'kitchenwiz',
           foreground: kw['--color-foreground'],
           minimum: 4.5,
+          exclude: shaders.kitchenwizBoardRect(width, height),
           tree: [
             layer(
               fx.KITCHENWIZ_SCENE,
@@ -414,6 +419,18 @@ for (const ext of ['.ts', '.tsx'])
               width,
               height,
             ),
+            e(headless.Path, {
+              path: kitchenwizMonogram,
+              color: shaders.KITCHENWIZ_MONOGRAM_COLOR,
+              opacity: shaders.KITCHENWIZ_MONOGRAM_OPACITY,
+              transform: [
+                { translateX: monogramRect.x },
+                { translateY: monogramRect.y },
+                {
+                  scale: monogramRect.height / shaders.KITCHENWIZ_MONOGRAM_BOX.height,
+                },
+              ],
+            }),
             layer(
               fx.KITCHENWIZ_STEAM,
               { size: [width, height], time },

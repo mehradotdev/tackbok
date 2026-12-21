@@ -641,7 +641,7 @@ export const THEME_DEFINITIONS = [
   {
     id: 'kitchenwiz',
     name: 'KitchenWiz',
-    description: 'A sunny kitchen counter with a steaming green pot',
+    description: 'A sunny kitchen counter with a steaming jade pot',
     variant: 'light',
     enableTimelineBorders: false,
     backdropId: 'kitchenwiz',
@@ -1204,7 +1204,7 @@ export const DENISE_TEXT_CONTRAST = 4.7;
 
 /** Body-text contrast KitchenWiz's counter keeps against the foreground: the
  *  scene lifts any darker pixel toward the wall (4.6 targets 4.5:1 after the
- *  fine dither). Steam only lightens it.
+ *  fine dither), except the bare walnut board. Steam only lightens it.
  *  shortcut: muted prompt text is not covered (as in Higa and Erika); target the
  *  muted colour if prompts need AA over the still life. */
 export const KITCHENWIZ_TEXT_CONTRAST = 4.6;

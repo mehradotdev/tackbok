@@ -1,5 +1,8 @@
 import {
+  KITCHENWIZ_SCENE,
   KITCHENWIZ_STEAM,
+  kitchenwizBoardRect,
+  kitchenwizMonogramRect,
   kitchenwizScale,
   kitchenwizSteamBox,
 } from './kitchenwiz-shader';
@@ -46,5 +49,65 @@ describe('kitchenwizSteamBox', () => {
     expect(box.y + box.height).toBeGreaterThanOrEqual(
       toScreenY(shaderConstant('STEAM_BOTTOM')),
     );
+  });
+});
+
+const SIZES = [
+  [390, 790],
+  [402, 756],
+  [820, 1180],
+  [1180, 720],
+  [160, 210],
+  // Picker card bodies (phone grid, tablet row), where the rail's top margin wins.
+  [264, 240],
+  [380, 170],
+];
+
+describe('kitchenwizBoardRect', () => {
+  test('mirrors the board block in the shader', () => {
+    expect(KITCHENWIZ_SCENE).toContain(
+      'float2 q = rot(p - float2(-300.0, -24.0), -0.04);\n' +
+        '    float topFace = sdBox(q, float2(0.0), float2(76.0, 16.0), 10.0);\n' +
+        '    float side = sdBox(q, float2(0.0, 4.5), float2(76.0, 16.0), 10.0);',
+    );
+  });
+
+  // The board's corners back in scene space: q = rot(p - centre, -0.04), and
+  // rot() is its own inverse with the angle negated.
+  const a = -0.04;
+  const corners = [-76, 76].flatMap((x) =>
+    [-16, 16 + 4.5].map((y) => [
+      -300 + Math.cos(a) * x - Math.sin(a) * y,
+      -24 + Math.sin(a) * x + Math.cos(a) * y,
+    ]),
+  );
+
+  test.each(SIZES)('holds the whole board at %i × %i', (width, height) => {
+    const s = kitchenwizScale(width, height);
+    const counter = height - 92 * s;
+    const rect = kitchenwizBoardRect(width, height);
+    for (const [x, y] of corners) {
+      const sx = width + x * s;
+      const sy = counter + y * s;
+      expect(sx).toBeGreaterThanOrEqual(rect.x);
+      expect(sx).toBeLessThanOrEqual(rect.x + rect.width);
+      expect(sy).toBeGreaterThanOrEqual(rect.y);
+      expect(sy).toBeLessThanOrEqual(rect.y + rect.height);
+    }
+  });
+});
+
+describe('kitchenwizMonogramRect', () => {
+  test.each(SIZES)('sits on screen, right of centre, at %i × %i', (width, height) => {
+    const rect = kitchenwizMonogramRect(width, height);
+    expect(rect.x).toBeGreaterThan(width / 2);
+    expect(rect.x + rect.width).toBeLessThan(width);
+    expect(rect.y).toBeGreaterThan(0);
+    expect(rect.y + rect.height).toBeLessThan(height);
+  });
+
+  test('hangs near the top of a phone scene, above the worktop', () => {
+    const rect = kitchenwizMonogramRect(402, 756);
+    expect(rect.y).toBeLessThan(756 * 0.35);
   });
 });

@@ -4,6 +4,7 @@ import {
   Canvas,
   Group,
   Image,
+  Path,
   Rect,
   Shader,
   Skia,
@@ -49,8 +50,13 @@ import { BEA_MIST, BEA_SCENE } from './bea-shader';
 import { GIUSEPPE_BOKEH, GIUSEPPE_CAIRN, GIUSEPPE_LAKE } from './giuseppe-shader';
 import { HIGA_SCENE } from './higa-shader';
 import {
+  KITCHENWIZ_MONOGRAM,
+  KITCHENWIZ_MONOGRAM_BOX,
+  KITCHENWIZ_MONOGRAM_COLOR,
+  KITCHENWIZ_MONOGRAM_OPACITY,
   KITCHENWIZ_SCENE,
   KITCHENWIZ_STEAM,
+  kitchenwizMonogramRect,
   kitchenwizSteamBox,
 } from './kitchenwiz-shader';
 import {
@@ -89,6 +95,7 @@ const kristenLife = Skia.RuntimeEffect.Make(KRISTEN_LIFE);
 const higaScene = Skia.RuntimeEffect.Make(HIGA_SCENE);
 const kitchenwizScene = Skia.RuntimeEffect.Make(KITCHENWIZ_SCENE);
 const kitchenwizSteam = Skia.RuntimeEffect.Make(KITCHENWIZ_STEAM);
+const kitchenwizMonogram = Skia.Path.MakeFromSVGString(KITCHENWIZ_MONOGRAM);
 const erikaScene = Skia.RuntimeEffect.Make(ERIKA_SCENE);
 const erikaMist = Skia.RuntimeEffect.Make(ERIKA_MIST);
 const erikaLight = Skia.RuntimeEffect.Make(ERIKA_LIGHT);
@@ -540,12 +547,29 @@ function KitchenWizScene({ width, height, preview }: Size & { preview: boolean }
   const steamBox = useMemo(() => kitchenwizSteamBox(width, height), [width, height]);
   const texture = useShaderTexture(kitchenwizScene, scene, full, PixelRatio.get());
   const steam = useDerivedValue(() => ({ size: scene.size, time: time.value }));
+  const monogram = useMemo(() => {
+    const r = kitchenwizMonogramRect(width, height);
+    const k = r.height / KITCHENWIZ_MONOGRAM_BOX.height;
+    return [{ translateX: r.x }, { translateY: r.y }, { scale: k }];
+  }, [width, height]);
+  // Burned into the board, so it waits for the baked scene.
+  const monogramOpacity = useDerivedValue(() =>
+    texture.value ? KITCHENWIZ_MONOGRAM_OPACITY : 0,
+  );
 
   return (
     <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
       {/* The theme colour shows until the texture is ready, or if a shader fails. */}
       <Rect x={0} y={0} width={width} height={height} color={wall} />
       <Image image={texture} x={0} y={0} width={width} height={height} fit="fill" />
+      {kitchenwizMonogram && (
+        <Path
+          path={kitchenwizMonogram}
+          color={KITCHENWIZ_MONOGRAM_COLOR}
+          opacity={monogramOpacity}
+          transform={monogram}
+        />
+      )}
       {kitchenwizSteam && (
         <Rect {...steamBox}>
           <Shader source={kitchenwizSteam} uniforms={steam} />

@@ -178,7 +178,7 @@ export const THEMES = [
   {
     "id": "kitchenwiz",
     "name": "KitchenWiz",
-    "description": "A sunny kitchen counter with a steaming green pot",
+    "description": "A sunny kitchen counter with a steaming jade pot",
     "variant": "light",
     "enableTimelineBorders": false,
     "backdropId": "kitchenwiz",
