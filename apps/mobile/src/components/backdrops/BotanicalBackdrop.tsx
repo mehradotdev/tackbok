@@ -172,7 +172,7 @@ export function BotanicalBackdrop({ preview = false }: { preview?: boolean }) {
     };
   }, [width, height]);
 
-  if (!primary || !ring || !accent) return null;
+  if (!primary || !ring || !accent || (android && !background)) return null;
 
   const dappleRadius = width * 0.5;
 

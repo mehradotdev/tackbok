@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import { Platform, StyleSheet } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import { useSettingsStore } from '~/lib/settings';
 import { getThemeConfig } from '~/lib/theme/themes';
 import type { BackdropId } from '~/lib/theme/registry';
@@ -87,11 +87,14 @@ export function ThemeBackdrop({
   surface?: boolean;
 }) {
   const themeId = useSettingsStore((s) => s.theme);
+  const reducedMotion = useReducedMotion();
   const backdropId = getThemeConfig(themeId).backdropId;
   if (!backdropId) return null;
 
   const Backdrop = BACKDROPS[backdropId];
-  const onSurface = surface && !still && Platform.OS === 'android';
+  // A still scene gains nothing from a surface, and Reduce Motion would skip
+  // the reveal below and show the surface's black first frame.
+  const onSurface = surface && !still && !reducedMotion && Platform.OS === 'android';
   const scene = <Backdrop celebrate={celebrate} underHeader={underHeader} />;
   return (
     <BackdropStillContext value={still}>
