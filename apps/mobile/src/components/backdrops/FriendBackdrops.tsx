@@ -10,7 +10,7 @@ import {
   useImage,
   type SkImage,
 } from 'react-native-skia';
-import { useDerivedValue } from 'react-native-reanimated';
+import Animated, { FadeIn, useDerivedValue } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
 import { useFrameClock } from '~/hooks/useFrameClock';
 import {
@@ -64,7 +64,7 @@ import {
 import { useBackdropReducedMotion } from './backdrop-still';
 import { easedSwing } from './loop-phase';
 import { BACKDROP_FPS } from './backdrop-fps';
-import { useBackdropCanvasAndroid } from './backdrop-surface';
+import { SURFACE_REVEAL_DELAY_MS, useBackdropCanvasAndroid } from './backdrop-surface';
 
 const deniseRoom = Skia.RuntimeEffect.Make(DENISE_ROOM);
 const deniseStill = Skia.RuntimeEffect.Make(DENISE_STILL);
@@ -155,10 +155,26 @@ function DeniseStills(props: DeniseProps) {
     if (figure && head) deniseStills = { figure, head };
   }, [figure, head]);
   const stills = cached ?? (figure && head ? { figure, head } : null);
-  if (stills || failed)
-    return (
+  if (stills || failed) {
+    const scene = (
       <DeniseScene {...props} figureStill={stills?.figure} headStill={stills?.head} />
     );
+    // On a surface the scene's canvas is new once the stills decode, possibly
+    // after ThemeBackdrop's reveal: hide it until it has drawn, like that does.
+    return android && !cached ? (
+      <Animated.View
+        entering={FadeIn.delay(SURFACE_REVEAL_DELAY_MS).duration(300)}
+        pointerEvents="none"
+        style={StyleSheet.absoluteFill}>
+        {scene}
+      </Animated.View>
+    ) : (
+      scene
+    );
+  }
+  // On a surface, draw nothing while loading: the screen already shows the
+  // theme colour, and a placeholder surface would be swapped for a new one.
+  if (android) return null;
   return (
     <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
       <Rect

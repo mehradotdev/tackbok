@@ -92,9 +92,15 @@ export function ThemeBackdrop({
   if (!backdropId) return null;
 
   const Backdrop = BACKDROPS[backdropId];
-  // A still scene gains nothing from a surface, and Reduce Motion would skip
-  // the reveal below and show the surface's black first frame.
-  const onSurface = surface && !still && !reducedMotion && Platform.OS === 'android';
+  // A still scene gains nothing from a surface (Bea is always still), and
+  // Reduce Motion would skip the reveal below and show the surface's black
+  // first frame.
+  const onSurface =
+    surface &&
+    !still &&
+    !reducedMotion &&
+    backdropId !== 'bea' &&
+    Platform.OS === 'android';
   const scene = <Backdrop celebrate={celebrate} underHeader={underHeader} />;
   return (
     <BackdropStillContext value={still}>
