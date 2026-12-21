@@ -5,6 +5,6 @@
     "NSCameraUsageDescription": "O Tackbok precisa de acesso à câmera para tirar fotos para as entradas do diário de gratidão.",
     "NSMicrophoneUsageDescription": "O Tackbok precisa de acesso ao microfone para gravar notas de voz para as entradas do diário de gratidão.",
     "NSFaceIDUsageDescription": "Permita que o Tackbok use o Face ID para proteger seu diário.",
-    "NSLocalNetworkUsageDescription": "O Expo Dev Launcher usa a rede local para encontrar servidores de desenvolvimento no seu computador e se conectar a eles."
+    "NSLocalNetworkUsageDescription": "O Expo Dev Launcher usa a rede local para encontrar servidores de desenvolvimento no seu computador e conectar-se a eles."
   }
 }

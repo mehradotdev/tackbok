@@ -56,11 +56,11 @@ Portuguese uses one `pt` catalog for every `pt-*` device. Address the reader as
 `você` with third-person verbs, without mixing in `te`. Prefer words both Brazil and
 Portugal use (apagar, telefone, dispositivo, pesquisar, escrever). When no shared
 word fits, use the Brazilian form: tela, arquivo, salvar, baixar, configurações,
-compartilhar, câmera, anônimo, “o app”, and gerunds such as “Sincronizando…”.
+compartilhar, câmera, anônimo, pular, conosco, “o app”, and gerunds such as “Sincronizando…”.
 Use neutral phrasing such as “sentir gratidão” instead of grato/grata.
 
 Use recognizable transliterations of Tackbok where appropriate in other scripts.
-Keep “Tackbok” in Latin-script languages, including German, French, Italian, and Spanish.
+Keep “Tackbok” in Latin-script languages, including German, French, Italian, Portuguese, and Spanish.
 Do not translate it literally or invent a new product name. Keep Google Drive,
 GitHub, and other third-party names recognizable.
 

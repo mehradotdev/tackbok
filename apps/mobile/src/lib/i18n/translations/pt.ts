@@ -18,7 +18,7 @@ export const pt = {
   // Replaces the time-of-day greeting on these local dates (lib/seasonal/events.ts)
   'greeting.christmasEve': 'Feliz véspera de Natal',
   'greeting.merryChristmas': 'Feliz Natal',
-  'greeting.newYearsEve': 'Boa passagem de ano',
+  'greeting.newYearsEve': 'Feliz véspera de Ano-Novo',
   'greeting.happyNewYear': 'Feliz Ano-Novo',
 
   // Common
@@ -41,7 +41,7 @@ export const pt = {
   // Marks a feature added in a recent update (dot next to a setting).
   'common.new': 'Novo',
   'common.shareFeedback': 'Enviar comentários',
-  'common.contactUs': 'Fale conosco',
+  'common.contactUs': 'Falar conosco',
   'common.unknownError': 'Erro desconhecido',
   'common.retry': 'Tentar de novo',
 
@@ -75,7 +75,7 @@ export const pt = {
   // Banner on an entry that still has another version; the button opens Other versions.
   'entry.otherVersionBanner': 'Esta entrada tem outra versão.',
   'entry.compareVersions': 'Comparar',
-  'entry.compareVersionsHint': 'Abre Outras versões com esta entrada primeiro.',
+  'entry.compareVersionsHint': 'Abre “Outras versões” com esta entrada primeiro.',
   // Screen reader labels of the edit and delete icons on an entry.
   'entry.editEntry': 'Editar entrada',
   'entry.deleteEntryLabel': 'Apagar entrada',
@@ -95,7 +95,8 @@ export const pt = {
   'entry.chooseFromLibrary': 'Escolher da galeria',
   'entry.pasteFromClipboard': 'Colar da área de transferência',
   'entry.clipboardHasNoImage': 'Não há imagem na área de transferência',
-  'entry.clipboardImageInvalid': 'Não é possível adicionar a imagem copiada',
+  'entry.clipboardImageInvalid':
+    'Não é possível adicionar a imagem da área de transferência',
   'entry.receivedImageInvalid': 'Não é possível adicionar esta imagem',
   'entry.receivedImageTooLarge': 'Esta imagem é grande demais para adicionar',
   'entry.maximumCountPhotosPerEntry': 'Máximo de {count} fotos por entrada',
@@ -158,7 +159,7 @@ export const pt = {
   prompt_faith_6:
     'Escreva sobre um momento em que você sentiu com clareza a orientação de um poder maior.',
   prompt_faith_7: 'Que ensinamento ou citação inspira seu dia a dia?',
-  prompt_faith_8: 'Como você encontra conexão espiritual no meio de uma semana corrida?',
+  prompt_faith_8: 'Como você encontra conexão espiritual no meio de uma semana agitada?',
   prompt_faith_9:
     'Reflita sobre um momento em que sua fé trouxe conforto durante a incerteza.',
 
@@ -188,29 +189,29 @@ export const pt = {
 
   // Prompts - Friends
   prompt_friends_1: 'Que amizade deixou sua vida mais leve recentemente?',
-  prompt_friends_2: 'Que lembrança com uma amizade ainda faz você sorrir?',
+  prompt_friends_2: 'Que lembrança com uma pessoa amiga ainda faz você sorrir?',
   prompt_friends_3: 'Quem você quer encorajar esta semana?',
   prompt_friends_4: 'Que qualidade você mais valoriza nas suas amizades mais próximas?',
   prompt_friends_5:
-    'Escreva sobre uma amizade que ajudou você a ver as coisas de outra perspectiva.',
-  prompt_friends_6: 'Como você prefere demonstrar carinho e gratidão às suas amizades?',
+    'Escreva sobre uma pessoa amiga que ajudou você a ver as coisas de outra perspectiva.',
+  prompt_friends_6: 'Como você prefere demonstrar carinho e apreço às suas amizades?',
   prompt_friends_7:
-    'Com que amizade você não fala há algum tempo, e o que gostaria de dizer?',
+    'Com que pessoa amiga você não fala há algum tempo, e o que gostaria de dizer a ela?',
   prompt_friends_8:
-    'Descreva uma aventura divertida ou inesperada que você viveu com uma amizade.',
+    'Descreva uma aventura divertida ou inesperada que você viveu com uma pessoa amiga.',
   prompt_friends_9: 'Que lição você aprendeu com uma das suas amizades?',
 
   // Prompts - Family
   prompt_family_1: 'Por qual tradição de família você sente gratidão?',
-  prompt_family_2: 'Quem da sua família ensinou algo que ficou para sempre?',
+  prompt_family_2: 'Quem da sua família ensinou a você algo que ficou para sempre?',
   prompt_family_3: 'Que pequeno momento em família você quer lembrar?',
   prompt_family_4: 'Que história da sua família inspira você?',
   prompt_family_5: 'Como sua relação com alguém da família mudou ao longo do tempo?',
   prompt_family_6:
     'Escreva sobre uma habilidade ou receita que passou de geração em geração na sua família.',
   prompt_family_7:
-    'Que traço de personalidade você tem em comum com seu pai, sua mãe ou um irmão?',
-  prompt_family_8: 'Descreva uma lembrança de infância que ainda traz muita alegria.',
+    'Que traço de personalidade você tem em comum com seu pai, sua mãe, um irmão ou uma irmã?',
+  prompt_family_8: 'Descreva uma lembrança de infância que ainda traz imensa alegria.',
   prompt_family_9: 'Como sua família se apoia nos momentos difíceis?',
 
   // Prompts - Little Things
@@ -221,11 +222,11 @@ export const pt = {
     'Descreva um pequeno detalhe do dia a dia, ao seu redor, que você acha bonito.',
   prompt_littleThings_5: 'Qual é seu som favorito ao acordar de manhã?',
   prompt_littleThings_6:
-    'Escreva sobre um prazer simples que você espera com vontade todos os dias.',
+    'Escreva sobre um prazer simples que você aguarda com alegria todos os dias.',
   prompt_littleThings_7: 'Qual foi a melhor parte da sua rotina matinal hoje?',
   prompt_littleThings_8:
-    'Descreva um encontro rápido com um desconhecido que trouxe alegria para você.',
-  prompt_littleThings_9: 'Que objeto barato faz muita diferença na sua vida?',
+    'Descreva um encontro rápido com uma pessoa desconhecida que trouxe alegria para você.',
+  prompt_littleThings_9: 'Que item de baixo custo faz muita diferença na sua vida?',
 
   // Default Worksheet Template Keys
   'worksheet.whatIAmGratefulForToday': 'Hoje sinto gratidão por…',
@@ -429,7 +430,7 @@ export const pt = {
     'O que fazer com as entradas que já existem no Tackbok?',
   'backup.skipExistingEntriesRecommended': 'Ignorar entradas existentes (recomendado)',
   'backup.onlyImportEntriesWithNewNoteIds': 'Importar só entradas com IDs novos',
-  'backup.overwriteMatchingEntries': 'Substituir entradas iguais',
+  'backup.overwriteMatchingEntries': 'Substituir entradas com o mesmo ID',
   'backup.replaceExistingEntriesWhenNoteIdsMatch':
     'Substituir entradas existentes quando os IDs forem iguais',
   'backup.importFromPresentlyApp': 'Importar do app Presently',
@@ -498,7 +499,7 @@ export const pt = {
     'Pratique a gratidão com o Tackbok, um diário de gratidão simples, gratuito e privado',
   'appInfo.supportTackbok': 'Apoiar o Tackbok',
   'appInfo.tackbokIsFreeToUseAndThatsNotChangingIf':
-    'O Tackbok é gratuito, e isso não vai mudar. Se ele trouxe um pouco mais de gratidão para o seu dia, você pode apoiá-lo, mas não há nada para desbloquear. Todo mundo recebe o mesmo app.',
+    'O Tackbok é gratuito, e isso não vai mudar. Se ele trouxe um pouco mais de gratidão para o seu dia, você pode apoiá-lo, mas não há nada para desbloquear. Todas as pessoas recebem o mesmo app.',
   'appInfo.keepingTackbokRunningCurrentlyCostsAboutUs3325Per':
     'Hoje, manter o Tackbok funcionando custa cerca de US$\u00A033,25 por mês, sem contar impostos, taxas e uso excedente. Se ele tem valido a pena para você, até uma pequena contribuição ajuda a mantê-lo gratuito para todos.',
   'appInfo.waysToSupport': 'Formas de apoiar',
@@ -508,7 +509,7 @@ export const pt = {
     'Ajuda a terminar o meu trabalho 10 minutos mais cedo',
   'appInfo.heartfeltThanks': 'Um obrigado de coração',
   'appInfo.helpsPayForHostingAndOnlineServices':
-    'Ajuda a pagar a hospedagem e os serviços on-line',
+    'Ajuda a pagar a hospedagem e os serviços online',
   'appInfo.bigThanks': 'Um grande obrigado',
   'appInfo.helpsTestAndReleaseTackbokUpdates':
     'Ajuda a testar e lançar atualizações do Tackbok',
@@ -651,7 +652,7 @@ export const pt = {
     'Seu nome só é usado para cumprimentar você dentro do app.',
   'onboarding.yourNameOptional': 'Seu nome (opcional)',
   'onboarding.staysOnYourDevice': 'Fica no seu dispositivo.',
-  'onboarding.makeItYours': 'Deixe com a sua cara',
+  'onboarding.makeItYours': 'Personalize do seu jeito',
   'onboarding.pickALookYouCanChangeEverythingLaterInSettings':
     'Escolha um visual. Você pode mudar tudo depois nas Configurações.',
   'onboarding.aWalkInTheMorningSun': 'Uma caminhada ao sol da manhã',
@@ -665,7 +666,7 @@ export const pt = {
   'onboarding.pickAtLeastCount': 'Escolha pelo menos {count}',
   'onboarding.helpImproveTackbok': 'Quer ajudar a melhorar o Tackbok?',
   'onboarding.tackbokIsFreeAndOpenSourceAnonymousStatsHelpUs':
-    'O Tackbok é gratuito e de código aberto. Estatísticas anônimas nos ajudam a encontrar erros e a ver quais recursos importam.',
+    'O Tackbok é gratuito e de código aberto. Com estatísticas anônimas, conseguimos encontrar erros e ver quais recursos importam.',
   'onboarding.anonymousUsageStatsOnlyIncludingWhichScreensAndFeaturesGet':
     'Apenas estatísticas de uso anônimas, como quais telas e recursos são usados.',
   'onboarding.neverYourJournalContentPhotosVoiceMemosOrAnythingYou':
@@ -810,7 +811,7 @@ export const pt = {
   // Cloud Backup & Sync
   'cloud.attentionNeeded': 'Requer atenção',
   'cloud.backUpAndSyncYourJournalWithYourOwnGoogle':
-    'Faça backup e sincronize seu diário com seu próprio Google Drive. Ele vai direto do seu telefone para o seu Drive. O desenvolvedor do Tackbok nunca tem acesso a ele.',
+    'Faça backup e sincronize seu diário com seu próprio Google Drive. Ele vai direto do seu telefone para o seu Drive. Quem desenvolve o Tackbok nunca vê seu diário.',
   'cloud.lastUpdatedDateTime': 'Última atualização: {date}, {time}',
   'cloud.beforeYouConnect': 'Antes de conectar',
   'cloud.checkingGoogleDriveForChanges': 'Procurando alterações no Google Drive…',
@@ -827,7 +828,7 @@ export const pt = {
   'cloud.cloudBackupDeletionReceived': 'Exclusão do backup na nuvem recebida',
   'cloud.cloudBackupNumber': 'Backup na nuvem {number}',
   'cloud.backupsAreEncryptedInTransitAndAtRestByGoogle':
-    'Seu backup vai direto deste telefone para uma pasta oculta do Tackbok no seu Google Drive. Ele nunca é enviado ao desenvolvedor do Tackbok, e o Tackbok não tem acesso aos seus outros arquivos do Drive. O Google o protege como seus outros arquivos, mas ele não tem criptografia de ponta a ponta.',
+    'Seu backup vai direto deste telefone para uma pasta oculta do Tackbok no seu Google Drive. Ele nunca é enviado a quem desenvolve o Tackbok, e o Tackbok não tem acesso aos seus outros arquivos do Drive. O Google protege esse backup como seus outros arquivos, mas ele não tem criptografia de ponta a ponta.',
   'cloud.restoreComplete': 'Restauração concluída',
   'cloud.restoreNeedsAttention': 'A restauração requer atenção',
   'cloud.restorePausedItContinuesWhenTackbokIsOpenAndOnline':
@@ -836,7 +837,7 @@ export const pt = {
     'Você pode continuar usando o Tackbok durante a restauração.',
   // While a cloud restore reads and saves the journal; a large one can keep
   // the app busy for a while, so it doesn't promise the app stays usable.
-  'cloud.restoreMayTakeAMoment': 'Isso pode levar um tempinho.',
+  'cloud.restoreMayTakeAMoment': 'Isso pode levar alguns instantes.',
   'cloud.yourJournalIsReadyDownloadingPhotosAndVoiceNotesProgress':
     'Seu diário está pronto. Fotos e notas de voz neste dispositivo: {downloaded} de {total}.',
   'cloud.photosAndVoiceNotesWaitingForWiFiCount':
@@ -858,7 +859,7 @@ export const pt = {
   'cloud.disconnect': 'Desconectar',
   'cloud.disconnecting': 'Desconectando…',
   'cloud.disconnectedYourJournalStaysOnThisPhone':
-    'Desconectado. Seu diário continua neste telefone, e seu backup continua no seu Google Drive.',
+    'Google Drive desconectado. Seu diário continua neste telefone, e seu backup continua no seu Google Drive.',
   'cloud.couldNotDisconnectTryAgain': 'Não foi possível desconectar. Tente de novo.',
   'cloud.pausing': 'Pausando…',
   'cloud.disconnectProvider': 'Desconectar {provider}',
@@ -888,7 +889,7 @@ export const pt = {
   'cloud.googleDriveStorageIsFull': 'O armazenamento do Google Drive está cheio.',
   'cloud.googleDriveStatus': 'Google Drive: {status}',
   'cloud.ifGoogleShowsADriveAccessCheckboxSelectItBackup':
-    'Se o Google pedir para o Tackbok usar uma pasta própria no seu Drive, permita para que o backup possa se conectar.',
+    'Se o Google pedir para o Tackbok usar uma pasta própria no seu Drive, permita o acesso para que o backup funcione.',
   'cloud.journalDeletionReceived': 'Exclusão do diário recebida',
   'cloud.photosAndVoiceNotesSyncOnlyOnWiFi':
     'As fotos e notas de voz só são enviadas e baixadas por Wi-Fi. O resto do diário continua com backup pelos dados móveis, a menos que uma nova foto do perfil esteja aguardando Wi-Fi.',
@@ -896,7 +897,7 @@ export const pt = {
   'cloud.keepLocalJournalData': 'Manter os dados do diário neste dispositivo',
   'cloud.keepTheCloudCopyAndOtherDevices':
     'Manter a cópia na nuvem e os outros dispositivos',
-  'cloud.lastSuccessfulSyncDate': 'Última sincronização: {date}',
+  'cloud.lastSuccessfulSyncDate': 'Última sincronização bem-sucedida: {date}',
   'cloud.localDataAndTheCloudBackupWillBothRemainOther':
     'Os dados locais e o backup na nuvem serão mantidos. Os outros dispositivos continuam conectados.',
   'cloud.savingYourChangesToGoogleDrive': 'Salvando suas alterações no Google Drive…',
@@ -985,7 +986,7 @@ export const pt = {
   'cloud.conflicts.versionsChanged':
     'As versões mudaram enquanto você escolhia, então nada foi salvo. Confira e escolha de novo.',
   // Other versions after the last choice, when no entry has another version left.
-  'cloud.conflicts.allDone': 'Pronto. Agora cada entrada tem uma só versão.',
+  'cloud.conflicts.allDone': 'Tudo pronto. Agora cada entrada tem uma só versão.',
   // Other versions: what differs between the versions of one entry.
   'cloud.conflicts.titleDiffers': 'Título diferente',
   'cloud.conflicts.textDiffers': 'Texto diferente',
@@ -998,7 +999,7 @@ export const pt = {
   'cloud.restoreCloudBackup': 'Restaurar backup na nuvem',
   'cloud.restoreFromYourCloudBackup': 'Restaure do seu backup no Google Drive',
   'cloud.restoring': 'Restaurando…',
-  'cloud.safelyQueued': 'Seguro na fila',
+  'cloud.safelyQueued': 'Na fila, em segurança',
   'cloud.gettingChangesFromYourOtherDevices':
     'Buscando alterações dos seus outros dispositivos…',
   'cloud.setupElapsedSeconds': 'Tempo decorrido: {seconds} s',
@@ -1057,7 +1058,7 @@ export const pt = {
     'A exclusão na nuvem já foi confirmada. Apague os dados do diário que ainda restam neste dispositivo.',
   'cloud.finishDeletion': 'Terminar exclusão',
   'cloud.yourGoogleEmailIsStoredSecurelyOnThisDeviceTo':
-    'Seu e-mail do Google fica neste telefone para mostrar qual conta está conectada e é removido quando você desconecta.',
+    'Seu e-mail do Google fica guardado com segurança neste telefone para mostrar qual conta está conectada e é removido quando você desconecta.',
   'cloud.thisDeviceDisconnectsFirstThenDeletesItsLocalJournalThe':
     'Este dispositivo é desconectado primeiro e depois apaga o diário local. O backup na nuvem e os outros dispositivos continuam como estão.',
   'cloud.thisDeviceWasReset': 'O diário deste dispositivo foi redefinido',
@@ -1088,7 +1089,7 @@ export const pt = {
   'cloud.aDeviceBackupPointsToAMissingSnapshot':
     'Falta parte do seu backup no Google Drive. A sincronização parou.',
   'cloud.anotherPhoneBacksUpAsThisDevice':
-    'Outro telefone está fazendo backup como se fosse este dispositivo, por exemplo, depois que um backup do telefone foi restaurado nele. A sincronização parou neste. Continue como um novo dispositivo para voltar a sincronizar. Nada do seu diário se perde.',
+    'Outro telefone está fazendo backup como se fosse este dispositivo, por exemplo, depois que um backup do telefone foi restaurado nele. A sincronização parou neste dispositivo. Continue como um novo dispositivo para voltar a sincronizar. Nada do seu diário se perde.',
   'cloud.thisDeviceClockWasFarAhead':
     'A data e a hora deste dispositivo estavam muito adiantadas, então seus outros dispositivos não conseguem receber as alterações dele. Continue como um novo dispositivo para resolver isso. Nada do seu diário se perde.',
   'cloud.continueAsNewDevice': 'Continuar como um novo dispositivo',
@@ -1152,7 +1153,7 @@ export const pt = {
     'Algumas fotos ou notas de voz deste backup não estão mais guardadas em nenhum lugar, então ficaram de fora.',
   'cloud.history.restoreTitle': 'Restaurar o backup de {date}?',
   'cloud.history.restoreDescription':
-    'As entradas deste backup voltam, incluindo as apagadas desde então, e as entradas que você escreveu depois continuam. Em seguida, você escolhe o que acontece com as entradas que estão nos dois: mantê-las como estão ou substituí-las pela versão do backup, incluindo fotos e etiquetas. Seu nome e sua foto do perfil só são preenchidos se estiverem vazios. Para guardar uma cópia do seu diário como está agora, exporte-o antes nas Configurações.',
+    'As entradas deste backup voltam, incluindo as apagadas desde então, e as entradas que você escreveu depois continuam. Em seguida, você escolhe o que acontece com as entradas que estão no backup e no diário atual: mantê-las como estão ou substituí-las pela versão do backup, incluindo fotos e etiquetas. Seu nome e sua foto do perfil só são preenchidos se estiverem vazios. Para guardar uma cópia do seu diário como está agora, exporte-o antes nas Configurações.',
   'cloud.history.gone': 'Este backup não está mais no Google Drive. Escolha outro.',
   'cloud.history.unreadable': 'Não é possível ler este backup. Escolha outro.',
   'cloud.history.failed':
