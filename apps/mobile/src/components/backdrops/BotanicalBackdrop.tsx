@@ -172,7 +172,7 @@ export function BotanicalBackdrop({ preview = false }: { preview?: boolean }) {
     };
   }, [width, height]);
 
-  if (!primary || !ring || !accent || (android && !background)) return null;
+  if (!primary || !ring || !accent) return null;
 
   const dappleRadius = width * 0.5;
 
@@ -195,7 +195,13 @@ export function BotanicalBackdrop({ preview = false }: { preview?: boolean }) {
           {/* An opaque SurfaceView shows black wherever nothing is drawn, and
               this scene is otherwise translucent over the screen's colour. */}
           {android && (
-            <Rect x={0} y={0} width={width} height={height} color={background} />
+            <Rect
+              x={0}
+              y={0}
+              width={width}
+              height={height}
+              color={background ?? '#dde8d8'}
+            />
           )}
           {/* Skylight: soft light falling from the top, like the mood board kitchen */}
           <Group opacity={SKYLIGHT_OPACITY}>
