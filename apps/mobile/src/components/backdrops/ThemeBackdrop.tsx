@@ -11,6 +11,7 @@ import {
   BeaBackdrop,
   GiuseppeBackdrop,
   HigaBackdrop,
+  KitchenWizBackdrop,
   KristenBackdrop,
 } from './FriendBackdrops';
 import { HelenaBackdrop, PoonamBackdrop } from './SkyBackdrop';
@@ -56,6 +57,7 @@ export const BACKDROPS: Record<BackdropId, ComponentType<BackdropProps>> = {
   giuseppe: GiuseppeBackdrop,
   kristen: KristenBackdrop,
   higa: HigaBackdrop,
+  kitchenwiz: KitchenWizBackdrop,
   erika: ErikaBackdrop,
   christmas: ChristmasBackdrop,
   'new-year': NewYearBackdrop,
