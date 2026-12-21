@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ComponentProps } from 'react';
 import { PixelRatio, StyleSheet, View } from 'react-native';
 import {
   Canvas,
@@ -36,46 +36,6 @@ function CaminoBackdrop({
   preview?: boolean;
 }) {
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
-  return (
-    <View
-      pointerEvents="none"
-      accessible={false}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={StyleSheet.absoluteFill}
-      onLayout={({ nativeEvent: { layout } }) =>
-        setSize((previous) =>
-          previous.width === layout.width && previous.height === layout.height
-            ? previous
-            : { width: layout.width, height: layout.height },
-        )
-      }>
-      {width > 0 && height > 0 && (
-        // A new size remounts the scene: useTexture would otherwise draw the old
-        // picture into a surface of the new size for a few frames.
-        <CaminoScene
-          key={`${width}x${height}`}
-          mode={mode}
-          preview={preview}
-          width={width}
-          height={height}
-        />
-      )}
-    </View>
-  );
-}
-
-function CaminoScene({
-  mode,
-  preview,
-  width,
-  height,
-}: {
-  mode: 'day' | 'night';
-  preview: boolean;
-  width: number;
-  height: number;
-}) {
   const reducedMotion = useBackdropReducedMotion();
   const [background, accent, primary, foreground] = useCSSVariable([
     '--color-background',
@@ -126,81 +86,108 @@ function CaminoScene({
     flight.value >= 0 && flight.value < 0.6 ? 0.62 : 0,
   );
 
-  // The landscape (dozens of paths, 70 dots and the readability wash over the
-  // whole scene) never moves, so it is drawn once into a texture and the canvas
-  // only redraws the sky and birds under it (#359). Drawing the wash into the
-  // texture and the texture over the sky gives the same pixels: source-over is
-  // associative. Until the texture is ready (or if baking fails) the landscape
-  // is drawn live, as before, so the scene is never shown without it.
+  const landscapeProps = { width, height, night, background, foreground, primary };
+
+  return (
+    <View
+      pointerEvents="none"
+      accessible={false}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={StyleSheet.absoluteFill}
+      onLayout={({ nativeEvent: { layout } }) =>
+        setSize((previous) =>
+          previous.width === layout.width && previous.height === layout.height
+            ? previous
+            : { width: layout.width, height: layout.height },
+        )
+      }>
+      {width > 0 && height > 0 && (
+        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+          <Rect x={0} y={0} width={width} height={height}>
+            {skyEffect ? (
+              <Shader source={skyEffect} uniforms={uniforms} />
+            ) : (
+              <LinearGradient
+                start={vec(0, 0)}
+                end={vec(width, height)}
+                colors={[background, accent]}
+              />
+            )}
+          </Rect>
+          {!skyEffect && (
+            <Circle
+              cx={width - shortSide * 0.185}
+              cy={Math.max(shortSide * 0.158, height * 0.17)}
+              r={shortSide * 0.088}
+              color={night ? foreground : primary}
+            />
+          )}
+          {!night && !preview && !reducedMotion && (
+            <Group transform={birdTransform} opacity={birdOpacity}>
+              <Path
+                path="M -15 -5 Q -7 -11 0 0 Q 7 -11 15 -5 M -49 9 Q -43 4 -37 13 Q -31 4 -25 9 M -76 -14 Q -71 -19 -65 -11 Q -59 -19 -54 -14"
+                color={foreground}
+                style="stroke"
+                strokeWidth={1.8}
+                strokeCap="round"
+              />
+            </Group>
+          )}
+          {preview || reducedMotion ? (
+            // A still canvas draws once, so baking would only add work.
+            <CaminoLandscape {...landscapeProps} />
+          ) : (
+            // A new size remounts only this layer: useTexture would otherwise draw
+            // the old picture into a surface of the new size for a few frames.
+            <BakedLandscape key={`${width}x${height}`} {...landscapeProps} />
+          )}
+        </Canvas>
+      )}
+    </View>
+  );
+}
+
+type LandscapeProps = ComponentProps<typeof CaminoLandscape>;
+
+// The landscape (dozens of paths, 70 dots and the readability wash over the
+// whole scene) never moves, so it is drawn once into a texture and the canvas
+// only redraws the sky and birds under it (#359). Drawing the wash into the
+// texture and the texture over the sky gives the same pixels: source-over is
+// associative. Until the texture is ready (or if baking fails) the landscape
+// is drawn live, as before, so the scene is never shown without it.
+function BakedLandscape(props: LandscapeProps) {
+  const { width, height, night, background, foreground, primary } = props;
   const density = PixelRatio.get();
   // useTexture redraws whenever the size object changes identity, so keep it stable.
   const pixels = useMemo(
-    () => ({ width: Math.round(width * density), height: Math.round(height * density) }),
+    () => ({
+      width: Math.max(1, Math.round(width * density)),
+      height: Math.max(1, Math.round(height * density)),
+    }),
     [width, height, density],
   );
-  const liveLandscape = (
-    <CaminoLandscape
-      width={width}
-      height={height}
-      night={night}
-      background={background}
-      foreground={foreground}
-      primary={primary}
-    />
-  );
-  const landscape = useTexture(
-    <Group transform={[{ scale: density }]}>{liveLandscape}</Group>,
+  const texture = useTexture(
+    <Group transform={[{ scale: density }]}>
+      <CaminoLandscape {...props} />
+    </Group>,
     pixels,
     [width, height, density, night, background, foreground, primary],
   );
   const [baked, setBaked] = useState(false);
   useAnimatedReaction(
-    () => landscape.value !== null,
+    () => texture.value !== null,
     (ready, previous) => {
-      if (ready !== previous) scheduleOnRN(setBaked, ready);
+      if (ready && !previous) scheduleOnRN(setBaked, true);
     },
   );
-
-  return (
-    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Rect x={0} y={0} width={width} height={height}>
-        {skyEffect ? (
-          <Shader source={skyEffect} uniforms={uniforms} />
-        ) : (
-          <LinearGradient
-            start={vec(0, 0)}
-            end={vec(width, height)}
-            colors={[background, accent]}
-          />
-        )}
-      </Rect>
-      {!skyEffect && (
-        <Circle
-          cx={width - shortSide * 0.185}
-          cy={Math.max(shortSide * 0.158, height * 0.17)}
-          r={shortSide * 0.088}
-          color={night ? foreground : primary}
-        />
-      )}
-      {!night && !preview && !reducedMotion && (
-        <Group transform={birdTransform} opacity={birdOpacity}>
-          <Path
-            path="M -15 -5 Q -7 -11 0 0 Q 7 -11 15 -5 M -49 9 Q -43 4 -37 13 Q -31 4 -25 9 M -76 -14 Q -71 -19 -65 -11 Q -59 -19 -54 -14"
-            color={foreground}
-            style="stroke"
-            strokeWidth={1.8}
-            strokeCap="round"
-          />
-        </Group>
-      )}
-      {baked ? (
-        <Image image={landscape} x={0} y={0} width={width} height={height} fit="fill" />
-      ) : (
-        liveLandscape
-      )}
-    </Canvas>
+  return baked ? (
+    <Image image={texture} x={0} y={0} width={width} height={height} fit="fill" />
+  ) : (
+    <CaminoLandscape {...props} />
   );
 }
+
 export function CaminoDayBackdrop({ preview }: { preview?: boolean }) {
   return <CaminoBackdrop mode="day" preview={preview} />;
 }
