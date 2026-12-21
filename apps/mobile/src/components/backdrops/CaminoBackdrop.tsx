@@ -1,17 +1,20 @@
-import { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useMemo, useState, type ComponentProps } from 'react';
+import { PixelRatio, StyleSheet, View } from 'react-native';
 import {
   Canvas,
   Circle,
   Group,
+  Image,
   LinearGradient,
   Path,
   Rect,
   Shader,
   Skia,
+  useTexture,
   vec,
 } from 'react-native-skia';
-import { useDerivedValue } from 'react-native-reanimated';
+import { useAnimatedReaction, useDerivedValue } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useCSSVariable } from 'uniwind';
 import { CAMINO_SKY_SHADER } from './camino-sky-shader';
 import { CaminoLandscape } from './CaminoLandscape';
@@ -83,6 +86,8 @@ function CaminoBackdrop({
     flight.value >= 0 && flight.value < 0.6 ? 0.62 : 0,
   );
 
+  const landscapeProps = { width, height, night, background, foreground, primary };
+
   return (
     <View
       pointerEvents="none"
@@ -129,19 +134,60 @@ function CaminoBackdrop({
               />
             </Group>
           )}
-          <CaminoLandscape
-            width={width}
-            height={height}
-            night={night}
-            background={background}
-            foreground={foreground}
-            primary={primary}
-          />
+          {preview || reducedMotion ? (
+            // A still canvas draws once, so baking would only add work.
+            <CaminoLandscape {...landscapeProps} />
+          ) : (
+            // A new size remounts only this layer: useTexture would otherwise draw
+            // the old picture into a surface of the new size for a few frames.
+            <BakedLandscape key={`${width}x${height}`} {...landscapeProps} />
+          )}
         </Canvas>
       )}
     </View>
   );
 }
+
+type LandscapeProps = ComponentProps<typeof CaminoLandscape>;
+
+// The landscape (dozens of paths, 70 dots and the readability wash over the
+// whole scene) never moves, so it is drawn once into a texture and the canvas
+// only redraws the sky and birds under it (#359). Drawing the wash into the
+// texture and the texture over the sky gives the same pixels: source-over is
+// associative. Until the texture is ready (or if baking fails) the landscape
+// is drawn live, as before, so the scene is never shown without it.
+function BakedLandscape(props: LandscapeProps) {
+  const { width, height, night, background, foreground, primary } = props;
+  const density = PixelRatio.get();
+  // useTexture redraws whenever the size object changes identity, so keep it stable.
+  const pixels = useMemo(
+    () => ({
+      width: Math.max(1, Math.round(width * density)),
+      height: Math.max(1, Math.round(height * density)),
+    }),
+    [width, height, density],
+  );
+  const texture = useTexture(
+    <Group transform={[{ scale: density }]}>
+      <CaminoLandscape {...props} />
+    </Group>,
+    pixels,
+    [width, height, density, night, background, foreground, primary],
+  );
+  const [baked, setBaked] = useState(false);
+  useAnimatedReaction(
+    () => texture.value !== null,
+    (ready, previous) => {
+      if (ready && !previous) scheduleOnRN(setBaked, true);
+    },
+  );
+  return baked ? (
+    <Image image={texture} x={0} y={0} width={width} height={height} fit="fill" />
+  ) : (
+    <CaminoLandscape {...props} />
+  );
+}
+
 export function CaminoDayBackdrop({ preview }: { preview?: boolean }) {
   return <CaminoBackdrop mode="day" preview={preview} />;
 }
