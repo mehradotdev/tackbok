@@ -1,0 +1,34 @@
+import { createContext, useContext, type ComponentProps } from 'react';
+import type { Canvas } from 'react-native-skia';
+
+/**
+ * Set by `ThemeBackdrop surface`: on Android the scene draws into a
+ * `SurfaceView` below the window instead of a `TextureView`. Every frame of an
+ * animated `TextureView` redraws the whole window; a `SurfaceView` goes to the
+ * compositor as its own layer (#359). Android only: iOS keeps its canvas.
+ *
+ * A `SurfaceView` ignores its parents' alpha and clipping, and it draws
+ * nothing until its first frame. So it is only for Home, the root screen: a
+ * pushed screen's surface punched a hole before its first frame on the push
+ * (Home's scene showed through it) and vanished as soon as the pop began. With
+ * only Home's surface, pushed screens draw over it like any other content.
+ */
+export const BackdropSurfaceContext = createContext(false);
+
+/**
+ * How long a new surface stays hidden before it fades in. Until a surface has
+ * its first frame its hole shows black, and Skia doesn't report that frame to
+ * JS. A cold start on the RMX3392 took about 220 ms (shader compiles included).
+ * shortcut: a fixed wait, not a first-frame signal; patch one into Skia's
+ * SkiaSurfaceView if slower phones show a dark ramp.
+ */
+export const SURFACE_REVEAL_DELAY_MS = 400;
+
+type AndroidCanvasOptions = ComponentProps<typeof Canvas>['android'];
+const SURFACE_VIEW: AndroidCanvasOptions = { backingView: 'SurfaceView' };
+
+/** The `android` prop for a backdrop's canvas. */
+export function useBackdropCanvasAndroid(): AndroidCanvasOptions {
+  const surface = useContext(BackdropSurfaceContext);
+  return surface ? SURFACE_VIEW : undefined;
+}

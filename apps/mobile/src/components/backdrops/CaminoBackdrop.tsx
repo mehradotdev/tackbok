@@ -21,6 +21,7 @@ import { CaminoLandscape } from './CaminoLandscape';
 import { delayedCycle, easeInOutSine, pingPong } from './loop-phase';
 import { useForwardTime } from './scene-kit';
 import { useBackdropReducedMotion } from './backdrop-still';
+import { useBackdropCanvasAndroid } from './backdrop-surface';
 
 const skyEffect = Skia.RuntimeEffect.Make(CAMINO_SKY_SHADER);
 function rgb(color: string) {
@@ -35,6 +36,7 @@ function CaminoBackdrop({
   mode: 'day' | 'night';
   preview?: boolean;
 }) {
+  const android = useBackdropCanvasAndroid();
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const reducedMotion = useBackdropReducedMotion();
   const [background, accent, primary, foreground] = useCSSVariable([
@@ -103,7 +105,7 @@ function CaminoBackdrop({
         )
       }>
       {width > 0 && height > 0 && (
-        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
           <Rect x={0} y={0} width={width} height={height}>
             {skyEffect ? (
               <Shader source={skyEffect} uniforms={uniforms} />

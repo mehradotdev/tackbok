@@ -64,6 +64,7 @@ import {
 import { useBackdropReducedMotion } from './backdrop-still';
 import { easedSwing } from './loop-phase';
 import { BACKDROP_FPS } from './backdrop-fps';
+import { useBackdropCanvasAndroid } from './backdrop-surface';
 
 const deniseRoom = Skia.RuntimeEffect.Make(DENISE_ROOM);
 const deniseStill = Skia.RuntimeEffect.Make(DENISE_STILL);
@@ -140,6 +141,7 @@ let deniseStills: { figure: SkImage; head: SkImage } | null = null;
  * the room still shows, without her.
  */
 function DeniseStills(props: DeniseProps) {
+  const android = useBackdropCanvasAndroid();
   const [cached] = useState(deniseStills);
   const [failed, setFailed] = useState(false);
   const onError = useCallback((error: Error) => {
@@ -158,7 +160,7 @@ function DeniseStills(props: DeniseProps) {
       <DeniseScene {...props} figureStill={stills?.figure} headStill={stills?.head} />
     );
   return (
-    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
       <Rect
         x={0}
         y={0}
@@ -178,6 +180,7 @@ function DeniseScene({
   figureStill,
   headStill,
 }: DeniseProps & { figureStill?: SkImage; headStill?: SkImage }) {
+  const android = useBackdropCanvasAndroid();
   const [background, foreground, headerColor] = useCSSVariable([
     '--color-background',
     '--color-foreground',
@@ -256,7 +259,7 @@ function DeniseScene({
   const moving = useDerivedValue(() => ({ ...scene, time: time.value }));
 
   return (
-    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
       {/* The theme colour shows until the textures are ready, or if a shader fails. */}
       <Rect x={0} y={0} width={width} height={height} color={bg} />
       <Image image={room} x={0} y={0} width={width} height={height} fit="fill" />
@@ -287,6 +290,7 @@ export function BeaBackdrop(_props: { preview?: boolean }) {
 }
 
 function BeaScene({ width, height }: Size) {
+  const android = useBackdropCanvasAndroid();
   const [background, foreground] = useCSSVariable([
     '--color-background',
     '--color-foreground',
@@ -315,7 +319,7 @@ function BeaScene({ width, height }: Size) {
   }));
 
   return (
-    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
       {/* The theme colour shows until the texture is ready, or if the shader fails. */}
       <Rect x={0} y={0} width={width} height={height} color={sky} />
       <Image image={texture} x={0} y={0} width={width} height={height} fit="fill" />
@@ -335,6 +339,7 @@ export function GiuseppeBackdrop({ preview = false }: { preview?: boolean }) {
 }
 
 function GiuseppeScene({ width, height, preview }: Size & { preview: boolean }) {
+  const android = useBackdropCanvasAndroid();
   const background = useCSSVariable('--color-background');
   const time = useAmbientTime(preview);
   const deep = typeof background === 'string' ? background : '#10262a';
@@ -375,7 +380,7 @@ function GiuseppeScene({ width, height, preview }: Size & { preview: boolean }) 
   }));
 
   return (
-    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
       {/* The theme colour shows until the textures are ready, or if a shader fails. */}
       <Rect x={0} y={0} width={width} height={height} color={deep} />
       <Image image={lake} x={0} y={0} width={width} height={height} fit="fill" />
@@ -401,6 +406,7 @@ export function KristenBackdrop({ preview = false }: { preview?: boolean }) {
 }
 
 function KristenScene({ width, height, preview }: Size & { preview: boolean }) {
+  const android = useBackdropCanvasAndroid();
   const [background, foreground] = useCSSVariable([
     '--color-background',
     '--color-foreground',
@@ -444,7 +450,7 @@ function KristenScene({ width, height, preview }: Size & { preview: boolean }) {
   }));
 
   return (
-    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
       {/* The theme colour shows until the texture is ready, or if the shader fails. */}
       <Rect x={0} y={0} width={width} height={height} color={sky} />
       <Image image={texture} x={0} y={0} width={width} height={height} fit="fill" />
@@ -470,6 +476,7 @@ export function HigaBackdrop({ preview = false }: { preview?: boolean }) {
 }
 
 function HigaScene({ width, height, preview }: Size & { preview: boolean }) {
+  const android = useBackdropCanvasAndroid();
   const [background, foreground] = useCSSVariable([
     '--color-background',
     '--color-foreground',
@@ -490,7 +497,7 @@ function HigaScene({ width, height, preview }: Size & { preview: boolean }) {
   const uniforms = useDerivedValue(() => ({ ...colors, time: time.value }));
 
   return (
-    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
       {/* The theme colour shows if the shader fails. */}
       <Rect x={0} y={0} width={width} height={height} color={bg} />
       {higaScene && (
@@ -509,6 +516,7 @@ export function ErikaBackdrop({ preview = false }: { preview?: boolean }) {
 }
 
 function ErikaScene({ width, height, preview }: Size & { preview: boolean }) {
+  const android = useBackdropCanvasAndroid();
   const [background, foreground] = useCSSVariable([
     '--color-background',
     '--color-foreground',
@@ -545,7 +553,7 @@ function ErikaScene({ width, height, preview }: Size & { preview: boolean }) {
   }));
 
   return (
-    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
       {/* The theme colour shows until the texture is ready, or if a shader fails. */}
       <Rect x={0} y={0} width={width} height={height} color={bg} />
       <Image image={texture} x={0} y={0} width={width} height={height} fit="fill" />

@@ -1,4 +1,6 @@
 import type { ComponentType } from 'react';
+import { Platform, StyleSheet } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSettingsStore } from '~/lib/settings';
 import { getThemeConfig } from '~/lib/theme/themes';
 import type { BackdropId } from '~/lib/theme/registry';
@@ -16,6 +18,7 @@ import {
 import { HelenaBackdrop, PoonamBackdrop } from './SkyBackdrop';
 import { ShiroBackdrop, ShadowBackdrop } from './PetBackdrop';
 import { BackdropStillContext } from './backdrop-still';
+import { BackdropSurfaceContext, SURFACE_REVEAL_DELAY_MS } from './backdrop-surface';
 
 /** Every backdrop component renders the full scene; `preview` freezes all
  *  animation for static contexts like the theme picker's stills. `celebrate` lets
@@ -71,21 +74,43 @@ export function ThemeBackdrop({
   celebrate = false,
   underHeader = false,
   still = false,
+  surface = false,
 }: {
   celebrate?: boolean;
   underHeader?: boolean;
   /** Show the art the way Reduce Motion does: for secondary screens, where
    *  animating it isn't worth the battery (#359). */
   still?: boolean;
+  /** On Android, draw an animated scene into a SurfaceView below the window
+   *  and fade it in once it has drawn (see backdrop-surface.ts). Only for
+   *  Home, the root screen. */
+  surface?: boolean;
 }) {
   const themeId = useSettingsStore((s) => s.theme);
   const backdropId = getThemeConfig(themeId).backdropId;
   if (!backdropId) return null;
 
   const Backdrop = BACKDROPS[backdropId];
+  const onSurface = surface && !still && Platform.OS === 'android';
+  const scene = <Backdrop celebrate={celebrate} underHeader={underHeader} />;
   return (
     <BackdropStillContext value={still}>
-      <Backdrop celebrate={celebrate} underHeader={underHeader} />
+      <BackdropSurfaceContext value={onSurface}>
+        {onSurface ? (
+          // While this is fully transparent the SurfaceView's hole isn't cut,
+          // so the screen colour shows instead of the black of a surface that
+          // hasn't drawn yet. Keyed so a theme change waits for its new surface.
+          <Animated.View
+            key={backdropId}
+            entering={FadeIn.delay(SURFACE_REVEAL_DELAY_MS).duration(300)}
+            pointerEvents="none"
+            style={StyleSheet.absoluteFill}>
+            {scene}
+          </Animated.View>
+        ) : (
+          scene
+        )}
+      </BackdropSurfaceContext>
     </BackdropStillContext>
   );
 }
