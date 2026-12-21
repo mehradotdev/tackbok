@@ -26,8 +26,8 @@ jest.mock('~/components/ui/text', () => ({ Text: 'Text' }));
 jest.mock('~/components/ImageViewerModal', () => ({
   ImageViewerModal: 'ImageViewerModal',
 }));
-jest.mock('~/components/backdrops/ThemeBackdrop', () => ({
-  ThemeBackdrop: 'ThemeBackdrop',
+jest.mock('~/components/backdrops/MatchedSceneBackdrop', () => ({
+  MatchedSceneBackdrop: 'MatchedSceneBackdrop',
 }));
 jest.mock('./GratitudeEntryView', () => ({ GratitudeEntryView: 'GratitudeEntryView' }));
 jest.mock('./GratitudeEntryEdit', () => ({ GratitudeEntryEdit: 'GratitudeEntryEdit' }));

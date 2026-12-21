@@ -9,11 +9,11 @@ import type { Canvas } from 'react-native-skia';
  *
  * A `SurfaceView` ignores its parents' clipping and draws its content at full
  * strength; only the hole it cuts in the window follows the parents' alpha
- * (at alpha 0 there is no hole). It shows black until its first frame. So it
- * is only for Home, the root screen: a pushed screen's surface punched a hole
- * before its first frame on the push (Home's scene showed through it) and
- * vanished as soon as the pop began. With only Home's surface, pushed screens
- * draw over it like any other content.
+ * (at alpha 0 there is no hole). It shows black until its first frame. A
+ * sliding push dragged each screen's hole sideways, so the screens that draw a
+ * surface over Home (MatchedSceneBackdrop) fade instead, with their scene at
+ * Home's position and on Home's clock: during the fade both surfaces show the
+ * same picture in the same place.
  */
 export const BackdropSurfaceContext = createContext(false);
 

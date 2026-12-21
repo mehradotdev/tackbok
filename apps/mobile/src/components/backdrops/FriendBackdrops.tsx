@@ -10,7 +10,7 @@ import {
   useImage,
   type SkImage,
 } from 'react-native-skia';
-import Animated, { FadeIn, useDerivedValue } from 'react-native-reanimated';
+import Animated, { FadeIn, makeMutable, useDerivedValue } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
 import { useFrameClock } from '~/hooks/useFrameClock';
 import {
@@ -90,12 +90,20 @@ const erikaLantern = Skia.RuntimeEffect.Make(ERIKA_LANTERN);
 /** Seconds of drift before the motion eases back; slow enough to feel ambient. */
 const CYCLE = 60;
 
+/** Shared by every ambient scene on screen, so Home's and a pushed screen's
+ *  show the same moment during a transition (see `useFrameClock`). */
+const AMBIENT_TIME = makeMutable(0);
+
 /** Seconds of ambient motion, easing back and forth; frozen for previews,
  *  Reduce Motion, unfocused or covered screens and the background. */
 function useAmbientTime(preview: boolean) {
   const reducedMotion = useBackdropReducedMotion();
   // The swing is a function of a paused clock, so it resumes mid-swing.
-  const { time, setRunning, reset } = useFrameClock(BACKDROP_FPS);
+  const { time, setRunning, reset } = useFrameClock(
+    BACKDROP_FPS,
+    undefined,
+    AMBIENT_TIME,
+  );
   useWhileShown(
     useCallback(
       (active: boolean) => {

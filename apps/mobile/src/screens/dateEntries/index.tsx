@@ -19,7 +19,7 @@ import { Badge } from '~/components/ui/badge';
 import { ImageViewerModal } from '~/components/ImageViewerModal';
 import { AudioPlayer } from '~/components/AudioPlayer';
 import { OtherVersionBadge } from '~/components/OtherVersionBadge';
-import { ThemeBackdrop } from '~/components/backdrops/ThemeBackdrop';
+import { MatchedSceneBackdrop } from '~/components/backdrops/MatchedSceneBackdrop';
 
 interface IDateEntriesScreenProps {
   dateMs: number;
@@ -221,7 +221,7 @@ export default function DateEntriesScreen({ dateMs }: IDateEntriesScreenProps) {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top', 'left', 'right']}>
-      <ThemeBackdrop />
+      <MatchedSceneBackdrop />
       {/* Header */}
       <View className="flex-row items-center justify-between px-4 py-3 border-b border-border">
         <Button onPress={() => router.back()} variant="ghost" className="p-1">

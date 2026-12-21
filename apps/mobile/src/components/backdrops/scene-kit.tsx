@@ -12,6 +12,7 @@ import {
   type SkRect,
   type SkRuntimeEffect,
 } from 'react-native-skia';
+import { makeMutable } from 'react-native-reanimated';
 import { useFrameClock } from '~/hooks/useFrameClock';
 import { backdropCoveredNow, useBackdropCovered } from './backdrop-covered';
 import { BACKDROP_FPS } from './backdrop-fps';
@@ -146,14 +147,23 @@ export function useWhileShown(onChange: (active: boolean) => (() => void) | void
   );
 }
 
+/** Shared by every forward-time scene on screen, so Home's and a pushed
+ *  screen's show the same moment during a transition (see `useFrameClock`). */
+const FORWARD_TIME = makeMutable(0);
+
 /**
  * Seconds of forward motion (falling snow, rising bubbles) while the scene is on
  * screen, ticking at `BACKDROP_FPS`; frozen for previews, Reduce Motion,
  * unfocused or covered screens and the background.
  */
+
 export function useForwardTime(preview: boolean) {
   const reducedMotion = useBackdropReducedMotion();
-  const { time, setRunning, reset } = useFrameClock(BACKDROP_FPS, WRAP_SECONDS);
+  const { time, setRunning, reset } = useFrameClock(
+    BACKDROP_FPS,
+    WRAP_SECONDS,
+    FORWARD_TIME,
+  );
   useWhileShown(
     useCallback(
       (active: boolean) => {

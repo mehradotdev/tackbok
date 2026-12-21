@@ -1,4 +1,4 @@
-import type { FrameInfo } from 'react-native-reanimated';
+import type { FrameInfo, SharedValue } from 'react-native-reanimated';
 import { useFrameClock } from './useFrameClock';
 
 let mockFrame: (info: FrameInfo) => void;
@@ -65,4 +65,22 @@ it('counts a stall as one short frame, so the scene does not jump', () => {
   clock.setRunning(true);
   frames(1, 2000);
   expect(clock.time.value).toBeCloseTo(0.05);
+});
+
+it('carries on from a shared time base when it starts', () => {
+  const shared = { value: 0 } as SharedValue<number>;
+  const home = useFrameClock(null, undefined, shared);
+  home.setRunning(true);
+  frames(10, 50);
+  home.setRunning(false);
+  expect(shared.value).toBeCloseTo(0.5);
+  // A pushed screen's clock picks up where Home's stopped, and Home's picks
+  // up the pushed screen's time when it runs again.
+  const pushed = useFrameClock(null, undefined, shared);
+  pushed.setRunning(true);
+  expect(pushed.time.value).toBeCloseTo(0.5);
+  frames(4, 50);
+  pushed.setRunning(false);
+  home.setRunning(true);
+  expect(home.time.value).toBeCloseTo(0.7);
 });

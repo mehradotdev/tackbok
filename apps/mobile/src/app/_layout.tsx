@@ -430,6 +430,8 @@ function AppContent({
                 <Stack.Screen
                   name="gratitudeEntry/index"
                   options={{
+                    // A fade, not a slide: the scene stays put under both screens (#359).
+                    animation: 'fade',
                     title: 'Gratitude Entry',
                     headerShown: false,
                   }}
@@ -437,6 +439,8 @@ function AppContent({
                 <Stack.Screen
                   name="gratitudeEntry/[noteId]"
                   options={{
+                    // A fade, not a slide: the scene stays put under both screens (#359).
+                    animation: 'fade',
                     title: 'Gratitude Entry View',
                     headerShown: false,
                   }}
@@ -444,6 +448,8 @@ function AppContent({
                 <Stack.Screen
                   name="dateEntries/[dateMs]"
                   options={{
+                    // A fade, not a slide: the scene stays put under both screens (#359).
+                    animation: 'fade',
                     title: 'Date Entries',
                     headerShown: false,
                   }}

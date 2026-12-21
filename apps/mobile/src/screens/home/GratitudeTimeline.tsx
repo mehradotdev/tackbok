@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useRef, useState, useMemo } from 'react';
 import type { NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
 import { ActivityIndicator, RefreshControl, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -18,6 +18,7 @@ import { Text } from '~/components/ui/text';
 import { TimelineItem } from './GratitudeTimelineItem';
 import { GratitudeMilestone, isMilestone } from './GratitudeMilestone';
 import { ThemeBackdrop } from '~/components/backdrops/ThemeBackdrop';
+import { setHomeSceneRect } from '~/components/backdrops/home-scene-rect';
 import { useSplashActive } from '~/lib/splash';
 import { CloudRestoreCard } from './CloudRestoreCard';
 import { ConflictNoticeCard } from './ConflictNoticeCard';
@@ -50,6 +51,7 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
   onScrollBeginDrag,
 }) => {
   const { t } = useTranslation();
+  const rootRef = useRef<React.ComponentRef<typeof View>>(null);
   const [viewportHeight, setViewportHeight] = useState(0);
   // Reveal the lower backdrop in every theme, with clearance for the tallest dock.
   const footerHeight = Math.max(
@@ -213,8 +215,14 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
 
   return (
     <View
+      ref={rootRef}
       className="flex-1 bg-background w-full"
-      onLayout={(event) => setViewportHeight(event.nativeEvent.layout.height)}>
+      onLayout={(event) => {
+        setViewportHeight(event.nativeEvent.layout.height);
+        rootRef.current?.measureInWindow((_x, y, _w, height) =>
+          setHomeSceneRect({ y, height }),
+        );
+      }}>
       {!splashActive && (
         <Animated.View
           entering={FadeIn.duration(300)}

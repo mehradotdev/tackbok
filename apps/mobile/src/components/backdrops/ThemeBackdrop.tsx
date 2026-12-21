@@ -75,6 +75,7 @@ export function ThemeBackdrop({
   underHeader = false,
   still = false,
   surface = false,
+  reveal = true,
 }: {
   celebrate?: boolean;
   underHeader?: boolean;
@@ -82,9 +83,12 @@ export function ThemeBackdrop({
    *  animating it isn't worth the battery (#359). */
   still?: boolean;
   /** On Android, draw an animated scene into a SurfaceView below the window
-   *  and fade it in once it has drawn (see backdrop-surface.ts). Only for
-   *  Home, the root screen. */
+   *  and fade it in once it has drawn (see backdrop-surface.ts). For Home and
+   *  the screens that match its scene (MatchedSceneBackdrop). */
   surface?: boolean;
+  /** False skips the reveal delay, for a pushed screen whose fade transition
+   *  hides the surface's first frame. */
+  reveal?: boolean;
 }) {
   const themeId = useSettingsStore((s) => s.theme);
   const reducedMotion = useReducedMotion();
@@ -105,7 +109,7 @@ export function ThemeBackdrop({
   return (
     <BackdropStillContext value={still}>
       <BackdropSurfaceContext value={onSurface}>
-        {onSurface ? (
+        {onSurface && reveal ? (
           // While this is fully transparent the SurfaceView's hole isn't cut,
           // so the screen colour shows instead of the black of a surface that
           // hasn't drawn yet. Keyed so a theme change waits for its new surface.
