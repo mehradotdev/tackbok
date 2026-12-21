@@ -13,7 +13,8 @@ import {
   useTexture,
   vec,
 } from 'react-native-skia';
-import { useDerivedValue } from 'react-native-reanimated';
+import { useAnimatedReaction, useDerivedValue } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useCSSVariable } from 'uniwind';
 import { CAMINO_SKY_SHADER } from './camino-sky-shader';
 import { CaminoLandscape } from './CaminoLandscape';
@@ -50,7 +51,15 @@ function CaminoBackdrop({
         )
       }>
       {width > 0 && height > 0 && (
-        <CaminoScene mode={mode} preview={preview} width={width} height={height} />
+        // A new size remounts the scene: useTexture would otherwise draw the old
+        // picture into a surface of the new size for a few frames.
+        <CaminoScene
+          key={`${width}x${height}`}
+          mode={mode}
+          preview={preview}
+          width={width}
+          height={height}
+        />
       )}
     </View>
   );
@@ -121,67 +130,74 @@ function CaminoScene({
   // whole scene) never moves, so it is drawn once into a texture and the canvas
   // only redraws the sky and birds under it (#359). Drawing the wash into the
   // texture and the texture over the sky gives the same pixels: source-over is
-  // associative.
+  // associative. Until the texture is ready (or if baking fails) the landscape
+  // is drawn live, as before, so the scene is never shown without it.
   const density = PixelRatio.get();
   // useTexture redraws whenever the size object changes identity, so keep it stable.
   const pixels = useMemo(
     () => ({ width: Math.round(width * density), height: Math.round(height * density) }),
     [width, height, density],
   );
+  const liveLandscape = (
+    <CaminoLandscape
+      width={width}
+      height={height}
+      night={night}
+      background={background}
+      foreground={foreground}
+      primary={primary}
+    />
+  );
   const landscape = useTexture(
-    <Group transform={[{ scale: density }]}>
-      <CaminoLandscape
-        width={width}
-        height={height}
-        night={night}
-        background={background}
-        foreground={foreground}
-        primary={primary}
-      />
-    </Group>,
+    <Group transform={[{ scale: density }]}>{liveLandscape}</Group>,
     pixels,
     [width, height, density, night, background, foreground, primary],
   );
-  // Until the texture is ready, show the plain theme colour rather than an
-  // unwashed sky without its landscape.
-  const sceneOpacity = useDerivedValue(() => (landscape.value ? 1 : 0));
+  const [baked, setBaked] = useState(false);
+  useAnimatedReaction(
+    () => landscape.value !== null,
+    (ready, previous) => {
+      if (ready !== previous) scheduleOnRN(setBaked, ready);
+    },
+  );
 
   return (
     <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Rect x={0} y={0} width={width} height={height} color={background} />
-      <Group opacity={sceneOpacity}>
-        <Rect x={0} y={0} width={width} height={height}>
-          {skyEffect ? (
-            <Shader source={skyEffect} uniforms={uniforms} />
-          ) : (
-            <LinearGradient
-              start={vec(0, 0)}
-              end={vec(width, height)}
-              colors={[background, accent]}
-            />
-          )}
-        </Rect>
-        {!skyEffect && (
-          <Circle
-            cx={width - shortSide * 0.185}
-            cy={Math.max(shortSide * 0.158, height * 0.17)}
-            r={shortSide * 0.088}
-            color={night ? foreground : primary}
+      <Rect x={0} y={0} width={width} height={height}>
+        {skyEffect ? (
+          <Shader source={skyEffect} uniforms={uniforms} />
+        ) : (
+          <LinearGradient
+            start={vec(0, 0)}
+            end={vec(width, height)}
+            colors={[background, accent]}
           />
         )}
-        {!night && !preview && !reducedMotion && (
-          <Group transform={birdTransform} opacity={birdOpacity}>
-            <Path
-              path="M -15 -5 Q -7 -11 0 0 Q 7 -11 15 -5 M -49 9 Q -43 4 -37 13 Q -31 4 -25 9 M -76 -14 Q -71 -19 -65 -11 Q -59 -19 -54 -14"
-              color={foreground}
-              style="stroke"
-              strokeWidth={1.8}
-              strokeCap="round"
-            />
-          </Group>
-        )}
+      </Rect>
+      {!skyEffect && (
+        <Circle
+          cx={width - shortSide * 0.185}
+          cy={Math.max(shortSide * 0.158, height * 0.17)}
+          r={shortSide * 0.088}
+          color={night ? foreground : primary}
+        />
+      )}
+      {!night && !preview && !reducedMotion && (
+        <Group transform={birdTransform} opacity={birdOpacity}>
+          <Path
+            path="M -15 -5 Q -7 -11 0 0 Q 7 -11 15 -5 M -49 9 Q -43 4 -37 13 Q -31 4 -25 9 M -76 -14 Q -71 -19 -65 -11 Q -59 -19 -54 -14"
+            color={foreground}
+            style="stroke"
+            strokeWidth={1.8}
+            strokeCap="round"
+          />
+        </Group>
+      )}
+      {baked ? (
         <Image image={landscape} x={0} y={0} width={width} height={height} fit="fill" />
-      </Group>
+      ) : (
+        liveLandscape
+      )}
     </Canvas>
   );
 }
