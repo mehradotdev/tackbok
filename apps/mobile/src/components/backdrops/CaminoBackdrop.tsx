@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { PixelRatio, StyleSheet, View } from 'react-native';
 import {
   Canvas,
   Circle,
   Group,
+  Image,
   LinearGradient,
   Path,
   Rect,
   Shader,
   Skia,
+  useTexture,
   vec,
 } from 'react-native-skia';
 import { useDerivedValue } from 'react-native-reanimated';
@@ -33,6 +35,38 @@ function CaminoBackdrop({
   preview?: boolean;
 }) {
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
+  return (
+    <View
+      pointerEvents="none"
+      accessible={false}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={StyleSheet.absoluteFill}
+      onLayout={({ nativeEvent: { layout } }) =>
+        setSize((previous) =>
+          previous.width === layout.width && previous.height === layout.height
+            ? previous
+            : { width: layout.width, height: layout.height },
+        )
+      }>
+      {width > 0 && height > 0 && (
+        <CaminoScene mode={mode} preview={preview} width={width} height={height} />
+      )}
+    </View>
+  );
+}
+
+function CaminoScene({
+  mode,
+  preview,
+  width,
+  height,
+}: {
+  mode: 'day' | 'night';
+  preview: boolean;
+  width: number;
+  height: number;
+}) {
   const reducedMotion = useBackdropReducedMotion();
   const [background, accent, primary, foreground] = useCSSVariable([
     '--color-background',
@@ -83,63 +117,72 @@ function CaminoBackdrop({
     flight.value >= 0 && flight.value < 0.6 ? 0.62 : 0,
   );
 
+  // The landscape (dozens of paths, 70 dots and the readability wash over the
+  // whole scene) never moves, so it is drawn once into a texture and the canvas
+  // only redraws the sky and birds under it (#359). Drawing the wash into the
+  // texture and the texture over the sky gives the same pixels: source-over is
+  // associative.
+  const density = PixelRatio.get();
+  // useTexture redraws whenever the size object changes identity, so keep it stable.
+  const pixels = useMemo(
+    () => ({ width: Math.round(width * density), height: Math.round(height * density) }),
+    [width, height, density],
+  );
+  const landscape = useTexture(
+    <Group transform={[{ scale: density }]}>
+      <CaminoLandscape
+        width={width}
+        height={height}
+        night={night}
+        background={background}
+        foreground={foreground}
+        primary={primary}
+      />
+    </Group>,
+    pixels,
+    [width, height, density, night, background, foreground, primary],
+  );
+  // Until the texture is ready, show the plain theme colour rather than an
+  // unwashed sky without its landscape.
+  const sceneOpacity = useDerivedValue(() => (landscape.value ? 1 : 0));
+
   return (
-    <View
-      pointerEvents="none"
-      accessible={false}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={StyleSheet.absoluteFill}
-      onLayout={({ nativeEvent: { layout } }) =>
-        setSize((previous) =>
-          previous.width === layout.width && previous.height === layout.height
-            ? previous
-            : { width: layout.width, height: layout.height },
-        )
-      }>
-      {width > 0 && height > 0 && (
-        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-          <Rect x={0} y={0} width={width} height={height}>
-            {skyEffect ? (
-              <Shader source={skyEffect} uniforms={uniforms} />
-            ) : (
-              <LinearGradient
-                start={vec(0, 0)}
-                end={vec(width, height)}
-                colors={[background, accent]}
-              />
-            )}
-          </Rect>
-          {!skyEffect && (
-            <Circle
-              cx={width - shortSide * 0.185}
-              cy={Math.max(shortSide * 0.158, height * 0.17)}
-              r={shortSide * 0.088}
-              color={night ? foreground : primary}
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Rect x={0} y={0} width={width} height={height} color={background} />
+      <Group opacity={sceneOpacity}>
+        <Rect x={0} y={0} width={width} height={height}>
+          {skyEffect ? (
+            <Shader source={skyEffect} uniforms={uniforms} />
+          ) : (
+            <LinearGradient
+              start={vec(0, 0)}
+              end={vec(width, height)}
+              colors={[background, accent]}
             />
           )}
-          {!night && !preview && !reducedMotion && (
-            <Group transform={birdTransform} opacity={birdOpacity}>
-              <Path
-                path="M -15 -5 Q -7 -11 0 0 Q 7 -11 15 -5 M -49 9 Q -43 4 -37 13 Q -31 4 -25 9 M -76 -14 Q -71 -19 -65 -11 Q -59 -19 -54 -14"
-                color={foreground}
-                style="stroke"
-                strokeWidth={1.8}
-                strokeCap="round"
-              />
-            </Group>
-          )}
-          <CaminoLandscape
-            width={width}
-            height={height}
-            night={night}
-            background={background}
-            foreground={foreground}
-            primary={primary}
+        </Rect>
+        {!skyEffect && (
+          <Circle
+            cx={width - shortSide * 0.185}
+            cy={Math.max(shortSide * 0.158, height * 0.17)}
+            r={shortSide * 0.088}
+            color={night ? foreground : primary}
           />
-        </Canvas>
-      )}
-    </View>
+        )}
+        {!night && !preview && !reducedMotion && (
+          <Group transform={birdTransform} opacity={birdOpacity}>
+            <Path
+              path="M -15 -5 Q -7 -11 0 0 Q 7 -11 15 -5 M -49 9 Q -43 4 -37 13 Q -31 4 -25 9 M -76 -14 Q -71 -19 -65 -11 Q -59 -19 -54 -14"
+              color={foreground}
+              style="stroke"
+              strokeWidth={1.8}
+              strokeCap="round"
+            />
+          </Group>
+        )}
+        <Image image={landscape} x={0} y={0} width={width} height={height} fit="fill" />
+      </Group>
+    </Canvas>
   );
 }
 export function CaminoDayBackdrop({ preview }: { preview?: boolean }) {
