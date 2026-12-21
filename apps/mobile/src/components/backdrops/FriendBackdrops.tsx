@@ -95,6 +95,8 @@ const kristenLife = Skia.RuntimeEffect.Make(KRISTEN_LIFE);
 const higaScene = Skia.RuntimeEffect.Make(HIGA_SCENE);
 const kitchenwizScene = Skia.RuntimeEffect.Make(KITCHENWIZ_SCENE);
 const kitchenwizSteam = Skia.RuntimeEffect.Make(KITCHENWIZ_STEAM);
+// Native MakeFromSVGString throws on bad data (CanvasKit returns null), so the
+// path is a checked constant: render-friends.cjs fails if it doesn't parse.
 const kitchenwizMonogram = Skia.Path.MakeFromSVGString(KITCHENWIZ_MONOGRAM);
 const erikaScene = Skia.RuntimeEffect.Make(ERIKA_SCENE);
 const erikaMist = Skia.RuntimeEffect.Make(ERIKA_MIST);
@@ -562,7 +564,8 @@ function KitchenWizScene({ width, height, preview }: Size & { preview: boolean }
       {/* The theme colour shows until the texture is ready, or if a shader fails. */}
       <Rect x={0} y={0} width={width} height={height} color={wall} />
       <Image image={texture} x={0} y={0} width={width} height={height} fit="fill" />
-      {kitchenwizMonogram && (
+      {/* The monogram and steam belong to the baked board and pot. */}
+      {kitchenwizScene && kitchenwizMonogram && (
         <Path
           path={kitchenwizMonogram}
           color={KITCHENWIZ_MONOGRAM_COLOR}
@@ -570,7 +573,7 @@ function KitchenWizScene({ width, height, preview }: Size & { preview: boolean }
           transform={monogram}
         />
       )}
-      {kitchenwizSteam && (
+      {kitchenwizScene && kitchenwizSteam && (
         <Rect {...steamBox}>
           <Shader source={kitchenwizSteam} uniforms={steam} />
         </Rect>

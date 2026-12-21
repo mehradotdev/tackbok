@@ -392,7 +392,7 @@ half4 main(float2 xy) {
       float mer = k.x / sqrt(max(1.0 - sq(k.y / 14.0), 0.08));
       onion = mix(onion, onion * 0.9, 0.5 + 0.5 * cos(mer * 0.75));
       onion = mix(onion, float3(0.92, 0.74, 0.86), 0.55 * exp(-dot(k - float2(-5.0, -5.0), k - float2(-5.0, -5.0)) / 14.0));
-      onion = mix(onion, float3(0.82, 0.68, 0.54), fillOf(tip, aa) * smoothstep(-28.0, -32.0, q.y));
+      onion = mix(onion, float3(0.82, 0.68, 0.54), fillOf(tip, aa) * (1.0 - smoothstep(-32.0, -28.0, q.y)));
       col = mix(col, onion, m);
       board *= 1.0 - m;
     }
@@ -566,6 +566,9 @@ half4 main(float2 xy) {
     float fade = smoothstep(0.0, 0.12, u) * (1.0 - smoothstep(0.45, 1.0, u));
     a = max(a, core * fade * mix(0.35, 1.0, smoothstep(0.25, 0.75, n)) * (0.8 - 0.12 * abs(fi - 1.0)));
   }
+  // On short cards the rail hangs low: keep the steam below the hanging board
+  // (138 below the rail) instead of hazing over the utensils.
+  a *= smoothstep(railShift() - 320.0 + 140.0, railShift() - 320.0 + 160.0, p.y);
   // Fade out well inside the box, so no wisp is cut off at its edge.
   a *= smoothstep(STEAM_LEFT + 2.0, STEAM_LEFT + 22.0, p.x)
      * (1.0 - smoothstep(STEAM_RIGHT - 22.0, STEAM_RIGHT - 2.0, p.x));

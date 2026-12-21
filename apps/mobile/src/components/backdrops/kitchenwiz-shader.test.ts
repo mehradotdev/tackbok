@@ -30,6 +30,8 @@ describe('kitchenwizSteamBox', () => {
     [820, 1180],
     [1180, 720],
     [160, 210],
+    [176, 160],
+    [380, 170],
   ])('covers the steam edges the shader fades within at %i × %i', (width, height) => {
     const s = kitchenwizScale(width, height);
     const counter = height - 92 * s;
@@ -58,8 +60,9 @@ const SIZES = [
   [820, 1180],
   [1180, 720],
   [160, 210],
-  // Picker card bodies (phone grid, tablet row), where the rail's top margin wins.
-  [264, 240],
+  // Picker card bodies (phone grid, tablet row; render-picker-thumbnails.cjs),
+  // where the rail's top margin wins.
+  [176, 160],
   [380, 170],
 ];
 
@@ -98,6 +101,35 @@ describe('kitchenwizBoardRect', () => {
 });
 
 describe('kitchenwizMonogramRect', () => {
+  test('mirrors the rail and the maple board in the shader', () => {
+    expect(KITCHENWIZ_SCENE).toContain(
+      'float rail = min((0.16 * size.y - counterY()) / kScale(), -390.0);\n' +
+        '  return max(rail, (8.0 - counterY()) / kScale() + 6.0) + 320.0;',
+    );
+    expect(KITCHENWIZ_SCENE).toContain('float2 q = pr - float2(-62.0, 0.0);');
+    expect(KITCHENWIZ_SCENE).toContain(
+      'float body = sdBox(q, float2(0.0, -232.0), float2(38.0, 50.0), 15.0);',
+    );
+  });
+
+  // The board body from the shader: drawn as if the rail were at -320, so its
+  // centre hangs 88 below the rail, 38 x 50 half-size.
+  test.each(SIZES)('sits inside the maple board at %i × %i', (width, height) => {
+    const s = kitchenwizScale(width, height);
+    const counter = height - 92 * s;
+    const rail = Math.max(
+      Math.min((0.16 * height - counter) / s, -390),
+      (8 - counter) / s + 6,
+    );
+    const cx = width - 62 * s;
+    const cy = counter + (rail + 88) * s;
+    const rect = kitchenwizMonogramRect(width, height);
+    expect(rect.x).toBeGreaterThan(cx - 38 * s);
+    expect(rect.x + rect.width).toBeLessThan(cx + 38 * s);
+    expect(rect.y).toBeGreaterThan(cy - 50 * s);
+    expect(rect.y + rect.height).toBeLessThan(cy + 50 * s);
+  });
+
   test.each(SIZES)('sits on screen, right of centre, at %i × %i', (width, height) => {
     const rect = kitchenwizMonogramRect(width, height);
     expect(rect.x).toBeGreaterThan(width / 2);

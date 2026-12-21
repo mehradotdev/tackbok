@@ -225,8 +225,10 @@ the ground mist (`ERIKA_MIST`), the lamplight and fireflies (`ERIKA_LIGHT`, adde
 with blend mode `plus`) and the swaying lantern (`ERIKA_LANTERN`, drawn only
 inside `erikaLanternBox`). KitchenWiz animates only its pot's steam
 (`KITCHENWIZ_STEAM`, sway periods of 6, 8 and 12 s), drawn inside
-`kitchenwizSteamBox`, whose edges the shader's `STEAM_*` constants fade
-within. Motion runs on `useForwardTime` from
+`kitchenwizSteamBox`: the wisps fade out within its `STEAM_LEFT` and
+`STEAM_RIGHT` edges and end before its top and bottom (`STEAM_TOP` and
+`STEAM_BOTTOM` only size the box), and stay below the hanging board when the
+rail hangs low on small cards. Motion runs on `useForwardTime` from
 `scene-kit.tsx` and stops when the screen loses focus or the app goes to the
 background; previews and
 Reduce Motion show still scenes. The theme background colour is painted first,
@@ -252,8 +254,9 @@ it drops below 4.5:1 for a moment.
 KitchenWiz lifts its still life the way Bea and Kristen do, toward the wall,
 to `KITCHENWIZ_TEXT_CONTRAST` (4.6, so 4.5:1 after the dither); its colours
 are chosen light enough that the lift barely touches them. The bare walnut
-board is left dark (the owner's choice), so text over it drops to about 2:1;
-the vegetables on it keep the lift. Its steam only lightens the scene. Its
+board is left dark (the owner's choice), so text over it drops close to 1:1;
+the vegetables on it keep the lift, though the art check below skips the
+board's whole box, vegetables included. Its steam only lightens the scene. Its
 muted text is not covered.
 Giuseppe has no such lift (the owner kept it as is): its lit cairn reaches
 about 2:1 and the sun glow on the lake about 3:1.
