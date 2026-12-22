@@ -171,7 +171,7 @@ export function LanguageSelectControl({
           <SelectTrigger
             className={triggerClassName}
             accessibilityLabel={t('settings.language')}
-            accessibilityValue={{ text: currentLanguageName }}>
+            accessibilityValue={{ text: currentValue?.label }}>
             <SelectValue placeholder={t('settings.selectLanguage')} />
           </SelectTrigger>
         )}
