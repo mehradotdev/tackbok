@@ -25,7 +25,8 @@
  * shared by the shaders and the TS helpers below. */
 const KW = {
   // The rail sits this far down the scene, but never lower than railLowest,
-  // and its brackets (6 above it) at least railTop screen points from the top.
+  // and its brackets (reaching 9 above it) at least railTop screen points from
+  // the top.
   railAt: 0.16,
   railLowest: -390,
   railTop: 8,
@@ -53,7 +54,7 @@ const float POT_BASE = -30.0;
 // smallest cards the top margin wins, so the monogram board stays in view.
 float railShift() {
   float rail = min((${f1(KW.railAt)} * size.y - counterY()) / kScale(), ${f1(KW.railLowest)});
-  return max(rail, (${f1(KW.railTop)} - counterY()) / kScale() + 6.0) + 320.0;
+  return max(rail, (${f1(KW.railTop)} - counterY()) / kScale() + 9.0) + 320.0;
 }
 // The steam layer's box (kitchenwizSteamBox), in local design points.
 const float STEAM_LEFT = ${f1(KW.steam.left)};
@@ -665,8 +666,9 @@ export function kitchenwizBoardRect(width: number, height: number) {
   };
 }
 
-/** Where the monogram sits on the board, in screen points: centred on the
- * board's face (90 design points below the rail), 50 design points tall. */
+/** Where the monogram sits on the board, in screen points: 90 design points
+ * below the rail, a little below the board body's centre (88), so it reads as
+ * centred under the handle; 50 design points tall. */
 export function kitchenwizMonogramRect(width: number, height: number) {
   const s = kitchenwizScale(width, height);
   const h = 50 * s;
@@ -675,7 +677,7 @@ export function kitchenwizMonogramRect(width: number, height: number) {
   // railShift() in GEOMETRY: the rail's y in local design points.
   const rail = Math.max(
     Math.min((KW.railAt * height - counter) / s, KW.railLowest),
-    (KW.railTop - counter) / s + 6,
+    (KW.railTop - counter) / s + 9,
   );
   const cx = width - 62 * s;
   const cy = counter + (rail + 90) * s;

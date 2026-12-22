@@ -554,10 +554,12 @@ function KitchenWizScene({ width, height, preview }: Size & { preview: boolean }
     const k = r.height / KITCHENWIZ_MONOGRAM_BOX.height;
     return [{ translateX: r.x }, { translateY: r.y }, { scale: k }];
   }, [width, height]);
-  // Burned into the board, so it waits for the baked scene.
+  // Burned into the board, so it waits for the baked scene; so does the steam
+  // rising from the baked pot.
   const monogramOpacity = useDerivedValue(() =>
     texture.value ? KITCHENWIZ_MONOGRAM_OPACITY : 0,
   );
+  const steamOpacity = useDerivedValue(() => (texture.value ? 1 : 0));
 
   return (
     <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
@@ -574,7 +576,7 @@ function KitchenWizScene({ width, height, preview }: Size & { preview: boolean }
         />
       )}
       {kitchenwizScene && kitchenwizSteam && (
-        <Rect {...steamBox}>
+        <Rect {...steamBox} opacity={steamOpacity}>
           <Shader source={kitchenwizSteam} uniforms={steam} />
         </Rect>
       )}

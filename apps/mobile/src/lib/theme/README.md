@@ -228,7 +228,8 @@ inside `erikaLanternBox`). KitchenWiz animates only its pot's steam
 `kitchenwizSteamBox`: the wisps fade out within its `STEAM_LEFT` and
 `STEAM_RIGHT` edges and end before its top and bottom (`STEAM_TOP` and
 `STEAM_BOTTOM` only size the box), and stay below the hanging board when the
-rail hangs low on small cards. Motion runs on `useForwardTime` from
+rail hangs low on small cards (so the smallest picker cards show no steam).
+The monogram and steam wait for the baked scene. Motion runs on `useForwardTime` from
 `scene-kit.tsx` and stops when the screen loses focus or the app goes to the
 background; previews and
 Reduce Motion show still scenes. The theme background colour is painted first,

@@ -104,7 +104,7 @@ describe('kitchenwizMonogramRect', () => {
   test('mirrors the rail and the maple board in the shader', () => {
     expect(KITCHENWIZ_SCENE).toContain(
       'float rail = min((0.16 * size.y - counterY()) / kScale(), -390.0);\n' +
-        '  return max(rail, (8.0 - counterY()) / kScale() + 6.0) + 320.0;',
+        '  return max(rail, (8.0 - counterY()) / kScale() + 9.0) + 320.0;',
     );
     expect(KITCHENWIZ_SCENE).toContain('float2 q = pr - float2(-62.0, 0.0);');
     expect(KITCHENWIZ_SCENE).toContain(
@@ -119,7 +119,7 @@ describe('kitchenwizMonogramRect', () => {
     const counter = height - 92 * s;
     const rail = Math.max(
       Math.min((0.16 * height - counter) / s, -390),
-      (8 - counter) / s + 6,
+      (8 - counter) / s + 9,
     );
     const cx = width - 62 * s;
     const cy = counter + (rail + 88) * s;
