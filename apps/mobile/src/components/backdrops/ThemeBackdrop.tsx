@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import { useSettingsStore } from '~/lib/settings';
 import { getThemeConfig } from '~/lib/theme/themes';
@@ -18,7 +18,11 @@ import {
 import { HelenaBackdrop, PoonamBackdrop } from './SkyBackdrop';
 import { ShiroBackdrop, ShadowBackdrop } from './PetBackdrop';
 import { BackdropStillContext } from './backdrop-still';
-import { BackdropSurfaceContext, SURFACE_REVEAL_DELAY_MS } from './backdrop-surface';
+import {
+  BackdropSurfaceContext,
+  SURFACE_REVEAL_DELAY_MS,
+  sceneSurfaceSupported,
+} from './backdrop-surface';
 
 /** Every backdrop component renders the full scene; `preview` freezes all
  *  animation for static contexts like the theme picker's stills. `celebrate` lets
@@ -81,7 +85,7 @@ export function ThemeBackdrop({
   /** Show the art the way Reduce Motion does: for secondary screens, where
    *  animating it isn't worth the battery (#359). */
   still?: boolean;
-  /** On Android, draw an animated scene into a SurfaceView below the window
+  /** On Android 12 and up, draw an animated scene into a SurfaceView below the window
    *  and fade it in once it has drawn (see backdrop-surface.ts). Only for
    *  Home, the root screen. */
   surface?: boolean;
@@ -100,7 +104,7 @@ export function ThemeBackdrop({
     !still &&
     !reducedMotion &&
     backdropId !== 'bea' &&
-    Platform.OS === 'android';
+    sceneSurfaceSupported();
   const scene = <Backdrop celebrate={celebrate} underHeader={underHeader} />;
   return (
     <BackdropStillContext value={still}>
