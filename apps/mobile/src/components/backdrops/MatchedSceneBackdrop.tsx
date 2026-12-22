@@ -1,28 +1,33 @@
 import { useState } from 'react';
 import { I18nManager, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { ThemeBackdrop } from './ThemeBackdrop';
-import { getHomeSceneRect, useHomeSceneRect } from './home-scene-rect';
+import { useHomeSceneRect } from './home-scene-rect';
+import { isSceneOnTop } from './scene-on-top';
 
 /**
  * A pushed screen's scene, drawn where Home's sits so the two line up during
- * the fade push and pop (#359). On Android it gets its own SurfaceView, like
- * Home's, with no reveal delay over Home's scene: the push fade hides the new
- * surface's first frame. Above it the screen's own colour shows as a header strip.
+ * the push and pop (#359). On Android it gets its own SurfaceView, like Home's.
+ * Above it the screen's own colour shows as a header strip.
  *
- * shortcut: the push fade hides the first frame only if the surface draws early
- * in it (clean on the RMX3392); if a slower phone shows a dark dip at the start
- * of a push, hold the scene at alpha 0 for its first frames.
+ * shortcut: over another scene the push fade hides the new surface's first
+ * frame only if it draws early in the fade (clean on the RMX3392); if a slower
+ * phone shows a dark dip at the start of a push, hold the scene at alpha 0 for
+ * its first frames.
  */
 export function MatchedSceneBackdrop() {
   const homeRect = useHomeSceneRect();
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   // Measured before a rotation or a window resize: fill the screen until Home
   // lays out again.
-  const sceneRect = homeRect?.windowWidth === windowWidth ? homeRect : null;
-  // With no Home scene underneath (a cold deep link), nothing hides this
-  // surface's first frame, so keep the reveal. Fixed at mount: switching it
-  // would remount the scene on a new surface.
-  const [reveal] = useState(() => getHomeSceneRect() === null);
+  const sceneRect =
+    homeRect?.windowWidth === windowWidth && homeRect.windowHeight === windowHeight
+      ? homeRect
+      : null;
+  // Pushed over a scene (Home, a date's entries), that scene shows until this
+  // surface draws. Over any other screen (Insights, Settings, a cold deep link)
+  // the surface's black first frame would show, so keep the reveal. Fixed at
+  // mount: switching it would remount the scene on a new surface.
+  const [reveal] = useState(() => !isSceneOnTop());
   // The rect's x is physical; in RTL `left` is measured from the right edge.
   const swapsSides = I18nManager.isRTL && I18nManager.doLeftAndRightSwapInRTL;
   return (

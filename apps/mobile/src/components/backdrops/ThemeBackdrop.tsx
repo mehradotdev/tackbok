@@ -19,6 +19,7 @@ import { HelenaBackdrop, PoonamBackdrop } from './SkyBackdrop';
 import { ShiroBackdrop, ShadowBackdrop } from './PetBackdrop';
 import { BackdropStillContext } from './backdrop-still';
 import { BackdropSurfaceContext, SURFACE_REVEAL_DELAY_MS } from './backdrop-surface';
+import { useSceneOnTop } from './scene-on-top';
 
 /** Every backdrop component renders the full scene; `preview` freezes all
  *  animation for static contexts like the theme picker's stills. `celebrate` lets
@@ -86,12 +87,13 @@ export function ThemeBackdrop({
    *  and fade it in once it has drawn (see backdrop-surface.ts). For Home and
    *  the screens that match its scene (MatchedSceneBackdrop). */
   surface?: boolean;
-  /** False skips the reveal delay, for a pushed screen whose fade transition
-   *  hides the surface's first frame. */
+  /** False skips the reveal delay, for a screen pushed over the same scene:
+   *  that scene shows until the new surface draws. */
   reveal?: boolean;
 }) {
   const themeId = useSettingsStore((s) => s.theme);
   const reducedMotion = useReducedMotion();
+  useSceneOnTop(surface);
   const backdropId = getThemeConfig(themeId).backdropId;
   if (!backdropId) return null;
 

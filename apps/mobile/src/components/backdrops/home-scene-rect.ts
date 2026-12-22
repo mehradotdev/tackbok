@@ -4,9 +4,9 @@ import { useSyncExternalStore } from 'react';
  * Where Home's scene sits in the window, so a pushed screen can draw its scene
  * in the same place (#359). Home measures it on every layout; null while Home's
  * timeline isn't mounted (search, loading, a deep link), and the pushed scene
- * then fills its screen. `windowWidth` is the window's width when Home measured:
- * a covered Home doesn't lay out again, so after a rotation or a window resize
- * the pushed scene can tell the rect is stale.
+ * then fills its screen. `windowWidth` and `windowHeight` are the window's size
+ * when Home measured: a covered Home doesn't lay out again, so after a rotation
+ * or a window resize the pushed scene can tell the rect is stale.
  */
 export type SceneRect = {
   x: number;
@@ -14,6 +14,7 @@ export type SceneRect = {
   width: number;
   height: number;
   windowWidth: number;
+  windowHeight: number;
 };
 
 let homeSceneRect: SceneRect | null = null;
@@ -38,7 +39,8 @@ function update(rect: SceneRect | null) {
     rect?.y === homeSceneRect?.y &&
     rect?.width === homeSceneRect?.width &&
     rect?.height === homeSceneRect?.height &&
-    rect?.windowWidth === homeSceneRect?.windowWidth
+    rect?.windowWidth === homeSceneRect?.windowWidth &&
+    rect?.windowHeight === homeSceneRect?.windowHeight
   )
     return;
   homeSceneRect = rect;
@@ -52,7 +54,7 @@ function subscribe(listener: () => void) {
   };
 }
 
-export const getHomeSceneRect = () => homeSceneRect;
+const getHomeSceneRect = () => homeSceneRect;
 
 export function useHomeSceneRect(): SceneRect | null {
   return useSyncExternalStore(subscribe, getHomeSceneRect);

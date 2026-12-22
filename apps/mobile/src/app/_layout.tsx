@@ -383,6 +383,13 @@ export default function Layout() {
   );
 }
 
+/**
+ * Android fades the screens that match Home's scene, so it stays put under both
+ * (#359); a slide would drag their SurfaceView. iOS keeps its native slide and
+ * swipe-back.
+ */
+const MATCHED_SCENE_ANIMATION = process.env.EXPO_OS === 'android' ? 'fade' : undefined;
+
 const HIDDEN_FROM_A11Y = {
   accessibilityElementsHidden: true,
   importantForAccessibility: 'no-hide-descendants',
@@ -430,10 +437,7 @@ function AppContent({
                 <Stack.Screen
                   name="gratitudeEntry/index"
                   options={{
-                    // A fade, not a slide: the scene stays put under both screens (#359).
-                    // iOS swipe-back fades too, under the finger.
-                    animation: 'fade',
-                    animationMatchesGesture: true,
+                    animation: MATCHED_SCENE_ANIMATION,
                     title: 'Gratitude Entry',
                     headerShown: false,
                   }}
@@ -441,10 +445,7 @@ function AppContent({
                 <Stack.Screen
                   name="gratitudeEntry/[noteId]"
                   options={{
-                    // A fade, not a slide: the scene stays put under both screens (#359).
-                    // iOS swipe-back fades too, under the finger.
-                    animation: 'fade',
-                    animationMatchesGesture: true,
+                    animation: MATCHED_SCENE_ANIMATION,
                     title: 'Gratitude Entry View',
                     headerShown: false,
                   }}
@@ -452,10 +453,7 @@ function AppContent({
                 <Stack.Screen
                   name="dateEntries/[dateMs]"
                   options={{
-                    // A fade, not a slide: the scene stays put under both screens (#359).
-                    // iOS swipe-back fades too, under the finger.
-                    animation: 'fade',
-                    animationMatchesGesture: true,
+                    animation: MATCHED_SCENE_ANIMATION,
                     title: 'Date Entries',
                     headerShown: false,
                   }}
