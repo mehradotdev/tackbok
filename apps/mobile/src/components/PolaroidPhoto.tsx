@@ -79,7 +79,7 @@ export function PolaroidPhoto({
         <Button
           variant="ghost"
           size="none"
-          accessibilityLabel={`${t('common.remove')}, ${t('entry.photo')}`}
+          accessibilityLabel={t('profile.removePhoto')}
           onPress={onRemove}
           hitSlop={6}
           className="absolute top-1 right-1 z-10 rounded-full">

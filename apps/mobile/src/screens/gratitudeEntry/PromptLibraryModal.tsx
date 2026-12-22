@@ -271,7 +271,7 @@ export function PromptLibraryModal({ onPromptSelect }: PromptLibraryModalProps) 
         variant="ghost"
         size="icon"
         onPress={() => handlePromptApply(t(titleKey))}
-        accessibilityLabel={t('entry.usePrompt')}
+        accessibilityLabel={`${t('entry.usePrompt')}, ${t(titleKey)}`}
         hitSlop={8}
         className="w-8 h-8">
         <Icon as={Plus} className="text-muted-foreground" size={20} />
@@ -299,7 +299,7 @@ export function PromptLibraryModal({ onPromptSelect }: PromptLibraryModalProps) 
           variant="ghost"
           size="icon"
           onPress={() => handleEditPress(prompt)}
-          accessibilityLabel={t('entry.editPrompt')}
+          accessibilityLabel={`${t('entry.editPrompt')}, ${prompt.title}`}
           hitSlop={8}
           className="w-8 h-8 mr-1">
           <Icon as={Pencil} className="text-muted-foreground" size={18} />
@@ -311,7 +311,7 @@ export function PromptLibraryModal({ onPromptSelect }: PromptLibraryModalProps) 
             setPromptToDelete(prompt);
             setDeleteDialogOpen(true);
           }}
-          accessibilityLabel={t('entry.deletePrompt')}
+          accessibilityLabel={`${t('entry.deletePrompt')}, ${prompt.title}`}
           hitSlop={8}
           className="w-8 h-8">
           <Icon as={Trash2} className="text-destructive" size={18} />

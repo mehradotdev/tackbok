@@ -152,6 +152,7 @@ function ExpandedEntryRow({
       {/* --- Content Column --- */}
       <Pressable
         onPress={onPress}
+        accessibilityRole="button"
         className="flex-1 flex-col pt-2 pl-0 pb-2 active:bg-active-overlay">
         <View className="flex-col items-start pl-3 pr-2">
           {/* Time & Mood */}
@@ -375,6 +376,7 @@ export const TimelineItem: React.FC<ITimelineItemProps> = ({
             {!isExpanded && (
               <Pressable
                 onPress={() => animatedButtonRef.current?.simulatePress()}
+                accessibilityRole="button"
                 className="w-full rounded-lg active:bg-active-overlay">
                 {previewText ? (
                   <Text

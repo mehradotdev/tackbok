@@ -30,6 +30,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AlertTriangle, Check, Info, X, type LucideIcon } from 'lucide-react-native';
 import { create } from 'zustand';
 import { cn } from 'tailwind-variants';
+import { useTranslation } from '~/lib/i18n';
 import { Text } from '~/components/ui/text';
 import { Icon } from '~/components/ui/icon';
 import { Portal } from '~/components/primitives/portal';
@@ -403,7 +404,10 @@ export function Toaster({
           transparent={true}
           animationType="none"
           onRequestClose={dismissModalToasts}>
-          <TouchableWithoutFeedback onPress={dismissModalToasts}>
+          <TouchableWithoutFeedback
+            onPress={dismissModalToasts}
+            accessible={false}
+            importantForAccessibility="no">
             <View style={StyleSheet.absoluteFill} />
           </TouchableWithoutFeedback>
           {renderToastList(modalToasts, true)}
@@ -430,6 +434,8 @@ export function stacksToastAction(fontScale: number) {
 }
 
 function ToastCard({ toast: t, onDismiss }: { toast: ToastData; onDismiss: () => void }) {
+  // `t` is the toast here.
+  const { t: translate } = useTranslation();
   const { fontScale } = useWindowDimensions();
   const stacked = stacksToastAction(fontScale);
   const action = t.action && (
@@ -486,7 +492,9 @@ function ToastCard({ toast: t, onDismiss }: { toast: ToastData; onDismiss: () =>
 
       {/* A loading toast has no close button; it ends with its work (or a swipe). */}
       {t.type !== 'loading' && (
-        <ToastPrimitive.Close className="active:bg-secondary rounded-full p-1">
+        <ToastPrimitive.Close
+          accessibilityLabel={translate('common.close')}
+          className="active:bg-secondary rounded-full p-1">
           <Icon as={X} className="text-foreground size-5 stroke-[1.5px]" />
         </ToastPrimitive.Close>
       )}

@@ -168,7 +168,10 @@ export function LanguageSelectControl({
             </Text>
           </SelectTrigger>
         ) : (
-          <SelectTrigger className={triggerClassName}>
+          <SelectTrigger
+            className={triggerClassName}
+            accessibilityLabel={t('settings.language')}
+            accessibilityValue={{ text: currentLanguageName }}>
             <SelectValue placeholder={t('settings.selectLanguage')} />
           </SelectTrigger>
         )}

@@ -184,7 +184,9 @@ function getTranslationKeys(enFilePath) {
 const SPOKEN_PROPS = new Set([
   'accessibilityLabel',
   'accessibilityHint',
+  'accessibilityValue',
   'accessibilityLargeContentTitle',
+  'alt',
   'aria-label',
   'aria-valuetext',
 ]);
@@ -210,6 +212,8 @@ function findLiteralWords(node) {
       return node.operator === '+'
         ? [node.left, node.right].flatMap(findLiteralWords)
         : [];
+    case 'ObjectExpression': // accessibilityValue={{ text: … }}
+      return node.properties.flatMap((property) => findLiteralWords(property.value));
     default:
       return [];
   }

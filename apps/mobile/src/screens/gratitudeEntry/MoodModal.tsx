@@ -82,6 +82,7 @@ export function MoodModal({ value, onChange }: IMoodModalProps) {
                   variant="ghost"
                   key={option.value}
                   onPress={() => handlePress(option.value)}
+                  accessibilityState={{ selected: isSelected }}
                   className={cn(
                     'items-center justify-center py-2 px-1 flex-col gap-1 min-w-14 h-auto',
                     isSelected && 'bg-primary/20',

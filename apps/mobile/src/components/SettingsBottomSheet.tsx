@@ -146,6 +146,7 @@ function ProfileAvatar({ imageUri, name, onPress }: ProfileAvatarProps) {
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
       accessibilityLabel={t('profile.changePhoto')}
       className="active:scale-95"
       style={{
@@ -265,6 +266,7 @@ function ProfileNameField({ name, onSave }: ProfileNameFieldProps) {
   return (
     <Pressable
       onPress={beginEdit}
+      accessibilityRole="button"
       className="flex-row items-center gap-1.5 active:opacity-70 px-5 py-1">
       <Text
         variant="h2"
