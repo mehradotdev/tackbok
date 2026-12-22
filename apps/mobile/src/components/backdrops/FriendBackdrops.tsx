@@ -75,7 +75,7 @@ import {
 } from './scene-kit';
 import { useBackdropReducedMotion } from './backdrop-still';
 import { easedSwing } from './loop-phase';
-import { BACKDROP_FPS } from './backdrop-fps';
+import { DRIFT_SCENE_FPS, SLOW_SCENE_FPS } from './backdrop-fps';
 import {
   SURFACE_REVEAL_DELAY_MS,
   SURFACE_REVEAL_FADE_MS,
@@ -121,7 +121,7 @@ function useAmbientTime(preview: boolean) {
   const reducedMotion = useBackdropReducedMotion();
   // The swing is a function of a paused clock, so it resumes mid-swing.
   const { time, setRunning, reset } = useFrameClock(
-    BACKDROP_FPS,
+    DRIFT_SCENE_FPS,
     undefined,
     AMBIENT_TIME,
   );
@@ -529,7 +529,7 @@ function HigaScene({ width, height, preview }: Size & { preview: boolean }) {
     '--color-foreground',
   ]);
   // The blobs drift on loops that must resume where they paused.
-  const time = useForwardTime(preview);
+  const time = useForwardTime(preview, SLOW_SCENE_FPS);
   const bg = typeof background === 'string' ? background : '#170c27';
   const ink = typeof foreground === 'string' ? foreground : '#efe6fb';
   const colors = useMemo(
@@ -638,7 +638,7 @@ function ErikaScene({ width, height, preview }: Size & { preview: boolean }) {
     '--color-foreground',
   ]);
   // The lantern's swing and the fireflies' loops must resume where they paused.
-  const time = useForwardTime(preview);
+  const time = useForwardTime(preview, SLOW_SCENE_FPS);
   const bg = typeof background === 'string' ? background : '#16211a';
   const ink = typeof foreground === 'string' ? foreground : '#d7e3d2';
   const scene = useMemo(
