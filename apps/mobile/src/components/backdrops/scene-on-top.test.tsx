@@ -11,6 +11,9 @@ jest.mock('react-native', () => ({
   useWindowDimensions: () => ({ width: 400, height: 900 }),
   StyleSheet: { absoluteFill: {} },
 }));
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ left: 0, right: 0 }),
+}));
 jest.mock('react-native-skia', () => ({ Skia: { gpu: { isAvailable: true } } }));
 jest.mock('react-native-reanimated', () => ({
   __esModule: true,

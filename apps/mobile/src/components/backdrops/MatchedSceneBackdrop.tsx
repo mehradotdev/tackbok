@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { I18nManager, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemeBackdrop } from './ThemeBackdrop';
 import { useHomeSceneRect } from './home-scene-rect';
 import { isSceneOnTop } from './scene-on-top';
@@ -28,7 +29,10 @@ export function MatchedSceneBackdrop() {
   // the surface's black first frame would show, so keep the reveal. Fixed at
   // mount: switching it would remount the scene on a new surface.
   const [reveal] = useState(() => !isSceneOnTop());
-  // The rect's x is physical; in RTL `left` is measured from the right edge.
+  // The side insets are this screen's own, which match Home's: a covered Home
+  // still has the old ones after a turn from one landscape side to the other.
+  // They are physical sides; in RTL `left` is measured from the right edge.
+  const insets = useSafeAreaInsets();
   const swapsSides = I18nManager.isRTL && I18nManager.doLeftAndRightSwapInRTL;
   return (
     <View
@@ -37,10 +41,8 @@ export function MatchedSceneBackdrop() {
         sceneRect
           ? {
               position: 'absolute',
-              left: swapsSides
-                ? windowWidth - sceneRect.x - sceneRect.width
-                : sceneRect.x,
-              width: sceneRect.width,
+              left: swapsSides ? insets.right : insets.left,
+              right: swapsSides ? insets.left : insets.right,
               top: sceneRect.y,
               height: sceneRect.height,
             }

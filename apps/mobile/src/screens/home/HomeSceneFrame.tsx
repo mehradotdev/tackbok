@@ -8,8 +8,7 @@ import {
 /**
  * Home's area below the header, which the timeline and its scene fill. Must be a
  * direct child of Home's SafeAreaView: that view fills the window, so this
- * layout is the scene's place in it, and a changed side inset (a phone turned
- * from one landscape side to the other) moves this view and lays it out again.
+ * layout is the scene's place in it.
  */
 export function HomeSceneFrame({ children }: { children: ReactNode }) {
   const [owner] = useState(() => ({}));
@@ -18,10 +17,11 @@ export function HomeSceneFrame({ children }: { children: ReactNode }) {
   return (
     <View
       className="relative flex-1 w-full"
-      onLayout={({ nativeEvent: { layout } }) => {
+      onLayout={({ nativeEvent }) => {
+        const { y, height } = nativeEvent.layout;
         const window = Dimensions.get('window');
         setHomeSceneRect(
-          { ...layout, windowWidth: window.width, windowHeight: window.height },
+          { y, height, windowWidth: window.width, windowHeight: window.height },
           owner,
         );
       }}>

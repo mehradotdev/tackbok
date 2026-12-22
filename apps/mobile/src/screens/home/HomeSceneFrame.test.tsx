@@ -33,16 +33,11 @@ it("keeps Home's rect with the window it was laid out in, until it unmounts", ()
   expect(rect()).toBeNull();
   layOut({ x: 44, y: 60, width: 856, height: 340 });
   expect(rect()).toEqual({
-    x: 44,
     y: 60,
-    width: 856,
     height: 340,
     windowWidth: 900,
     windowHeight: 400,
   });
-  // Turned to the other landscape side: only x moves.
-  layOut({ x: 0, y: 60, width: 856, height: 340 });
-  expect(rect()).toMatchObject({ x: 0, windowWidth: 900 });
   mockWindow = { width: 400, height: 900 };
   layOut({ x: 0, y: 120, width: 400, height: 780 });
   expect(rect()).toMatchObject({ y: 120, windowWidth: 400, windowHeight: 900 });

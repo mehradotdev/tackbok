@@ -16,6 +16,10 @@ jest.mock('react-native', () => ({
     absoluteFill: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
   },
 }));
+let mockInsets = { left: 0, right: 0 };
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => mockInsets,
+}));
 jest.mock('./ThemeBackdrop', () => ({ ThemeBackdrop: 'ThemeBackdrop' }));
 let mockSceneOnTop = false;
 jest.mock('./scene-on-top', () => ({ isSceneOnTop: () => mockSceneOnTop }));
@@ -26,6 +30,7 @@ let root: ReactTestRenderer;
 afterEach(() => {
   mockSceneOnTop = false;
   I18nManager.isRTL = false;
+  mockInsets = { left: 0, right: 0 };
   act(() => root?.unmount());
   act(() => clearHomeSceneRect(home));
 });
@@ -36,10 +41,8 @@ function render() {
   });
 }
 /** Measured in the current window (see the react-native mock). */
-const rect = (x: number, y: number, width: number, height: number) => ({
-  x,
+const rect = (y: number, height: number) => ({
   y,
-  width,
   height,
   windowWidth: 900,
   windowHeight: 400,
@@ -49,22 +52,22 @@ const backdrop = () => root.root.findByType('ThemeBackdrop' as never).props;
 
 it("sits where Home's scene is and skips the reveal over it", () => {
   mockSceneOnTop = true;
-  act(() => setHomeSceneRect(rect(0, 120, 400, 700), home));
+  act(() => setHomeSceneRect(rect(120, 700), home));
   render();
-  expect(outerStyle()).toMatchObject({ left: 0, width: 400, top: 120, height: 700 });
+  expect(outerStyle()).toMatchObject({ left: 0, right: 0, top: 120, height: 700 });
   expect(backdrop().reveal).toBe(false);
 });
 
 it("follows Home's scene when Home lays out again", () => {
-  act(() => setHomeSceneRect(rect(0, 120, 400, 700), home));
+  act(() => setHomeSceneRect(rect(120, 700), home));
   render();
-  act(() => setHomeSceneRect(rect(44, 60, 760, 330), home));
-  expect(outerStyle()).toMatchObject({ left: 44, width: 760, top: 60, height: 330 });
+  act(() => setHomeSceneRect(rect(60, 330), home));
+  expect(outerStyle()).toMatchObject({ top: 60, height: 330 });
 });
 
 it('keeps the reveal over a screen without a scene while Home is only covered', () => {
   // Home → Insights → entry: Home's rect is still set.
-  act(() => setHomeSceneRect(rect(0, 120, 400, 700), home));
+  act(() => setHomeSceneRect(rect(120, 700), home));
   render();
   expect(outerStyle()).toMatchObject({ top: 120, height: 700 });
   expect(backdrop().reveal).toBe(true);
@@ -76,22 +79,33 @@ it("fills the screen and keeps the reveal without Home's scene", () => {
   expect(backdrop().reveal).toBe(true);
   // Home laying out later moves the scene but keeps the reveal, so the scene
   // isn't remounted on a new surface.
-  act(() => setHomeSceneRect(rect(0, 120, 400, 700), home));
+  act(() => setHomeSceneRect(rect(120, 700), home));
   expect(outerStyle()).toMatchObject({ top: 120, height: 700 });
   expect(backdrop().reveal).toBe(true);
 });
 
-it('mirrors the left offset in RTL, where `left` is the right edge', () => {
-  I18nManager.isRTL = true;
-  act(() => setHomeSceneRect(rect(0, 60, 852, 340), home));
+it('keeps to its own side insets while Home is covered', () => {
+  mockInsets = { left: 48, right: 0 };
+  act(() => setHomeSceneRect(rect(60, 340), home));
   render();
-  // Physically at x 0..852 of a 900-wide window: 48 from the right edge.
-  expect(outerStyle()).toMatchObject({ left: 48, width: 852 });
+  expect(outerStyle()).toMatchObject({ left: 48, right: 0 });
+  // Turned to the other landscape side; Home doesn't lay out.
+  mockInsets = { left: 0, right: 48 };
+  act(() => root.update(<MatchedSceneBackdrop />));
+  expect(outerStyle()).toMatchObject({ left: 0, right: 48, top: 60, height: 340 });
+});
+
+it('swaps the side insets in RTL, where `left` is the right edge', () => {
+  I18nManager.isRTL = true;
+  mockInsets = { left: 48, right: 0 };
+  act(() => setHomeSceneRect(rect(60, 340), home));
+  render();
+  expect(outerStyle()).toMatchObject({ left: 0, right: 48 });
 });
 
 it('goes back to filling the screen when Home clears its rect', () => {
   mockSceneOnTop = true;
-  act(() => setHomeSceneRect(rect(0, 120, 400, 700), home));
+  act(() => setHomeSceneRect(rect(120, 700), home));
   render();
   act(() => clearHomeSceneRect(home));
   expect(outerStyle()).toBe(StyleSheet.absoluteFill);
@@ -105,7 +119,7 @@ it.each([
   ['rotated', { windowWidth: 400, windowHeight: 900 }],
   ['changed height only', { windowHeight: 800 }],
 ])('fills the screen when the window has %s since Home measured', (_, measuredIn) => {
-  act(() => setHomeSceneRect({ ...rect(0, 60, 900, 340), ...measuredIn }, home));
+  act(() => setHomeSceneRect({ ...rect(60, 340), ...measuredIn }, home));
   render();
   expect(outerStyle()).toBe(StyleSheet.absoluteFill);
 });
@@ -117,20 +131,20 @@ it('re-renders only when the rect changes', () => {
     renders++;
     return null;
   }
-  act(() => setHomeSceneRect(rect(0, 120, 400, 700), home));
+  act(() => setHomeSceneRect(rect(120, 700), home));
   act(() => {
     root = create(<Probe />);
   });
   const first = renders;
-  act(() => setHomeSceneRect(rect(0, 120, 400, 700), home));
+  act(() => setHomeSceneRect(rect(120, 700), home));
   expect(renders).toBe(first);
-  act(() => setHomeSceneRect(rect(0, 121, 400, 700), home));
+  act(() => setHomeSceneRect(rect(121, 700), home));
   expect(renders).toBe(first + 1);
 });
 
 it("doesn't let an unmounting timeline clear a newer one's rect", () => {
   const newer = {};
-  act(() => setHomeSceneRect(rect(0, 120, 400, 700), newer));
+  act(() => setHomeSceneRect(rect(120, 700), newer));
   render();
   act(() => clearHomeSceneRect(home));
   expect(outerStyle()).toMatchObject({ top: 120, height: 700 });
