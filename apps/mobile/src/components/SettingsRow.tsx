@@ -96,7 +96,7 @@ export function SettingsRow({
       // Without a tap action, the row is only a frame. As a screen-reader element it
       // would hide a control in `rightElement`, such as a dropdown, from VoiceOver.
       {...(!onPress && !isSwitch
-        ? { accessible: false, importantForAccessibility: 'no' as const }
+        ? { role: undefined, accessible: false, importantForAccessibility: 'no' as const }
         : {})}
       {...switchProps}
       {...props}
