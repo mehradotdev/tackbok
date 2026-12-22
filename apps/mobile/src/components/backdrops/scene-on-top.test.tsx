@@ -7,7 +7,6 @@ import { ThemeBackdrop } from './ThemeBackdrop';
 jest.mock('react-native', () => ({
   View: 'View',
   Platform: { OS: 'android', Version: 34 },
-  I18nManager: { isRTL: false, doLeftAndRightSwapInRTL: true },
   useWindowDimensions: () => ({ width: 400, height: 900 }),
   StyleSheet: { absoluteFill: {} },
 }));
@@ -25,8 +24,9 @@ jest.mock('~/lib/settings', () => ({
   useSettingsStore: (select: (s: { theme: string }) => unknown) =>
     select({ theme: 'any' }),
 }));
+let mockBackdropId: string | null = 'christmas';
 jest.mock('~/lib/theme/themes', () => ({
-  getThemeConfig: () => ({ backdropId: 'christmas' }),
+  getThemeConfig: () => ({ backdropId: mockBackdropId }),
 }));
 jest.mock('./FestiveBackdrops', () => ({
   ChristmasBackdrop: () => {
@@ -34,6 +34,7 @@ jest.mock('./FestiveBackdrops', () => ({
     const { BackdropSurfaceContext } = jest.requireActual('./backdrop-surface');
     return createElement('Scene', { onSurface: useContext(BackdropSurfaceContext) });
   },
+  NewYearBackdrop: 'Scene',
 }));
 jest.mock('./FriendBackdrops', () => ({}));
 jest.mock('./CaminoBackdrop', () => ({}));
@@ -73,12 +74,12 @@ jest.mock('expo-router', () => ({
   },
 }));
 
-const SCREENS: Record<string, React.ReactNode> = {
-  home: <ThemeBackdrop celebrate underHeader surface />,
-  insights: null,
-  otherVersions: <ThemeBackdrop still />,
-  date: <MatchedSceneBackdrop />,
-  entry: <MatchedSceneBackdrop />,
+const SCREENS: Record<string, () => React.ReactNode> = {
+  home: () => <ThemeBackdrop celebrate underHeader surface />,
+  insights: () => null,
+  otherVersions: () => <ThemeBackdrop still />,
+  date: () => <MatchedSceneBackdrop />,
+  entry: () => <MatchedSceneBackdrop />,
 };
 let root: ReactTestRenderer;
 let stack: string[];
@@ -94,7 +95,7 @@ function go(next: string[]) {
       {React.createElement(
         name,
         null,
-        name === 'home' && searching ? null : SCREENS[name],
+        name === 'home' && searching ? null : SCREENS[name](),
       )}
     </mockScreen.Provider>
   ));
@@ -125,6 +126,7 @@ describe.each([
     mockFocusFirst = focusFirst;
     mockFocused = '';
     searching = false;
+    mockBackdropId = 'christmas';
     go(['home']);
   });
   afterEach(() => {
@@ -167,6 +169,24 @@ describe.each([
     wait(REVEAL_MS);
     push('entry');
     expect(onSurface('entry')).toBe(true);
+  });
+
+  it('starts over when the theme changes under a focused Home', () => {
+    wait(REVEAL_MS);
+    mockBackdropId = 'new-year';
+    go(stack);
+    expect(isSceneOnTop()).toBe(false);
+    wait(REVEAL_MS - 1);
+    expect(isSceneOnTop()).toBe(false);
+    wait(1);
+    expect(isSceneOnTop()).toBe(true);
+  });
+
+  it('counts no scene for a theme without one', () => {
+    mockBackdropId = null;
+    go(stack);
+    wait(REVEAL_MS);
+    expect(isSceneOnTop()).toBe(false);
   });
 
   it('draws on a surface again as soon as Home is back', () => {

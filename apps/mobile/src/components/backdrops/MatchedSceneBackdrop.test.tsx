@@ -1,5 +1,5 @@
 import React from 'react';
-import { I18nManager, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { MatchedSceneBackdrop } from './MatchedSceneBackdrop';
 import {
@@ -10,7 +10,6 @@ import {
 
 jest.mock('react-native', () => ({
   View: 'View',
-  I18nManager: { isRTL: false, doLeftAndRightSwapInRTL: true },
   useWindowDimensions: () => ({ width: 900, height: 400 }),
   StyleSheet: {
     absoluteFill: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
@@ -29,7 +28,6 @@ const home = {};
 let root: ReactTestRenderer;
 afterEach(() => {
   mockSceneOnTop = false;
-  I18nManager.isRTL = false;
   mockInsets = { left: 0, right: 0 };
   act(() => root?.unmount());
   act(() => clearHomeSceneRect(home));
@@ -40,6 +38,7 @@ function render() {
     root = create(<MatchedSceneBackdrop />);
   });
 }
+const rerender = () => act(() => root.update(<MatchedSceneBackdrop />));
 /** Measured in the current window (see the react-native mock). */
 const rect = (y: number, height: number) => ({
   y,
@@ -77,6 +76,7 @@ it("fills the screen on its normal canvas without Home's scene", () => {
   render();
   expect(outerStyle()).toBe(StyleSheet.absoluteFill);
   expect(backdrop().surface).toBe(false);
+  mockSceneOnTop = true;
   // Home laying out later moves the scene but keeps the canvas, so the scene
   // isn't remounted.
   act(() => setHomeSceneRect(rect(120, 700), home));
@@ -91,16 +91,8 @@ it('keeps to its own side insets while Home is covered', () => {
   expect(outerStyle()).toMatchObject({ left: 48, right: 0 });
   // Turned to the other landscape side; Home doesn't lay out.
   mockInsets = { left: 0, right: 48 };
-  act(() => root.update(<MatchedSceneBackdrop />));
+  rerender();
   expect(outerStyle()).toMatchObject({ left: 0, right: 48, top: 60, height: 340 });
-});
-
-it('swaps the side insets in RTL, where `left` is the right edge', () => {
-  I18nManager.isRTL = true;
-  mockInsets = { left: 48, right: 0 };
-  act(() => setHomeSceneRect(rect(60, 340), home));
-  render();
-  expect(outerStyle()).toMatchObject({ left: 0, right: 48 });
 });
 
 it('goes back to filling the screen when Home clears its rect', () => {
@@ -110,6 +102,7 @@ it('goes back to filling the screen when Home clears its rect', () => {
   act(() => clearHomeSceneRect(home));
   expect(outerStyle()).toBe(StyleSheet.absoluteFill);
   mockSceneOnTop = false;
+  rerender();
   // Still on its surface: switching would remount the scene.
   expect(backdrop().surface).toBe(true);
 });

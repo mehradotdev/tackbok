@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { I18nManager, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemeBackdrop } from './ThemeBackdrop';
 import { useHomeSceneRect } from './home-scene-rect';
@@ -32,9 +32,8 @@ export function MatchedSceneBackdrop() {
   const [surface] = useState(isSceneOnTop);
   // The side insets are this screen's own, which match Home's: a covered Home
   // still has the old ones after a turn from one landscape side to the other.
-  // They are physical sides; in RTL `left` is measured from the right edge.
+  // RTL swaps these the way it swaps SafeAreaView's padding, so they line up.
   const insets = useSafeAreaInsets();
-  const swapsSides = I18nManager.isRTL && I18nManager.doLeftAndRightSwapInRTL;
   return (
     <View
       pointerEvents="none"
@@ -42,8 +41,8 @@ export function MatchedSceneBackdrop() {
         sceneRect
           ? {
               position: 'absolute',
-              left: swapsSides ? insets.right : insets.left,
-              right: swapsSides ? insets.left : insets.right,
+              left: insets.left,
+              right: insets.right,
               top: sceneRect.y,
               height: sceneRect.height,
             }

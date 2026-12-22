@@ -12,7 +12,7 @@ import {
  */
 export function HomeSceneFrame({ children }: { children: ReactNode }) {
   const [owner] = useState(() => ({}));
-  // Without it (search, onboarding) a pushed scene fills its screen.
+  // Without it (search) a pushed scene fills its screen.
   useEffect(() => () => clearHomeSceneRect(owner), [owner]);
   return (
     <View

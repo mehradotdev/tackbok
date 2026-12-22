@@ -24,7 +24,7 @@ import {
   SURFACE_REVEAL_FADE_MS,
   sceneSurfaceSupported,
 } from './backdrop-surface';
-import { useSceneOnTop } from './scene-on-top';
+import { SceneOnTop } from './scene-on-top';
 
 /** Every backdrop component renders the full scene; `preview` freezes all
  *  animation for static contexts like the theme picker's stills. `celebrate` lets
@@ -98,7 +98,6 @@ export function ThemeBackdrop({
 }) {
   const themeId = useSettingsStore((s) => s.theme);
   const reducedMotion = useReducedMotion();
-  useSceneOnTop(surface, reveal ? SURFACE_REVEAL_DELAY_MS + SURFACE_REVEAL_FADE_MS : 0);
   const backdropId = getThemeConfig(themeId).backdropId;
   if (!backdropId) return null;
 
@@ -116,6 +115,12 @@ export function ThemeBackdrop({
   return (
     <BackdropStillContext value={still}>
       <BackdropSurfaceContext value={onSurface}>
+        {onSurface && (
+          <SceneOnTop
+            key={`mark-${backdropId}`}
+            revealMs={reveal ? SURFACE_REVEAL_DELAY_MS + SURFACE_REVEAL_FADE_MS : 0}
+          />
+        )}
         {onSurface && reveal ? (
           // While this is fully transparent the SurfaceView's hole isn't cut,
           // so the screen colour shows instead of the black of a surface that
