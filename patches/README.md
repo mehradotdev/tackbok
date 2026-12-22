@@ -30,3 +30,14 @@ Compile the changed Java and C++ from `apps/mobile/android` after beta prebuild:
 ```sh
 ./gradlew :react-native-skia:compileDebugJavaWithJavac ':react-native-skia:buildCMakeDebug[arm64-v8a]'
 ```
+
+# React Native Skia: render threads stay attached to the JVM
+
+The same patch keeps Skia's Android render threads (`RNSkThreadPool`) attached to
+the JVM for their whole life. Every frame calls into Java from those threads, for
+the density (the change above) and to ask for the present. On a thread that isn't
+attached, each call makes and destroys a Java thread: about a third of the render
+thread's CPU on a realme RMX3392, or about 2% of a core with an animated theme.
+
+The threads never end, so nothing has to detach them. iOS is unchanged. Drop this
+part if a Skia release attaches its render threads itself.
