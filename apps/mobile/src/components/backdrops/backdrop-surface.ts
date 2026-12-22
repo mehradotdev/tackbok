@@ -43,7 +43,8 @@ let hasGpu = false;
  *   which is see-through on a TextureView but black on a surface. Google Play
  *   doesn't offer the app to those phones; other stores and sideloads can.
  * Asked last, as reading `Skia.gpu` starts the GPU if nothing did yet. Only a yes
- * is kept: Skia also says no while it replaces a lost GPU.
+ * is kept: Skia also says no while it replaces a lost GPU. A scene asks again when
+ * it mounts or the theme changes.
  */
 export function sceneSurfaceSupported(): boolean {
   if (Platform.OS !== 'android' || Number(Platform.Version) < 31) return false;
