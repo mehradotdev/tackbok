@@ -34,7 +34,7 @@ export const SURFACE_REVEAL_FADE_MS = 300;
 type AndroidCanvasOptions = ComponentProps<typeof Canvas>['android'];
 const SURFACE_VIEW: AndroidCanvasOptions = { backingView: 'SurfaceView' };
 
-let supported: boolean | undefined;
+let hasGpu = false;
 
 /**
  * Whether this phone can show a scene on a surface; elsewhere the scene keeps
@@ -44,12 +44,13 @@ let supported: boolean | undefined;
  * - A GPU Skia can draw with (Vulkan 1.1): without one a canvas stays blank,
  *   which is see-through on a TextureView but black on a surface. Google Play
  *   doesn't offer the app to those phones; other stores and sideloads can.
- * Asked last and once: reading `Skia.gpu` starts the GPU if nothing did yet.
+ * Asked last, as reading `Skia.gpu` starts the GPU if nothing did yet. Only a yes
+ * is kept: Skia also says no while it replaces a lost GPU.
  */
 export function sceneSurfaceSupported(): boolean {
-  supported ??=
-    Platform.OS === 'android' && Number(Platform.Version) >= 31 && Skia.gpu.isAvailable;
-  return supported;
+  if (Platform.OS !== 'android' || Number(Platform.Version) < 31) return false;
+  hasGpu ||= Skia.gpu.isAvailable;
+  return hasGpu;
 }
 
 /** The `android` prop for a backdrop's canvas. */
