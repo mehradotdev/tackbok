@@ -6,11 +6,12 @@ import { ThemeBackdrop } from './ThemeBackdrop';
 
 jest.mock('react-native', () => ({
   View: 'View',
-  Platform: { OS: 'android' },
+  Platform: { OS: 'android', Version: 34 },
   I18nManager: { isRTL: false, doLeftAndRightSwapInRTL: true },
   useWindowDimensions: () => ({ width: 400, height: 900 }),
   StyleSheet: { absoluteFill: {} },
 }));
+jest.mock('react-native-skia', () => ({ Skia: { gpu: { isAvailable: true } } }));
 jest.mock('react-native-reanimated', () => ({
   __esModule: true,
   default: { View: 'Revealed' },

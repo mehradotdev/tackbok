@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import { useSettingsStore } from '~/lib/settings';
 import { getThemeConfig } from '~/lib/theme/themes';
@@ -18,7 +18,11 @@ import {
 import { HelenaBackdrop, PoonamBackdrop } from './SkyBackdrop';
 import { ShiroBackdrop, ShadowBackdrop } from './PetBackdrop';
 import { BackdropStillContext } from './backdrop-still';
-import { BackdropSurfaceContext, SURFACE_REVEAL_DELAY_MS } from './backdrop-surface';
+import {
+  BackdropSurfaceContext,
+  SURFACE_REVEAL_DELAY_MS,
+  sceneSurfaceSupported,
+} from './backdrop-surface';
 import { useSceneOnTop } from './scene-on-top';
 
 /** Every backdrop component renders the full scene; `preview` freezes all
@@ -83,9 +87,9 @@ export function ThemeBackdrop({
   /** Show the art the way Reduce Motion does: for secondary screens, where
    *  animating it isn't worth the battery (#359). */
   still?: boolean;
-  /** On Android, draw an animated scene into a SurfaceView below the window
-   *  and fade it in once it has drawn (see backdrop-surface.ts). For Home and
-   *  the screens that match its scene (MatchedSceneBackdrop). */
+  /** On Android 12 and up, draw an animated scene into a SurfaceView below
+   *  the window and fade it in once it has drawn (see backdrop-surface.ts).
+   *  For Home and the screens that match its scene (MatchedSceneBackdrop). */
   surface?: boolean;
   /** False skips the reveal delay, for a screen pushed over the same scene:
    *  that scene shows until the new surface draws. */
@@ -106,7 +110,7 @@ export function ThemeBackdrop({
     !still &&
     !reducedMotion &&
     backdropId !== 'bea' &&
-    Platform.OS === 'android';
+    sceneSurfaceSupported();
   const scene = <Backdrop celebrate={celebrate} underHeader={underHeader} />;
   return (
     <BackdropStillContext value={still}>
