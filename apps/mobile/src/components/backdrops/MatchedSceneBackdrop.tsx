@@ -7,8 +7,8 @@ import { isSceneOnTop } from './scene-on-top';
 
 /**
  * A pushed screen's scene, drawn where Home's sits so the two line up during
- * the push and pop (#359). On Android it gets its own SurfaceView, like Home's.
- * Above it the screen's own colour shows as a header strip.
+ * the push and pop (#359). Over another scene on Android it gets its own
+ * SurfaceView, like Home's. Above it the screen's own colour shows as a header strip.
  *
  * shortcut: over another scene the push fade hides the new surface's first
  * frame only if it draws early in the fade (clean on the RMX3392); if a slower
@@ -24,11 +24,11 @@ export function MatchedSceneBackdrop() {
     homeRect?.windowWidth === windowWidth && homeRect.windowHeight === windowHeight
       ? homeRect
       : null;
-  // Pushed over a scene (Home, a date's entries), that scene shows until this
-  // surface draws. Over any other screen (Insights, Settings, a cold deep link)
-  // the surface's black first frame would show, so keep the reveal. Fixed at
-  // mount: switching it would remount the scene on a new surface.
-  const [reveal] = useState(() => !isSceneOnTop());
+  // Over a scene (Home, a date's entries), that scene shows through until this
+  // surface draws and after it is gone. Over any other screen (Insights,
+  // Settings, a cold deep link) black would, so the scene keeps its normal
+  // canvas there. Fixed at mount: switching would remount the scene.
+  const [surface] = useState(isSceneOnTop);
   // The side insets are this screen's own, which match Home's: a covered Home
   // still has the old ones after a turn from one landscape side to the other.
   // They are physical sides; in RTL `left` is measured from the right edge.
@@ -48,7 +48,7 @@ export function MatchedSceneBackdrop() {
             }
           : StyleSheet.absoluteFill
       }>
-      <ThemeBackdrop underHeader surface reveal={reveal} />
+      <ThemeBackdrop underHeader surface={surface} reveal={false} />
       {/* The strip above is the screen's colour; fade the scene's top edge
           into it so no hard line shows where a scene's sky differs. */}
       <View className="absolute inset-x-0 top-0 h-16 bg-linear-to-b from-background to-background/0" />

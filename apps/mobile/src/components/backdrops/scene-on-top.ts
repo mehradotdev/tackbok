@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 
-/** The scene on the focused screen; null while that screen shows none. */
+/** The scene on a surface on the focused screen; null while it has none. */
 let sceneOnTop: object | null = null;
 
 /**

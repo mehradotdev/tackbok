@@ -28,7 +28,13 @@ jest.mock('~/lib/settings', () => ({
 jest.mock('~/lib/theme/themes', () => ({
   getThemeConfig: () => ({ backdropId: 'christmas' }),
 }));
-jest.mock('./FestiveBackdrops', () => ({ ChristmasBackdrop: 'Scene' }));
+jest.mock('./FestiveBackdrops', () => ({
+  ChristmasBackdrop: () => {
+    const { createElement, useContext } = jest.requireActual<typeof React>('react');
+    const { BackdropSurfaceContext } = jest.requireActual('./backdrop-surface');
+    return createElement('Scene', { onSurface: useContext(BackdropSurfaceContext) });
+  },
+}));
 jest.mock('./FriendBackdrops', () => ({}));
 jest.mock('./CaminoBackdrop', () => ({}));
 jest.mock('./BotanicalBackdrop', () => ({}));
@@ -97,8 +103,8 @@ function go(next: string[]) {
 }
 const push = (name: string) => go([...stack, name]);
 const pop = () => go(stack.slice(0, -1));
-const reveals = (name: string) =>
-  root.root.findByType(name as never).findAllByType('Revealed' as never).length > 0;
+const onSurface = (name: string): boolean =>
+  root.root.findByType(name as never).findByType('Scene' as never).props.onSurface;
 
 const REVEAL_MS = 700;
 const wait = (ms: number) => act(() => jest.advanceTimersByTime(ms));
@@ -120,36 +126,39 @@ describe.each([
     jest.useRealTimers();
   });
 
-  it('skips the reveal from Home to an entry, and through a date to an entry', () => {
+  it('draws on a surface from Home to an entry, and through a date to an entry', () => {
     wait(REVEAL_MS);
     push('entry');
-    expect(reveals('entry')).toBe(false);
+    expect(onSurface('entry')).toBe(true);
     pop();
     push('date');
-    expect(reveals('date')).toBe(false);
+    expect(onSurface('date')).toBe(true);
     push('entry');
-    expect(reveals('entry')).toBe(false);
+    expect(onSurface('entry')).toBe(true);
   });
 
-  it.each(['insights', 'otherVersions'])('reveals an entry opened from %s', (screen) => {
-    wait(REVEAL_MS);
-    push(screen);
-    push('entry');
-    expect(reveals('entry')).toBe(true);
-  });
+  it.each(['insights', 'otherVersions'])(
+    'keeps the normal canvas for an entry opened from %s',
+    (screen) => {
+      wait(REVEAL_MS);
+      push(screen);
+      push('entry');
+      expect(onSurface('entry')).toBe(false);
+    },
+  );
 
-  it('skips the reveal again as soon as Home is back', () => {
+  it('draws on a surface again as soon as Home is back', () => {
     wait(REVEAL_MS);
     push('insights');
     pop();
     push('entry');
-    expect(reveals('entry')).toBe(false);
+    expect(onSurface('entry')).toBe(true);
   });
 
-  it("reveals an entry opened before Home's own scene has shown", () => {
+  it("keeps the normal canvas for an entry opened before Home's own scene has shown", () => {
     wait(REVEAL_MS - 1);
     push('entry');
-    expect(reveals('entry')).toBe(true);
+    expect(onSurface('entry')).toBe(false);
     // Home blurred first, so its pending mark must not land on this screen.
     pop();
     push('insights');
@@ -157,12 +166,12 @@ describe.each([
     expect(isSceneOnTop()).toBe(false);
   });
 
-  it('reveals an entry opened before a revealed date has shown', () => {
+  it('keeps the normal canvas for an entry over a date opened from Insights', () => {
     wait(REVEAL_MS);
     push('insights');
     push('date');
-    expect(reveals('date')).toBe(true);
+    expect(onSurface('date')).toBe(false);
     push('entry');
-    expect(reveals('entry')).toBe(true);
+    expect(onSurface('entry')).toBe(false);
   });
 });
