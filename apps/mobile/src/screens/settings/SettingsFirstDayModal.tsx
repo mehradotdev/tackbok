@@ -44,10 +44,16 @@ export function SettingsFirstDayModal({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      {/* Neither wrapper may be a screen-reader element: on iOS that would hide
+          the options and buttons inside it. */}
       <Pressable
+        accessible={false}
+        importantForAccessibility="no"
         className="flex-1 bg-black/50 justify-center items-center"
         onPress={onClose}>
         <Pressable
+          accessible={false}
+          importantForAccessibility="no"
           className="bg-background rounded-lg p-6 mx-4 w-[90%] max-w-sm"
           onPress={(e) => e.stopPropagation()}>
           <Text className="text-lg font-body-semibold text-foreground mb-4 text-center">
@@ -60,12 +66,8 @@ export function SettingsFirstDayModal({
             className="mb-6 gap-0">
             {options.map((option) => (
               <View key={option.value} className="flex-row items-center py-3 gap-3">
-                <RadioGroupItem
-                  value={option.value}
-                  aria-labelledby={`label-${option.value}`}
-                />
+                <RadioGroupItem value={option.value} accessibilityLabel={option.label} />
                 <Label
-                  nativeID={`label-${option.value}`}
                   onPress={() => setTempValue(option.value)}
                   className="text-base text-foreground font-normal flex-1">
                   {option.label}

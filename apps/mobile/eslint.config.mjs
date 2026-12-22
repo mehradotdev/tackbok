@@ -34,6 +34,7 @@ export default defineConfig([
     },
     rules: {
       'i18n/no-missing-translation-key': 'warn',
+      'i18n/no-literal-accessibility-text': 'error',
       // Reanimated mutates shared values via `.value` by design; the
       // compiler-powered lint can't model them and flags every write.
       'react-hooks/immutability': 'off',

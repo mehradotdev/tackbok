@@ -4,6 +4,10 @@
  * Rule: i18n/no-missing-translation-key
  * Warns when t('...') is called with a string literal that is not defined in en.ts.
  * Dynamic keys (variables, member expressions, template literals) are silently skipped.
+ *
+ * Rule: i18n/no-literal-accessibility-text
+ * Reports hard-coded words in props that screen readers speak. Unlike visible text,
+ * these are easy to miss because they never show on screen.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -177,6 +181,40 @@ function getTranslationKeys(enFilePath) {
   }
 }
 
+const SPOKEN_PROPS = new Set([
+  'accessibilityLabel',
+  'accessibilityHint',
+  'accessibilityLargeContentTitle',
+  'aria-label',
+  'aria-valuetext',
+]);
+
+/** The parts of a prop's value that hold hard-coded words, such as 'Close'. */
+function findLiteralWords(node) {
+  switch (node?.type) {
+    case 'Literal':
+      return typeof node.value === 'string' && /\p{L}/u.test(node.value) ? [node] : [];
+    case 'TemplateLiteral':
+      return [
+        ...node.quasis.filter((quasi) => /\p{L}/u.test(quasi.value.cooked)),
+        ...node.expressions.flatMap(findLiteralWords),
+      ];
+    case 'JSXExpressionContainer':
+      return findLiteralWords(node.expression);
+    case 'ConditionalExpression':
+      return [node.consequent, node.alternate].flatMap(findLiteralWords);
+    case 'LogicalExpression':
+      return [node.left, node.right].flatMap(findLiteralWords);
+    case 'BinaryExpression':
+      // Joined text only; a comparison like `status === 'paused'` is never spoken.
+      return node.operator === '+'
+        ? [node.left, node.right].flatMap(findLiteralWords)
+        : [];
+    default:
+      return [];
+  }
+}
+
 /** @type {import('eslint').ESLint.Plugin} */
 const plugin = {
   meta: {
@@ -243,6 +281,26 @@ const plugin = {
                 messageId: 'missingKey',
                 data: { key },
               });
+            }
+          },
+        };
+      },
+    },
+    'no-literal-accessibility-text': {
+      meta: {
+        type: 'problem',
+        docs: { description: 'Disallow hard-coded words in screen-reader props' },
+        schema: [],
+        messages: {
+          literal: 'Screen readers speak this text. Translate it with t().',
+        },
+      },
+      create(context) {
+        return {
+          JSXAttribute(node) {
+            if (!SPOKEN_PROPS.has(node.name.name)) return;
+            for (const literal of findLiteralWords(node.value)) {
+              context.report({ node: literal, messageId: 'literal' });
             }
           },
         };

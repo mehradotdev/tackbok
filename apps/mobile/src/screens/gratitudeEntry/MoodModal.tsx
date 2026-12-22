@@ -65,6 +65,7 @@ export function MoodModal({ value, onChange }: IMoodModalProps) {
             variant="ghost"
             size="icon"
             onPress={() => TrueSheet.dismiss(SHEET_NAMES.MOOD)}
+            accessibilityLabel={t('common.close')}
             hitSlop={10}
             className="w-8 h-8">
             <Icon as={X} className="text-muted-foreground" size={20} />
