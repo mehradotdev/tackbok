@@ -99,8 +99,8 @@ export const pt = {
     'Não é possível adicionar a imagem da área de transferência',
   'entry.receivedImageInvalid': 'Não é possível adicionar esta imagem',
   'entry.receivedImageTooLarge': 'Esta imagem é grande demais para adicionar',
-  'entry.maximumCountPhotosPerEntry': 'Máximo de {count} fotos por entrada',
-  'entry.maximumCountVoiceMemosPerEntry': 'Máximo de {count} notas de voz por entrada',
+  'entry.maximumCountPhotosPerEntry': 'Até {count} fotos por entrada',
+  'entry.maximumCountVoiceMemosPerEntry': 'Até {count} notas de voz por entrada',
   'entry.cameraAccessRequired': 'Acesso à câmera necessário',
   'entry.photoLibraryAccessRequired': 'Acesso às fotos necessário',
   'entry.pleaseEnableCameraAccessInYourDeviceSettingsToTake':
@@ -196,14 +196,14 @@ export const pt = {
     'Escreva sobre uma pessoa amiga que ajudou você a ver as coisas de outra perspectiva.',
   prompt_friends_6: 'Como você prefere demonstrar carinho e apreço às suas amizades?',
   prompt_friends_7:
-    'Com que pessoa amiga você não fala há algum tempo, e o que gostaria de dizer a ela?',
+    'Com que pessoa amiga você não fala há algum tempo? O que gostaria de lhe dizer?',
   prompt_friends_8:
     'Descreva uma aventura divertida ou inesperada que você viveu com uma pessoa amiga.',
   prompt_friends_9: 'Que lição você aprendeu com uma das suas amizades?',
 
   // Prompts - Family
   prompt_family_1: 'Por qual tradição de família você sente gratidão?',
-  prompt_family_2: 'Quem da sua família ensinou a você algo que ficou para sempre?',
+  prompt_family_2: 'Quem da sua família lhe ensinou algo que ficou para sempre?',
   prompt_family_3: 'Que pequeno momento em família você quer lembrar?',
   prompt_family_4: 'Que história da sua família inspira você?',
   prompt_family_5: 'Como sua relação com alguém da família mudou ao longo do tempo?',
@@ -226,7 +226,7 @@ export const pt = {
   prompt_littleThings_7: 'Qual foi a melhor parte da sua rotina matinal hoje?',
   prompt_littleThings_8:
     'Descreva um encontro rápido com uma pessoa desconhecida que trouxe alegria para você.',
-  prompt_littleThings_9: 'Que item de baixo custo faz muita diferença na sua vida?',
+  prompt_littleThings_9: 'Que coisa simples e barata faz muita diferença na sua vida?',
 
   // Default Worksheet Template Keys
   'worksheet.whatIAmGratefulForToday': 'Hoje sinto gratidão por…',
@@ -494,14 +494,14 @@ export const pt = {
   'appInfo.faq': 'Perguntas frequentes',
   'appInfo.shareTackbok': 'Compartilhar o Tackbok',
   'appInfo.shareTheAppWithFriendsAndFamily':
-    'Gosta do Tackbok? Compartilhe o app com seus amigos e sua família',
+    'Gosta do Tackbok? Compartilhe o app com suas amizades e sua família',
   'appInfo.practiceGratitudeWithTackbokASimpleFreeAndPrivateGratitude':
     'Pratique a gratidão com o Tackbok, um diário de gratidão simples, gratuito e privado',
   'appInfo.supportTackbok': 'Apoiar o Tackbok',
   'appInfo.tackbokIsFreeToUseAndThatsNotChangingIf':
     'O Tackbok é gratuito, e isso não vai mudar. Se ele trouxe um pouco mais de gratidão para o seu dia, você pode apoiá-lo, mas não há nada para desbloquear. Todas as pessoas recebem o mesmo app.',
   'appInfo.keepingTackbokRunningCurrentlyCostsAboutUs3325Per':
-    'Hoje, manter o Tackbok funcionando custa cerca de US$\u00A033,25 por mês, sem contar impostos, taxas e uso excedente. Se ele tem valido a pena para você, até uma pequena contribuição ajuda a mantê-lo gratuito para todos.',
+    'Hoje, manter o Tackbok funcionando custa cerca de US$\u00A033,25 por mês, sem contar impostos, taxas e uso excedente. Se ele tem valido a pena para você, até uma pequena contribuição ajuda a mantê-lo gratuito para todas as pessoas.',
   'appInfo.waysToSupport': 'Formas de apoiar',
   'appInfo.free': 'Gratuito',
   'appInfo.smallThanks': 'Um pequeno obrigado',
@@ -515,7 +515,7 @@ export const pt = {
     'Ajuda a testar e lançar atualizações do Tackbok',
   'appInfo.deepestThanks': 'Um obrigado do fundo do coração',
   'appInfo.helpsCoverOneMonthOfTackboksRunningCostsAndOngoing':
-    'Ajuda a cobrir um mês dos custos do Tackbok e do seu desenvolvimento contínuo',
+    'Ajuda a cobrir um mês dos custos do Tackbok e do desenvolvimento contínuo dele',
   'appInfo.unavailable': 'Indisponível',
   'appInfo.supportOptionsCouldNotBeLoadedPleaseTryAgain':
     'Não foi possível carregar as opções de apoio. Tente de novo.',
@@ -673,14 +673,14 @@ export const pt = {
     'Nunca o conteúdo do seu diário, fotos, notas de voz ou qualquer coisa que você escreva.',
   'onboarding.openSourceTheExactEventListIsPublicInThe':
     'Código aberto. A lista exata de eventos é pública no repositório.',
-  'onboarding.seeExactlyWhatWeCollect': 'Veja exatamente o que coletamos',
+  'onboarding.seeExactlyWhatWeCollect': 'Ver exatamente o que coletamos',
   'onboarding.shareAnonymousStats': 'Compartilhar estatísticas anônimas',
   'onboarding.noThanks': 'Não compartilhar',
   'onboarding.whatWeCollect': 'O que coletamos',
   'onboarding.withYourPermissionTackbokRecordsLimitedAnonymousUsageInformationThis':
     'Com sua permissão, o Tackbok registra informações de uso limitadas e anônimas. Isso pode incluir as telas visitadas, os recursos usados e se operações opcionais deram certo. Nunca inclui o conteúdo do seu diário nem nada que você escreva.',
   'onboarding.auditTheAnalyticsCodeOnGithub':
-    'Confira o código de estatísticas no GitHub',
+    'Conferir o código de estatísticas no GitHub',
   'onboarding.neverCollected': 'Nunca coletamos',
   'onboarding.yourJournalTextTitlesPhotosVoiceMemosTagsName':
     'O texto do seu diário, títulos, fotos, notas de voz, etiquetas, seu nome ou qualquer coisa que você escreva. Sem anúncios, sem venda de dados, sem rastreamento de terceiros.',
@@ -828,7 +828,7 @@ export const pt = {
   'cloud.cloudBackupDeletionReceived': 'Exclusão do backup na nuvem recebida',
   'cloud.cloudBackupNumber': 'Backup na nuvem {number}',
   'cloud.backupsAreEncryptedInTransitAndAtRestByGoogle':
-    'Seu backup vai direto deste telefone para uma pasta oculta do Tackbok no seu Google Drive. Ele nunca é enviado a quem desenvolve o Tackbok, e o Tackbok não tem acesso aos seus outros arquivos do Drive. O Google protege esse backup como seus outros arquivos, mas ele não tem criptografia de ponta a ponta.',
+    'Seu backup vai direto deste telefone para uma pasta oculta do Tackbok no seu Google Drive. Ele nunca é enviado a quem desenvolve o Tackbok, e o Tackbok não tem acesso aos seus outros arquivos do Drive. O Google protege esse backup como faz com os outros arquivos da sua conta, mas o backup não tem criptografia de ponta a ponta.',
   'cloud.restoreComplete': 'Restauração concluída',
   'cloud.restoreNeedsAttention': 'A restauração requer atenção',
   'cloud.restorePausedItContinuesWhenTackbokIsOpenAndOnline':
