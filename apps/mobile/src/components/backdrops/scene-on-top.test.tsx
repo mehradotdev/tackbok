@@ -102,9 +102,9 @@ function go(next: string[]) {
     if (root) root.update(<>{tree}</>);
     else root = create(<>{tree}</>);
   });
-  if (from === mockFocused) return;
   act(() => {
-    mockListeners.get(from)?.forEach((listener) => listener(false));
+    if (from !== mockFocused)
+      mockListeners.get(from)?.forEach((listener) => listener(false));
     mockListeners.get(mockFocused)?.forEach((listener) => listener(true));
   });
 }
