@@ -21,6 +21,7 @@ import { BackdropStillContext } from './backdrop-still';
 import {
   BackdropSurfaceContext,
   SURFACE_REVEAL_DELAY_MS,
+  SURFACE_REVEAL_FADE_MS,
   sceneSurfaceSupported,
 } from './backdrop-surface';
 import { useSceneOnTop } from './scene-on-top';
@@ -97,7 +98,7 @@ export function ThemeBackdrop({
 }) {
   const themeId = useSettingsStore((s) => s.theme);
   const reducedMotion = useReducedMotion();
-  useSceneOnTop(surface);
+  useSceneOnTop(surface, reveal ? SURFACE_REVEAL_DELAY_MS + SURFACE_REVEAL_FADE_MS : 0);
   const backdropId = getThemeConfig(themeId).backdropId;
   if (!backdropId) return null;
 
@@ -121,7 +122,9 @@ export function ThemeBackdrop({
           // hasn't drawn yet. Keyed so a theme change waits for its new surface.
           <Animated.View
             key={backdropId}
-            entering={FadeIn.delay(SURFACE_REVEAL_DELAY_MS).duration(300)}
+            entering={FadeIn.delay(SURFACE_REVEAL_DELAY_MS).duration(
+              SURFACE_REVEAL_FADE_MS,
+            )}
             pointerEvents="none"
             style={StyleSheet.absoluteFill}>
             {scene}

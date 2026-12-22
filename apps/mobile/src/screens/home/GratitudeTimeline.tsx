@@ -1,14 +1,7 @@
-import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import type { NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
-import {
-  ActivityIndicator,
-  Dimensions,
-  RefreshControl,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { ActivityIndicator, RefreshControl, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 import { format, subDays, startOfDay } from 'date-fns';
 import { LegendList } from '@legendapp/list/react-native';
@@ -25,10 +18,6 @@ import { Text } from '~/components/ui/text';
 import { TimelineItem } from './GratitudeTimelineItem';
 import { GratitudeMilestone, isMilestone } from './GratitudeMilestone';
 import { ThemeBackdrop } from '~/components/backdrops/ThemeBackdrop';
-import {
-  clearHomeSceneRect,
-  setHomeSceneRect,
-} from '~/components/backdrops/home-scene-rect';
 import { useSplashActive } from '~/lib/splash';
 import { CloudRestoreCard } from './CloudRestoreCard';
 import { ConflictNoticeCard } from './ConflictNoticeCard';
@@ -61,31 +50,6 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
   onScrollBeginDrag,
 }) => {
   const { t } = useTranslation();
-  const rootRef = useRef<React.ComponentRef<typeof View>>(null);
-  // Without the timeline (search, onboarding) a pushed scene fills its screen.
-  useEffect(() => () => clearHomeSceneRect(rootRef), []);
-  const measureScene = useCallback(() => {
-    rootRef.current?.measureInWindow((x, y, width, height) => {
-      // Unmounted while measuring: leave the rect cleared.
-      if (!rootRef.current) return;
-      const window = Dimensions.get('window');
-      setHomeSceneRect(
-        {
-          x,
-          y,
-          width,
-          height,
-          windowWidth: window.width,
-          windowHeight: window.height,
-        },
-        rootRef,
-      );
-    });
-  }, []);
-  // Turning a phone from one landscape side to the other moves the cutout inset
-  // across without a new layout here.
-  const { left: leftInset } = useSafeAreaInsets();
-  useEffect(measureScene, [measureScene, leftInset]);
   const [viewportHeight, setViewportHeight] = useState(0);
   // Reveal the lower backdrop in every theme, with clearance for the tallest dock.
   const footerHeight = Math.max(
@@ -249,11 +213,9 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
 
   return (
     <View
-      ref={rootRef}
       className="flex-1 bg-background w-full"
       onLayout={(event) => {
         setViewportHeight(event.nativeEvent.layout.height);
-        measureScene();
       }}>
       {!splashActive && (
         <Animated.View

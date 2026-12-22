@@ -1,22 +1,29 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 
-/** The scene on the focused screen; null while that screen has none. */
+/** The scene on the focused screen; null while that screen shows none. */
 let sceneOnTop: object | null = null;
 
 /**
  * Marks this scene as the one on the focused screen, until the screen blurs or
  * the scene unmounts. A screen being pushed reads it while it first renders,
- * before the screen under it blurs.
+ * before the screen under it blurs. `revealMs` is how long after mounting the
+ * scene takes to show; until then there is nothing to see through a new surface.
  */
-export function useSceneOnTop(enabled: boolean) {
-  const [scene] = useState(() => ({}));
+export function useSceneOnTop(enabled: boolean, revealMs: number) {
+  const [scene] = useState(() => ({ shownAt: Date.now() + revealMs }));
   useFocusEffect(
     useCallback(() => {
       if (!enabled) return;
-      sceneOnTop = scene;
+      const mark = () => {
+        sceneOnTop = scene;
+      };
+      const wait = scene.shownAt - Date.now();
+      const timer = wait > 0 ? setTimeout(mark, wait) : undefined;
+      if (timer === undefined) mark();
       return () => {
-        // On a push the new screen's scene is marked before this one blurs.
+        clearTimeout(timer);
+        // The other screen's scene may already be marked.
         if (sceneOnTop === scene) sceneOnTop = null;
       };
     }, [enabled, scene]),

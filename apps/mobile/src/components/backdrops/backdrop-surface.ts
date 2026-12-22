@@ -28,6 +28,8 @@ export const BackdropSurfaceContext = createContext(false);
  * SkiaSurfaceView if slower phones show a dark ramp.
  */
 export const SURFACE_REVEAL_DELAY_MS = 400;
+/** How long that fade takes. */
+export const SURFACE_REVEAL_FADE_MS = 300;
 
 type AndroidCanvasOptions = ComponentProps<typeof Canvas>['android'];
 const SURFACE_VIEW: AndroidCanvasOptions = { backingView: 'SurfaceView' };

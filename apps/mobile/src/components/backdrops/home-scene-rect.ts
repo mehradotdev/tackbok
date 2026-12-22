@@ -2,10 +2,10 @@ import { useSyncExternalStore } from 'react';
 
 /**
  * Where Home's scene sits in the window, so a pushed screen can draw its scene
- * in the same place (#359). Home measures it on every layout; null while Home's
- * timeline isn't mounted (search, loading, a deep link), and the pushed scene
- * then fills its screen. `windowWidth` and `windowHeight` are the window's size
- * when Home measured: a covered Home doesn't lay out again, so after a rotation
+ * in the same place (#359). HomeSceneFrame sets it on every layout; null while
+ * that isn't mounted (search, a deep link), and the pushed scene then fills its
+ * screen. `windowWidth` and `windowHeight` are the window's size at that layout:
+ * a covered Home may not lay out again (iOS) until it shows, so after a rotation
  * or a window resize the pushed scene can tell the rect is stale.
  */
 export type SceneRect = {
@@ -18,7 +18,7 @@ export type SceneRect = {
 };
 
 let homeSceneRect: SceneRect | null = null;
-/** Whoever set the rect, so an unmounting timeline can't clear a newer one's. */
+/** Whoever set the rect, so an unmounting frame can't clear a newer one's. */
 let rectOwner: object | null = null;
 const listeners = new Set<() => void>();
 

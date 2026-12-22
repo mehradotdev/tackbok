@@ -17,8 +17,8 @@ import { isSceneOnTop } from './scene-on-top';
 export function MatchedSceneBackdrop() {
   const homeRect = useHomeSceneRect();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  // Measured before a rotation or a window resize: fill the screen until Home
-  // lays out again.
+  // From before a rotation or a window resize: fill the screen until Home lays
+  // out again.
   const sceneRect =
     homeRect?.windowWidth === windowWidth && homeRect.windowHeight === windowHeight
       ? homeRect
