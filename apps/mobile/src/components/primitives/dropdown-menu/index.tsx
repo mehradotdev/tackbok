@@ -282,6 +282,8 @@ const Content = ({
       ref={ref}
       role="menu"
       nativeID={nativeID}
+      // A container: as an element, it would hide its items from VoiceOver.
+      accessible={false}
       aria-modal={true}
       style={[positionStyle, style]}
       onLayout={onLayout}

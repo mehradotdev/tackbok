@@ -364,7 +364,6 @@ const Item = ({
         onPress={onPress}
         disabled={disabled}
         aria-checked={value?.value === itemValue}
-        aria-valuetext={label}
         aria-disabled={!!disabled}
         accessibilityState={{
           disabled: !!disabled,
