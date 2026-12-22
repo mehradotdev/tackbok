@@ -169,6 +169,8 @@ function DeniseStills(props: DeniseProps) {
     );
     // On a surface the scene's canvas is new once the stills decode, possibly
     // after ThemeBackdrop's reveal: hide it until it has drawn, like that does.
+    // That holds on a pushed screen too (reveal={false}): its push fade is
+    // over by the time the stills decode, so nothing else would hide it.
     return android && !cached ? (
       <Animated.View
         entering={FadeIn.delay(SURFACE_REVEAL_DELAY_MS).duration(300)}

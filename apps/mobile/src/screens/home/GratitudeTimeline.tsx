@@ -1,4 +1,4 @@
-import React, { useRef, useState, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import type { NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
 import { ActivityIndicator, RefreshControl, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -52,6 +52,8 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
 }) => {
   const { t } = useTranslation();
   const rootRef = useRef<React.ComponentRef<typeof View>>(null);
+  // Without the timeline (search, onboarding) a pushed scene fills its screen.
+  useEffect(() => () => setHomeSceneRect(null), []);
   const [viewportHeight, setViewportHeight] = useState(0);
   // Reveal the lower backdrop in every theme, with clearance for the tallest dock.
   const footerHeight = Math.max(
@@ -219,8 +221,8 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
       className="flex-1 bg-background w-full"
       onLayout={(event) => {
         setViewportHeight(event.nativeEvent.layout.height);
-        rootRef.current?.measureInWindow((_x, y, _w, height) =>
-          setHomeSceneRect({ y, height }),
+        rootRef.current?.measureInWindow((x, y, width, height) =>
+          setHomeSceneRect({ x, y, width, height }),
         );
       }}>
       {!splashActive && (

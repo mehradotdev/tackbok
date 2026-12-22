@@ -431,7 +431,9 @@ function AppContent({
                   name="gratitudeEntry/index"
                   options={{
                     // A fade, not a slide: the scene stays put under both screens (#359).
+                    // iOS swipe-back fades too, under the finger.
                     animation: 'fade',
+                    animationMatchesGesture: true,
                     title: 'Gratitude Entry',
                     headerShown: false,
                   }}
@@ -440,7 +442,9 @@ function AppContent({
                   name="gratitudeEntry/[noteId]"
                   options={{
                     // A fade, not a slide: the scene stays put under both screens (#359).
+                    // iOS swipe-back fades too, under the finger.
                     animation: 'fade',
+                    animationMatchesGesture: true,
                     title: 'Gratitude Entry View',
                     headerShown: false,
                   }}
@@ -449,7 +453,9 @@ function AppContent({
                   name="dateEntries/[dateMs]"
                   options={{
                     // A fade, not a slide: the scene stays put under both screens (#359).
+                    // iOS swipe-back fades too, under the finger.
                     animation: 'fade',
+                    animationMatchesGesture: true,
                     title: 'Date Entries',
                     headerShown: false,
                   }}

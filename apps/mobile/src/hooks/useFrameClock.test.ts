@@ -1,24 +1,30 @@
 import type { FrameInfo, SharedValue } from 'react-native-reanimated';
 import { useFrameClock } from './useFrameClock';
 
-let mockFrame: (info: FrameInfo) => void;
+// Every clock's frame callback; each one ignores frames while it isn't running.
+const mockFrames: ((info: FrameInfo) => void)[] = [];
 const mockSetActive = jest.fn();
 
 jest.mock('react', () => ({ useCallback: (callback: unknown) => callback }));
 jest.mock('react-native-reanimated', () => ({
   useSharedValue: (value: unknown) => ({ value }),
   useFrameCallback: (callback: (info: FrameInfo) => void) => {
-    mockFrame = callback;
+    mockFrames.push(callback);
     return { setActive: mockSetActive };
   },
 }));
 
 /** Runs `count` display frames of `ms` each. */
 function frames(count: number, ms: number) {
-  for (let i = 0; i < count; i++) mockFrame({ timeSincePreviousFrame: ms } as FrameInfo);
+  for (let i = 0; i < count; i++) {
+    for (const frame of mockFrames) frame({ timeSincePreviousFrame: ms } as FrameInfo);
+  }
 }
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockFrames.length = 0;
+});
 
 it('only ticks while running', () => {
   const clock = useFrameClock();
@@ -83,4 +89,26 @@ it('carries on from a shared time base when it starts', () => {
   pushed.setRunning(false);
   home.setRunning(true);
   expect(home.time.value).toBeCloseTo(0.7);
+  frames(2, 50);
+  expect(home.time.value).toBeCloseTo(0.8);
+  expect(shared.value).toBeCloseTo(0.8);
+  // The stopped clock no longer writes, and a reset doesn't rewind the others.
+  expect(pushed.time.value).toBeCloseTo(0.7);
+  pushed.reset();
+  expect(shared.value).toBeCloseTo(0.8);
+});
+
+it('keeps normal speed when two clocks share a base for a frame or two', () => {
+  const shared = { value: 0 } as SharedValue<number>;
+  const home = useFrameClock(null, 1, shared);
+  const pushed = useFrameClock(null, 1, shared);
+  home.setRunning(true);
+  frames(18, 50);
+  pushed.setRunning(true);
+  frames(2, 50);
+  home.setRunning(false);
+  frames(2, 50);
+  // 22 frames of 50 ms, wrapped at 1 s: no double speed, no jump.
+  expect(pushed.time.value).toBeCloseTo(0.1, 5);
+  expect(shared.value).toBeCloseTo(0.1, 5);
 });

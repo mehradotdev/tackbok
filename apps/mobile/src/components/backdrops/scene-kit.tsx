@@ -156,7 +156,6 @@ const FORWARD_TIME = makeMutable(0);
  * screen, ticking at `BACKDROP_FPS`; frozen for previews, Reduce Motion,
  * unfocused or covered screens and the background.
  */
-
 export function useForwardTime(preview: boolean) {
   const reducedMotion = useBackdropReducedMotion();
   const { time, setRunning, reset } = useFrameClock(

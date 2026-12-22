@@ -56,7 +56,8 @@ export function useFrameClock(
     },
     [frame, pending, running, shared, time],
   );
-  /** Back to time 0. */
+  /** Back to time 0. Leaves `shared` alone: a still or Reduce Motion scene
+   *  mustn't rewind the others, so a restarted clock carries on from it. */
   const reset = useCallback(() => {
     time.value = 0;
     pending.value = 0;
