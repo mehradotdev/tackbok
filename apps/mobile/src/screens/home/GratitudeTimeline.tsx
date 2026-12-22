@@ -1,6 +1,12 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import type { NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
-import { ActivityIndicator, RefreshControl, StyleSheet, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Dimensions,
+  RefreshControl,
+  StyleSheet,
+  View,
+} from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
 import { format, subDays, startOfDay } from 'date-fns';
@@ -18,7 +24,10 @@ import { Text } from '~/components/ui/text';
 import { TimelineItem } from './GratitudeTimelineItem';
 import { GratitudeMilestone, isMilestone } from './GratitudeMilestone';
 import { ThemeBackdrop } from '~/components/backdrops/ThemeBackdrop';
-import { setHomeSceneRect } from '~/components/backdrops/home-scene-rect';
+import {
+  clearHomeSceneRect,
+  setHomeSceneRect,
+} from '~/components/backdrops/home-scene-rect';
 import { useSplashActive } from '~/lib/splash';
 import { CloudRestoreCard } from './CloudRestoreCard';
 import { ConflictNoticeCard } from './ConflictNoticeCard';
@@ -53,7 +62,7 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
   const { t } = useTranslation();
   const rootRef = useRef<React.ComponentRef<typeof View>>(null);
   // Without the timeline (search, onboarding) a pushed scene fills its screen.
-  useEffect(() => () => setHomeSceneRect(null), []);
+  useEffect(() => () => clearHomeSceneRect(rootRef), []);
   const [viewportHeight, setViewportHeight] = useState(0);
   // Reveal the lower backdrop in every theme, with clearance for the tallest dock.
   const footerHeight = Math.max(
@@ -221,9 +230,14 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
       className="flex-1 bg-background w-full"
       onLayout={(event) => {
         setViewportHeight(event.nativeEvent.layout.height);
-        rootRef.current?.measureInWindow((x, y, width, height) =>
-          setHomeSceneRect({ x, y, width, height }),
-        );
+        rootRef.current?.measureInWindow((x, y, width, height) => {
+          // Unmounted while measuring: leave the rect cleared.
+          if (!rootRef.current) return;
+          setHomeSceneRect(
+            { x, y, width, height, windowWidth: Dimensions.get('window').width },
+            rootRef,
+          );
+        });
       }}>
       {!splashActive && (
         <Animated.View

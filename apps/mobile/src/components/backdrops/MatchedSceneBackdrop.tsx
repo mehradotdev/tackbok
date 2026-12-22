@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { I18nManager, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { ThemeBackdrop } from './ThemeBackdrop';
 import { getHomeSceneRect, useHomeSceneRect } from './home-scene-rect';
 
@@ -14,11 +14,17 @@ import { getHomeSceneRect, useHomeSceneRect } from './home-scene-rect';
  * of a push, hold the scene at alpha 0 for its first frames.
  */
 export function MatchedSceneBackdrop() {
-  const sceneRect = useHomeSceneRect();
+  const homeRect = useHomeSceneRect();
+  const { width: windowWidth } = useWindowDimensions();
+  // Measured before a rotation or a window resize: fill the screen until Home
+  // lays out again.
+  const sceneRect = homeRect?.windowWidth === windowWidth ? homeRect : null;
   // With no Home scene underneath (a cold deep link), nothing hides this
   // surface's first frame, so keep the reveal. Fixed at mount: switching it
   // would remount the scene on a new surface.
   const [reveal] = useState(() => getHomeSceneRect() === null);
+  // The rect's x is physical; in RTL `left` is measured from the right edge.
+  const swapsSides = I18nManager.isRTL && I18nManager.doLeftAndRightSwapInRTL;
   return (
     <View
       pointerEvents="none"
@@ -26,7 +32,9 @@ export function MatchedSceneBackdrop() {
         sceneRect
           ? {
               position: 'absolute',
-              left: sceneRect.x,
+              left: swapsSides
+                ? windowWidth - sceneRect.x - sceneRect.width
+                : sceneRect.x,
               width: sceneRect.width,
               top: sceneRect.y,
               height: sceneRect.height,

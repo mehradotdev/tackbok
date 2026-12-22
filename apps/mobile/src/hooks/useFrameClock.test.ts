@@ -112,3 +112,23 @@ it('keeps normal speed when two clocks share a base for a frame or two', () => {
   expect(pushed.time.value).toBeCloseTo(0.1, 5);
   expect(shared.value).toBeCloseTo(0.1, 5);
 });
+
+it('keeps pace with a lone clock at the capped fps the scenes use', () => {
+  const lone = useFrameClock(30, 10);
+  lone.setRunning(true);
+  frames(40, 1000 / 60);
+  lone.setRunning(false);
+  const shared = { value: 0 } as SharedValue<number>;
+  const home = useFrameClock(30, 10, shared);
+  const pushed = useFrameClock(30, 10, shared);
+  home.setRunning(true);
+  frames(30, 1000 / 60);
+  pushed.setRunning(true);
+  frames(3, 1000 / 60);
+  home.setRunning(false);
+  frames(7, 1000 / 60);
+  // Within one 1/30 s step of the lone clock after the same 40 frames.
+  expect(Math.abs(pushed.time.value - lone.time.value)).toBeLessThanOrEqual(
+    1 / 30 + 1e-9,
+  );
+});

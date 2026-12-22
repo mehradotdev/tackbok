@@ -2,22 +2,43 @@ import { useSyncExternalStore } from 'react';
 
 /**
  * Where Home's scene sits in the window, so a pushed screen can draw its scene
- * in the same place (#359). Home measures it on every layout, so a screen
- * pushed over Home follows a rotation or a window resize; null while Home's
+ * in the same place (#359). Home measures it on every layout; null while Home's
  * timeline isn't mounted (search, loading, a deep link), and the pushed scene
- * then fills its screen.
+ * then fills its screen. `windowWidth` is the window's width when Home measured:
+ * a covered Home doesn't lay out again, so after a rotation or a window resize
+ * the pushed scene can tell the rect is stale.
  */
-export type SceneRect = { x: number; y: number; width: number; height: number };
+export type SceneRect = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  windowWidth: number;
+};
 
 let homeSceneRect: SceneRect | null = null;
+/** Whoever set the rect, so an unmounting timeline can't clear a newer one's. */
+let rectOwner: object | null = null;
 const listeners = new Set<() => void>();
 
-export function setHomeSceneRect(rect: SceneRect | null) {
+export function setHomeSceneRect(rect: SceneRect, owner: object) {
+  rectOwner = owner;
+  update(rect);
+}
+
+export function clearHomeSceneRect(owner: object) {
+  if (owner !== rectOwner) return;
+  rectOwner = null;
+  update(null);
+}
+
+function update(rect: SceneRect | null) {
   if (
     rect?.x === homeSceneRect?.x &&
     rect?.y === homeSceneRect?.y &&
     rect?.width === homeSceneRect?.width &&
-    rect?.height === homeSceneRect?.height
+    rect?.height === homeSceneRect?.height &&
+    rect?.windowWidth === homeSceneRect?.windowWidth
   )
     return;
   homeSceneRect = rect;
