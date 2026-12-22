@@ -27,7 +27,8 @@ export function MatchedSceneBackdrop() {
   // Over a scene (Home, a date's entries), that scene shows through until this
   // surface draws and after it is gone. Over any other screen (Insights,
   // Settings, a cold deep link) black would, so the scene keeps its normal
-  // canvas there. Fixed at mount: switching would remount the scene.
+  // canvas there. Fixed at mount: switching would remount the scene. Only right
+  // for a push: `router.replace` would take the scene underneath away.
   const [surface] = useState(isSceneOnTop);
   // The side insets are this screen's own, which match Home's: a covered Home
   // still has the old ones after a turn from one landscape side to the other.

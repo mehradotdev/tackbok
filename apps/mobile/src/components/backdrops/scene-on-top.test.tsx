@@ -82,6 +82,8 @@ const SCREENS: Record<string, React.ReactNode> = {
 };
 let root: ReactTestRenderer;
 let stack: string[];
+/** Search replaces Home's timeline, and its scene, while Home stays focused. */
+let searching = false;
 
 function go(next: string[]) {
   const from = mockFocused;
@@ -89,13 +91,18 @@ function go(next: string[]) {
   stack = next;
   const tree = stack.map((name) => (
     <mockScreen.Provider key={name} value={name}>
-      {React.createElement(name, null, SCREENS[name])}
+      {React.createElement(
+        name,
+        null,
+        name === 'home' && searching ? null : SCREENS[name],
+      )}
     </mockScreen.Provider>
   ));
   act(() => {
     if (root) root.update(<>{tree}</>);
     else root = create(<>{tree}</>);
   });
+  if (from === mockFocused) return;
   act(() => {
     mockListeners.get(from)?.forEach((listener) => listener(false));
     mockListeners.get(mockFocused)?.forEach((listener) => listener(true));
@@ -117,6 +124,7 @@ describe.each([
     jest.useFakeTimers();
     mockFocusFirst = focusFirst;
     mockFocused = '';
+    searching = false;
     go(['home']);
   });
   afterEach(() => {
@@ -146,6 +154,20 @@ describe.each([
       expect(onSurface('entry')).toBe(false);
     },
   );
+
+  it("keeps the normal canvas for an entry opened from Home's search", () => {
+    wait(REVEAL_MS);
+    searching = true;
+    go(stack);
+    push('entry');
+    expect(onSurface('entry')).toBe(false);
+    pop();
+    searching = false;
+    go(stack);
+    wait(REVEAL_MS);
+    push('entry');
+    expect(onSurface('entry')).toBe(true);
+  });
 
   it('draws on a surface again as soon as Home is back', () => {
     wait(REVEAL_MS);
