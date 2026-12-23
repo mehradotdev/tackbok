@@ -30,6 +30,7 @@ import {
   slotLayout,
   tappedSlot,
 } from './dial-data';
+import { useCanDrawSkia } from '~/lib/skiaGpu';
 import { THUMBS } from './show-stills';
 import type { ThemeCycle } from './useThemeCycle';
 
@@ -85,7 +86,9 @@ const DialCircle = memo(function DialCircle({
   direction: 1 | -1;
   borderColor: string;
 }) {
-  const thumb = THUMBS[id];
+  // Without a GPU the theme has no art to promise, only its colours.
+  const canDraw = useCanDrawSkia();
+  const thumb = canDraw ? THUMBS[id] : undefined;
   const colors = useMemo(() => themeColors(id), [id]);
   const style = useAnimatedStyle(() => {
     const distance = index - pos.value;
@@ -131,32 +134,37 @@ function CentreRing({
   direction: 1 | -1;
 }) {
   const { ring, playing, entrance } = cycle;
+  const canDraw = useCanDrawSkia();
   const path = getRingPath();
   const end = useDerivedValue(() => (playing ? ring.value : 1));
   const style = useAnimatedStyle(() => ({ opacity: entrance.value }));
   return (
     <Animated.View pointerEvents="none" style={[styles.ring, style]}>
       {/* Mirrored in RTL, so the ring fills anticlockwise. */}
-      <Canvas style={{ width: RING, height: RING, transform: [{ scaleX: direction }] }}>
-        {playing && (
+      {canDraw ? (
+        <Canvas style={{ width: RING, height: RING, transform: [{ scaleX: direction }] }}>
+          {playing && (
+            <Path
+              path={path}
+              style="stroke"
+              strokeWidth={RING_STROKE}
+              color={color}
+              opacity={0.25}
+            />
+          )}
           <Path
             path={path}
             style="stroke"
             strokeWidth={RING_STROKE}
+            strokeCap="round"
             color={color}
-            opacity={0.25}
+            start={0}
+            end={end}
           />
-        )}
-        <Path
-          path={path}
-          style="stroke"
-          strokeWidth={RING_STROKE}
-          strokeCap="round"
-          color={color}
-          start={0}
-          end={end}
-        />
-      </Canvas>
+        </Canvas>
+      ) : (
+        <View style={[styles.plainRing, { borderColor: color }]} />
+      )}
       <View
         style={[styles.pointer, { borderTopColor: color }]}
         // The pointer sits just above the ring.
@@ -372,6 +380,12 @@ const styles = StyleSheet.create({
     marginLeft: -RING / 2,
     width: RING,
     height: RING,
+  },
+  plainRing: {
+    width: RING,
+    height: RING,
+    borderRadius: RING / 2,
+    borderWidth: RING_STROKE,
   },
   pointer: {
     position: 'absolute',

@@ -38,6 +38,8 @@ jest.mock('react-native', () => ({
   View: 'View',
   useWindowDimensions: () => ({ width: 402, height: 874 }),
 }));
+let mockCanDraw = true;
+jest.mock('~/lib/skiaGpu', () => ({ useCanDrawSkia: () => mockCanDraw }));
 jest.mock('./welcome/WelcomeShow', () => ({
   useWelcomeShow: () => mockShow,
   useWelcomeShowLayout: () => ({

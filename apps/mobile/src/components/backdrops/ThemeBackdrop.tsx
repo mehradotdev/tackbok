@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import { useSettingsStore } from '~/lib/settings';
+import { useCanDrawSkia } from '~/lib/skiaGpu';
 import { getThemeConfig } from '~/lib/theme/themes';
 import type { BackdropId } from '~/lib/theme/registry';
 import { CaminoDayBackdrop, CaminoNightBackdrop } from './CaminoBackdrop';
@@ -62,7 +63,8 @@ export const BACKDROPS: Record<BackdropId, ComponentType<BackdropProps>> = {
 };
 
 /**
- * Renders the active theme's backdrop art, or nothing for themes without one —
+ * Renders the active theme's backdrop art, or nothing for themes without one and
+ * on phones Skia can't draw on —
  * always safe to mount. Place as the first child of a screen's root view so
  * the scene sits behind the content. Only the home timeline passes `celebrate`
  * and `underHeader`.
@@ -80,7 +82,10 @@ export function ThemeBackdrop({
 }) {
   const themeId = useSettingsStore((s) => s.theme);
   const backdropId = getThemeConfig(themeId).backdropId;
-  if (!backdropId) return null;
+  // Without a GPU the scene isn't mounted at all, so its clock costs nothing
+  // either; the screen shows the theme's background colour.
+  const canDraw = useCanDrawSkia();
+  if (!backdropId || !canDraw) return null;
 
   const Backdrop = BACKDROPS[backdropId];
   return (

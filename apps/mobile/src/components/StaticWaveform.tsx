@@ -3,6 +3,8 @@ import { View, LayoutChangeEvent } from 'react-native';
 import { Canvas, Path, Skia } from 'react-native-skia';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { scheduleOnRN } from 'react-native-worklets';
+import { useCanDrawSkia } from '~/lib/skiaGpu';
+import { WaveformBars } from './WaveformBars';
 
 // ============================================================================
 // Types
@@ -90,6 +92,7 @@ export function StaticWaveform({
   duration = 0,
   onSeek,
 }: StaticWaveformProps) {
+  const canDraw = useCanDrawSkia();
   const [containerWidth, setContainerWidth] = useState(0);
 
   // ── Layout ─────────────────────────────────────────────────────────
@@ -222,12 +225,27 @@ export function StaticWaveform({
   // ── Render ─────────────────────────────────────────────────────────
   const content = (
     <View onLayout={onLayout} style={{ height, width: '100%' }}>
-      {containerWidth > 0 && (
-        <Canvas style={{ flex: 1 }}>
-          <Path path={inactivePath} color={inactiveColor} />
-          <Path path={activePath} color={activeColor} />
-        </Canvas>
-      )}
+      {containerWidth > 0 &&
+        (canDraw ? (
+          <Canvas style={{ flex: 1 }}>
+            <Path path={inactivePath} color={inactiveColor} />
+            <Path path={activePath} color={activeColor} />
+          </Canvas>
+        ) : (
+          <WaveformBars
+            barWidth={BAR_WIDTH}
+            height={height}
+            bars={bars.map((amplitude, i) => {
+              const x = i * (BAR_WIDTH + BAR_GAP);
+              const played = x + BAR_WIDTH / 2 <= progress * containerWidth;
+              return {
+                x,
+                height: Math.max(MIN_BAR_HEIGHT, amplitude * height * 0.9),
+                color: played ? activeColor : inactiveColor,
+              };
+            })}
+          />
+        ))}
     </View>
   );
 
