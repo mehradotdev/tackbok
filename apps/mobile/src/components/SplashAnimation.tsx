@@ -27,6 +27,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 import { useCSSVariable } from 'uniwind';
 import { TACKBOK_LOGO_PATHS, TackbokLogo } from '~/components/TackbokLogo';
+import { canDrawSkia } from '~/lib/skiaGpu';
 import {
   NATIVE_SPLASH_BACKGROUND,
   NATIVE_SPLASH_LOGO_COLOR,
@@ -73,6 +74,8 @@ const COVER_HEART_POSITION = [
   { translateY: COVER.y + 84 },
 ];
 
+const GPU_CHECK_DELAY_MS = 100;
+
 const foldEasing = Easing.inOut(Easing.cubic);
 const zoomEasing = Easing.inOut(Easing.cubic);
 
@@ -106,10 +109,13 @@ export function SplashAnimation({
 }: SplashAnimationProps) {
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const [drawn, setDrawn] = useState(false);
+  // Without a GPU the canvas stays blank: the plain logo cross-fades into the
+  // app instead, as with Reduce Motion.
+  const [canDraw, setCanDraw] = useState(true);
   const [themeBackground] = useCSSVariable(['--color-background']);
   const endColor = (themeBackground as string | undefined) ?? NATIVE_SPLASH_BACKGROUND;
   const time = useSharedValue(0);
-  const timeline = SPLASH_TIMELINES[mode];
+  const timeline = SPLASH_TIMELINES[canDraw ? mode : 'fade'];
   // Taps reach the app once the overlay starts fading, so a tap never lands
   // on a control the user cannot see yet.
   const [passThrough, setPassThrough] = useState(false);
@@ -138,18 +144,36 @@ export function SplashAnimation({
     if (drawn) onStart();
   }, [drawn, onStart]);
 
+  // Asked once the animation runs: by then the canvas has started the GPU, so the
+  // answer never holds up the launch.
   useEffect(() => {
     if (!drawn) return;
-    const { duration } = SPLASH_TIMELINES[mode];
+    const check = setTimeout(() => {
+      // The Reduce Motion fade needs no canvas. Nor does the end of the story,
+      // which a check held up by the app's first render can find already fading.
+      if (canDrawSkia() || mode === 'fade') return;
+      if (time.get() > SPLASH_TIMELINES[mode].fadeOut[0]) return;
+      // From the start: the story's clock would open the fade part-way through.
+      time.set(0);
+      setCanDraw(false);
+    }, GPU_CHECK_DELAY_MS);
+    return () => clearTimeout(check);
+  }, [drawn, mode, time]);
+
+  useEffect(() => {
+    if (!drawn) return;
+    const { duration } = timeline;
     // The mode already honours Reduce Motion; Never keeps its fade a fade, not a cut.
-    time.value = withTiming(
-      duration,
-      { duration, easing: Easing.linear, reduceMotion: ReduceMotion.Never },
-      (finished) => {
-        if (finished) scheduleOnRN(onFinish);
-      },
+    time.set(
+      withTiming(
+        duration,
+        { duration, easing: Easing.linear, reduceMotion: ReduceMotion.Never },
+        (finished) => {
+          if (finished) scheduleOnRN(onFinish);
+        },
+      ),
     );
-  }, [drawn, mode, onFinish, time]);
+  }, [drawn, timeline, onFinish, time]);
 
   const width = size?.width ?? 0;
   const height = size?.height ?? 0;
@@ -274,7 +298,7 @@ export function SplashAnimation({
       <Animated.View style={[StyleSheet.absoluteFill, styles.center, plainFrameStyle]}>
         <TackbokLogo size={NATIVE_SPLASH_LOGO_SIZE} color={NATIVE_SPLASH_LOGO_COLOR} />
       </Animated.View>
-      {size ? (
+      {size && canDraw ? (
         <Canvas style={StyleSheet.absoluteFill}>
           <Fill color={background} />
           <Group transform={logoTransform} opacity={bookOpacity}>

@@ -10,6 +10,7 @@ import { ScopedTheme, useCSSVariable } from 'uniwind';
 import { SHEET_NAMES } from '~/constants';
 import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
+import { useCanDrawSkia } from '~/lib/skiaGpu';
 import { hasAnyEntries } from '~/db/queries';
 import { DEFAULT_THEME_SHEET_RADIUS, isThemeDark } from '~/lib/theme/themes';
 import { chooseTheme } from '~/lib/theme/chooseTheme';
@@ -156,9 +157,10 @@ export default function OnboardingWelcomeScreen() {
   const show = useWelcomeShow();
   const { logoCenter, taglineRef, footerRef, measureVeil } = useWelcomeShowLayout(show);
   const { width, height } = useWindowDimensions();
+  const canDraw = useCanDrawSkia();
   const cycle = useThemeCycle({
     settled: show.settled,
-    stillsOn: canShowStills(width, height),
+    stillsOn: canDraw && canShowStills(width, height),
   });
   // The show's themes until it settles, then the dial's.
   const shownThemeId = show.settled ? cycle.shownThemeId : show.shownThemeId;

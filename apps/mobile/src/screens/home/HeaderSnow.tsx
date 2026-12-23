@@ -27,6 +27,7 @@ import {
 } from '~/lib/header-snow';
 import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
+import { useCanDrawSkia } from '~/lib/skiaGpu';
 import { useSplashUncovered } from '~/lib/splash';
 import { snowCue } from './header-winter';
 
@@ -106,6 +107,10 @@ const lockedNow = () =>
  * while Home is out of focus or the app is not active.
  */
 export function HeaderSnowfall() {
+  return useCanDrawSkia() ? <Snowfall /> : null;
+}
+
+function Snowfall() {
   const [size, setSize] = useState<Size | null>(null);
   const [falling, setFalling] = useState(false);
   const uncovered = useSplashUncovered();

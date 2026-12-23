@@ -10,7 +10,7 @@ jest.mock('react-native', () => ({
   useWindowDimensions: () => ({ width: 400, height: 900 }),
   StyleSheet: { absoluteFill: {} },
 }));
-jest.mock('react-native-skia', () => ({ Skia: { gpu: { isAvailable: true } } }));
+jest.mock('~/lib/skiaGpu', () => ({ useCanDrawSkia: () => true }));
 jest.mock('react-native-reanimated', () => ({
   __esModule: true,
   default: { View: 'Revealed' },
