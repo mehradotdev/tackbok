@@ -15,6 +15,7 @@ import { useCSSVariable } from 'uniwind';
 import { SHEET_NAMES } from '~/constants';
 import { useBarTextShrinkToFit } from '~/hooks/useBarTextShrinkToFit';
 import { useTranslation } from '~/lib/i18n';
+import { useSettingsStore } from '~/lib/settings';
 import { track } from '~/lib/analytics';
 import {
   APP_ICON_CHOICES,
@@ -64,8 +65,11 @@ export function AppIconPickerSheet() {
   const setIcon = useAppIconStore((s) => s.setIcon);
   const isChanging = useAppIconStore((s) => s.isChanging);
   const scrollViewRef = useRef<ScrollViewInstance>(null);
-  // At large text sizes a long name shrinks instead of being cut off.
-  const shrinkLabelToFit = useBarTextShrinkToFit();
+  // With large text, from the system or the app's own setting, a long name
+  // shrinks instead of being cut off.
+  const largeSystemText = useBarTextShrinkToFit();
+  const largeAppText = useSettingsStore((s) => s.bodyFontSize === 'large');
+  const shrinkLabelToFit = largeSystemText || largeAppText;
   const [backgroundColor, themeRadiusStr, mutedFgColor] = useCSSVariable([
     '--color-background',
     '--theme-radius',
@@ -157,7 +161,11 @@ export function AppIconPickerSheet() {
                   onPress={() => {
                     if (!isActive) chooseIcon(name);
                   }}
-                  className="w-1/4 flex-col items-center gap-2 py-1"
+                  className={cn(
+                    'w-1/4 flex-col items-center gap-2 py-1',
+                    // Keeps names that fill their column apart.
+                    shrinkLabelToFit && 'px-1',
+                  )}
                   role="radio"
                   accessibilityRole="radio"
                   accessibilityLabel={label}
