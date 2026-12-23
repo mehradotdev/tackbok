@@ -31,7 +31,7 @@ Compile the changed Java and C++ from `apps/mobile/android` after beta prebuild:
 ./gradlew :react-native-skia:compileDebugJavaWithJavac ':react-native-skia:buildCMakeDebug[arm64-v8a]'
 ```
 
-# React Native Skia: render threads stay attached to the JVM
+## Render threads stay attached to the JVM
 
 The same patch keeps Skia's Android render threads (`RNSkThreadPool`) attached to
 the JVM for their whole life. Every frame calls into Java from those threads, for
