@@ -15,6 +15,7 @@ export const ALTERNATE_APP_ICONS = [
   'Plum',
   'Blueprint',
   'Christmas',
+  'KitchenWiz',
 ] as const;
 
 /**

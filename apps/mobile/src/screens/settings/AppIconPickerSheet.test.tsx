@@ -17,6 +17,12 @@ jest.mock('~/lib/newFeatures', () => ({
 jest.mock('~/lib/analytics', () => ({
   track: (...args: unknown[]) => mockTrack(...args),
 }));
+let mockBodyFontSize = 'default';
+jest.mock('~/lib/settings', () => ({
+  useSettingsStore: (select: (state: { bodyFontSize: string }) => unknown) =>
+    select({ bodyFontSize: mockBodyFontSize }),
+}));
+let mockFontScale = 1;
 // Android by default; the iOS test switches it to a platform that keeps the app open.
 let mockClosesApp = true;
 jest.mock('~/lib/appIcon', () => {
@@ -31,6 +37,7 @@ jest.mock('react-native', () => ({
   Platform: { OS: 'android' },
   Image: 'Image',
   ScrollView: 'ScrollView',
+  useWindowDimensions: () => ({ fontScale: mockFontScale }),
   View: 'View',
 }));
 // A beta Android binary that registered the Classic alternate.
@@ -45,6 +52,7 @@ jest.mock('expo', () => ({
       'Plum',
       'Blueprint',
       'Christmas',
+      'KitchenWiz',
       'Classic',
     ],
   }),
@@ -75,6 +83,8 @@ beforeEach(() => {
   setIcon.mockClear();
   mockTrack.mockClear();
   mockClosesApp = true;
+  mockFontScale = 1;
+  mockBodyFontSize = 'default';
   useAppIconStore.setState({ current: 'Blueprint', isChanging: false, setIcon });
 });
 
@@ -111,6 +121,7 @@ test('beta offers every icon and selects its Blueprint default', () => {
     'Plum',
     'Blueprint',
     'Christmas',
+    'KitchenWiz',
   ]);
   expect(
     radios
@@ -119,6 +130,22 @@ test('beta offers every icon and selects its Blueprint default', () => {
   ).toEqual(['Blueprint']);
   expect(getAppIconLabel('Classic')).toBe('Classic');
 });
+
+test.each([
+  ['the default text size', 1, 'default', false],
+  ['large system text', 1.35, 'default', true],
+  ["the app's Large text", 1, 'large', true],
+])(
+  'names shrink to fit only with large text: %s',
+  (_case, fontScale, bodyFontSize, shrinks) => {
+    mockFontScale = fontScale;
+    mockBodyFontSize = bodyFontSize;
+    for (const radio of render()) {
+      const label = radio.find((node) => (node.type as unknown) === 'Text');
+      expect(label.props.adjustsFontSizeToFit).toBe(shrinks);
+    }
+  },
+);
 
 test('Android asks before closing the app to change the icon', () => {
   press('Ocean');

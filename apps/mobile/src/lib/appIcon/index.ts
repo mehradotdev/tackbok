@@ -7,7 +7,7 @@ import { ALTERNATE_APP_ICONS, BETA_ALTERNATE_APP_ICONS, type AppIconName } from 
 export * from './icons';
 
 interface AppIconNativeModule {
-  /** Android only, and only in binaries built after it was added. */
+  /** Only in binaries built after it was added: Android 2.0.0, iOS 2.0.1. */
   readonly registeredIcons?: readonly string[];
   getAppIconName(icons: readonly string[]): Promise<string | null>;
   setAppIcon(name: string | null, icons: readonly string[]): Promise<void>;
@@ -47,11 +47,11 @@ const BUILD_ICONS: readonly AppIconName[] = IS_BETA_BUILD
   ? BETA_ALTERNATE_APP_ICONS
   : ALTERNATE_APP_ICONS;
 
-// Android binaries report the icons they registered. Older ones predate the beta
-// Classic alternate and fail midway on an unknown alias, leaving two launcher
-// icons, so they get the original list (frozen: later icons such as Christmas
-// are not in them). Older iOS binaries just reject an icon they lack.
-const ORIGINAL_ANDROID_ICONS: readonly AppIconName[] = [
+// Binaries report the icons they registered. Older ones get a frozen list, so an
+// icon added later is never offered where it cannot be set. Older Android ones
+// predate the beta Classic alternate and Christmas, and fail midway on an unknown
+// alias, leaving two launcher icons.
+const ORIGINAL_ICONS: readonly AppIconName[] = [
   'Sage',
   'Midnight',
   'Ocean',
@@ -60,12 +60,11 @@ const ORIGINAL_ANDROID_ICONS: readonly AppIconName[] = [
   'Plum',
   'Blueprint',
 ];
-const NATIVE_ICONS: readonly AppIconName[] =
-  Platform.OS === 'android'
-    ? BUILD_ICONS.filter((icon) =>
-        (AppIconModule?.registeredIcons ?? ORIGINAL_ANDROID_ICONS).includes(icon),
-      )
-    : BUILD_ICONS;
+const UNREPORTED_ICONS: readonly AppIconName[] =
+  Platform.OS === 'ios' ? [...ORIGINAL_ICONS, 'Christmas', 'Classic'] : ORIGINAL_ICONS;
+const NATIVE_ICONS: readonly AppIconName[] = BUILD_ICONS.filter((icon) =>
+  (AppIconModule?.registeredIcons ?? UNREPORTED_ICONS).includes(icon),
+);
 
 /** The artwork of the bundled default icon: beta builds ship Blueprint. */
 const DEFAULT_ICON: AppIconName = IS_BETA_BUILD ? 'Blueprint' : 'Classic';
