@@ -493,8 +493,8 @@ export function WelcomeShowStage({
   const themeId = useSettingsStore((s) => s.theme);
   const titleFont = useSettingsStore((s) => s.titleFont);
   const { clock, finish, words, stops, wordIndex } = show;
-  const { logoPaths: paths } = skiaAssets();
   const canDraw = useCanDrawSkia();
+  const paths = canDraw ? skiaAssets().logoPaths : [];
   const logoRef = useRef<ComponentRef<typeof View>>(null);
   // The final circle opens from the logo. Measured again on every greeting:
   // the first layout can land mid screen transition (a replay) or the content

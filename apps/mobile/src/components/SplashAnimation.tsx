@@ -35,6 +35,7 @@ import {
   fadeSplash,
   revealSplash,
   SPLASH_TIMELINES,
+  useSplashActive,
   type SplashMode,
 } from '~/lib/splash';
 
@@ -149,16 +150,19 @@ export function SplashAnimation({
   useEffect(() => {
     if (!drawn) return;
     const check = setTimeout(() => {
-      if (!canDrawSkia()) setCanDraw(false);
+      // A check this late (the app's first render held JS up) finds the story
+      // already fading, which works without the canvas too.
+      if (canDrawSkia() || useSplashActive.getState().fading) return;
+      // From the start: the story's clock would open the fade part-way through.
+      time.value = 0;
+      setCanDraw(false);
     }, GPU_CHECK_DELAY_MS);
     return () => clearTimeout(check);
-  }, [drawn]);
+  }, [drawn, time]);
 
   useEffect(() => {
     if (!drawn) return;
     const { duration } = timeline;
-    // Back to the start: without a GPU the fade replaces a story under way.
-    time.value = 0;
     // The mode already honours Reduce Motion; Never keeps its fade a fade, not a cut.
     time.value = withTiming(
       duration,

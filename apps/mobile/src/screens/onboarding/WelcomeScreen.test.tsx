@@ -51,7 +51,13 @@ jest.mock('./welcome/WelcomeShow', () => ({
   WelcomeShowBackdrop: 'WelcomeShowBackdrop',
   WelcomeShowStage: 'WelcomeShowStage',
 }));
-jest.mock('./welcome/useThemeCycle', () => ({ useThemeCycle: () => mockCycle }));
+const mockUseThemeCycle = jest.fn();
+jest.mock('./welcome/useThemeCycle', () => ({
+  useThemeCycle: (options: unknown) => {
+    mockUseThemeCycle(options);
+    return mockCycle;
+  },
+}));
 jest.mock('./welcome/ThemeDial', () => ({ ThemeDial: 'ThemeDial' }));
 jest.mock('./welcome/show-stills', () => ({ canShowStills: () => true }));
 jest.mock('~/components/AppStatusBar', () => ({ ScreenStatusBar: 'ScreenStatusBar' }));
@@ -168,6 +174,21 @@ async function renderWithPendingZip() {
   });
 }
 const modeModal = () => root.root.findByType('SettingsImportModeModal' as never);
+
+test('loads no stills where Skia cannot draw', async () => {
+  const stillsOn = () => mockUseThemeCycle.mock.lastCall![0].stillsOn;
+  await act(async () => {
+    root = create(<WelcomeScreen />);
+  });
+  expect(stillsOn()).toBe(true);
+  act(() => root.unmount());
+  mockCanDraw = false;
+  await act(async () => {
+    root = create(<WelcomeScreen />);
+  });
+  mockCanDraw = true;
+  expect(stillsOn()).toBe(false);
+});
 
 test('a first-run import of an empty journal skips the Skip/Overwrite question', async () => {
   mockHasAnyEntries.mockResolvedValue(false);

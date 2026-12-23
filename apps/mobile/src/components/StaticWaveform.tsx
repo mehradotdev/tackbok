@@ -169,7 +169,8 @@ export function StaticWaveform({
   );
 
   // ── Build Skia paths ───────────────────────────────────────────────
-  const { activePath, inactivePath } = useMemo(() => {
+  const paths = useMemo(() => {
+    if (!canDraw) return null;
     const w = containerWidth;
     const totalBars = bars.length;
 
@@ -220,16 +221,16 @@ export function StaticWaveform({
       activePath: activeBuilder.detach(),
       inactivePath: inactiveBuilder.detach(),
     };
-  }, [bars, progress, height, containerWidth]);
+  }, [canDraw, bars, progress, height, containerWidth]);
 
   // ── Render ─────────────────────────────────────────────────────────
   const content = (
     <View onLayout={onLayout} style={{ height, width: '100%' }}>
       {containerWidth > 0 &&
-        (canDraw ? (
+        (paths ? (
           <Canvas style={{ flex: 1 }}>
-            <Path path={inactivePath} color={inactiveColor} />
-            <Path path={activePath} color={activeColor} />
+            <Path path={paths.inactivePath} color={inactiveColor} />
+            <Path path={paths.activePath} color={activeColor} />
           </Canvas>
         ) : (
           <WaveformBars

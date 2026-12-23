@@ -77,6 +77,7 @@ const DialCircle = memo(function DialCircle({
   radius,
   direction,
   borderColor,
+  showArt,
 }: {
   id: ThemeId;
   index: number;
@@ -85,10 +86,10 @@ const DialCircle = memo(function DialCircle({
   radius: number;
   direction: 1 | -1;
   borderColor: string;
+  /** False where Skia can't draw: the theme has no art to promise, only colours. */
+  showArt: boolean;
 }) {
-  // Without a GPU the theme has no art to promise, only its colours.
-  const canDraw = useCanDrawSkia();
-  const thumb = canDraw ? THUMBS[id] : undefined;
+  const thumb = showArt ? THUMBS[id] : undefined;
   const colors = useMemo(() => themeColors(id), [id]);
   const style = useAnimatedStyle(() => {
     const distance = index - pos.value;
@@ -128,20 +129,21 @@ function CentreRing({
   cycle,
   color,
   direction,
+  canDraw,
 }: {
   cycle: ThemeCycle;
   color: string;
   direction: 1 | -1;
+  canDraw: boolean;
 }) {
   const { ring, playing, entrance } = cycle;
-  const canDraw = useCanDrawSkia();
-  const path = getRingPath();
+  const path = canDraw ? getRingPath() : null;
   const end = useDerivedValue(() => (playing ? ring.value : 1));
   const style = useAnimatedStyle(() => ({ opacity: entrance.value }));
   return (
     <Animated.View pointerEvents="none" style={[styles.ring, style]}>
       {/* Mirrored in RTL, so the ring fills anticlockwise. */}
-      {canDraw ? (
+      {path ? (
         <Canvas style={{ width: RING, height: RING, transform: [{ scaleX: direction }] }}>
           {playing && (
             <Path
@@ -182,6 +184,7 @@ function CentreRing({
 export function ThemeDial({ cycle }: { cycle: ThemeCycle }) {
   const { t, isRTL } = useTranslation();
   const { width } = useWindowDimensions();
+  const canDraw = useCanDrawSkia();
   const [foreground] = useCSSVariable(['--color-foreground']);
   const fg = String(foreground ?? '#000');
   const radius = dialRadius(width);
@@ -308,9 +311,10 @@ export function ThemeDial({ cycle }: { cycle: ThemeCycle }) {
               radius={radius}
               direction={direction}
               borderColor={borderColor}
+              showArt={canDraw}
             />
           ))}
-          <CentreRing cycle={cycle} color={fg} direction={direction} />
+          <CentreRing cycle={cycle} color={fg} direction={direction} canDraw={canDraw} />
         </View>
       </GestureDetector>
       <Animated.View

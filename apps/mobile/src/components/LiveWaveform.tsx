@@ -162,6 +162,7 @@ export function LiveWaveform({
   })();
 
   const skiaPath = (() => {
+    if (!canDraw) return null;
     const builder = Skia.PathBuilder.Make();
     const radius = Math.min(barWidth / 2, 1.5);
     for (const bar of bars) {
@@ -177,7 +178,7 @@ export function LiveWaveform({
   return (
     <View onLayout={onLayout} style={{ height, width: '100%' }}>
       {containerWidth > 0 &&
-        (canDraw ? (
+        (skiaPath ? (
           <Canvas style={{ flex: 1 }}>
             <Path path={skiaPath} color={color} />
           </Canvas>
