@@ -7,16 +7,17 @@ import {
   Rect,
   Shader,
   Skia,
-  useTexture,
   type SkImage,
   type SkRect,
   type SkRuntimeEffect,
 } from 'react-native-skia';
+import { makeMutable } from 'react-native-reanimated';
 import { useFrameClock } from '~/hooks/useFrameClock';
 import { backdropCoveredNow, useBackdropCovered } from './backdrop-covered';
 import { BACKDROP_FPS } from './backdrop-fps';
 import { WRAP_SECONDS } from './loop-phase';
 import { useBackdropReducedMotion } from './backdrop-still';
+import { useBakedTexture } from './useBakedTexture';
 
 // Shared plumbing for the shader-painted backdrops (friend and festive themes).
 
@@ -57,7 +58,8 @@ export type ShaderInput = { image: SkImage; rect: SkRect; extendDown?: boolean }
  * Renders a detailed shader once into a texture at `density` pixels per point.
  * The shader always sees full-screen point coordinates; `region` limits the
  * texture to the part of the screen the art covers. `input`, if given, is the
- * shader's one child.
+ * shader's one child. `overlay` is drawn on top in screen points. Memoize
+ * `uniforms`, `input` and `overlay`: new ones draw it again.
  */
 export function useShaderTexture(
   effect: SkRuntimeEffect | null,
@@ -65,48 +67,38 @@ export function useShaderTexture(
   region: Region,
   density: number,
   input?: ShaderInput,
+  overlay?: ReactNode,
 ) {
   const { x, y, width, height } = region;
-  // useTexture redraws whenever the size object changes identity, so keep it stable.
-  const pixels = useMemo(
-    () => ({
-      width: Math.max(1, Math.round(width * density)),
-      height: Math.max(1, Math.round(height * density)),
-    }),
-    [width, height, density],
+  const element = useMemo(
+    () => (
+      <Group transform={[{ scale: density }, { translateX: -x }, { translateY: -y }]}>
+        {/* A failed shader draws nothing (a bare Rect would paint black over the scene). */}
+        {effect && (
+          <Rect x={x} y={y} width={width} height={height}>
+            <Shader source={effect} uniforms={uniforms}>
+              {input && (
+                <ImageShader
+                  image={input.image}
+                  fit="fill"
+                  rect={input.rect}
+                  tx="decal"
+                  ty={input.extendDown ? 'clamp' : 'decal'}
+                />
+              )}
+            </Shader>
+          </Rect>
+        )}
+        {effect && overlay}
+      </Group>
+    ),
+    [effect, uniforms, x, y, width, height, density, input, overlay],
   );
-  const element = (
-    <Group transform={[{ scale: density }, { translateX: -x }, { translateY: -y }]}>
-      {/* A failed shader draws nothing (a bare Rect would paint black over the scene). */}
-      {effect && (
-        <Rect x={x} y={y} width={width} height={height}>
-          <Shader source={effect} uniforms={uniforms}>
-            {input && (
-              <ImageShader
-                image={input.image}
-                fit="fill"
-                rect={input.rect}
-                tx="decal"
-                ty={input.extendDown ? 'clamp' : 'decal'}
-              />
-            )}
-          </Shader>
-        </Rect>
-      )}
-    </Group>
+  return useBakedTexture(
+    element,
+    Math.max(1, Math.round(width * density)),
+    Math.max(1, Math.round(height * density)),
   );
-  return useTexture(element, pixels, [
-    effect,
-    JSON.stringify(uniforms),
-    x,
-    y,
-    width,
-    height,
-    density,
-    input?.image,
-    JSON.stringify(input?.rect),
-    input?.extendDown,
-  ]);
 }
 
 /**
@@ -146,14 +138,18 @@ export function useWhileShown(onChange: (active: boolean) => (() => void) | void
   );
 }
 
+/** Shared by every forward-time scene on screen, so Home's and a pushed
+ *  screen's show the same moment during a transition (see `useFrameClock`). */
+const FORWARD_TIME = makeMutable(0);
+
 /**
  * Seconds of forward motion (falling snow, rising bubbles) while the scene is on
- * screen, ticking at `BACKDROP_FPS`; frozen for previews, Reduce Motion,
+ * screen, ticking at `fps`; frozen for previews, Reduce Motion,
  * unfocused or covered screens and the background.
  */
-export function useForwardTime(preview: boolean) {
+export function useForwardTime(preview: boolean, fps = BACKDROP_FPS) {
   const reducedMotion = useBackdropReducedMotion();
-  const { time, setRunning, reset } = useFrameClock(BACKDROP_FPS, WRAP_SECONDS);
+  const { time, setRunning, reset } = useFrameClock(fps, WRAP_SECONDS, FORWARD_TIME);
   useWhileShown(
     useCallback(
       (active: boolean) => {

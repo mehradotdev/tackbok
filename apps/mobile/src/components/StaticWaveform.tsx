@@ -3,6 +3,8 @@ import { View, LayoutChangeEvent } from 'react-native';
 import { Canvas, Path, Skia } from 'react-native-skia';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { scheduleOnRN } from 'react-native-worklets';
+import { useCanDrawSkia } from '~/lib/skiaGpu';
+import { WaveformBars } from './WaveformBars';
 
 // ============================================================================
 // Types
@@ -90,6 +92,7 @@ export function StaticWaveform({
   duration = 0,
   onSeek,
 }: StaticWaveformProps) {
+  const canDraw = useCanDrawSkia();
   const [containerWidth, setContainerWidth] = useState(0);
 
   // ── Layout ─────────────────────────────────────────────────────────
@@ -166,7 +169,8 @@ export function StaticWaveform({
   );
 
   // ── Build Skia paths ───────────────────────────────────────────────
-  const { activePath, inactivePath } = useMemo(() => {
+  const paths = useMemo(() => {
+    if (!canDraw) return null;
     const w = containerWidth;
     const totalBars = bars.length;
 
@@ -217,17 +221,32 @@ export function StaticWaveform({
       activePath: activeBuilder.detach(),
       inactivePath: inactiveBuilder.detach(),
     };
-  }, [bars, progress, height, containerWidth]);
+  }, [canDraw, bars, progress, height, containerWidth]);
 
   // ── Render ─────────────────────────────────────────────────────────
   const content = (
     <View onLayout={onLayout} style={{ height, width: '100%' }}>
-      {containerWidth > 0 && (
-        <Canvas style={{ flex: 1 }}>
-          <Path path={inactivePath} color={inactiveColor} />
-          <Path path={activePath} color={activeColor} />
-        </Canvas>
-      )}
+      {containerWidth > 0 &&
+        (paths ? (
+          <Canvas style={{ flex: 1 }}>
+            <Path path={paths.inactivePath} color={inactiveColor} />
+            <Path path={paths.activePath} color={activeColor} />
+          </Canvas>
+        ) : (
+          <WaveformBars
+            barWidth={BAR_WIDTH}
+            height={height}
+            bars={bars.map((amplitude, i) => {
+              const x = i * (BAR_WIDTH + BAR_GAP);
+              const played = x + BAR_WIDTH / 2 <= progress * containerWidth;
+              return {
+                x,
+                height: Math.max(MIN_BAR_HEIGHT, amplitude * height * 0.9),
+                color: played ? activeColor : inactiveColor,
+              };
+            })}
+          />
+        ))}
     </View>
   );
 

@@ -12,6 +12,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { X } from 'lucide-react-native';
 import { Icon } from '~/components/ui/icon';
 import { Text } from '~/components/ui/text';
+import { useTranslation } from '~/lib/i18n';
 import { getFullPhotoUri } from '~/lib/photoUtils';
 import { trackPhotoViewer } from '~/lib/photoViewer';
 import { useExportMediaFile } from '~/lib/sharing/use-export-media-file';
@@ -41,6 +42,7 @@ export function ImageViewerModal({
   photos,
   onClose,
 }: ImageViewerModalProps) {
+  const { t } = useTranslation();
   const flatListRef = useRef<FlatList>(null);
   const {
     isExporting,
@@ -162,6 +164,8 @@ export function ImageViewerModal({
             <View className="absolute top-safe-or-2 right-safe-or-2 z-10">
               <Pressable
                 onPress={onClose}
+                accessibilityRole="button"
+                accessibilityLabel={t('common.close')}
                 className="w-11 h-11 rounded-full bg-black/50 justify-center items-center active:bg-white/20">
                 <Icon as={X} className="text-white size-7" />
               </Pressable>

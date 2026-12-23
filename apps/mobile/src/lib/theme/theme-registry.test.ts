@@ -129,6 +129,7 @@ describe('Theme Registry', () => {
     'giuseppe',
     'kristen',
     'higa',
+    'kitchenwiz',
     'erika',
     'christmas',
     'new-year',
@@ -158,6 +159,23 @@ describe('Theme Registry', () => {
       });
     }
   });
+
+  // Phones Skia can't draw on show the plain background where the art would be.
+  test.each(THEME_DEFINITIONS.map((theme) => theme.id))(
+    '%s keeps its text readable on the plain background',
+    (id) => {
+      const theme = THEME_DEFINITIONS.find((candidate) => candidate.id === id)!;
+      const variables = resolveThemeVariables(theme);
+      const background = hexChannels(variables['--color-background']);
+      for (const text of ['foreground', 'muted-foreground']) {
+        const contrast = contrastRatio(
+          background,
+          hexChannels(variables[`--color-${text}`]),
+        );
+        expect({ text, readable: contrast >= 4.5 }).toEqual({ text, readable: true });
+      }
+    },
+  );
 
   // Selected moods, mood badges and chips use text-foreground on bg-primary/20–50.
   test.each(THEME_DEFINITIONS.map((theme) => theme.id))(
@@ -236,6 +254,7 @@ describe('Theme Registry', () => {
       'giuseppe',
       'kristen',
       'higa',
+      'kitchenwiz',
       'christmas',
       'new-year',
       'bubblegum',

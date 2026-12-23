@@ -1,11 +1,12 @@
-// Render the Bea, Denise, Giuseppe, Kristen, Higa and Erika shader scenes at
+// Render the Bea, Denise, Giuseppe, Kristen, Higa, Erika and KitchenWiz shader scenes at
 // phone/iPad/landscape/picker sizes and check body-text contrast against every
-// background pixel. Bea, Denise, Higa and Erika must stay at or above 4.5:1
+// background pixel. Bea, Denise, Higa, Erika and KitchenWiz must stay at or above 4.5:1
 // (Erika outside erikaLanternBox, whose glass glows on purpose) and Kristen at its
 // KRISTEN_CONTRAST floor;
 // Giuseppe (lit cairn and sun glow, about 2:1 and 3:1) is reported only,
 // because the owner kept it as is (2026-11-26). It also checks that Kristen's
-// hiker and hawk stay inside the strip their overlay is clipped to, and that
+// hiker and hawk stay inside the strip their overlay is clipped to, that
+// KitchenWiz's steam stays inside kitchenwizSteamBox, and that
 // each Denise layer stays inside the box the canvas draws it in.
 const fs = require('fs'),
   path = require('path'),
@@ -45,6 +46,7 @@ for (const ext of ['.ts', '.tsx'])
     ...require(backdrops + 'kristen-shader.ts'),
     ...require(backdrops + 'higa-shader.ts'),
     ...require(backdrops + 'erika-shader.ts'),
+    ...require(backdrops + 'kitchenwiz-shader.ts'),
   };
   const {
     THEME_DEFINITIONS,
@@ -55,6 +57,7 @@ for (const ext of ['.ts', '.tsx'])
     KRISTEN_CONTRAST,
     HIGA_TEXT_CONTRAST,
     ERIKA_TEXT_CONTRAST,
+    KITCHENWIZ_TEXT_CONTRAST,
   } = require(root + '/apps/mobile/src/lib/theme/theme-tokens.ts');
   const fx = {};
   for (const name of [
@@ -77,6 +80,8 @@ for (const ext of ['.ts', '.tsx'])
     'ERIKA_MIST',
     'ERIKA_LIGHT',
     'ERIKA_LANTERN',
+    'KITCHENWIZ_SCENE',
+    'KITCHENWIZ_STEAM',
   ]) {
     fx[name] = Skia.RuntimeEffect.Make(shaders[name]);
     if (!fx[name]) throw Error(name + ' failed to compile');
@@ -90,6 +95,9 @@ for (const ext of ['.ts', '.tsx'])
     );
     if (!deniseStills[name]) throw Error(`could not decode ${file}`);
   }
+  // Drawn over KitchenWiz's board, as the app does; throws on bad path data.
+  const kitchenwizMonogram = Skia.Path.MakeFromSVGString(shaders.KITCHENWIZ_MONOGRAM);
+  if (!kitchenwizMonogram) throw Error('KITCHENWIZ_MONOGRAM is not a valid path');
   const out = process.argv[2] || '/tmp/friend-previews';
   fs.mkdirSync(out, { recursive: true });
   const e = React.createElement;
@@ -153,6 +161,9 @@ for (const ext of ['.ts', '.tsx'])
         ceilRatio: ERIKA_TEXT_CONTRAST,
       };
       const lifeBand = shaders.kristenLifeBand(width, height);
+      const kw = tokens('kitchenwiz');
+      const steamBox = shaders.kitchenwizSteamBox(width, height);
+      const monogramRect = shaders.kitchenwizMonogramRect(width, height);
       const scenes = [
         {
           name: 'bea',
@@ -389,6 +400,47 @@ for (const ext of ['.ts', '.tsx'])
             ),
           ],
         },
+        {
+          name: 'kitchenwiz',
+          foreground: kw['--color-foreground'],
+          minimum: 4.5,
+          exclude: shaders.kitchenwizBoardRect(width, height),
+          tree: [
+            layer(
+              fx.KITCHENWIZ_SCENE,
+              {
+                size: [width, height],
+                wall: rgb(kw['--color-background']),
+                ink: rgb(kw['--color-foreground']),
+                floorRatio: KITCHENWIZ_TEXT_CONTRAST,
+              },
+              0,
+              0,
+              width,
+              height,
+            ),
+            e(headless.Path, {
+              path: kitchenwizMonogram,
+              color: shaders.KITCHENWIZ_MONOGRAM_COLOR,
+              opacity: shaders.KITCHENWIZ_MONOGRAM_OPACITY,
+              transform: [
+                { translateX: monogramRect.x },
+                { translateY: monogramRect.y },
+                {
+                  scale: monogramRect.height / shaders.KITCHENWIZ_MONOGRAM_BOX.height,
+                },
+              ],
+            }),
+            layer(
+              fx.KITCHENWIZ_STEAM,
+              { size: [width, height], time },
+              steamBox.x,
+              steamBox.y,
+              steamBox.width,
+              steamBox.height,
+            ),
+          ],
+        },
       ];
       for (const scene of scenes) {
         const surface = headless.makeOffscreenSurface(width, height);
@@ -462,6 +514,46 @@ for (const ext of ['.ts', '.tsx'])
             `${contained ? 'ok  ' : 'FAIL'} denise-${size} ${name} box: ${outside} pixels outside, ${inside} inside`,
           );
         }
+      // KitchenWiz's steam must fit the box its layer is drawn in: draw it over
+      // the whole canvas through every sway phase and look for pixels outside.
+      if (time === 0) {
+        const box = shaders.kitchenwizSteamBox(width, height);
+        let outside = 0,
+          inside = 0;
+        for (let t = 0; t < 24; t += 1.5) {
+          const surface = headless.makeOffscreenSurface(width, height);
+          const image = await headless.drawOffscreen(
+            surface,
+            layer(
+              fx.KITCHENWIZ_STEAM,
+              { size: [width, height], time: t },
+              0,
+              0,
+              width,
+              height,
+            ),
+          );
+          const pixels = await image.readPixels();
+          for (let y = 0; y < height; y++)
+            for (let x = 0; x < width; x++) {
+              if (pixels[(y * width + x) * 4 + 3] === 0) continue;
+              const within =
+                x >= box.x &&
+                x < box.x + box.width &&
+                y >= box.y &&
+                y < box.y + box.height;
+              if (within) inside++;
+              else outside++;
+            }
+          image.dispose();
+          surface.dispose();
+        }
+        const contained = outside === 0 && inside > 0;
+        failed ||= !contained;
+        console.log(
+          `${contained ? 'ok  ' : 'FAIL'} kitchenwiz-${size} steam box: ${outside} pixels outside, ${inside} inside`,
+        );
+      }
       // Kristen's hiker and hawk must fit the strip their overlay is clipped to:
       // draw the life layer over the whole canvas through a full hawk orbit and
       // look for figure pixels outside kristenLifeBand.

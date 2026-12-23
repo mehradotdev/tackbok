@@ -1,5 +1,4 @@
 import { useState, useCallback, useEffect } from 'react';
-import { View } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { startOfDay } from 'date-fns';
 import { Stack, useRouter } from 'expo-router';
@@ -23,6 +22,7 @@ import { SnowLedge } from './HeaderSnow';
 import { useHeaderWinter, useSnowOnReturn } from './header-winter';
 import { SearchResults } from './SearchResults';
 import { GratitudeTimeline } from './GratitudeTimeline';
+import { HomeSceneFrame } from './HomeSceneFrame';
 import { GratitudeActionDock } from './GratitudeActionDock';
 import { HomeCoachMarks } from './HomeCoachMarks';
 import { FestivePrompt } from './FestivePrompt';
@@ -191,7 +191,7 @@ export default function HomeScreen() {
         </KeyboardAvoidingView>
       ) : (
         <PetInteractionProvider>
-          <View className="relative flex-1 w-full">
+          <HomeSceneFrame>
             <GratitudeTimeline
               onEntryPress={handleEntryPress}
               onAddEntry={handleAddEntry}
@@ -212,7 +212,7 @@ export default function HomeScreen() {
               onDateSelect={handleGratitudeDatepickerPress}
               onRandomSelect={handleRandomEntryPress}
             />
-          </View>
+          </HomeSceneFrame>
         </PetInteractionProvider>
       )}
 

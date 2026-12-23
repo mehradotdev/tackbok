@@ -29,8 +29,15 @@ it('follows the header, not the variant, in the themes that disagree', () => {
   const differs = THEME_DEFINITIONS.filter(
     (theme) => homeStyle(theme.id) !== (theme.variant === 'dark' ? 'light' : 'dark'),
   ).map((theme) => theme.id);
-  // The four the owner reported; a new theme joining them is fine, just check it.
-  expect(differs.sort()).toEqual(['bea', 'giuseppe', 'kristen', 'new-year']);
+  // The four the owner reported, plus KitchenWiz (a green header on a light
+  // theme); a new theme joining them is fine, just check it.
+  expect(differs.sort()).toEqual([
+    'bea',
+    'giuseppe',
+    'kitchenwiz',
+    'kristen',
+    'new-year',
+  ]);
 });
 
 it('reads every theme header colour without falling back', () => {

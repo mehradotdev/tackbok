@@ -52,3 +52,10 @@ test('a row without checked stays a plain row', () => {
   expect(row.accessibilityState).toBeUndefined();
   expect(root.root.findAllByType('Switch' as never)).toHaveLength(0);
 });
+
+test('a row with no action of its own does not hide the control inside it', () => {
+  const row = render({ onPress: undefined, rightElement: 'dropdown' });
+  expect(row.accessible).toBe(false);
+  expect(row.importantForAccessibility).toBe('no');
+  expect(render({}).accessible).toBeUndefined();
+});

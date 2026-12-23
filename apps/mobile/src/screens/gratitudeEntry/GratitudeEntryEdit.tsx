@@ -58,6 +58,7 @@ import { Icon } from '~/components/ui/icon';
 import { Textarea } from '~/components/ui/textarea';
 import { Badge } from '~/components/ui/badge';
 import { toast } from '~/components/ui/toast';
+import { HeaderLine } from '~/components/HeaderLine';
 import { PolaroidPhoto } from '~/components/PolaroidPhoto';
 import {
   ImageReceivingInput,
@@ -547,7 +548,7 @@ function GratitudeEntryEditForm({
     <>
       <View className="flex-1">
         {/* Header */}
-        <View className="relative flex-row items-center justify-between px-4 py-3 border-b border-border">
+        <View className="relative flex-row items-center justify-between px-4 py-3">
           {/* Cancel button */}
           {/* Above the default size each button is capped at 30% of the bar and its label
               shrinks, so long translations still leave room for the centred date. */}
@@ -603,6 +604,7 @@ function GratitudeEntryEditForm({
             </Button>
           </View>
         </View>
+        <HeaderLine />
 
         <KeyboardAwareScrollView
           className="flex-1"
@@ -612,35 +614,39 @@ function GratitudeEntryEditForm({
           bottomOffset={70}>
           {/* Time + Mood Row */}
           <View className="flex-row flex-wrap items-center gap-2 mb-2">
-            {/* Mood label with clear badge */}
+            {/* Mood label with clear badge. The badge sits beside the mood button, not
+                inside it, so VoiceOver can reach it. */}
             {moodOption && (
-              <Button
-                variant="ghost"
-                size="none"
-                onPress={() => TrueSheet.present(SHEET_NAMES.MOOD)}
-                className="relative max-w-full flex-row items-center px-3 py-0.5 gap-1.5 mr-2 bg-primary/50 active:bg-primary/60 transition-colors rounded-lg border border-border">
-                <Text
-                  className="text-2xl"
-                  maxFontSizeMultiplier={MOOD_EMOJI_MAX_FONT_SCALE}>
-                  {moodOption.emoji}
-                </Text>
-                <Text className="shrink text-sm tracking-wide font-body-medium text-foreground">
-                  {t(moodOption.feelingKey)}
-                </Text>
+              <View className="relative max-w-full mr-2">
+                <Button
+                  variant="ghost"
+                  size="none"
+                  onPress={() => TrueSheet.present(SHEET_NAMES.MOOD)}
+                  className="max-w-full flex-row items-center px-3 py-0.5 gap-1.5 bg-primary/50 active:bg-primary/60 transition-colors rounded-lg border border-border">
+                  <Text
+                    className="text-2xl"
+                    maxFontSizeMultiplier={MOOD_EMOJI_MAX_FONT_SCALE}>
+                    {moodOption.emoji}
+                  </Text>
+                  <Text className="shrink text-sm tracking-wide font-body-medium text-foreground">
+                    {t(moodOption.feelingKey)}
+                  </Text>
+                </Button>
                 {/* Clear mood button */}
                 <Button
                   variant="ghost"
                   size="none"
                   onPress={() => setMood(null)}
+                  accessibilityLabel={`${t('common.remove')}, ${t(moodOption.feelingKey)}`}
                   hitSlop={6}
-                  className="absolute -top-1 -right-2 z-10 rounded-full">
+                  className="absolute -top-[3px] -right-[7px] z-10 rounded-full">
                   <Badge
                     variant="secondary"
                     className="h-4 w-4 bg-muted-foreground border border-border shadow-lg">
                     <Icon as={X} className="text-background size-3" strokeWidth={5} />
                   </Badge>
                 </Button>
-              </Button>
+              </View>
             )}
 
             {/* Time picker button */}
@@ -674,11 +680,7 @@ function GratitudeEntryEditForm({
               onBlur={() => setIsTitleFocused(false)}
             />
           ) : (
-            <Pressable
-              onPress={() => setIsTitleFocused(true)}
-              accessibilityRole="button"
-              accessibilityLabel={'Edit title'}
-              accessibilityHint={'Activates the title field for editing'}>
+            <Pressable onPress={() => setIsTitleFocused(true)} accessibilityRole="button">
               <Text className="px-0 py-1.5 text-lg font-body-semibold text-foreground">
                 {title || (
                   <Text
@@ -713,6 +715,7 @@ function GratitudeEntryEditForm({
                 variant="secondary"
                 size="icon"
                 onPress={handleOpenWorksheetModal}
+                accessibilityLabel={t('journaling.journalingWorksheet')}
                 className="h-10 w-10 rounded-full">
                 <Icon as={FilePenLine} className="text-secondary-foreground size-4" />
               </Button>
@@ -753,9 +756,7 @@ function GratitudeEntryEditForm({
             ) : (
               <Pressable
                 onPress={() => setIsContentFocused(true)}
-                accessibilityRole="button"
-                accessibilityLabel={'Edit gratitude entry'}
-                accessibilityHint={'Activates the gratitude entry field for editing'}>
+                accessibilityRole="button">
                 <Text className="px-0 py-1.5 text-base text-foreground leading-6">
                   {content || (
                     <Text
@@ -797,6 +798,7 @@ function GratitudeEntryEditForm({
                       variant="ghost"
                       size="none"
                       onPress={() => handleRemoveTag(tag.tag_id)}
+                      accessibilityLabel={`${t('common.remove')}, #${tag.title}`}
                       hitSlop={6}
                       className="absolute -top-1 -right-1 z-10 rounded-full">
                       <Badge

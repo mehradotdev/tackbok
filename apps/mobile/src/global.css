@@ -570,6 +570,42 @@
     }
 
     /* ═══════════════════════════════════════════
+       KITCHENWIZ — A sunny kitchen counter with a steaming jade pot
+       ═══════════════════════════════════════════ */
+    @variant kitchenwiz {
+      --color-background: #e6dacb;
+      --color-foreground: #1f1d1a;
+      --color-card: #f3ebe0;
+      --color-card-foreground: #1f1d1a;
+      --color-popover: #f7f1e8;
+      --color-popover-foreground: #1f1d1a;
+      --color-primary: #5a7f17;
+      --color-primary-foreground: #ffffff;
+      --color-secondary: #ddd1bf;
+      --color-secondary-foreground: #1f1d1a;
+      --color-muted: #ddd1bf;
+      --color-muted-foreground: #5b554c;
+      --color-accent: #d9c8aa;
+      --color-accent-foreground: #1f1d1a;
+      --color-destructive: #ae341e;
+      --color-destructive-foreground: #ffffff;
+      --color-border: #c8b9a3;
+      --color-input: #e0d4c3;
+      --color-ring: #0170c8;
+      --color-active-overlay: rgba(31, 29, 26, 0.1);
+      --theme-radius: 12px;
+      --theme-border-width: 1px;
+      --theme-shadow: 0 6px 16px 0 rgba(31, 29, 26, 0.1);
+      --color-header: #5a7f17;
+      --color-header-foreground: #ffffff;
+      --font-heading: 'Figtree_700Bold';
+      --font-body: 'Inter_400Regular';
+      --font-body-medium: 'Inter_500Medium';
+      --font-body-semibold: 'Inter_600SemiBold';
+      --font-body-bold: 'Inter_700Bold';
+    }
+
+    /* ═══════════════════════════════════════════
        CHRISTMAS — Snow falling on a moonlit pine valley
        ═══════════════════════════════════════════ */
     @variant christmas {

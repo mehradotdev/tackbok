@@ -31,6 +31,8 @@ jest.mock('react-native', () => ({
   StyleSheet: { absoluteFill: {} },
   useWindowDimensions: () => ({ width: 390, height: 844 }),
 }));
+let mockCanDraw = true;
+jest.mock('~/lib/skiaGpu', () => ({ useCanDrawSkia: () => mockCanDraw }));
 jest.mock('react-native-worklets', () => ({
   scheduleOnRN: (callback: () => void) => callback(),
 }));
@@ -122,4 +124,23 @@ test('an interrupted burst does not report that it finished', () => {
   const { onFinish } = render(false);
   act(() => mockFinish?.(false));
   expect(onFinish).not.toHaveBeenCalled();
+});
+
+it('draws and times nothing on a phone Skia cannot draw on', () => {
+  mockCanDraw = false;
+  mockTiming.mockClear();
+  let tree!: ReturnType<typeof create>;
+  act(() => {
+    tree = create(
+      <MilestoneConfetti
+        card={{ x: 20, y: 200, width: 350, height: 300 }}
+        themeId="light"
+        journaledDays={7}
+        still={false}
+      />,
+    );
+  });
+  mockCanDraw = true;
+  expect(tree.toJSON()).toBeNull();
+  expect(mockTiming).not.toHaveBeenCalled();
 });

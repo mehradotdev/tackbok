@@ -9,7 +9,17 @@ import type { ThemeConfig, ThemeId } from './themes';
  */
 export const NEW_THEMES: { version: string; ids: readonly ThemeId[] } = {
   version: '2.0.0',
-  ids: ['denise', 'giuseppe', 'erika', 'bea', 'kristen', 'higa', 'christmas', 'new-year'],
+  ids: [
+    'kitchenwiz',
+    'denise',
+    'giuseppe',
+    'erika',
+    'bea',
+    'kristen',
+    'higa',
+    'christmas',
+    'new-year',
+  ],
 };
 
 export interface ThemeGroups {

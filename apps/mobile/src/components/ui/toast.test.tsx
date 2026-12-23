@@ -10,6 +10,7 @@ jest.mock('react-native', () => ({
   useWindowDimensions: () => ({ fontScale: mockFontScale }),
 }));
 let mockFontScale = 1;
+jest.mock('~/lib/i18n', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('~/components/primitives/portal', () => ({ Portal: 'Portal' }));
 jest.mock('react-native-screens', () => ({ FullWindowOverlay: 'FullWindowOverlay' }));
 jest.mock('react-native-reanimated', () => {

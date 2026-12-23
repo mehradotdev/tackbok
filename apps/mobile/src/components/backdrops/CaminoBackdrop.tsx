@@ -10,7 +10,6 @@ import {
   Rect,
   Shader,
   Skia,
-  useTexture,
   vec,
 } from 'react-native-skia';
 import { useAnimatedReaction, useDerivedValue } from 'react-native-reanimated';
@@ -20,7 +19,10 @@ import { CAMINO_SKY_SHADER } from './camino-sky-shader';
 import { CaminoLandscape } from './CaminoLandscape';
 import { delayedCycle, easeInOutSine, pingPong } from './loop-phase';
 import { useForwardTime } from './scene-kit';
+import { useBakedTexture } from './useBakedTexture';
+import { BACKDROP_FPS, DRIFT_SCENE_FPS } from './backdrop-fps';
 import { useBackdropReducedMotion } from './backdrop-still';
+import { useBackdropCanvasAndroid } from './backdrop-surface';
 
 const skyEffect = Skia.RuntimeEffect.Make(CAMINO_SKY_SHADER);
 function rgb(color: string) {
@@ -35,6 +37,7 @@ function CaminoBackdrop({
   mode: 'day' | 'night';
   preview?: boolean;
 }) {
+  const android = useBackdropCanvasAndroid();
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const reducedMotion = useBackdropReducedMotion();
   const [background, accent, primary, foreground] = useCSSVariable([
@@ -57,7 +60,8 @@ function CaminoBackdrop({
   // shortcut: the 14 s shimmer and the bird cycle don't divide the clock's 6 h
   // wrap, so after 6 h on screen the shimmer jumps once and a flock mid-crossing
   // vanishes for 8 s; give them wrap-dividing periods if that ever shows.
-  const time = useForwardTime(preview);
+  // The birds cross fast enough to need the full rate; the night has none.
+  const time = useForwardTime(preview, night ? DRIFT_SCENE_FPS : BACKDROP_FPS);
   const drift = useDerivedValue(() => easeInOutSine(pingPong(time.value, 48)));
   const sway = useDerivedValue(() => easeInOutSine(pingPong(time.value, 7)));
   // Night shows no birds, so keep the flock parked off-canvas.
@@ -103,7 +107,7 @@ function CaminoBackdrop({
         )
       }>
       {width > 0 && height > 0 && (
-        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
           <Rect x={0} y={0} width={width} height={height}>
             {skyEffect ? (
               <Shader source={skyEffect} uniforms={uniforms} />
@@ -138,8 +142,8 @@ function CaminoBackdrop({
             // A still canvas draws once, so baking would only add work.
             <CaminoLandscape {...landscapeProps} />
           ) : (
-            // A new size remounts only this layer: useTexture would otherwise draw
-            // the old picture into a surface of the new size for a few frames.
+            // A new size remounts only this layer: it is drawn live until its new
+            // texture is ready, instead of the old one stretched.
             <BakedLandscape key={`${width}x${height}`} {...landscapeProps} />
           )}
         </Canvas>
@@ -159,26 +163,31 @@ type LandscapeProps = ComponentProps<typeof CaminoLandscape>;
 function BakedLandscape(props: LandscapeProps) {
   const { width, height, night, background, foreground, primary } = props;
   const density = PixelRatio.get();
-  // useTexture redraws whenever the size object changes identity, so keep it stable.
-  const pixels = useMemo(
-    () => ({
-      width: Math.max(1, Math.round(width * density)),
-      height: Math.max(1, Math.round(height * density)),
-    }),
-    [width, height, density],
-  );
-  const texture = useTexture(
-    <Group transform={[{ scale: density }]}>
-      <CaminoLandscape {...props} />
-    </Group>,
-    pixels,
+  const element = useMemo(
+    () => (
+      <Group transform={[{ scale: density }]}>
+        <CaminoLandscape
+          width={width}
+          height={height}
+          night={night}
+          background={background}
+          foreground={foreground}
+          primary={primary}
+        />
+      </Group>
+    ),
     [width, height, density, night, background, foreground, primary],
+  );
+  const texture = useBakedTexture(
+    element,
+    Math.max(1, Math.round(width * density)),
+    Math.max(1, Math.round(height * density)),
   );
   const [baked, setBaked] = useState(false);
   useAnimatedReaction(
     () => texture.value !== null,
     (ready, previous) => {
-      if (ready && !previous) scheduleOnRN(setBaked, true);
+      if (ready !== (previous ?? false)) scheduleOnRN(setBaked, ready);
     },
   );
   return baked ? (

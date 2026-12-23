@@ -93,6 +93,11 @@ export function SettingsRow({
               .join(', ')
           : accessibilityLabel
       }
+      // Without a tap action, the row is only a frame. As a screen-reader element it
+      // would hide a control in `rightElement`, such as a dropdown, from VoiceOver.
+      {...(!onPress && !isSwitch
+        ? { role: undefined, accessible: false, importantForAccessibility: 'no' as const }
+        : {})}
       {...switchProps}
       {...props}
       // A caller's state (e.g. busy) adds to the switch's checked state.

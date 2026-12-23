@@ -50,6 +50,10 @@ export const PICKER_STILLS: Record<BackdropId, { phone: number; tablet: number }
     phone: require('../../../assets/images/picker/higa-phone.webp'),
     tablet: require('../../../assets/images/picker/higa-tablet.webp'),
   },
+  kitchenwiz: {
+    phone: require('../../../assets/images/picker/kitchenwiz-phone.webp'),
+    tablet: require('../../../assets/images/picker/kitchenwiz-tablet.webp'),
+  },
   kristen: {
     phone: require('../../../assets/images/picker/kristen-phone.webp'),
     tablet: require('../../../assets/images/picker/kristen-tablet.webp'),

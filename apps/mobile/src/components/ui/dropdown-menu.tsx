@@ -133,7 +133,12 @@ function DropdownMenuContent({
               : StyleSheet.absoluteFill,
           })}
           className={overlayClassName}>
-          <NativeOnlyAnimatedView entering={FadeIn}>
+          {/* Fills the overlay: the menu is absolutely positioned, and VoiceOver skips
+              everything inside a wrapper with no height. */}
+          <NativeOnlyAnimatedView
+            className="absolute inset-0"
+            pointerEvents="box-none"
+            entering={FadeIn}>
             <TextClassContext.Provider value="text-popover-foreground">
               <DropdownMenuPrimitive.Content
                 ref={ref}

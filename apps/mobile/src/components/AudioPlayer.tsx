@@ -318,7 +318,7 @@ export function AudioPlayer({ uri: relativeUri, onRemove, canExport }: AudioPlay
           variant="ghost"
           size="none"
           onPress={onRemove}
-          accessibilityLabel={t('common.remove')}
+          accessibilityLabel={`${t('common.remove')}, ${t('entry.voice')}`}
           hitSlop={6}
           className="absolute -top-2 -right-2 z-10 rounded-full">
           <Badge

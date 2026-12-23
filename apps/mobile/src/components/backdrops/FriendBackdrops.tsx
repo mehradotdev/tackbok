@@ -4,13 +4,14 @@ import {
   Canvas,
   Group,
   Image,
+  Path,
   Rect,
   Shader,
   Skia,
   useImage,
   type SkImage,
 } from 'react-native-skia';
-import { useDerivedValue } from 'react-native-reanimated';
+import Animated, { FadeIn, makeMutable, useDerivedValue } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
 import { useFrameClock } from '~/hooks/useFrameClock';
 import {
@@ -21,6 +22,7 @@ import {
   HIGA_TEXT_CONTRAST,
   KRISTEN_CONTRAST,
   KRISTEN_PALETTE,
+  KITCHENWIZ_TEXT_CONTRAST,
 } from '~/lib/theme/theme-tokens';
 import {
   ERIKA_LANTERN,
@@ -48,6 +50,16 @@ import { BEA_MIST, BEA_SCENE } from './bea-shader';
 import { GIUSEPPE_BOKEH, GIUSEPPE_CAIRN, GIUSEPPE_LAKE } from './giuseppe-shader';
 import { HIGA_SCENE } from './higa-shader';
 import {
+  KITCHENWIZ_MONOGRAM,
+  KITCHENWIZ_MONOGRAM_BOX,
+  KITCHENWIZ_MONOGRAM_COLOR,
+  KITCHENWIZ_MONOGRAM_OPACITY,
+  KITCHENWIZ_SCENE,
+  KITCHENWIZ_STEAM,
+  kitchenwizMonogramRect,
+  kitchenwizSteamBox,
+} from './kitchenwiz-shader';
+import {
   KRISTEN_LIFE,
   KRISTEN_MIST,
   KRISTEN_SCENE,
@@ -63,7 +75,12 @@ import {
 } from './scene-kit';
 import { useBackdropReducedMotion } from './backdrop-still';
 import { easedSwing } from './loop-phase';
-import { BACKDROP_FPS } from './backdrop-fps';
+import { DRIFT_SCENE_FPS, SLOW_SCENE_FPS } from './backdrop-fps';
+import {
+  SURFACE_REVEAL_DELAY_MS,
+  SURFACE_REVEAL_FADE_MS,
+  useBackdropCanvasAndroid,
+} from './backdrop-surface';
 
 const deniseRoom = Skia.RuntimeEffect.Make(DENISE_ROOM);
 const deniseStill = Skia.RuntimeEffect.Make(DENISE_STILL);
@@ -81,6 +98,11 @@ const kristenScene = Skia.RuntimeEffect.Make(KRISTEN_SCENE);
 const kristenMist = Skia.RuntimeEffect.Make(KRISTEN_MIST);
 const kristenLife = Skia.RuntimeEffect.Make(KRISTEN_LIFE);
 const higaScene = Skia.RuntimeEffect.Make(HIGA_SCENE);
+const kitchenwizScene = Skia.RuntimeEffect.Make(KITCHENWIZ_SCENE);
+const kitchenwizSteam = Skia.RuntimeEffect.Make(KITCHENWIZ_STEAM);
+// Native MakeFromSVGString throws on bad data (CanvasKit returns null), so the
+// path is a checked constant: render-friends.cjs fails if it doesn't parse.
+const kitchenwizMonogram = Skia.Path.MakeFromSVGString(KITCHENWIZ_MONOGRAM);
 const erikaScene = Skia.RuntimeEffect.Make(ERIKA_SCENE);
 const erikaMist = Skia.RuntimeEffect.Make(ERIKA_MIST);
 const erikaLight = Skia.RuntimeEffect.Make(ERIKA_LIGHT);
@@ -89,12 +111,20 @@ const erikaLantern = Skia.RuntimeEffect.Make(ERIKA_LANTERN);
 /** Seconds of drift before the motion eases back; slow enough to feel ambient. */
 const CYCLE = 60;
 
+/** Shared by every ambient scene on screen, so Home's and a pushed screen's
+ *  show the same moment during a transition (see `useFrameClock`). */
+const AMBIENT_TIME = makeMutable(0);
+
 /** Seconds of ambient motion, easing back and forth; frozen for previews,
  *  Reduce Motion, unfocused or covered screens and the background. */
 function useAmbientTime(preview: boolean) {
   const reducedMotion = useBackdropReducedMotion();
   // The swing is a function of a paused clock, so it resumes mid-swing.
-  const { time, setRunning, reset } = useFrameClock(BACKDROP_FPS);
+  const { time, setRunning, reset } = useFrameClock(
+    DRIFT_SCENE_FPS,
+    undefined,
+    AMBIENT_TIME,
+  );
   useWhileShown(
     useCallback(
       (active: boolean) => {
@@ -140,6 +170,7 @@ let deniseStills: { figure: SkImage; head: SkImage } | null = null;
  * the room still shows, without her.
  */
 function DeniseStills(props: DeniseProps) {
+  const android = useBackdropCanvasAndroid();
   const [cached] = useState(deniseStills);
   const [failed, setFailed] = useState(false);
   const onError = useCallback((error: Error) => {
@@ -153,12 +184,30 @@ function DeniseStills(props: DeniseProps) {
     if (figure && head) deniseStills = { figure, head };
   }, [figure, head]);
   const stills = cached ?? (figure && head ? { figure, head } : null);
-  if (stills || failed)
-    return (
+  if (stills || failed) {
+    const scene = (
       <DeniseScene {...props} figureStill={stills?.figure} headStill={stills?.head} />
     );
+    // On a surface the scene's canvas is new once the stills decode, possibly
+    // after ThemeBackdrop's reveal: hide it until it has drawn, like that does.
+    // That holds on a pushed screen too (reveal={false}): its push fade is
+    // over by the time the stills decode, so nothing else would hide it.
+    return android && !cached ? (
+      <Animated.View
+        entering={FadeIn.delay(SURFACE_REVEAL_DELAY_MS).duration(SURFACE_REVEAL_FADE_MS)}
+        pointerEvents="none"
+        style={StyleSheet.absoluteFill}>
+        {scene}
+      </Animated.View>
+    ) : (
+      scene
+    );
+  }
+  // On a surface, draw nothing while loading: the screen already shows the
+  // theme colour, and a placeholder surface would be swapped for a new one.
+  if (android) return null;
   return (
-    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
       <Rect
         x={0}
         y={0}
@@ -178,6 +227,7 @@ function DeniseScene({
   figureStill,
   headStill,
 }: DeniseProps & { figureStill?: SkImage; headStill?: SkImage }) {
+  const android = useBackdropCanvasAndroid();
   const [background, foreground, headerColor] = useCSSVariable([
     '--color-background',
     '--color-foreground',
@@ -256,7 +306,7 @@ function DeniseScene({
   const moving = useDerivedValue(() => ({ ...scene, time: time.value }));
 
   return (
-    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
       {/* The theme colour shows until the textures are ready, or if a shader fails. */}
       <Rect x={0} y={0} width={width} height={height} color={bg} />
       <Image image={room} x={0} y={0} width={width} height={height} fit="fill" />
@@ -287,6 +337,7 @@ export function BeaBackdrop(_props: { preview?: boolean }) {
 }
 
 function BeaScene({ width, height }: Size) {
+  const android = useBackdropCanvasAndroid();
   const [background, foreground] = useCSSVariable([
     '--color-background',
     '--color-foreground',
@@ -315,7 +366,7 @@ function BeaScene({ width, height }: Size) {
   }));
 
   return (
-    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
       {/* The theme colour shows until the texture is ready, or if the shader fails. */}
       <Rect x={0} y={0} width={width} height={height} color={sky} />
       <Image image={texture} x={0} y={0} width={width} height={height} fit="fill" />
@@ -335,6 +386,7 @@ export function GiuseppeBackdrop({ preview = false }: { preview?: boolean }) {
 }
 
 function GiuseppeScene({ width, height, preview }: Size & { preview: boolean }) {
+  const android = useBackdropCanvasAndroid();
   const background = useCSSVariable('--color-background');
   const time = useAmbientTime(preview);
   const deep = typeof background === 'string' ? background : '#10262a';
@@ -375,7 +427,7 @@ function GiuseppeScene({ width, height, preview }: Size & { preview: boolean }) 
   }));
 
   return (
-    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
       {/* The theme colour shows until the textures are ready, or if a shader fails. */}
       <Rect x={0} y={0} width={width} height={height} color={deep} />
       <Image image={lake} x={0} y={0} width={width} height={height} fit="fill" />
@@ -401,6 +453,7 @@ export function KristenBackdrop({ preview = false }: { preview?: boolean }) {
 }
 
 function KristenScene({ width, height, preview }: Size & { preview: boolean }) {
+  const android = useBackdropCanvasAndroid();
   const [background, foreground] = useCSSVariable([
     '--color-background',
     '--color-foreground',
@@ -444,7 +497,7 @@ function KristenScene({ width, height, preview }: Size & { preview: boolean }) {
   }));
 
   return (
-    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
       {/* The theme colour shows until the texture is ready, or if the shader fails. */}
       <Rect x={0} y={0} width={width} height={height} color={sky} />
       <Image image={texture} x={0} y={0} width={width} height={height} fit="fill" />
@@ -469,13 +522,15 @@ export function HigaBackdrop({ preview = false }: { preview?: boolean }) {
   );
 }
 
+const HALF = [{ scale: 0.5 }];
 function HigaScene({ width, height, preview }: Size & { preview: boolean }) {
+  const android = useBackdropCanvasAndroid();
   const [background, foreground] = useCSSVariable([
     '--color-background',
     '--color-foreground',
   ]);
   // The blobs drift on loops that must resume where they paused.
-  const time = useForwardTime(preview);
+  const time = useForwardTime(preview, SLOW_SCENE_FPS);
   const bg = typeof background === 'string' ? background : '#170c27';
   const ink = typeof foreground === 'string' ? foreground : '#efe6fb';
   const colors = useMemo(
@@ -489,13 +544,108 @@ function HigaScene({ width, height, preview }: Size & { preview: boolean }) {
   );
   const uniforms = useDerivedValue(() => ({ ...colors, time: time.value }));
 
-  return (
-    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-      {/* The theme colour shows if the shader fails. */}
-      <Rect x={0} y={0} width={width} height={height} color={bg} />
+  const scene = (
+    <>
+      {/* The theme colour shows if the shader fails. Both reach past the canvas:
+          half a size may end inside a pixel, which would show as a dark edge. */}
+      <Rect x={0} y={0} width={width + 4} height={height + 4} color={bg} />
       {higaScene && (
-        <Rect x={0} y={0} width={width} height={height}>
+        <Rect x={0} y={0} width={width + 4} height={height + 4}>
           <Shader source={higaScene} uniforms={uniforms} />
+        </Rect>
+      )}
+    </>
+  );
+
+  // Everything here is out of focus, so on a SurfaceView it is drawn at half the
+  // resolution and the compositor scales it up for free: a quarter of the pixels
+  // to shade, and no visible difference. Elsewhere it keeps its full size.
+  // Centred, as a narrower view starts at the right edge in right-to-left languages,
+  // and a point larger, so rounding to whole pixels leaves no gap at the edges.
+  return android ? (
+    <Canvas
+      key="surface"
+      style={{
+        alignSelf: 'center',
+        width: Math.ceil(width / 2) + 1,
+        height: Math.ceil(height / 2) + 1,
+        transform: [{ scale: 2 }],
+        transformOrigin: 'top center',
+      }}
+      pointerEvents="none"
+      android={android}>
+      <Group transform={HALF}>{scene}</Group>
+    </Canvas>
+  ) : (
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+      {scene}
+    </Canvas>
+  );
+}
+
+export function KitchenWizBackdrop({ preview = false }: { preview?: boolean }) {
+  return (
+    <MeasuredHost>
+      {(size) => <KitchenWizScene {...size} preview={preview} />}
+    </MeasuredHost>
+  );
+}
+
+function KitchenWizScene({ width, height, preview }: Size & { preview: boolean }) {
+  const android = useBackdropCanvasAndroid();
+  const [background, foreground] = useCSSVariable([
+    '--color-background',
+    '--color-foreground',
+  ]);
+  // The steam rises with time that only moves forward.
+  const time = useForwardTime(preview, SLOW_SCENE_FPS);
+  const wall = typeof background === 'string' ? background : '#e6dacb';
+  const ink = typeof foreground === 'string' ? foreground : '#1f1d1a';
+  const scene = useMemo(
+    () => ({
+      size: [width, height],
+      wall: rgb(wall),
+      ink: rgb(ink),
+      floorRatio: KITCHENWIZ_TEXT_CONTRAST,
+    }),
+    [width, height, wall, ink],
+  );
+  const full = useMemo(() => ({ x: 0, y: 0, width, height }), [width, height]);
+  const steamBox = useMemo(() => kitchenwizSteamBox(width, height), [width, height]);
+  // The monogram never moves, so it is baked onto its board with the scene.
+  const monogram = useMemo(() => {
+    if (!kitchenwizMonogram) return null;
+    const r = kitchenwizMonogramRect(width, height);
+    const k = r.height / KITCHENWIZ_MONOGRAM_BOX.height;
+    return (
+      <Path
+        path={kitchenwizMonogram}
+        color={KITCHENWIZ_MONOGRAM_COLOR}
+        opacity={KITCHENWIZ_MONOGRAM_OPACITY}
+        transform={[{ translateX: r.x }, { translateY: r.y }, { scale: k }]}
+      />
+    );
+  }, [width, height]);
+  const texture = useShaderTexture(
+    kitchenwizScene,
+    scene,
+    full,
+    PixelRatio.get(),
+    undefined,
+    monogram,
+  );
+  const steam = useDerivedValue(() => ({ size: scene.size, time: time.value }));
+  // The steam rises from the baked pot, so it waits for it.
+  const steamOpacity = useDerivedValue(() => (texture.value ? 1 : 0));
+
+  return (
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
+      {/* The theme colour shows until the texture is ready, or if a shader fails. */}
+      <Rect x={0} y={0} width={width} height={height} color={wall} />
+      <Image image={texture} x={0} y={0} width={width} height={height} fit="fill" />
+      {kitchenwizScene && kitchenwizSteam && (
+        <Rect {...steamBox} opacity={steamOpacity}>
+          <Shader source={kitchenwizSteam} uniforms={steam} />
         </Rect>
       )}
     </Canvas>
@@ -509,12 +659,13 @@ export function ErikaBackdrop({ preview = false }: { preview?: boolean }) {
 }
 
 function ErikaScene({ width, height, preview }: Size & { preview: boolean }) {
+  const android = useBackdropCanvasAndroid();
   const [background, foreground] = useCSSVariable([
     '--color-background',
     '--color-foreground',
   ]);
   // The lantern's swing and the fireflies' loops must resume where they paused.
-  const time = useForwardTime(preview);
+  const time = useForwardTime(preview, SLOW_SCENE_FPS);
   const bg = typeof background === 'string' ? background : '#16211a';
   const ink = typeof foreground === 'string' ? foreground : '#d7e3d2';
   const scene = useMemo(
@@ -545,7 +696,7 @@ function ErikaScene({ width, height, preview }: Size & { preview: boolean }) {
   }));
 
   return (
-    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
       {/* The theme colour shows until the texture is ready, or if a shader fails. */}
       <Rect x={0} y={0} width={width} height={height} color={bg} />
       <Image image={texture} x={0} y={0} width={width} height={height} fit="fill" />
