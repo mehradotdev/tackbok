@@ -1,4 +1,4 @@
-# Store text in six languages
+# Store text in seven languages
 
 The current App Store and Google Play listing text (last updated for 2.0.0). Copy
 and paste into App Store Connect and Play Console, and update this file when the
@@ -11,6 +11,8 @@ field are at the end of this file. Locale mapping is the same as the screenshots
 - it → `it` / `it-IT`
 - fr → `fr-FR` + `fr-CA` / `fr-FR` + `fr-CA`
 - ru → `ru` / `ru-RU`; also Galaxy Store's Russian listing (required to sell in Russia)
+- pt → `pt-BR` + `pt-PT` on both stores; one neutral text, with Brazilian forms where
+  a choice is forced (see [`docs/localization.md`](../../docs/localization.md))
 
 The same text works for both variants of a language.
 
@@ -31,7 +33,7 @@ each other. The subtitle adds what the name doesn't say: open source and private
 
 Google Play, unlike Apple, searches the short and full descriptions. So each
 language's main search phrase ("gratitude journal", "tacksamhetsdagbok", "diario
-de gratitud", "diario della gratitudine", "journal de gratitude", "дневник благодарности") leads the short
+de gratitud", "diario della gratitudine", "journal de gratitude", "дневник благодарности", "diário de gratidão") leads the short
 description and appears naturally a few times in the description. Play bans
 keyword lists and promotional words ("free", "best", "#1") in the short
 description, and every translation must follow the same rules.
@@ -431,6 +433,67 @@ Tackbok полностью работает офлайн. Экспортируй
 
 ---
 
+## Português (pt)
+
+### App name
+
+Tackbok - Diário de gratidão
+
+### Subtitle
+
+Privado e de código aberto
+
+### Promotional text
+
+Novidades da 2.0: visual renovado com temas de Natal e Ano Novo, quatro novos idiomas e backups na nuvem mais rápidos e seguros.
+
+### Keywords
+
+humor,emoções,autocuidado,hábitos,bem-estar,reflexão,mindfulness,anotações,pessoal,fotos,voz,offline
+
+### Short description (Play)
+
+Diário de gratidão de código aberto, com fotos, notas de voz e humor do dia.
+
+### What's new
+
+_Placeholder: do not paste. The 2.0.1 notes get translated once the English is
+approved._
+
+### Description
+
+Procura uma forma simples e privada de praticar a gratidão todos os dias? O Tackbok é um diário de gratidão tranquilo e de código aberto que ajuda você a notar e guardar os bons momentos do dia.
+
+Tackbok significa “livro de agradecimentos” em sueco. Escreva uma linha pela manhã ou anote momentos ao longo do dia. O seu diário de gratidão fica no seu telefone, e você não precisa criar uma conta.
+
+PRIVADO DESDE O INÍCIO
+• O seu diário fica guardado no seu dispositivo
+• Sem conta e sem anúncios
+• Código aberto sob a licença Apache 2.0
+• Estatísticas anônimas opcionais, desativadas por padrão
+
+GUARDE O MOMENTO POR INTEIRO
+• Escreva quantas entradas quiser
+• Adicione fotos e notas de voz ao seu diário
+• Acompanhe o seu humor e organize tudo com etiquetas
+• Encontre sugestões de escrita acolhedoras quando precisar de inspiração
+
+VEJA O SEU CAMINHO
+Tendências de humor, sequências de dias, um mapa do ano, marcos para comemorar e lembranças deste mesmo dia em anos anteriores. Uma forma consciente de ver o seu bem-estar crescer.
+
+DO SEU JEITO
+Mais de 25 temas, incluindo ilustrados e festivos, além de fontes e ícones do app à sua escolha. Um lembrete diário discreto, se você quiser. O Tackbok fala 14 idiomas.
+
+BACKUP COMO VOCÊ PREFERIR
+O Tackbok funciona totalmente offline. Exporte e restaure backups, importe de outros apps de gratidão ou sincronize com o seu próprio Google Drive, com backups diários guardados por 30 dias.
+
+APOIE O DESENVOLVIMENTO INDEPENDENTE
+As compras de apoio são opcionais, de pagamento único, e não desbloqueiam nada extra. Todas as pessoas têm o mesmo diário de gratidão completo.
+
+Saiba mais em tackbok.org ou contribua no GitHub.
+
+---
+
 ## Character counts
 
 UTF-16 code units (what both consoles count), with each limit in brackets.
@@ -444,3 +507,4 @@ What's new uses Play's 500 limit; the App Store allows 4000.
 | it   | 30            | 21            | 124                    | 95             | 75                     | 491              | 1667               |
 | fr   | 30            | 20            | 156                    | 96             | 79                     | 495              | 1737               |
 | ru   | 30            | 27            | 121                    | 94             | 77                     | 458              | 1637               |
+| pt   | 28            | 26            | 128                    | 100            | 76                     | –                | 1667               |

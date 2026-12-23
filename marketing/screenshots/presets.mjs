@@ -51,4 +51,5 @@ export const storeLocales = {
   it: { 'app-store': ['it'], 'google-play': ['it-IT'] },
   fr: { 'app-store': ['fr-FR', 'fr-CA'], 'google-play': ['fr-FR', 'fr-CA'] },
   ru: { 'app-store': ['ru'], 'google-play': ['ru-RU'] },
+  pt: { 'app-store': ['pt-BR', 'pt-PT'], 'google-play': ['pt-BR', 'pt-PT'] },
 };
