@@ -35,6 +35,7 @@ import {
 } from './meadow-art';
 import { useBackdropReducedMotion } from './backdrop-still';
 import { BACKDROP_FPS } from './backdrop-fps';
+import { useBackdropCanvasAndroid } from './backdrop-surface';
 
 const skyEffect = Skia.RuntimeEffect.Make(MEADOW_SKY_SHADER);
 export type SkyMode = 'day' | 'night';
@@ -69,6 +70,7 @@ export function SkyBackdrop({
   mode: SkyMode;
   preview?: boolean;
 }) {
+  const android = useBackdropCanvasAndroid();
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const reducedMotion = useBackdropReducedMotion();
   // Sheets, dialogs and the lock cover pause the meadow like leaving the screen.
@@ -254,7 +256,7 @@ export function SkyBackdrop({
         )
       }>
       {width > 0 && height > 0 && (
-        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
           <Rect x={0} y={0} width={width} height={height}>
             {skyEffect ? (
               <Shader source={skyEffect} uniforms={uniforms} />

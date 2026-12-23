@@ -44,6 +44,7 @@ import {
 } from './new-year-shader';
 import { useBackdropReducedMotion } from './backdrop-still';
 import { backdropCoveredNow } from './backdrop-covered';
+import { useBackdropCanvasAndroid } from './backdrop-surface';
 
 const christmasScene = Skia.RuntimeEffect.Make(CHRISTMAS_SCENE);
 const christmasLights = Skia.RuntimeEffect.Make(CHRISTMAS_LIGHTS);
@@ -160,6 +161,7 @@ export function ChristmasBackdrop({ preview = false, celebrate = false }: Backdr
 }
 
 function ChristmasScene({ width, height, preview, celebrate }: SceneProps) {
+  const android = useBackdropCanvasAndroid();
   const [background, foreground] = useCSSVariable([
     '--color-background',
     '--color-foreground',
@@ -193,7 +195,7 @@ function ChristmasScene({ width, height, preview, celebrate }: SceneProps) {
   const snowfall = useDerivedValue(() => ({ size: scene.size, time: time.value }));
 
   return (
-    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
       {/* The theme colour shows until the texture is ready, or if the shader fails. */}
       <Rect x={0} y={0} width={width} height={height} color={sky} />
       <Image image={texture} x={0} y={0} width={width} height={height} fit="fill" />
@@ -220,6 +222,7 @@ export function NewYearBackdrop({ preview = false, celebrate = false }: Backdrop
 }
 
 function NewYearScene({ width, height, preview, celebrate }: SceneProps) {
+  const android = useBackdropCanvasAndroid();
   const background = useCSSVariable('--color-background');
   const fallback = typeof background === 'string' ? background : NEW_YEAR_PALETTE.wine;
   const scene = useMemo(
@@ -274,7 +277,7 @@ function NewYearScene({ width, height, preview, celebrate }: SceneProps) {
   }));
 
   return (
-    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
       {/* The theme colour shows until the texture is ready, or if the shader fails. */}
       <Rect x={0} y={0} width={width} height={height} color={fallback} />
       <Image image={texture} x={0} y={0} width={width} height={height} fit="fill" />

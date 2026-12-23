@@ -26,6 +26,7 @@ import { useBackdropReducedMotion } from './backdrop-still';
 import { BACKDROP_FPS } from './backdrop-fps';
 import { easeInOutSine, pingPong } from './loop-phase';
 import { useWhileShown } from './scene-kit';
+import { useBackdropCanvasAndroid } from './backdrop-surface';
 
 const skyEffect = Skia.RuntimeEffect.Make(SKY_SHADER);
 const stoneEffect = Skia.RuntimeEffect.Make(STONE_SHADER);
@@ -137,6 +138,7 @@ export function PetBackdrop({
   mode: PetMode;
   preview?: boolean;
 }) {
+  const android = useBackdropCanvasAndroid();
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const reducedMotion = useBackdropReducedMotion();
   const night = mode === 'night';
@@ -312,7 +314,7 @@ export function PetBackdrop({
         )
       }>
       {width > 0 && height > 0 && (
-        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
           {/* Same diffuse-cloud shader as Helena/Poonam, with a crescent for Shadow. */}
           <Rect x={0} y={0} width={width} height={height}>
             {skyEffect ? (
