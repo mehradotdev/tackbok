@@ -522,6 +522,7 @@ export function HigaBackdrop({ preview = false }: { preview?: boolean }) {
   );
 }
 
+const HALF = [{ scale: 0.5 }];
 function HigaScene({ width, height, preview }: Size & { preview: boolean }) {
   const android = useBackdropCanvasAndroid();
   const [background, foreground] = useCSSVariable([
@@ -543,15 +544,37 @@ function HigaScene({ width, height, preview }: Size & { preview: boolean }) {
   );
   const uniforms = useDerivedValue(() => ({ ...colors, time: time.value }));
 
-  return (
-    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
-      {/* The theme colour shows if the shader fails. */}
-      <Rect x={0} y={0} width={width} height={height} color={bg} />
+  const scene = (
+    <>
+      {/* The theme colour shows if the shader fails. Both reach past the canvas:
+          half a size may end inside a pixel, which would show as a dark edge. */}
+      <Rect x={0} y={0} width={width + 4} height={height + 4} color={bg} />
       {higaScene && (
-        <Rect x={0} y={0} width={width} height={height}>
+        <Rect x={0} y={0} width={width + 4} height={height + 4}>
           <Shader source={higaScene} uniforms={uniforms} />
         </Rect>
       )}
+    </>
+  );
+
+  // Everything here is out of focus, so on a SurfaceView it is drawn at half the
+  // resolution and the compositor scales it up for free: a quarter of the pixels
+  // to shade, and no visible difference. Elsewhere it keeps its full size.
+  return android ? (
+    <Canvas
+      style={{
+        width: Math.ceil(width / 2),
+        height: Math.ceil(height / 2),
+        transform: [{ scale: 2 }],
+        transformOrigin: 'top left',
+      }}
+      pointerEvents="none"
+      android={android}>
+      <Group transform={HALF}>{scene}</Group>
+    </Canvas>
+  ) : (
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+      {scene}
     </Canvas>
   );
 }
