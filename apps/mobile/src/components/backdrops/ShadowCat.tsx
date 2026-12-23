@@ -116,15 +116,15 @@ function ShapePath({ a, m, b, pose }: { a: Node; m: Node; b: Node; pose: Pose })
 function Pupil({ a, m, b, pose }: { a: Node; m: Node; b: Node; pose: Pose }) {
   const { turn, gaze: gazeValue } = pose;
   const transform = useDerivedValue(() => {
-    const p = { turn: turn.value };
+    const t = turn.value;
     const near = a.cx! < 650;
-    const gaze = gazeValue.value * (1 - p.turn);
+    const gaze = gazeValue.value * (1 - t);
     return [
-      { translateX: via(a.cx!, m.cx!, b.cx!, p.turn) - gaze * (near ? 20 : 8) },
-      { translateY: via(a.cy!, m.cy!, b.cy!, p.turn) + gaze * (near ? 18 : 17) },
-      { rotate: (via(a.angle ?? 0, m.angle ?? 0, b.angle ?? 0, p.turn) * Math.PI) / 180 },
-      { scaleX: via(a.rx!, m.rx!, b.rx!, p.turn) / a.rx! },
-      { scaleY: via(a.ry!, m.ry!, b.ry!, p.turn) / a.ry! },
+      { translateX: via(a.cx!, m.cx!, b.cx!, t) - gaze * (near ? 20 : 8) },
+      { translateY: via(a.cy!, m.cy!, b.cy!, t) + gaze * (near ? 18 : 17) },
+      { rotate: (via(a.angle ?? 0, m.angle ?? 0, b.angle ?? 0, t) * Math.PI) / 180 },
+      { scaleX: via(a.rx!, m.rx!, b.rx!, t) / a.rx! },
+      { scaleY: via(a.ry!, m.ry!, b.ry!, t) / a.ry! },
     ];
   });
   return (

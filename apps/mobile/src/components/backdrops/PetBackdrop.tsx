@@ -395,19 +395,17 @@ export function PetBackdrop({
           ) : (
             <BakedForeground key={`${width}x${height}`} {...foregroundProps} />
           )}
-          <>
-            <Group transform={petTransform}>
-              {night ? (
-                <Group transform={[{ scale: imageW / 1024 }]}>
-                  <ShadowCatArt {...catMotion} />
-                </Group>
-              ) : (
-                <Group transform={[{ scale: imageW / 1225 }]}>
-                  <ShiroDogArt {...dogMotion} />
-                </Group>
-              )}
-            </Group>
-          </>
+          <Group transform={petTransform}>
+            {night ? (
+              <Group transform={[{ scale: imageW / 1024 }]}>
+                <ShadowCatArt {...catMotion} />
+              </Group>
+            ) : (
+              <Group transform={[{ scale: imageW / 1225 }]}>
+                <ShiroDogArt {...dogMotion} />
+              </Group>
+            )}
+          </Group>
 
           {/* Butterfly companion (day, hidden in previews / reduced motion) */}
           {!night && !preview && !reducedMotion && (
