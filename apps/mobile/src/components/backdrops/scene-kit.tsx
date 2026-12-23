@@ -7,7 +7,6 @@ import {
   Rect,
   Shader,
   Skia,
-  useTexture,
   type SkImage,
   type SkRect,
   type SkRuntimeEffect,
@@ -17,6 +16,7 @@ import { backdropCoveredNow, useBackdropCovered } from './backdrop-covered';
 import { BACKDROP_FPS } from './backdrop-fps';
 import { WRAP_SECONDS } from './loop-phase';
 import { useBackdropReducedMotion } from './backdrop-still';
+import { useBakedTexture } from './useBakedTexture';
 
 // Shared plumbing for the shader-painted backdrops (friend and festive themes).
 
@@ -57,7 +57,7 @@ export type ShaderInput = { image: SkImage; rect: SkRect; extendDown?: boolean }
  * Renders a detailed shader once into a texture at `density` pixels per point.
  * The shader always sees full-screen point coordinates; `region` limits the
  * texture to the part of the screen the art covers. `input`, if given, is the
- * shader's one child.
+ * shader's one child. Memoize `uniforms` and `input`: new ones draw it again.
  */
 export function useShaderTexture(
   effect: SkRuntimeEffect | null,
@@ -67,46 +67,34 @@ export function useShaderTexture(
   input?: ShaderInput,
 ) {
   const { x, y, width, height } = region;
-  // useTexture redraws whenever the size object changes identity, so keep it stable.
-  const pixels = useMemo(
-    () => ({
-      width: Math.max(1, Math.round(width * density)),
-      height: Math.max(1, Math.round(height * density)),
-    }),
-    [width, height, density],
+  const element = useMemo(
+    () => (
+      <Group transform={[{ scale: density }, { translateX: -x }, { translateY: -y }]}>
+        {/* A failed shader draws nothing (a bare Rect would paint black over the scene). */}
+        {effect && (
+          <Rect x={x} y={y} width={width} height={height}>
+            <Shader source={effect} uniforms={uniforms}>
+              {input && (
+                <ImageShader
+                  image={input.image}
+                  fit="fill"
+                  rect={input.rect}
+                  tx="decal"
+                  ty={input.extendDown ? 'clamp' : 'decal'}
+                />
+              )}
+            </Shader>
+          </Rect>
+        )}
+      </Group>
+    ),
+    [effect, uniforms, x, y, width, height, density, input],
   );
-  const element = (
-    <Group transform={[{ scale: density }, { translateX: -x }, { translateY: -y }]}>
-      {/* A failed shader draws nothing (a bare Rect would paint black over the scene). */}
-      {effect && (
-        <Rect x={x} y={y} width={width} height={height}>
-          <Shader source={effect} uniforms={uniforms}>
-            {input && (
-              <ImageShader
-                image={input.image}
-                fit="fill"
-                rect={input.rect}
-                tx="decal"
-                ty={input.extendDown ? 'clamp' : 'decal'}
-              />
-            )}
-          </Shader>
-        </Rect>
-      )}
-    </Group>
+  return useBakedTexture(
+    element,
+    Math.max(1, Math.round(width * density)),
+    Math.max(1, Math.round(height * density)),
   );
-  return useTexture(element, pixels, [
-    effect,
-    JSON.stringify(uniforms),
-    x,
-    y,
-    width,
-    height,
-    density,
-    input?.image,
-    JSON.stringify(input?.rect),
-    input?.extendDown,
-  ]);
 }
 
 /**

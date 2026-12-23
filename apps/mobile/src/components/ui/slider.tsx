@@ -5,6 +5,8 @@ import { cn } from 'tailwind-variants';
 import { Text } from '~/components/ui/text';
 
 interface SettingsSliderProps {
+  /** What the slider sets, for screen readers. */
+  accessibilityLabel: string;
   value: number;
   onValueChange: (value: number) => void;
   minimumValue: number;
@@ -16,6 +18,7 @@ interface SettingsSliderProps {
 }
 
 export function SettingsSlider({
+  accessibilityLabel,
   value,
   onValueChange,
   minimumValue,
@@ -35,6 +38,7 @@ export function SettingsSlider({
   return (
     <View className={cn('flex-row items-center', className)}>
       <Slider
+        accessibilityLabel={accessibilityLabel}
         style={{ flex: 1, height: 40 }}
         value={value}
         onValueChange={onValueChange}

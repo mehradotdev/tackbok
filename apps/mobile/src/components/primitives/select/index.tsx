@@ -230,7 +230,18 @@ const Overlay = ({
   }
 
   const Component = asChild ? Slot : Pressable;
-  return <Component ref={ref} onPress={onPress} {...props} />;
+  return (
+    <Component
+      ref={ref}
+      onPress={onPress}
+      // The menu is rendered inside the overlay: as a screen-reader element, the
+      // overlay would hide every item from VoiceOver.
+      accessible={false}
+      importantForAccessibility="no"
+      onAccessibilityEscape={dismissContent}
+      {...props}
+    />
+  );
 };
 
 Overlay.displayName = 'OverlayNativeSelect';
@@ -353,7 +364,6 @@ const Item = ({
         onPress={onPress}
         disabled={disabled}
         aria-checked={value?.value === itemValue}
-        aria-valuetext={label}
         aria-disabled={!!disabled}
         accessibilityState={{
           disabled: !!disabled,

@@ -10,7 +10,6 @@ import {
   Rect,
   Shader,
   Skia,
-  useTexture,
   vec,
 } from 'react-native-skia';
 import { useAnimatedReaction, useDerivedValue } from 'react-native-reanimated';
@@ -20,6 +19,7 @@ import { CAMINO_SKY_SHADER } from './camino-sky-shader';
 import { CaminoLandscape } from './CaminoLandscape';
 import { delayedCycle, easeInOutSine, pingPong } from './loop-phase';
 import { useForwardTime } from './scene-kit';
+import { useBakedTexture } from './useBakedTexture';
 import { useBackdropReducedMotion } from './backdrop-still';
 import { useBackdropCanvasAndroid } from './backdrop-surface';
 
@@ -140,8 +140,8 @@ function CaminoBackdrop({
             // A still canvas draws once, so baking would only add work.
             <CaminoLandscape {...landscapeProps} />
           ) : (
-            // A new size remounts only this layer: useTexture would otherwise draw
-            // the old picture into a surface of the new size for a few frames.
+            // A new size remounts only this layer: it is drawn live until its new
+            // texture is ready, instead of the old one stretched.
             <BakedLandscape key={`${width}x${height}`} {...landscapeProps} />
           )}
         </Canvas>
@@ -161,26 +161,31 @@ type LandscapeProps = ComponentProps<typeof CaminoLandscape>;
 function BakedLandscape(props: LandscapeProps) {
   const { width, height, night, background, foreground, primary } = props;
   const density = PixelRatio.get();
-  // useTexture redraws whenever the size object changes identity, so keep it stable.
-  const pixels = useMemo(
-    () => ({
-      width: Math.max(1, Math.round(width * density)),
-      height: Math.max(1, Math.round(height * density)),
-    }),
-    [width, height, density],
-  );
-  const texture = useTexture(
-    <Group transform={[{ scale: density }]}>
-      <CaminoLandscape {...props} />
-    </Group>,
-    pixels,
+  const element = useMemo(
+    () => (
+      <Group transform={[{ scale: density }]}>
+        <CaminoLandscape
+          width={width}
+          height={height}
+          night={night}
+          background={background}
+          foreground={foreground}
+          primary={primary}
+        />
+      </Group>
+    ),
     [width, height, density, night, background, foreground, primary],
+  );
+  const texture = useBakedTexture(
+    element,
+    Math.max(1, Math.round(width * density)),
+    Math.max(1, Math.round(height * density)),
   );
   const [baked, setBaked] = useState(false);
   useAnimatedReaction(
     () => texture.value !== null,
     (ready, previous) => {
-      if (ready && !previous) scheduleOnRN(setBaked, true);
+      if (ready !== (previous ?? false)) scheduleOnRN(setBaked, ready);
     },
   );
   return baked ? (

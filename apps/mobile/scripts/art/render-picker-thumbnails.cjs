@@ -105,16 +105,16 @@ const stubs = {
   },
 };
 
-// Draws `element` into a texture like react-native-skia's useTexture, on the
+// Stands in for useBakedTexture: draws `element` into a texture too, but on the
 // CPU; `settled` counts the ones still pending so the render can wait for them.
 // A still is drawn once, so it bakes on mount only.
-function useTexture(element, size) {
+function useBakedTexture(element, width, height) {
   const [image, setImage] = React.useState(null);
-  const args = React.useRef({ element, size });
+  const args = React.useRef({ element, width, height });
   React.useEffect(() => {
     const token = {};
     settled.add(token);
-    const { element: scene, size: bounds } = args.current;
+    const { element: scene, ...bounds } = args.current;
     const surface = Skia.Surface.MakeOffscreen(bounds.width, bounds.height);
     headless
       .drawOffscreen(surface, scene)
@@ -136,7 +136,6 @@ Module._load = function (id, parent, main) {
       ...headless,
       vec: (x = 0, y) => Skia.Point(x, y ?? x),
       Skia,
-      useTexture,
       // Image assets resolve to their file path (see the .webp loader below).
       // A still that fails to decode would leave only the theme colour; fail.
       useImage: (file) =>
@@ -151,6 +150,7 @@ Module._load = function (id, parent, main) {
       Canvas: ({ children }) => React.createElement(headless.Group, null, children),
     });
   }
+  if (id === './useBakedTexture') return { useBakedTexture };
   if (stubs[id]) return (cache[id] ??= stubs[id]());
   return load.call(this, id, parent, main);
 };
