@@ -164,7 +164,11 @@ export function EntryItem({
             className="mt-2"
             contentContainerClassName="gap-2">
             {photos.map((photo, index) => (
-              <Pressable key={photo.uri} onPress={() => onPhotoPress(photos, index)}>
+              <Pressable
+                key={photo.uri}
+                onPress={() => onPhotoPress(photos, index)}
+                accessibilityRole="imagebutton"
+                accessibilityLabel={t('entry.photo')}>
                 <Image
                   source={{ uri: getFullPhotoUri(photo.uri) }}
                   className="w-20 h-20 rounded-lg"
@@ -224,7 +228,11 @@ export default function DateEntriesScreen({ dateMs }: IDateEntriesScreenProps) {
       <MatchedSceneBackdrop />
       {/* Header */}
       <View className="flex-row items-center justify-between px-4 py-3 border-b border-border">
-        <Button onPress={() => router.back()} variant="ghost" className="p-1">
+        <Button
+          onPress={() => router.back()}
+          variant="ghost"
+          accessibilityLabel={t('common.back')}
+          className="p-1">
           <Icon as={isRTL ? ArrowRight : ArrowLeft} className="text-foreground" />
         </Button>
 
@@ -232,7 +240,11 @@ export default function DateEntriesScreen({ dateMs }: IDateEntriesScreenProps) {
           {formattedDate}
         </Text>
 
-        <Button onPress={handleNewEntry} variant="ghost" className="p-1">
+        <Button
+          onPress={handleNewEntry}
+          variant="ghost"
+          accessibilityLabel={t('dateEntries.createEntry')}
+          className="p-1">
           <Icon as={Plus} className="text-foreground" />
         </Button>
       </View>

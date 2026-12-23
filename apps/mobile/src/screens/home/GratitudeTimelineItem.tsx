@@ -69,14 +69,14 @@ function ExpandedEntryRow({
   tagMap,
   onPhotoPress,
 }: IEntryRowProps) {
-  const { locale } = useTranslation();
+  const { t, locale } = useTranslation();
   const time = formatLocalizedTime(new Date(entry.created_at), locale);
   const showTimelineBorders = useSettingsStore((state) => state.showTimelineBorders);
 
   const tags = (entry.tags ? entry.tags.split(',') : [])
     .filter((id) => id.trim().length > 0)
     .map((id) => tagMap.get(id.trim()))
-    .filter((t): t is NonNullable<typeof t> => t !== undefined)
+    .filter((tag): tag is NonNullable<typeof tag> => tag !== undefined)
     .sort((a, b) => a.title.localeCompare(b.title));
 
   // Only attachments whose files are on disk; the rest are still downloading.
@@ -152,6 +152,7 @@ function ExpandedEntryRow({
       {/* --- Content Column --- */}
       <Pressable
         onPress={onPress}
+        accessibilityRole="button"
         className="flex-1 flex-col pt-2 pl-0 pb-2 active:bg-active-overlay">
         <View className="flex-col items-start pl-3 pr-2">
           {/* Time & Mood */}
@@ -217,7 +218,11 @@ function ExpandedEntryRow({
               showsHorizontalScrollIndicator={false}
               contentContainerClassName="pl-3 gap-2">
               {photos.map((photo, index) => (
-                <Pressable key={photo.uri} onPress={() => onPhotoPress(photos, index)}>
+                <Pressable
+                  key={photo.uri}
+                  onPress={() => onPhotoPress(photos, index)}
+                  accessibilityRole="imagebutton"
+                  accessibilityLabel={t('entry.photo')}>
                   <Image
                     source={{ uri: getFullPhotoUri(photo.uri) }}
                     className="w-20 h-20 rounded-lg"
@@ -371,6 +376,7 @@ export const TimelineItem: React.FC<ITimelineItemProps> = ({
             {!isExpanded && (
               <Pressable
                 onPress={() => animatedButtonRef.current?.simulatePress()}
+                accessibilityRole="button"
                 className="w-full rounded-lg active:bg-active-overlay">
                 {previewText ? (
                   <Text
@@ -392,7 +398,10 @@ export const TimelineItem: React.FC<ITimelineItemProps> = ({
                       contentContainerClassName="gap-2 pb-2 pl-4"
                       onStartShouldSetResponder={() => true}
                       renderItem={({ item: photo, index }) => (
-                        <Pressable onPress={() => handlePhotoPress(allPhotos, index)}>
+                        <Pressable
+                          onPress={() => handlePhotoPress(allPhotos, index)}
+                          accessibilityRole="imagebutton"
+                          accessibilityLabel={t('entry.photo')}>
                           <Image
                             source={{ uri: getFullPhotoUri(photo.uri) }}
                             className="w-16 h-16 rounded-lg"

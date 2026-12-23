@@ -204,7 +204,18 @@ const Overlay = ({
   }
 
   const Component = asChild ? Slot : Pressable;
-  return <Component ref={ref} onPress={onPress} {...props} />;
+  return (
+    <Component
+      ref={ref}
+      onPress={onPress}
+      // The menu is rendered inside the overlay: as a screen-reader element, the
+      // overlay would hide every item from VoiceOver.
+      accessible={false}
+      importantForAccessibility="no"
+      onAccessibilityEscape={dismissContent}
+      {...props}
+    />
+  );
 };
 
 Overlay.displayName = 'OverlayNativeDropdownMenu';
@@ -271,6 +282,8 @@ const Content = ({
       ref={ref}
       role="menu"
       nativeID={nativeID}
+      // A container: as an element, it would hide its items from VoiceOver.
+      accessible={false}
       aria-modal={true}
       style={[positionStyle, style]}
       onLayout={onLayout}

@@ -9,6 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { useTranslation } from '~/lib/i18n';
 import { getFullPhotoUri } from '~/lib/photoUtils';
 
 export interface ZoomableImageProps {
@@ -31,6 +32,7 @@ export function ZoomableImage({
   onClose,
 }: ZoomableImageProps) {
   'use no memo';
+  const { t } = useTranslation();
   const [isZoomedState, setIsZoomedState] = useState(false);
   const scale = useSharedValue(1);
   const savedScale = useSharedValue(1);
@@ -223,6 +225,9 @@ export function ZoomableImage({
         ]}>
         <Animated.Image
           source={{ uri: getFullPhotoUri(uri) }}
+          accessible
+          accessibilityRole="image"
+          accessibilityLabel={t('entry.photo')}
           style={[
             {
               width: imageWidth,

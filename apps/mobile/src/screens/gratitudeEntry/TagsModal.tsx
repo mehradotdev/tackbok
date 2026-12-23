@@ -355,6 +355,7 @@ export function TagsModal({
         <Checkbox
           checked={isSelected}
           onCheckedChange={() => handleTagToggle(tag)}
+          accessibilityLabel={`#${tag.title}`}
           className="mr-3"
         />
 
@@ -374,7 +375,7 @@ export function TagsModal({
             variant="ghost"
             size="icon"
             onPress={() => handleEditPress(tag)}
-            accessibilityLabel={t('tags.editTag')}
+            accessibilityLabel={`${t('tags.editTag')}, #${tag.title}`}
             hitSlop={8}
             className="w-8 h-8 mr-1">
             <Icon as={Pencil} className="text-muted-foreground" size={18} />
@@ -385,7 +386,7 @@ export function TagsModal({
             variant="ghost"
             size="icon"
             onPress={() => handleDeletePress(tag)}
-            accessibilityLabel={t('tags.deleteTag')}
+            accessibilityLabel={`${t('tags.deleteTag')}, #${tag.title}`}
             hitSlop={8}
             className="w-8 h-8">
             <Icon as={Trash2} className="text-destructive" size={18} />

@@ -87,7 +87,8 @@ export function SecuritySection() {
               }}>
               <SelectTrigger
                 className="min-w-30"
-                accessibilityLabel={t('security.lockAfter')}>
+                accessibilityLabel={t('security.lockAfter')}
+                accessibilityValue={{ text: t(selected.label) }}>
                 <SelectValue placeholder={t('security.0Seconds')} />
               </SelectTrigger>
               <SelectContent className="min-w-45">

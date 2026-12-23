@@ -146,6 +146,7 @@ function ProfileAvatar({ imageUri, name, onPress }: ProfileAvatarProps) {
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
       accessibilityLabel={t('profile.changePhoto')}
       className="active:scale-95"
       style={{
@@ -228,6 +229,7 @@ function ProfileNameField({ name, onSave }: ProfileNameFieldProps) {
           variant="ghost"
           size="none"
           onPress={cancelEdit}
+          accessibilityLabel={t('common.cancel')}
           hitSlop={6}
           className="p-1.5 rounded-full bg-destructive/10">
           <Icon as={X} className="text-destructive" size={16} strokeWidth={2.5} />
@@ -252,6 +254,7 @@ function ProfileNameField({ name, onSave }: ProfileNameFieldProps) {
           variant="ghost"
           size="none"
           onPress={commitEdit}
+          accessibilityLabel={t('common.save')}
           hitSlop={6}
           className="p-1.5 rounded-full bg-primary/10">
           <Icon as={Check} className="text-foreground" size={16} strokeWidth={2.5} />
@@ -263,6 +266,7 @@ function ProfileNameField({ name, onSave }: ProfileNameFieldProps) {
   return (
     <Pressable
       onPress={beginEdit}
+      accessibilityRole="button"
       className="flex-row items-center gap-1.5 active:opacity-70 px-5 py-1">
       <Text
         variant="h2"
@@ -717,6 +721,7 @@ export function SettingsBottomSheet({ cloudConfigured }: { cloudConfigured: bool
                   variant="ghost"
                   size="icon"
                   onPress={dismiss}
+                  accessibilityLabel={t('common.close')}
                   hitSlop={10}
                   className="w-8 h-8">
                   <Icon as={X} className="text-primary-foreground/70" size={20} />
