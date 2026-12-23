@@ -144,16 +144,12 @@ const FORWARD_TIME = makeMutable(0);
 
 /**
  * Seconds of forward motion (falling snow, rising bubbles) while the scene is on
- * screen, ticking at `BACKDROP_FPS`; frozen for previews, Reduce Motion,
+ * screen, ticking at `fps`; frozen for previews, Reduce Motion,
  * unfocused or covered screens and the background.
  */
-export function useForwardTime(preview: boolean) {
+export function useForwardTime(preview: boolean, fps = BACKDROP_FPS) {
   const reducedMotion = useBackdropReducedMotion();
-  const { time, setRunning, reset } = useFrameClock(
-    BACKDROP_FPS,
-    WRAP_SECONDS,
-    FORWARD_TIME,
-  );
+  const { time, setRunning, reset } = useFrameClock(fps, WRAP_SECONDS, FORWARD_TIME);
   useWhileShown(
     useCallback(
       (active: boolean) => {

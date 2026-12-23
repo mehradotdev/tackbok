@@ -75,7 +75,7 @@ import {
 } from './scene-kit';
 import { useBackdropReducedMotion } from './backdrop-still';
 import { easedSwing } from './loop-phase';
-import { BACKDROP_FPS } from './backdrop-fps';
+import { DRIFT_SCENE_FPS, SLOW_SCENE_FPS } from './backdrop-fps';
 import {
   SURFACE_REVEAL_DELAY_MS,
   SURFACE_REVEAL_FADE_MS,
@@ -121,7 +121,7 @@ function useAmbientTime(preview: boolean) {
   const reducedMotion = useBackdropReducedMotion();
   // The swing is a function of a paused clock, so it resumes mid-swing.
   const { time, setRunning, reset } = useFrameClock(
-    BACKDROP_FPS,
+    DRIFT_SCENE_FPS,
     undefined,
     AMBIENT_TIME,
   );
@@ -522,6 +522,7 @@ export function HigaBackdrop({ preview = false }: { preview?: boolean }) {
   );
 }
 
+const HALF = [{ scale: 0.5 }];
 function HigaScene({ width, height, preview }: Size & { preview: boolean }) {
   const android = useBackdropCanvasAndroid();
   const [background, foreground] = useCSSVariable([
@@ -529,7 +530,7 @@ function HigaScene({ width, height, preview }: Size & { preview: boolean }) {
     '--color-foreground',
   ]);
   // The blobs drift on loops that must resume where they paused.
-  const time = useForwardTime(preview);
+  const time = useForwardTime(preview, SLOW_SCENE_FPS);
   const bg = typeof background === 'string' ? background : '#170c27';
   const ink = typeof foreground === 'string' ? foreground : '#efe6fb';
   const colors = useMemo(
@@ -543,15 +544,41 @@ function HigaScene({ width, height, preview }: Size & { preview: boolean }) {
   );
   const uniforms = useDerivedValue(() => ({ ...colors, time: time.value }));
 
-  return (
-    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
-      {/* The theme colour shows if the shader fails. */}
-      <Rect x={0} y={0} width={width} height={height} color={bg} />
+  const scene = (
+    <>
+      {/* The theme colour shows if the shader fails. Both reach past the canvas:
+          half a size may end inside a pixel, which would show as a dark edge. */}
+      <Rect x={0} y={0} width={width + 4} height={height + 4} color={bg} />
       {higaScene && (
-        <Rect x={0} y={0} width={width} height={height}>
+        <Rect x={0} y={0} width={width + 4} height={height + 4}>
           <Shader source={higaScene} uniforms={uniforms} />
         </Rect>
       )}
+    </>
+  );
+
+  // Everything here is out of focus, so on a SurfaceView it is drawn at half the
+  // resolution and the compositor scales it up for free: a quarter of the pixels
+  // to shade, and no visible difference. Elsewhere it keeps its full size.
+  // Centred, as a narrower view starts at the right edge in right-to-left languages,
+  // and a point larger, so rounding to whole pixels leaves no gap at the edges.
+  return android ? (
+    <Canvas
+      key="surface"
+      style={{
+        alignSelf: 'center',
+        width: Math.ceil(width / 2) + 1,
+        height: Math.ceil(height / 2) + 1,
+        transform: [{ scale: 2 }],
+        transformOrigin: 'top center',
+      }}
+      pointerEvents="none"
+      android={android}>
+      <Group transform={HALF}>{scene}</Group>
+    </Canvas>
+  ) : (
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+      {scene}
     </Canvas>
   );
 }
@@ -571,7 +598,7 @@ function KitchenWizScene({ width, height, preview }: Size & { preview: boolean }
     '--color-foreground',
   ]);
   // The steam rises with time that only moves forward.
-  const time = useForwardTime(preview);
+  const time = useForwardTime(preview, SLOW_SCENE_FPS);
   const wall = typeof background === 'string' ? background : '#e6dacb';
   const ink = typeof foreground === 'string' ? foreground : '#1f1d1a';
   const scene = useMemo(
@@ -638,7 +665,7 @@ function ErikaScene({ width, height, preview }: Size & { preview: boolean }) {
     '--color-foreground',
   ]);
   // The lantern's swing and the fireflies' loops must resume where they paused.
-  const time = useForwardTime(preview);
+  const time = useForwardTime(preview, SLOW_SCENE_FPS);
   const bg = typeof background === 'string' ? background : '#16211a';
   const ink = typeof foreground === 'string' ? foreground : '#d7e3d2';
   const scene = useMemo(

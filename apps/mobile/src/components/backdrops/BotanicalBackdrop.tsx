@@ -13,6 +13,7 @@ import {
 import { useDerivedValue } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
 import { easeInOutQuad, pingPong } from './loop-phase';
+import { SLOW_SCENE_FPS } from './backdrop-fps';
 import { useForwardTime } from './scene-kit';
 import { useBackdropCanvasAndroid } from './backdrop-surface';
 
@@ -109,7 +110,7 @@ export function BotanicalBackdrop({ preview = false }: { preview?: boolean }) {
   // 0 → 1 → 0 phases driving the dapple drift and the hanging-sprig sway
   // (sway rests at 0.5); they run only while the screen is focused and stay
   // still for previews and Reduce Motion.
-  const time = useForwardTime(preview);
+  const time = useForwardTime(preview, SLOW_SCENE_FPS);
   const drift = useDerivedValue(() =>
     easeInOutQuad(pingPong(time.value, DRIFT_HALF_PERIOD_S)),
   );
