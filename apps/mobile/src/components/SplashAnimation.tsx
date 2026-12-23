@@ -35,7 +35,6 @@ import {
   fadeSplash,
   revealSplash,
   SPLASH_TIMELINES,
-  useSplashActive,
   type SplashMode,
 } from '~/lib/splash';
 
@@ -150,26 +149,29 @@ export function SplashAnimation({
   useEffect(() => {
     if (!drawn) return;
     const check = setTimeout(() => {
-      // A check this late (the app's first render held JS up) finds the story
-      // already fading, which works without the canvas too.
-      if (canDrawSkia() || useSplashActive.getState().fading) return;
+      // The Reduce Motion fade needs no canvas. Nor does the end of the story,
+      // which a check held up by the app's first render can find already fading.
+      if (canDrawSkia() || mode === 'fade') return;
+      if (time.get() > SPLASH_TIMELINES[mode].fadeOut[0]) return;
       // From the start: the story's clock would open the fade part-way through.
-      time.value = 0;
+      time.set(0);
       setCanDraw(false);
     }, GPU_CHECK_DELAY_MS);
     return () => clearTimeout(check);
-  }, [drawn, time]);
+  }, [drawn, mode, time]);
 
   useEffect(() => {
     if (!drawn) return;
     const { duration } = timeline;
     // The mode already honours Reduce Motion; Never keeps its fade a fade, not a cut.
-    time.value = withTiming(
-      duration,
-      { duration, easing: Easing.linear, reduceMotion: ReduceMotion.Never },
-      (finished) => {
-        if (finished) scheduleOnRN(onFinish);
-      },
+    time.set(
+      withTiming(
+        duration,
+        { duration, easing: Easing.linear, reduceMotion: ReduceMotion.Never },
+        (finished) => {
+          if (finished) scheduleOnRN(onFinish);
+        },
+      ),
     );
   }, [drawn, timeline, onFinish, time]);
 

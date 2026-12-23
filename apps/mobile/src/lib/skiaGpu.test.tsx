@@ -17,63 +17,58 @@ jest.mock('react-native-skia', () => ({
   },
 }));
 
-let idle: (() => void)[] = [];
-
 /** The module as a fresh app launch sees it, with a component that uses it. */
-function launch({ available, splash }: { available: boolean; splash: boolean }) {
+function launch(available: boolean) {
   mockAvailable = available;
   mockProbe.mockClear();
-  idle = [];
-  global.requestIdleCallback = ((callback: () => void) =>
-    idle.push(callback)) as unknown as typeof requestIdleCallback;
-  global.cancelIdleCallback = () => {};
   jest.resetModules();
-  const { act, create } = jest.requireActual('react-test-renderer');
+  const { act, create } =
+    jest.requireActual<typeof import('react-test-renderer')>('react-test-renderer');
   const { canDrawSkia, useCanDrawSkia } =
-    require('./skiaGpu') as typeof import('./skiaGpu');
-  const { useSplashActive } = require('./splash') as typeof import('./splash');
-  useSplashActive.setState({ active: splash });
-  const Probe = () => String(useCanDrawSkia());
+    jest.requireActual<typeof import('./skiaGpu')>('./skiaGpu');
+  const renders: boolean[] = [];
+  const Probe = () => {
+    const canDraw = useCanDrawSkia();
+    renders.push(canDraw);
+    return String(canDraw);
+  };
   let tree!: ReactTestRenderer;
   act(() => {
     tree = create(<Probe />);
   });
   return {
-    act: act as (run: () => unknown) => Promise<void>,
+    act,
     canDrawSkia,
-    useSplashActive,
+    renders,
     shown: () => tree.toJSON() as unknown as string,
   };
 }
 
-it('never touches the GPU while the app launches', async () => {
-  const { act, canDrawSkia, shown } = launch({ available: false, splash: true });
+it('leaves the GPU alone until asked, then tells every component', () => {
+  const { act, canDrawSkia, shown } = launch(false);
   expect(shown()).toBe('true');
   expect(mockProbe).not.toHaveBeenCalled();
-  expect(idle).toHaveLength(0);
-  // The launch animation asks, and every component hears the answer.
-  await act(async () => canDrawSkia());
+  act(() => void canDrawSkia());
   expect(shown()).toBe('false');
 });
 
-it('asks once the app is idle when there is no launch animation', async () => {
-  const { act, shown } = launch({ available: false, splash: false });
-  expect(mockProbe).not.toHaveBeenCalled();
-  await act(async () => idle.forEach((run) => run()));
-  expect(shown()).toBe('false');
+it('renders nothing again on a phone with a GPU', () => {
+  const { act, canDrawSkia, renders } = launch(true);
+  act(() => void canDrawSkia());
+  expect(renders).toEqual([true]);
 });
 
-it('keeps a yes while Skia replaces a lost GPU', async () => {
-  const { act, canDrawSkia, shown } = launch({ available: true, splash: true });
-  await act(async () => canDrawSkia());
+it('keeps a yes while Skia replaces a lost GPU', () => {
+  const { act, canDrawSkia, shown } = launch(true);
+  act(() => void canDrawSkia());
   mockAvailable = false;
-  await act(async () => expect(canDrawSkia()).toBe(true));
+  act(() => expect(canDrawSkia()).toBe(true));
   expect(shown()).toBe('true');
 });
 
 it('takes back a no once a GPU that was lost has been replaced', async () => {
-  const { act, canDrawSkia, shown } = launch({ available: false, splash: true });
-  await act(async () => canDrawSkia());
+  const { act, canDrawSkia, shown } = launch(false);
+  act(() => void canDrawSkia());
   expect(shown()).toBe('false');
   mockAvailable = true;
   await act(async () => mockReplaced());

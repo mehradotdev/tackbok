@@ -5,7 +5,14 @@ import { SplashAnimation } from './SplashAnimation';
 
 type Timing = { duration: number; done: (finished: boolean) => void };
 const mockTimings: Timing[] = [];
-const mockTime = { value: 0 as unknown };
+/** What the animation's clock reads, and everything written to it. */
+let mockNow = 0;
+const mockWrites: unknown[] = [];
+const mockTime = {
+  value: 0,
+  get: () => mockNow,
+  set: (value: unknown) => mockWrites.push(value),
+};
 let mockCanDraw = true;
 
 jest.mock('~/lib/skiaGpu', () => ({ canDrawSkia: () => mockCanDraw }));
@@ -26,7 +33,9 @@ jest.mock('react-native-reanimated', () => ({
     return 'timing';
   },
 }));
-jest.mock('react-native-worklets', () => ({ scheduleOnRN: (fn: () => void) => fn() }));
+jest.mock('react-native-worklets', () => ({
+  scheduleOnRN: (fn: () => void) => fn(),
+}));
 jest.mock('react-native-skia', () => ({
   Canvas: 'Canvas',
   Fill: 'Fill',
@@ -49,11 +58,11 @@ jest.mock('~/components/TackbokLogo', () => ({
 const onFinish = jest.fn();
 let tree: ReactTestRenderer;
 /** Lays the overlay out and lets it draw its first two frames. */
-function start() {
+function start(mode: 'story' | 'fade' = 'story') {
   act(() => {
     tree = create(
       <SplashAnimation
-        mode="story"
+        mode={mode}
         onCover={() => {}}
         onStart={() => {}}
         onFinish={onFinish}
@@ -72,7 +81,8 @@ const canvases = () => tree.root.findAllByType('Canvas' as never).length;
 beforeEach(() => {
   jest.useFakeTimers();
   mockTimings.length = 0;
-  mockTime.value = 0;
+  mockWrites.length = 0;
+  mockNow = 0;
   mockCanDraw = true;
   onFinish.mockClear();
   useSplashActive.setState({ active: true, revealed: false, fading: false });
@@ -89,20 +99,9 @@ it('plays the story once on a phone with a GPU', () => {
 it('cross-fades from the start without a GPU, and finishes once', () => {
   mockCanDraw = false;
   start();
-  mockTime.value = 100;
-  const writes: unknown[] = [];
-  Object.defineProperty(mockTime, 'value', {
-    configurable: true,
-    get: () => writes.at(-1),
-    set: (value) => writes.push(value),
-  });
+  mockNow = 100;
   act(() => jest.advanceTimersByTime(500));
-  Object.defineProperty(mockTime, 'value', {
-    configurable: true,
-    writable: true,
-    value: 0,
-  });
-  expect(writes).toEqual([0, 'timing']);
+  expect(mockWrites).toEqual(['timing', 0, 'timing']);
   expect(canvases()).toBe(0);
   const [story, fade] = mockTimings;
   expect(fade.duration).toBe(SPLASH_TIMELINES.fade.duration);
@@ -115,7 +114,14 @@ it('cross-fades from the start without a GPU, and finishes once', () => {
 it('leaves a story that is already fading alone', () => {
   mockCanDraw = false;
   start();
-  useSplashActive.setState({ fading: true });
+  mockNow = SPLASH_TIMELINES.story.fadeOut[0] + 1;
   act(() => jest.advanceTimersByTime(500));
-  expect(mockTimings).toHaveLength(1);
+  expect(mockWrites).toEqual(['timing']);
+});
+
+it('leaves the Reduce Motion fade alone, or it would never finish', () => {
+  mockCanDraw = false;
+  start('fade');
+  act(() => jest.advanceTimersByTime(500));
+  expect(mockWrites).toEqual(['timing']);
 });
