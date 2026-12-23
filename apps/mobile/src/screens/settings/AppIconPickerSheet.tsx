@@ -13,6 +13,7 @@ import { X } from 'lucide-react-native';
 import { cn } from 'tailwind-variants';
 import { useCSSVariable } from 'uniwind';
 import { SHEET_NAMES } from '~/constants';
+import { useBarTextShrinkToFit } from '~/hooks/useBarTextShrinkToFit';
 import { useTranslation } from '~/lib/i18n';
 import { track } from '~/lib/analytics';
 import {
@@ -63,6 +64,8 @@ export function AppIconPickerSheet() {
   const setIcon = useAppIconStore((s) => s.setIcon);
   const isChanging = useAppIconStore((s) => s.isChanging);
   const scrollViewRef = useRef<ScrollViewInstance>(null);
+  // At large text sizes a long name shrinks instead of being cut off.
+  const shrinkLabelToFit = useBarTextShrinkToFit();
   const [backgroundColor, themeRadiusStr, mutedFgColor] = useCSSVariable([
     '--color-background',
     '--theme-radius',
@@ -173,7 +176,8 @@ export function AppIconPickerSheet() {
                         ? 'font-body-bold text-foreground'
                         : 'font-body-medium text-muted-foreground',
                     )}
-                    numberOfLines={1}>
+                    numberOfLines={1}
+                    adjustsFontSizeToFit={shrinkLabelToFit}>
                     {label}
                   </Text>
                 </Button>

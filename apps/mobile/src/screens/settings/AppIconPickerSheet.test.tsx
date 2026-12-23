@@ -31,6 +31,7 @@ jest.mock('react-native', () => ({
   Platform: { OS: 'android' },
   Image: 'Image',
   ScrollView: 'ScrollView',
+  useWindowDimensions: () => ({ fontScale: 1 }),
   View: 'View',
 }));
 // A beta Android binary that registered the Classic alternate.

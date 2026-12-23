@@ -101,6 +101,15 @@ test('an older iOS binary offers exactly the icons 2.0.0 shipped', () => {
   expect(APP_ICON_CHOICES).toEqual(['Classic', ...ORIGINAL_ICONS, 'Christmas']);
 });
 
+test('an older iOS beta binary keeps Classic and never offers KitchenWiz', () => {
+  const { APP_ICON_CHOICES } = load({
+    native: fakeNative(),
+    os: 'ios',
+    appVariant: 'beta',
+  });
+  expect(APP_ICON_CHOICES).toEqual(['Classic', ...ORIGINAL_ICONS, 'Christmas']);
+});
+
 test('a current iOS binary offers the KitchenWiz icon', () => {
   const native = fakeNative([...ORIGINAL_ICONS, 'Christmas', 'KitchenWiz']);
   const { APP_ICON_CHOICES } = load({ native, os: 'ios' });
