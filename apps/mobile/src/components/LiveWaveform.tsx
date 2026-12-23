@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { View, LayoutChangeEvent } from 'react-native';
 import { Canvas, Path, Skia } from 'react-native-skia';
 import { audioEngine } from '~/lib/audioEngine';
+import { useCanDrawSkia } from '~/lib/skiaGpu';
+import { WaveformBars, type WaveformBar } from './WaveformBars';
 
 // ============================================================================
 // Types
@@ -68,6 +70,7 @@ export function LiveWaveform({
   barGap = 1.5,
   isActive,
 }: LiveWaveformProps) {
+  const canDraw = useCanDrawSkia();
   const [containerWidth, setContainerWidth] = useState(0);
   const bufferRef = useRef<number[]>([]);
   const lastSampleTimeRef = useRef(0);
@@ -139,13 +142,11 @@ export function LiveWaveform({
     };
   }, [isActive, barCount]);
 
-  // ── Build Skia path ────────────────────────────────────────────────
-  const skiaPath = (() => {
-    const builder = Skia.PathBuilder.Make();
-    if (containerWidth <= 0 || barCount <= 0) return builder.detach();
+  // ── Lay out the bars ───────────────────────────────────────────────
+  const bars = ((): WaveformBar[] => {
+    if (containerWidth <= 0 || barCount <= 0) return [];
 
     const buf = bufferRef.current;
-    const midY = height / 2;
     const maxBarHeight = height * 0.9;
     const totalSlots = barCount;
 
@@ -153,28 +154,37 @@ export function LiveWaveform({
     // Empty slots on the left are left blank (no bar drawn).
     const startSlot = totalSlots - buf.length;
 
-    for (let i = 0; i < buf.length; i++) {
-      const slot = startSlot + i;
-      const x = slot * (barWidth + barGap);
-      const amplitude = buf[i];
-      const barH = Math.max(MIN_BAR_HEIGHT, amplitude * maxBarHeight);
-      const y = midY - barH / 2;
-      const radius = Math.min(barWidth / 2, 1.5);
+    return buf.map((amplitude, i) => ({
+      x: (startSlot + i) * (barWidth + barGap),
+      height: Math.max(MIN_BAR_HEIGHT, amplitude * maxBarHeight),
+      color,
+    }));
+  })();
 
-      builder.addRRect(Skia.RRectXY(Skia.XYWHRect(x, y, barWidth, barH), radius, radius));
+  const skiaPath = (() => {
+    if (!canDraw) return null;
+    const builder = Skia.PathBuilder.Make();
+    const radius = Math.min(barWidth / 2, 1.5);
+    for (const bar of bars) {
+      const y = height / 2 - bar.height / 2;
+      builder.addRRect(
+        Skia.RRectXY(Skia.XYWHRect(bar.x, y, barWidth, bar.height), radius, radius),
+      );
     }
-
     return builder.detach();
   })();
 
   // ── Render ─────────────────────────────────────────────────────────
   return (
     <View onLayout={onLayout} style={{ height, width: '100%' }}>
-      {containerWidth > 0 && (
-        <Canvas style={{ flex: 1 }}>
-          <Path path={skiaPath} color={color} />
-        </Canvas>
-      )}
+      {containerWidth > 0 &&
+        (skiaPath ? (
+          <Canvas style={{ flex: 1 }}>
+            <Path path={skiaPath} color={color} />
+          </Canvas>
+        ) : (
+          <WaveformBars bars={bars} barWidth={barWidth} height={height} />
+        ))}
     </View>
   );
 }

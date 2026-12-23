@@ -75,8 +75,8 @@ it('formats iOS dates, numbers, and messages when Intl omits the numbering syste
 });
 
 it('defaults to English when no device language or saved preference is supported', () => {
-  expect(getEffectiveSupportedLocale('pt-BR', 'device')).toBe('en');
-  expect(getEffectiveSupportedLocale(['pt-BR', 'nl-NL'], 'device')).toBe('en');
+  expect(getEffectiveSupportedLocale('nl-NL', 'device')).toBe('en');
+  expect(getEffectiveSupportedLocale(['nl-NL', 'ja-JP'], 'device')).toBe('en');
   expect(getEffectiveSupportedLocale(null, 'device')).toBe('en');
   expect(getEffectiveSupportedLocale('de-DE', 'unsupported' as LocalePreference)).toBe(
     'en',
@@ -98,6 +98,10 @@ it.each([
   ['it-CH', 'it'],
   ['ko-KR', 'ko'],
   ['ru-RU', 'ru'],
+  ['pt-BR', 'pt'],
+  ['pt-PT', 'pt'],
+  ['pt-AO', 'pt'],
+  ['pt_MZ', 'pt'],
   ['sv-SE', 'sv'],
 ])('matches %s to %s', (device, expected) =>
   expect(getEffectiveLocale(device)).toBe(expected),

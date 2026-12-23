@@ -13,7 +13,7 @@ import {
   Skia,
   vec,
 } from 'react-native-skia';
-import { type SharedValue, useDerivedValue } from 'react-native-reanimated';
+import { makeMutable, type SharedValue, useDerivedValue } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
 import { useFrameClock } from '~/hooks/useFrameClock';
 import { SKY_SHADER } from './sky-shader';
@@ -26,6 +26,11 @@ import { useBackdropReducedMotion } from './backdrop-still';
 import { BACKDROP_FPS } from './backdrop-fps';
 import { easeInOutSine, pingPong } from './loop-phase';
 import { useWhileShown } from './scene-kit';
+import { useBackdropCanvasAndroid } from './backdrop-surface';
+
+/** Shared by every pet scene on screen, so Home's and a pushed screen's show
+ *  the same moment during a transition (see `useFrameClock`). */
+const PET_TIME = makeMutable(0);
 
 const skyEffect = Skia.RuntimeEffect.Make(SKY_SHADER);
 const stoneEffect = Skia.RuntimeEffect.Make(STONE_SHADER);
@@ -137,12 +142,13 @@ export function PetBackdrop({
   mode: PetMode;
   preview?: boolean;
 }) {
+  const android = useBackdropCanvasAndroid();
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const reducedMotion = useBackdropReducedMotion();
   const night = mode === 'night';
   // One clock drives every loop on this canvas, so they all redraw on the same
   // frames, and a paused scene resumes where it was.
-  const { time, setRunning, reset } = useFrameClock(BACKDROP_FPS);
+  const { time, setRunning, reset } = useFrameClock(BACKDROP_FPS, undefined, PET_TIME);
   // Navigation and interaction contexts belong above the Canvas renderer.
   const dogMotion = useShiroMotion(preview || night, time);
   const catMotion = useShadowMotion(preview || !night, time);
@@ -312,7 +318,7 @@ export function PetBackdrop({
         )
       }>
       {width > 0 && height > 0 && (
-        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
           {/* Same diffuse-cloud shader as Helena/Poonam, with a crescent for Shadow. */}
           <Rect x={0} y={0} width={width} height={height}>
             {skyEffect ? (

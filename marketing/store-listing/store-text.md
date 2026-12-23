@@ -94,7 +94,7 @@ SEE YOUR JOURNEY
 Mood trends, streaks, a yearly heatmap, milestones worth celebrating, and memories from this day in past years. A mindful way to see how your well-being grows.
 
 MAKE IT YOURS
-More than 25 themes, including illustrated and festive ones, plus a choice of fonts and app icons. A gentle daily reminder if you want one. Tackbok speaks 13 languages.
+More than 25 themes, including illustrated and festive ones, plus a choice of fonts and app icons. A gentle daily reminder if you want one. Tackbok speaks 14 languages.
 
 BACKUP ON YOUR TERMS
 Tackbok works fully offline. Export and restore backups, import from other gratitude apps, or sync through your own Google Drive with daily backups kept for 30 days.
@@ -159,7 +159,7 @@ SE DIN RESA
 Humörtrender, sviter, en årsöversikt, milstolpar att fira och minnen från samma dag tidigare år. Ett lugnt sätt att se hur ditt välmående växer.
 
 GÖR DEN TILL DIN
-Över 25 teman, bland annat illustrerade och festliga, plus val av typsnitt och appikoner. En vänlig daglig påminnelse om du vill. Tackbok finns på 13 språk.
+Över 25 teman, bland annat illustrerade och festliga, plus val av typsnitt och appikoner. En vänlig daglig påminnelse om du vill. Tackbok finns på 14 språk.
 
 SÄKERHETSKOPIERING PÅ DINA VILLKOR
 Tackbok fungerar helt offline. Exportera och återställ säkerhetskopior, importera från andra tacksamhetsappar eller synka via din egen Google Drive med dagliga säkerhetskopior som sparas i 30 dagar.
@@ -224,7 +224,7 @@ MIRA TU CAMINO
 Tendencias de ánimo, rachas, un mapa del año, hitos que celebrar y recuerdos de este mismo día en años anteriores. Una forma consciente de ver cómo crece tu bienestar.
 
 HAZLO TUYO
-Más de 25 temas, incluidos ilustrados y festivos, además de distintas fuentes e iconos de app. Un recordatorio diario si lo quieres. Tackbok habla 13 idiomas.
+Más de 25 temas, incluidos ilustrados y festivos, además de distintas fuentes e iconos de app. Un recordatorio diario si lo quieres. Tackbok habla 14 idiomas.
 
 COPIAS A TU MANERA
 Tackbok funciona totalmente sin conexión. Exporta y restaura copias de seguridad, importa desde otras apps de gratitud o sincroniza con tu propio Google Drive, con copias diarias guardadas durante 30 días.
@@ -289,7 +289,7 @@ GUARDA IL TUO PERCORSO
 Andamento dell'umore, serie di giorni, una mappa dell'anno, traguardi da festeggiare e ricordi di questo stesso giorno negli anni passati. Un modo consapevole per vedere crescere il tuo benessere.
 
 RENDILO TUO
-Oltre 25 temi, anche illustrati e festivi, con caratteri e icone dell'app a scelta. Un promemoria quotidiano, se lo desideri. Tackbok parla 13 lingue.
+Oltre 25 temi, anche illustrati e festivi, con caratteri e icone dell'app a scelta. Un promemoria quotidiano, se lo desideri. Tackbok parla 14 lingue.
 
 BACKUP COME VUOI TU
 Tackbok funziona completamente offline. Esporta e ripristina i backup, importa da altre app della gratitudine o sincronizza con il tuo Google Drive, con backup giornalieri conservati per 30 giorni.
@@ -354,7 +354,7 @@ SUIVEZ VOTRE CHEMIN
 Tendances d'humeur, séries, une carte de l'année, des étapes à célébrer et des souvenirs de ce même jour les années précédentes. Une façon apaisée de voir grandir votre bien-être.
 
 À VOTRE IMAGE
-Plus de 25 thèmes, dont des thèmes illustrés et festifs, ainsi qu'un choix de polices et d'icônes d'app. Un rappel quotidien en douceur si vous le souhaitez. Tackbok parle 13 langues.
+Plus de 25 thèmes, dont des thèmes illustrés et festifs, ainsi qu'un choix de polices et d'icônes d'app. Un rappel quotidien en douceur si vous le souhaitez. Tackbok parle 14 langues.
 
 SAUVEGARDE À VOTRE FAÇON
 Tackbok fonctionne entièrement hors ligne. Exportez et restaurez des sauvegardes, importez depuis d'autres apps de gratitude ou synchronisez avec votre propre Google Drive, avec des sauvegardes quotidiennes conservées 30 jours.
@@ -419,7 +419,7 @@ Tackbok по-шведски значит «книга благодарности
 Динамика настроения, серии, тепловая карта года, достижения, которые стоит отметить, и воспоминания об этом дне в прошлые годы. Осознанный способ увидеть, как растёт ваше благополучие.
 
 ПОД СЕБЯ
-Более 25 тем, включая иллюстрированные и праздничные, а также выбор шрифтов и иконок приложения. Ненавязчивое ежедневное напоминание, если хотите. Tackbok говорит на 13 языках.
+Более 25 тем, включая иллюстрированные и праздничные, а также выбор шрифтов и иконок приложения. Ненавязчивое ежедневное напоминание, если хотите. Tackbok говорит на 14 языках.
 
 РЕЗЕРВНЫЕ КОПИИ НА ВАШИХ УСЛОВИЯХ
 Tackbok полностью работает офлайн. Экспортируйте и восстанавливайте копии, импортируйте из других приложений благодарности или синхронизируйте через свой Google Диск с ежедневными копиями, которые хранятся 30 дней.

@@ -8,6 +8,7 @@ import { ScopedTheme, useCSSVariable } from 'uniwind';
 import { SHEET_NAMES } from '~/constants';
 import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
+import { useCanDrawSkia } from '~/lib/skiaGpu';
 import {
   THEMES,
   DEFAULT_THEME_SHEET_RADIUS,
@@ -78,7 +79,10 @@ function ThemeCardContent({
 }) {
   const { t } = useTranslation();
   const [colorForeground] = useCSSVariable(['--color-foreground']);
-  const hasPet = theme.backdropId === 'shiro' || theme.backdropId === 'shadow';
+  // A phone that can't draw the art shows cards without it, as the theme will look.
+  const canDraw = useCanDrawSkia();
+  const hasPet =
+    canDraw && (theme.backdropId === 'shiro' || theme.backdropId === 'shadow');
 
   // Resolve this theme's original heading font so the preview always shows
   // the curated font, regardless of any user-level title font override.
@@ -108,7 +112,7 @@ function ThemeCardContent({
 
       {/* Body preview */}
       <View className="flex-1 flex-row">
-        {theme.backdropId && <BackdropStill id={theme.backdropId} />}
+        {theme.backdropId && canDraw && <BackdropStill id={theme.backdropId} />}
         {/* Mini Timeline Column */}
         <View className="w-6 items-end">
           {/* Continuous Line */}

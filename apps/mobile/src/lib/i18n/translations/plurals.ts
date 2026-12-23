@@ -255,6 +255,69 @@ export const pluralMessages = {
     'cloud.progress.filesDownloaded_many': 'File scaricati: {done} di {count}',
     'cloud.progress.filesDownloaded_other': 'File scaricati: {done} di {count}',
   },
+  pt: {
+    'appearance.countThemesAndColorSchemes_one': '{count} tema e esquema de cores',
+    'appearance.countThemesAndColorSchemes_many': '{count} de temas e esquemas de cores',
+    'appearance.countThemesAndColorSchemes_other': '{count} temas e esquemas de cores',
+    'entry.maximumCountPhotosPerEntry_one': 'Até {count} foto por entrada',
+    'entry.maximumCountPhotosPerEntry_many': 'Até {count} de fotos por entrada',
+    'entry.maximumCountPhotosPerEntry_other': 'Até {count} fotos por entrada',
+    'entry.maximumCountVoiceMemosPerEntry_one': 'Até {count} nota de voz por entrada',
+    'entry.maximumCountVoiceMemosPerEntry_many':
+      'Até {count} de notas de voz por entrada',
+    'entry.maximumCountVoiceMemosPerEntry_other': 'Até {count} notas de voz por entrada',
+    'insights.countYearsAgoToday_one': 'Há {count} ano, neste dia',
+    'insights.countYearsAgoToday_many': 'Há {count} de anos, neste dia',
+    'insights.countYearsAgoToday_other': 'Há {count} anos, neste dia',
+    'milestone.daysOfGratitude_one': '{count} dia de gratidão',
+    'milestone.daysOfGratitude_many': '{count} de dias de gratidão',
+    'milestone.daysOfGratitude_other': '{count} dias de gratidão',
+    'sharing.countDaysOfGratitude_one': '{count} dia de gratidão!',
+    'sharing.countDaysOfGratitude_many': '{count} de dias de gratidão!',
+    'sharing.countDaysOfGratitude_other': '{count} dias de gratidão!',
+    'sharing.openCountDayAchievement_one': 'Ver conquista: {count} dia',
+    'sharing.openCountDayAchievement_many': 'Ver conquista: {count} de dias',
+    'sharing.openCountDayAchievement_other': 'Ver conquista: {count} dias',
+    'cloud.countChangesSafelyQueued_one':
+      '{count} alteração salva, aguardando sincronização',
+    'cloud.countChangesSafelyQueued_many':
+      '{count} de alterações salvas, aguardando sincronização',
+    'cloud.countChangesSafelyQueued_other':
+      '{count} alterações salvas, aguardando sincronização',
+    'cloud.countChangesRemaining_one': 'Falta {count} alteração',
+    'cloud.countChangesRemaining_many': 'Faltam {count} de alterações',
+    'cloud.countChangesRemaining_other': 'Faltam {count} alterações',
+    'cloud.conflicts.entriesEdited_one':
+      'Uma entrada foi editada em dois dispositivos ao mesmo tempo. As duas versões estão no seu diário.',
+    'cloud.conflicts.entriesEdited_many':
+      '{count} de entradas foram editadas em dois dispositivos ao mesmo tempo. As duas versões estão no seu diário.',
+    'cloud.conflicts.entriesEdited_other':
+      '{count} entradas foram editadas em dois dispositivos ao mesmo tempo. As duas versões estão no seu diário.',
+    'cloud.conflicts.homeNoticeEntries_one':
+      'Uma entrada foi editada em dois dispositivos ao mesmo tempo. Nada se perdeu: todas as versões estão no seu diário.',
+    'cloud.conflicts.homeNoticeEntries_many':
+      '{count} de entradas foram editadas em dois dispositivos ao mesmo tempo. Nada se perdeu: todas as versões estão no seu diário.',
+    'cloud.conflicts.homeNoticeEntries_other':
+      '{count} entradas foram editadas em dois dispositivos ao mesmo tempo. Nada se perdeu: todas as versões estão no seu diário.',
+    'cloud.conflicts.keepThisOneMessage_one':
+      'Esta versão será mantida em todos os seus dispositivos, no lugar da outra.',
+    'cloud.conflicts.keepThisOneMessage_many':
+      'Esta versão será mantida em todos os seus dispositivos, no lugar das outras {count}.',
+    'cloud.conflicts.keepThisOneMessage_other':
+      'Esta versão será mantida em todos os seus dispositivos, no lugar das outras {count}.',
+    'cloud.conflicts.entriesReturned_one':
+      'Uma entrada que você apagou em um dispositivo foi editada em outro, então a versão editada foi mantida.',
+    'cloud.conflicts.entriesReturned_many':
+      '{count} de entradas que você apagou em um dispositivo foram editadas em outro, então as versões editadas foram mantidas.',
+    'cloud.conflicts.entriesReturned_other':
+      '{count} entradas que você apagou em um dispositivo foram editadas em outro, então as versões editadas foram mantidas.',
+    'cloud.progress.devicesChecked_one': 'Dispositivo verificado: {done} de {count}',
+    'cloud.progress.devicesChecked_many': 'Dispositivos verificados: {done} de {count}',
+    'cloud.progress.devicesChecked_other': 'Dispositivos verificados: {done} de {count}',
+    'cloud.progress.filesDownloaded_one': 'Arquivo baixado: {done} de {count}',
+    'cloud.progress.filesDownloaded_many': 'Arquivos baixados: {done} de {count}',
+    'cloud.progress.filesDownloaded_other': 'Arquivos baixados: {done} de {count}',
+  },
   fr: {
     'appearance.countThemesAndColorSchemes_one': '{count} thème et palette de couleurs',
     'appearance.countThemesAndColorSchemes_many':

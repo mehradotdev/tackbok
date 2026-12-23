@@ -58,6 +58,7 @@ import { Icon } from '~/components/ui/icon';
 import { Textarea } from '~/components/ui/textarea';
 import { Badge } from '~/components/ui/badge';
 import { toast } from '~/components/ui/toast';
+import { HeaderLine } from '~/components/HeaderLine';
 import { PolaroidPhoto } from '~/components/PolaroidPhoto';
 import {
   ImageReceivingInput,
@@ -547,7 +548,7 @@ function GratitudeEntryEditForm({
     <>
       <View className="flex-1">
         {/* Header */}
-        <View className="relative flex-row items-center justify-between px-4 py-3 border-b border-border">
+        <View className="relative flex-row items-center justify-between px-4 py-3">
           {/* Cancel button */}
           {/* Above the default size each button is capped at 30% of the bar and its label
               shrinks, so long translations still leave room for the centred date. */}
@@ -603,6 +604,7 @@ function GratitudeEntryEditForm({
             </Button>
           </View>
         </View>
+        <HeaderLine />
 
         <KeyboardAwareScrollView
           className="flex-1"

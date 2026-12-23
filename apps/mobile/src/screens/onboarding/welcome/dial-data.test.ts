@@ -20,7 +20,8 @@ describe('dial order', () => {
   test('Light and Dark lead, then the new themes, then the rest; each once', () => {
     const ids = dialThemeIds(THEMES, '2.0.0', { date: MARCH });
     expect(ids.slice(0, 2)).toEqual(['light', 'dark']);
-    expect(ids.slice(2, 8)).toEqual([
+    expect(ids.slice(2, 9)).toEqual([
+      'kitchenwiz',
       'denise',
       'giuseppe',
       'erika',

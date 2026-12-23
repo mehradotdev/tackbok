@@ -1,0 +1,129 @@
+import React from 'react';
+import { StyleSheet } from 'react-native';
+import { act, create, type ReactTestRenderer } from 'react-test-renderer';
+import { MatchedSceneBackdrop } from './MatchedSceneBackdrop';
+import {
+  clearHomeSceneRect,
+  setHomeSceneRect,
+  useHomeSceneRect,
+} from './home-scene-rect';
+
+jest.mock('react-native', () => ({
+  View: 'View',
+  useWindowDimensions: () => ({ width: 900, height: 400 }),
+  StyleSheet: {
+    absoluteFill: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
+  },
+}));
+jest.mock('./ThemeBackdrop', () => ({ ThemeBackdrop: 'ThemeBackdrop' }));
+let mockSceneOnTop = false;
+jest.mock('./scene-on-top', () => ({ isSceneOnTop: () => mockSceneOnTop }));
+
+/** Home's timeline, as the rect's owner. */
+const home = {};
+let root: ReactTestRenderer;
+afterEach(() => {
+  mockSceneOnTop = false;
+  act(() => root?.unmount());
+  act(() => clearHomeSceneRect(home));
+});
+
+function render() {
+  act(() => {
+    root = create(<MatchedSceneBackdrop />);
+  });
+}
+const rerender = () => act(() => root.update(<MatchedSceneBackdrop />));
+/** Measured in the current window (see the react-native mock). */
+const rect = (y: number, height: number) => ({
+  y,
+  height,
+  windowWidth: 900,
+  windowHeight: 400,
+});
+const outerStyle = () => root.root.findAllByType('View' as never)[0].props.style;
+const backdrop = () => root.root.findByType('ThemeBackdrop' as never).props;
+
+it("sits where Home's scene is and shows at once over it", () => {
+  mockSceneOnTop = true;
+  act(() => setHomeSceneRect(rect(120, 700), home));
+  render();
+  expect(outerStyle()).toMatchObject({ left: 0, right: 0, top: 120, height: 700 });
+  expect(backdrop()).toMatchObject({ surface: true, reveal: false });
+});
+
+it("follows Home's scene when Home lays out again", () => {
+  act(() => setHomeSceneRect(rect(120, 700), home));
+  render();
+  act(() => setHomeSceneRect(rect(60, 330), home));
+  expect(outerStyle()).toMatchObject({ top: 60, height: 330 });
+});
+
+it('fades in late over a screen without a scene while Home is only covered', () => {
+  // Home → Insights → entry: Home's rect is still set.
+  act(() => setHomeSceneRect(rect(120, 700), home));
+  render();
+  expect(outerStyle()).toMatchObject({ top: 120, height: 700 });
+  expect(backdrop()).toMatchObject({ surface: true, reveal: true });
+});
+
+it("fills the screen and fades in late without Home's scene", () => {
+  render();
+  expect(outerStyle()).toBe(StyleSheet.absoluteFill);
+  expect(backdrop()).toMatchObject({ surface: true, reveal: true });
+  mockSceneOnTop = true;
+  // Home laying out later moves the scene but keeps the fade, so the scene
+  // isn't remounted.
+  act(() => setHomeSceneRect(rect(120, 700), home));
+  expect(outerStyle()).toMatchObject({ top: 120, height: 700 });
+  expect(backdrop()).toMatchObject({ surface: true, reveal: true });
+});
+
+it('goes back to filling the screen when Home clears its rect', () => {
+  mockSceneOnTop = true;
+  act(() => setHomeSceneRect(rect(120, 700), home));
+  render();
+  act(() => clearHomeSceneRect(home));
+  expect(outerStyle()).toBe(StyleSheet.absoluteFill);
+  mockSceneOnTop = false;
+  rerender();
+  // Still without the fade: switching would remount the scene.
+  expect(backdrop()).toMatchObject({ surface: true, reveal: false });
+});
+
+// A covered Home doesn't lay out again, so its rect is from the old window.
+it.each([
+  ['rotated', { windowWidth: 400, windowHeight: 900 }],
+  ['changed height only', { windowHeight: 800 }],
+])('fills the screen when the window has %s since Home measured', (_, measuredIn) => {
+  act(() => setHomeSceneRect({ ...rect(60, 340), ...measuredIn }, home));
+  render();
+  expect(outerStyle()).toBe(StyleSheet.absoluteFill);
+});
+
+it('re-renders only when the rect changes', () => {
+  let renders = 0;
+  function Probe() {
+    useHomeSceneRect();
+    renders++;
+    return null;
+  }
+  act(() => setHomeSceneRect(rect(120, 700), home));
+  act(() => {
+    root = create(<Probe />);
+  });
+  const first = renders;
+  act(() => setHomeSceneRect(rect(120, 700), home));
+  expect(renders).toBe(first);
+  act(() => setHomeSceneRect(rect(121, 700), home));
+  expect(renders).toBe(first + 1);
+});
+
+it("doesn't let an unmounting timeline clear a newer one's rect", () => {
+  const newer = {};
+  act(() => setHomeSceneRect(rect(120, 700), newer));
+  render();
+  act(() => clearHomeSceneRect(home));
+  expect(outerStyle()).toMatchObject({ top: 120, height: 700 });
+  act(() => clearHomeSceneRect(newer));
+});
