@@ -1,11 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
-import { PixelRatio, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   BlurMask,
   Canvas,
   Circle,
   Group,
-  Image,
   LinearGradient,
   Oval,
   Path,
@@ -14,13 +13,7 @@ import {
   Skia,
   vec,
 } from 'react-native-skia';
-import {
-  makeMutable,
-  type SharedValue,
-  useAnimatedReaction,
-  useDerivedValue,
-} from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
+import { makeMutable, type SharedValue, useDerivedValue } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
 import { useFrameClock } from '~/hooks/useFrameClock';
 import { SKY_SHADER } from './sky-shader';
@@ -33,7 +26,6 @@ import { useBackdropReducedMotion } from './backdrop-still';
 import { BACKDROP_FPS } from './backdrop-fps';
 import { easeInOutSine, pingPong } from './loop-phase';
 import { useWhileShown } from './scene-kit';
-import { useBakedTexture } from './useBakedTexture';
 import { useBackdropCanvasAndroid } from './backdrop-surface';
 
 /** Shared by every pet scene on screen, so Home's and a pushed screen's show
@@ -311,20 +303,6 @@ export function PetBackdrop({
     { translateY: -imageH * pawY },
   ]);
 
-  const foregroundProps = {
-    width,
-    height,
-    night,
-    scene,
-    colors,
-    border,
-    muted,
-    stoneUniforms,
-    perchX,
-    perchY,
-    imageW,
-  };
-
   return (
     <View
       pointerEvents="none"
@@ -389,23 +367,79 @@ export function PetBackdrop({
               />
             ))}
 
-          {/* The wall, ivy and contact shadow never move: draw them once. */}
-          {preview || reducedMotion ? (
-            <PetForeground {...foregroundProps} />
-          ) : (
-            <BakedForeground key={`${width}x${height}`} {...foregroundProps} />
-          )}
-          <Group transform={petTransform}>
-            {night ? (
-              <Group transform={[{ scale: imageW / 1024 }]}>
-                <ShadowCatArt {...catMotion} />
-              </Group>
+          {/* Projecting stone coping, textured blocks and recessed mortar. */}
+          <Rect
+            x={0}
+            y={scene.wallTop - shortSide * 0.006}
+            width={width}
+            height={height - scene.wallTop + shortSide * 0.006}>
+            {stoneEffect ? (
+              <Shader source={stoneEffect} uniforms={stoneUniforms} />
             ) : (
-              <Group transform={[{ scale: imageW / 1225 }]}>
-                <ShiroDogArt {...dogMotion} />
-              </Group>
+              <LinearGradient
+                start={vec(0, scene.wallTop)}
+                end={vec(0, height)}
+                colors={[border, muted]}
+              />
             )}
+          </Rect>
+
+          {/* Ivy framing the right edge + small cluster bottom-left */}
+          <Group opacity={night ? 0.8 : 0.95}>
+            <Path
+              path={scene.mainVine}
+              color={colors.foliage}
+              style="stroke"
+              strokeWidth={3}
+              strokeCap="round"
+            />
+            <Path
+              path={scene.shortVine}
+              color={colors.foliage}
+              style="stroke"
+              strokeWidth={2.5}
+              strokeCap="round"
+            />
+            <Path path={scene.leaves} color={colors.foliage} />
+            {scene.flowers.map((f, i) => (
+              <Group key={i}>
+                {[0, 1, 2, 3, 4].map((p) => (
+                  <Circle
+                    key={p}
+                    cx={f.cx + Math.cos((p * Math.PI * 2) / 5 - Math.PI / 2) * f.r}
+                    cy={f.cy + Math.sin((p * Math.PI * 2) / 5 - Math.PI / 2) * f.r}
+                    r={f.r * 0.75}
+                    color={colors.flowerPetal}
+                  />
+                ))}
+                <Circle cx={f.cx} cy={f.cy} r={f.r * 0.5} color={colors.flowerCenter} />
+              </Group>
+            ))}
           </Group>
+
+          {/* Contact shadow anchors the paws; the cat's tail hangs over the face. */}
+          <>
+            <Oval
+              x={perchX - imageW * 0.23}
+              y={perchY - 2}
+              width={imageW * 0.46}
+              height={shortSide * 0.023}
+              color={colors.petShadow}
+              opacity={0.45}>
+              <BlurMask blur={shortSide * 0.007} style="normal" />
+            </Oval>
+            <Group transform={petTransform}>
+              {night ? (
+                <Group transform={[{ scale: imageW / 1024 }]}>
+                  <ShadowCatArt {...catMotion} />
+                </Group>
+              ) : (
+                <Group transform={[{ scale: imageW / 1225 }]}>
+                  <ShiroDogArt {...dogMotion} />
+                </Group>
+              )}
+            </Group>
+          </>
 
           {/* Butterfly companion (day, hidden in previews / reduced motion) */}
           {!night && !preview && !reducedMotion && (
@@ -443,165 +477,6 @@ export function PetBackdrop({
         </Canvas>
       )}
     </View>
-  );
-}
-
-type ForegroundProps = {
-  width: number;
-  height: number;
-  night: boolean;
-  scene: {
-    wallTop: number;
-    mainVine: string;
-    shortVine: string;
-    leaves: string;
-    flowers: { cx: number; cy: number; r: number }[];
-  };
-  colors: Record<'foliage' | 'flowerPetal' | 'flowerCenter' | 'petShadow', string>;
-  border: string;
-  muted: string;
-  stoneUniforms: Record<string, number | number[]>;
-  perchX: number;
-  perchY: number;
-  imageW: number;
-};
-
-/** Everything in front of the sky and behind the pet; none of it moves. */
-function PetForeground({
-  width,
-  height,
-  night,
-  scene,
-  colors,
-  border,
-  muted,
-  stoneUniforms,
-  perchX,
-  perchY,
-  imageW,
-}: ForegroundProps) {
-  const shortSide = Math.min(width, height);
-  return (
-    <>
-      {/* Projecting stone coping, textured blocks and recessed mortar. */}
-      <Rect
-        x={0}
-        y={scene.wallTop - shortSide * 0.006}
-        width={width}
-        height={height - scene.wallTop + shortSide * 0.006}>
-        {stoneEffect ? (
-          <Shader source={stoneEffect} uniforms={stoneUniforms} />
-        ) : (
-          <LinearGradient
-            start={vec(0, scene.wallTop)}
-            end={vec(0, height)}
-            colors={[border, muted]}
-          />
-        )}
-      </Rect>
-
-      {/* Ivy framing the right edge + small cluster bottom-left */}
-      <Group opacity={night ? 0.8 : 0.95}>
-        <Path
-          path={scene.mainVine}
-          color={colors.foliage}
-          style="stroke"
-          strokeWidth={3}
-          strokeCap="round"
-        />
-        <Path
-          path={scene.shortVine}
-          color={colors.foliage}
-          style="stroke"
-          strokeWidth={2.5}
-          strokeCap="round"
-        />
-        <Path path={scene.leaves} color={colors.foliage} />
-        {scene.flowers.map((f, i) => (
-          <Group key={i}>
-            {[0, 1, 2, 3, 4].map((p) => (
-              <Circle
-                key={p}
-                cx={f.cx + Math.cos((p * Math.PI * 2) / 5 - Math.PI / 2) * f.r}
-                cy={f.cy + Math.sin((p * Math.PI * 2) / 5 - Math.PI / 2) * f.r}
-                r={f.r * 0.75}
-                color={colors.flowerPetal}
-              />
-            ))}
-            <Circle cx={f.cx} cy={f.cy} r={f.r * 0.5} color={colors.flowerCenter} />
-          </Group>
-        ))}
-      </Group>
-
-      {/* Contact shadow anchors the paws; the cat's tail hangs over the face. */}
-      <Oval
-        x={perchX - imageW * 0.23}
-        y={perchY - 2}
-        width={imageW * 0.46}
-        height={shortSide * 0.023}
-        color={colors.petShadow}
-        opacity={0.45}>
-        <BlurMask blur={shortSide * 0.007} style="normal" />
-      </Oval>
-    </>
-  );
-}
-
-// As Camino's BakedLandscape: live until the texture is ready.
-function BakedForeground(props: ForegroundProps) {
-  const { width, height } = props;
-  const density = PixelRatio.get();
-  const { night, scene, colors, border, muted, stoneUniforms, perchX, perchY, imageW } =
-    props;
-  const element = useMemo(
-    () => (
-      <Group transform={[{ scale: density }]}>
-        <PetForeground
-          width={width}
-          height={height}
-          night={night}
-          scene={scene}
-          colors={colors}
-          border={border}
-          muted={muted}
-          stoneUniforms={stoneUniforms}
-          perchX={perchX}
-          perchY={perchY}
-          imageW={imageW}
-        />
-      </Group>
-    ),
-    [
-      density,
-      width,
-      height,
-      night,
-      scene,
-      colors,
-      border,
-      muted,
-      stoneUniforms,
-      perchX,
-      perchY,
-      imageW,
-    ],
-  );
-  const texture = useBakedTexture(
-    element,
-    Math.max(1, Math.round(width * density)),
-    Math.max(1, Math.round(height * density)),
-  );
-  const [baked, setBaked] = useState(false);
-  useAnimatedReaction(
-    () => texture.value !== null,
-    (ready, previous) => {
-      if (ready !== (previous ?? false)) scheduleOnRN(setBaked, ready);
-    },
-  );
-  return baked ? (
-    <Image image={texture} x={0} y={0} width={width} height={height} fit="fill" />
-  ) : (
-    <PetForeground {...props} />
   );
 }
 
