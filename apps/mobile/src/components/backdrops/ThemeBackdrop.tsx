@@ -22,8 +22,10 @@ import { BackdropStillContext } from './backdrop-still';
 import {
   BackdropSurfaceContext,
   SURFACE_REVEAL_DELAY_MS,
+  SURFACE_REVEAL_FADE_MS,
   sceneSurfaceSupported,
 } from './backdrop-surface';
+import { SceneOnTop } from './scene-on-top';
 
 /** Every backdrop component renders the full scene; `preview` freezes all
  *  animation for static contexts like the theme picker's stills. `celebrate` lets
@@ -73,24 +75,28 @@ export const BACKDROPS: Record<BackdropId, ComponentType<BackdropProps>> = {
  * Renders the active theme's backdrop art, or nothing for themes without one and
  * on phones Skia can't draw on —
  * always safe to mount. Place as the first child of a screen's root view so
- * the scene sits behind the content. Only the home timeline passes `celebrate`
- * and `underHeader`.
+ * the scene sits behind the content. Only the home timeline passes `celebrate`;
+ * it and `MatchedSceneBackdrop` pass `underHeader`.
  */
 export function ThemeBackdrop({
   celebrate = false,
   underHeader = false,
   still = false,
   surface = false,
+  reveal = true,
 }: {
   celebrate?: boolean;
   underHeader?: boolean;
   /** Show the art the way Reduce Motion does: for secondary screens, where
    *  animating it isn't worth the battery (#359). */
   still?: boolean;
-  /** On Android 12 and up, draw an animated scene into a SurfaceView below the window
-   *  and fade it in once it has drawn (see backdrop-surface.ts). Only for
-   *  Home, the root screen. */
+  /** On Android 12 and up, draw an animated scene into a SurfaceView below
+   *  the window and fade it in once it has drawn (see backdrop-surface.ts).
+   *  For Home and the screens that match its scene (MatchedSceneBackdrop). */
   surface?: boolean;
+  /** False skips the reveal delay, for a screen pushed over the same scene:
+   *  that scene shows until the new surface draws. */
+  reveal?: boolean;
 }) {
   const themeId = useSettingsStore((s) => s.theme);
   const reducedMotion = useReducedMotion();
@@ -114,13 +120,21 @@ export function ThemeBackdrop({
   return (
     <BackdropStillContext value={still}>
       <BackdropSurfaceContext value={onSurface}>
-        {onSurface ? (
+        {onSurface && (
+          <SceneOnTop
+            key={`mark-${backdropId}`}
+            revealMs={reveal ? SURFACE_REVEAL_DELAY_MS + SURFACE_REVEAL_FADE_MS : 0}
+          />
+        )}
+        {onSurface && reveal ? (
           // While this is fully transparent the SurfaceView's hole isn't cut,
           // so the screen colour shows instead of the black of a surface that
           // hasn't drawn yet. Keyed so a theme change waits for its new surface.
           <Animated.View
             key={backdropId}
-            entering={FadeIn.delay(SURFACE_REVEAL_DELAY_MS).duration(300)}
+            entering={FadeIn.delay(SURFACE_REVEAL_DELAY_MS).duration(
+              SURFACE_REVEAL_FADE_MS,
+            )}
             pointerEvents="none"
             style={StyleSheet.absoluteFill}>
             {scene}

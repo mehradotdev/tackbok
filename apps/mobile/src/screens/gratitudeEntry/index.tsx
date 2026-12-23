@@ -8,7 +8,7 @@ import { SafeAreaView } from '~/components/ui/safe-area-view';
 import { Button } from '~/components/ui/button';
 import { Text } from '~/components/ui/text';
 import { ImageViewerModal } from '~/components/ImageViewerModal';
-import { ThemeBackdrop } from '~/components/backdrops/ThemeBackdrop';
+import { MatchedSceneBackdrop } from '~/components/backdrops/MatchedSceneBackdrop';
 import { GratitudeEntryView } from './GratitudeEntryView';
 import { GratitudeEntryEdit } from './GratitudeEntryEdit';
 
@@ -65,7 +65,7 @@ export default function GratitudeEntryScreen({
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top', 'left', 'right']}>
-      <ThemeBackdrop />
+      <MatchedSceneBackdrop />
       {isEditMode ? (
         <GratitudeEntryEdit
           initialEntry={entry}

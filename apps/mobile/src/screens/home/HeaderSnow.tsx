@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { useAnimatedReaction, useDerivedValue } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import {
   Canvas,
@@ -187,12 +188,14 @@ function Snowfall() {
  */
 export function SnowLedge() {
   const { isRTL } = useTranslation();
+  // To the screen's edges, like the header's colour and the scene below.
+  const insets = useSafeAreaInsets();
   const [width, setWidth] = useState(0);
   const paths = useMemo(() => (width > 0 ? snowLedgePaths(width) : null), [width]);
   return (
     <View
       {...decorative}
-      style={styles.ledgeHost}
+      style={[styles.ledgeHost, { marginLeft: -insets.left, marginRight: -insets.right }]}
       onLayout={(event) => setWidth(Math.round(event.nativeEvent.layout.width))}>
       {paths && (
         // Mirrored in RTL, so the low snow stays under the avatar.
@@ -211,7 +214,7 @@ export function SnowLedge() {
 }
 
 const styles = StyleSheet.create({
-  ledgeHost: { height: 0, width: '100%', zIndex: 10 },
+  ledgeHost: { height: 0, zIndex: 10 },
   ledge: { position: 'absolute', top: -LEDGE_ABOVE, left: 0 },
   mirrored: { transform: [{ scaleX: -1 }] },
 });

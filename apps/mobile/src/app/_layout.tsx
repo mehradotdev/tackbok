@@ -269,10 +269,12 @@ export default function Layout() {
     };
   }, [devSetupReady, hasHydrated, launchAnimating, profileReady, success]);
 
-  // Without a launch animation (app lock, a link) nothing has asked yet.
+  // Without a launch animation (app lock, a link) nothing has asked yet. The
+  // timeout gets the answer in before a scene on a surface is revealed: without a
+  // GPU that is black (SURFACE_REVEAL_DELAY_MS).
   useEffect(() => {
     if (launchAnimating) return;
-    const idle = requestIdleCallback(() => canDrawSkia());
+    const idle = requestIdleCallback(() => canDrawSkia(), { timeout: 200 });
     return () => cancelIdleCallback(idle);
   }, [launchAnimating]);
 
@@ -391,6 +393,13 @@ export default function Layout() {
   );
 }
 
+/**
+ * Android fades the screens that match Home's scene, so it stays put under both
+ * (#359); a slide would drag their SurfaceView. iOS keeps its native slide and
+ * swipe-back.
+ */
+const MATCHED_SCENE_ANIMATION = process.env.EXPO_OS === 'android' ? 'fade' : undefined;
+
 const HIDDEN_FROM_A11Y = {
   accessibilityElementsHidden: true,
   importantForAccessibility: 'no-hide-descendants',
@@ -438,6 +447,7 @@ function AppContent({
                 <Stack.Screen
                   name="gratitudeEntry/index"
                   options={{
+                    animation: MATCHED_SCENE_ANIMATION,
                     title: 'Gratitude Entry',
                     headerShown: false,
                   }}
@@ -445,6 +455,7 @@ function AppContent({
                 <Stack.Screen
                   name="gratitudeEntry/[noteId]"
                   options={{
+                    animation: MATCHED_SCENE_ANIMATION,
                     title: 'Gratitude Entry View',
                     headerShown: false,
                   }}
@@ -452,6 +463,7 @@ function AppContent({
                 <Stack.Screen
                   name="dateEntries/[dateMs]"
                   options={{
+                    animation: MATCHED_SCENE_ANIMATION,
                     title: 'Date Entries',
                     headerShown: false,
                   }}

@@ -10,7 +10,7 @@ import {
   useImage,
   type SkImage,
 } from 'react-native-skia';
-import Animated, { FadeIn, useDerivedValue } from 'react-native-reanimated';
+import Animated, { FadeIn, makeMutable, useDerivedValue } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
 import { useFrameClock } from '~/hooks/useFrameClock';
 import {
@@ -64,7 +64,11 @@ import {
 import { useBackdropReducedMotion } from './backdrop-still';
 import { easedSwing } from './loop-phase';
 import { BACKDROP_FPS } from './backdrop-fps';
-import { SURFACE_REVEAL_DELAY_MS, useBackdropCanvasAndroid } from './backdrop-surface';
+import {
+  SURFACE_REVEAL_DELAY_MS,
+  SURFACE_REVEAL_FADE_MS,
+  useBackdropCanvasAndroid,
+} from './backdrop-surface';
 
 const deniseRoom = Skia.RuntimeEffect.Make(DENISE_ROOM);
 const deniseStill = Skia.RuntimeEffect.Make(DENISE_STILL);
@@ -90,12 +94,20 @@ const erikaLantern = Skia.RuntimeEffect.Make(ERIKA_LANTERN);
 /** Seconds of drift before the motion eases back; slow enough to feel ambient. */
 const CYCLE = 60;
 
+/** Shared by every ambient scene on screen, so Home's and a pushed screen's
+ *  show the same moment during a transition (see `useFrameClock`). */
+const AMBIENT_TIME = makeMutable(0);
+
 /** Seconds of ambient motion, easing back and forth; frozen for previews,
  *  Reduce Motion, unfocused or covered screens and the background. */
 function useAmbientTime(preview: boolean) {
   const reducedMotion = useBackdropReducedMotion();
   // The swing is a function of a paused clock, so it resumes mid-swing.
-  const { time, setRunning, reset } = useFrameClock(BACKDROP_FPS);
+  const { time, setRunning, reset } = useFrameClock(
+    BACKDROP_FPS,
+    undefined,
+    AMBIENT_TIME,
+  );
   useWhileShown(
     useCallback(
       (active: boolean) => {
@@ -161,9 +173,11 @@ function DeniseStills(props: DeniseProps) {
     );
     // On a surface the scene's canvas is new once the stills decode, possibly
     // after ThemeBackdrop's reveal: hide it until it has drawn, like that does.
+    // That holds on a pushed screen too (reveal={false}): its push fade is
+    // over by the time the stills decode, so nothing else would hide it.
     return android && !cached ? (
       <Animated.View
-        entering={FadeIn.delay(SURFACE_REVEAL_DELAY_MS).duration(300)}
+        entering={FadeIn.delay(SURFACE_REVEAL_DELAY_MS).duration(SURFACE_REVEAL_FADE_MS)}
         pointerEvents="none"
         style={StyleSheet.absoluteFill}>
         {scene}
