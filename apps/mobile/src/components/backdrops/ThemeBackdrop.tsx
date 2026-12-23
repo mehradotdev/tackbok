@@ -1,4 +1,6 @@
 import type { ComponentType } from 'react';
+import { StyleSheet } from 'react-native';
+import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import { useSettingsStore } from '~/lib/settings';
 import { useCanDrawSkia } from '~/lib/skiaGpu';
 import { getThemeConfig } from '~/lib/theme/themes';
@@ -17,6 +19,11 @@ import {
 import { HelenaBackdrop, PoonamBackdrop } from './SkyBackdrop';
 import { ShiroBackdrop, ShadowBackdrop } from './PetBackdrop';
 import { BackdropStillContext } from './backdrop-still';
+import {
+  BackdropSurfaceContext,
+  SURFACE_REVEAL_DELAY_MS,
+  sceneSurfaceSupported,
+} from './backdrop-surface';
 
 /** Every backdrop component renders the full scene; `preview` freezes all
  *  animation for static contexts like the theme picker's stills. `celebrate` lets
@@ -73,14 +80,20 @@ export function ThemeBackdrop({
   celebrate = false,
   underHeader = false,
   still = false,
+  surface = false,
 }: {
   celebrate?: boolean;
   underHeader?: boolean;
   /** Show the art the way Reduce Motion does: for secondary screens, where
    *  animating it isn't worth the battery (#359). */
   still?: boolean;
+  /** On Android 12 and up, draw an animated scene into a SurfaceView below the window
+   *  and fade it in once it has drawn (see backdrop-surface.ts). Only for
+   *  Home, the root screen. */
+  surface?: boolean;
 }) {
   const themeId = useSettingsStore((s) => s.theme);
+  const reducedMotion = useReducedMotion();
   const backdropId = getThemeConfig(themeId).backdropId;
   // Without a GPU the scene isn't mounted at all, so its clock costs nothing
   // either; the screen shows the theme's background colour.
@@ -88,9 +101,34 @@ export function ThemeBackdrop({
   if (!backdropId || !canDraw) return null;
 
   const Backdrop = BACKDROPS[backdropId];
+  // A still scene gains nothing from a surface (Bea is always still), and
+  // Reduce Motion would skip the reveal below and show the surface's black
+  // first frame.
+  const onSurface =
+    surface &&
+    !still &&
+    !reducedMotion &&
+    backdropId !== 'bea' &&
+    sceneSurfaceSupported();
+  const scene = <Backdrop celebrate={celebrate} underHeader={underHeader} />;
   return (
     <BackdropStillContext value={still}>
-      <Backdrop celebrate={celebrate} underHeader={underHeader} />
+      <BackdropSurfaceContext value={onSurface}>
+        {onSurface ? (
+          // While this is fully transparent the SurfaceView's hole isn't cut,
+          // so the screen colour shows instead of the black of a surface that
+          // hasn't drawn yet. Keyed so a theme change waits for its new surface.
+          <Animated.View
+            key={backdropId}
+            entering={FadeIn.delay(SURFACE_REVEAL_DELAY_MS).duration(300)}
+            pointerEvents="none"
+            style={StyleSheet.absoluteFill}>
+            {scene}
+          </Animated.View>
+        ) : (
+          scene
+        )}
+      </BackdropSurfaceContext>
     </BackdropStillContext>
   );
 }
