@@ -16,6 +16,7 @@ import { Text } from '~/components/ui/text';
 import { Icon } from '~/components/ui/icon';
 import { SafeAreaView } from '~/components/ui/safe-area-view';
 import { Badge } from '~/components/ui/badge';
+import { HeaderLine } from '~/components/HeaderLine';
 import { ImageViewerModal } from '~/components/ImageViewerModal';
 import { AudioPlayer } from '~/components/AudioPlayer';
 import { OtherVersionBadge } from '~/components/OtherVersionBadge';
@@ -227,7 +228,7 @@ export default function DateEntriesScreen({ dateMs }: IDateEntriesScreenProps) {
     <SafeAreaView className="flex-1 bg-background" edges={['top', 'left', 'right']}>
       <MatchedSceneBackdrop />
       {/* Header */}
-      <View className="flex-row items-center justify-between px-4 py-3 border-b border-border">
+      <View className="flex-row items-center justify-between px-4 py-3">
         <Button
           onPress={() => router.back()}
           variant="ghost"
@@ -248,6 +249,7 @@ export default function DateEntriesScreen({ dateMs }: IDateEntriesScreenProps) {
           <Icon as={Plus} className="text-foreground" />
         </Button>
       </View>
+      <HeaderLine />
 
       {/* Entries list */}
       {isLoading ? (

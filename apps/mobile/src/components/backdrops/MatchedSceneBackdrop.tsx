@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemeBackdrop } from './ThemeBackdrop';
 import { useHomeSceneRect } from './home-scene-rect';
 import { isSceneOnTop } from './scene-on-top';
@@ -30,10 +29,6 @@ export function MatchedSceneBackdrop() {
   // canvas there. Fixed at mount: switching would remount the scene. Only right
   // for a push: `router.replace` would take the scene underneath away.
   const [surface] = useState(isSceneOnTop);
-  // The side insets are this screen's own, which match Home's: a covered Home
-  // still has the old ones after a turn from one landscape side to the other.
-  // RTL swaps these the way it swaps SafeAreaView's padding, so they line up.
-  const insets = useSafeAreaInsets();
   return (
     <View
       pointerEvents="none"
@@ -41,8 +36,9 @@ export function MatchedSceneBackdrop() {
         sceneRect
           ? {
               position: 'absolute',
-              left: insets.left,
-              right: insets.right,
+              // Edge to edge, under a camera cutout too, like Home's.
+              left: 0,
+              right: 0,
               top: sceneRect.y,
               height: sceneRect.height,
             }

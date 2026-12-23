@@ -31,6 +31,10 @@ jest.mock('react-native-reanimated', () => ({
   useDerivedValue: () => ({ value: null }),
   useReducedMotion: () => false,
 }));
+let mockInsets = { left: 0, right: 0 };
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => mockInsets,
+}));
 jest.mock('./TitleHat', () => ({ useShowsTitleHat: () => true }));
 jest.mock('react-native-worklets', () => ({
   scheduleOnRN: (fn: () => void) => fn(),
@@ -290,6 +294,17 @@ describe('SnowLedge', () => {
     const svg = renderLedge();
     expect(svg.props.width).toBe(402);
     expect(mirrored(svg)).toBe(false);
+  });
+
+  test('runs under a camera cutout in landscape', () => {
+    mockInsets = { left: 48, right: 0 };
+    renderLedge();
+    const host = root!.root.findByProps({ pointerEvents: 'none' });
+    expect(Object.assign({}, ...host.props.style)).toMatchObject({
+      marginLeft: -48,
+      marginRight: -0,
+    });
+    mockInsets = { left: 0, right: 0 };
   });
 
   test('is mirrored in RTL, so the low snow stays under the avatar', () => {

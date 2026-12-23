@@ -15,10 +15,6 @@ jest.mock('react-native', () => ({
     absoluteFill: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
   },
 }));
-let mockInsets = { left: 0, right: 0 };
-jest.mock('react-native-safe-area-context', () => ({
-  useSafeAreaInsets: () => mockInsets,
-}));
 jest.mock('./ThemeBackdrop', () => ({ ThemeBackdrop: 'ThemeBackdrop' }));
 let mockSceneOnTop = false;
 jest.mock('./scene-on-top', () => ({ isSceneOnTop: () => mockSceneOnTop }));
@@ -28,7 +24,6 @@ const home = {};
 let root: ReactTestRenderer;
 afterEach(() => {
   mockSceneOnTop = false;
-  mockInsets = { left: 0, right: 0 };
   act(() => root?.unmount());
   act(() => clearHomeSceneRect(home));
 });
@@ -82,17 +77,6 @@ it("fills the screen on its normal canvas without Home's scene", () => {
   act(() => setHomeSceneRect(rect(120, 700), home));
   expect(outerStyle()).toMatchObject({ top: 120, height: 700 });
   expect(backdrop().surface).toBe(false);
-});
-
-it('keeps to its own side insets while Home is covered', () => {
-  mockInsets = { left: 48, right: 0 };
-  act(() => setHomeSceneRect(rect(60, 340), home));
-  render();
-  expect(outerStyle()).toMatchObject({ left: 48, right: 0 });
-  // Turned to the other landscape side; Home doesn't lay out.
-  mockInsets = { left: 0, right: 48 };
-  rerender();
-  expect(outerStyle()).toMatchObject({ left: 0, right: 48, top: 60, height: 340 });
 });
 
 it('goes back to filling the screen when Home clears its rect', () => {
