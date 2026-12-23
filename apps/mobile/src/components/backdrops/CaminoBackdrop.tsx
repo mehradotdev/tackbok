@@ -183,7 +183,7 @@ function BakedLandscape(props: LandscapeProps) {
   useAnimatedReaction(
     () => texture.value !== null,
     (ready, previous) => {
-      if (ready && !previous) scheduleOnRN(setBaked, true);
+      if (ready !== (previous ?? false)) scheduleOnRN(setBaked, ready);
     },
   );
   return baked ? (

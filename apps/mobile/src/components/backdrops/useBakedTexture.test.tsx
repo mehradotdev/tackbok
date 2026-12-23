@@ -8,7 +8,7 @@ type Image = { name: string; dispose: jest.Mock };
 let mockGpu = { isAvailable: true };
 const mockEvents: string[] = [];
 const mockSurface = jest.fn();
-let mockPictures: ((picture: string) => void)[] = [];
+let mockPictures: ((picture: string | Promise<never>) => void)[] = [];
 jest.mock('react-native-skia', () => ({
   drawAsPicture: () =>
     new Promise((resolve) => {
@@ -36,7 +36,10 @@ function surface() {
     flush: () => {},
     makeImageSnapshot: (): Image => ({
       name,
-      dispose: jest.fn(() => mockEvents.push(`free ${name}`)),
+      // A texture still shown must never be freed.
+      dispose: jest.fn(() =>
+        mockEvents.push(`free ${name}${shown() === name ? ' (in use)' : ''}`),
+      ),
     }),
     dispose: () => mockEvents.push(`free surface of ${name}`),
   };
@@ -111,8 +114,7 @@ it('shows the old texture until the new one is ready, then frees it', async () =
   await finish('two');
   expect(mockSurface).toHaveBeenLastCalledWith(30, 20);
   expect(shown()).toBe('two');
-  expect(mockEvents).toContain('free one');
-  expect(mockEvents).not.toContain('free two');
+  expect(mockEvents).toEqual(['free surface of one', 'free one', 'free surface of two']);
 });
 
 it('drops a recording that a newer one has overtaken', async () => {
@@ -175,6 +177,17 @@ it.each([
   await finish('two');
   expect(shown()).toBe('one');
   expect(mockEvents).not.toContain('free one');
+  warn.mockRestore();
+});
+
+it('keeps what it shows when the recording fails', async () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  await render(first);
+  await finish('one');
+  await render(<Scene element={<b />} />);
+  await act(async () => mockPictures.shift()!(Promise.reject(new Error('no'))));
+  expect(shown()).toBe('one');
+  expect(warn).toHaveBeenCalled();
   warn.mockRestore();
 });
 

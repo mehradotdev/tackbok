@@ -67,9 +67,11 @@ export function useBakedTexture(
     // Without a GPU, MakeOffscreen throws.
     if (!gpu.isAvailable) return;
     let cancelled = false;
-    void drawAsPicture(element, { x: 0, y: 0, width, height }).then((picture) => {
-      if (!cancelled) scheduleOnUI(bake, texture, picture, width, height);
-    });
+    drawAsPicture(element, { x: 0, y: 0, width, height })
+      .then((picture) => {
+        if (!cancelled) scheduleOnUI(bake, texture, picture, width, height);
+      })
+      .catch((error) => console.warn('Could not record a backdrop texture', error));
     return () => {
       cancelled = true;
     };
