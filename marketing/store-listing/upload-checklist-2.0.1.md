@@ -1,8 +1,8 @@
 # Tackbok 2.0.1 store upload checklist
 
-2.0.1 adds Portuguese. Every upload is done by hand. The screenshots of the other
-languages don't change; their upload steps are in
-[`upload-checklist-2.0.0.md`](upload-checklist-2.0.0.md).
+2.0.1 adds Portuguese. Every upload is done by hand. The other languages keep their
+screenshots (see [`upload-checklist-2.0.0.md`](upload-checklist-2.0.0.md)), but their
+descriptions now say 14 languages instead of 13.
 
 Folder paths are relative to `marketing/screenshots/output/2.0.1/`, the renderer's
 git-ignored output, which holds only the Portuguese set. Rebuild it from the
@@ -32,8 +32,13 @@ For each of the two languages:
 - [ ] Promotional text, description and keywords on the version page.
 - [ ] App name and subtitle under App Information.
 - [ ] What's new, once the 2.0.1 notes are approved and translated.
+- [ ] Support and marketing URLs, if they are empty: the same as en-US.
 - [ ] Leave the previews empty, so the App Store shows the en-US ones. If it asks
       for a header, use the en-US files from 2.0.0; they have no text.
+
+For every language already on the App Store:
+
+- [ ] Paste the description from `store-text.md` again (14 languages).
 
 ## Google Play Console
 
@@ -51,5 +56,9 @@ For each of the two languages:
 - [ ] The video URL can stay the English one.
 - [ ] Release notes in the 2.0.1 release, with `<pt-BR>` and `<pt-PT>` tags, once
       they are approved and translated.
+
+For every language already on Google Play (and the Galaxy Store):
+
+- [ ] Paste the full description from `store-text.md` again (14 languages).
 
 `contact-sheets/` is for review only. Don't upload it.

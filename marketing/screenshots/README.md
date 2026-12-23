@@ -41,7 +41,8 @@ drag into App Store Connect or Play Console, and `contact-sheets/` gets one
 overview per language and target for review. Exports have no alpha channel. A
 caption language can fill several store locales (Spanish goes to es-ES and es-MX
 on the App Store, es-ES, es-419 and es-US on Play; Portuguese goes to pt-BR and
-pt-PT on both); `storeLocales` in `presets.mjs` lists them. These commands create files locally; they never upload or publish anything.
+pt-PT on both); `storeLocales` in `presets.mjs` lists them.
+These commands create files locally; they never upload or publish anything.
 
 Keep each release in its own folder: render with
 `--out=marketing/screenshots/output/<version>` (for example `output/2.0.0/`) and

@@ -1,9 +1,10 @@
 # Store text in seven languages
 
-The current App Store and Google Play listing text (last updated for 2.0.0). Copy
-and paste into App Store Connect and Play Console, and update this file when the
-listing changes so git history keeps each release's wording. Character counts per
-field are at the end of this file. Locale mapping is the same as the screenshots:
+The current App Store and Google Play listing text (last updated for 2.0.0;
+Portuguese added for 2.0.1). Copy and paste into App Store Connect and Play Console,
+and update this file when the listing changes so git history keeps each release's
+wording. Character counts per field are at the end of this file. Locale mapping is
+the same as the screenshots:
 
 - en → App Store `en-US`, Play `en-US`
 - sv → `sv` / `sv-SE`
@@ -445,15 +446,15 @@ Privado e de código aberto
 
 ### Promotional text
 
-Novidades da 2.0: visual renovado com temas de Natal e Ano Novo, quatro novos idiomas e backups na nuvem mais rápidos e seguros.
+Novidades da versão 2.0: visual renovado com temas de Natal e Ano-Novo, quatro novos idiomas e backups na nuvem mais rápidos e seguros.
 
 ### Keywords
 
-humor,emoções,autocuidado,hábitos,bem-estar,reflexão,mindfulness,anotações,pessoal,fotos,voz,offline
+humor,emoções,autocuidado,hábitos,bem-estar,reflexão,mindfulness,notas,pessoal,fotos,voz,offline
 
 ### Short description (Play)
 
-Diário de gratidão de código aberto, com fotos, notas de voz e humor do dia.
+Diário de gratidão de código aberto. Anote o dia e o seu humor, com fotos e voz.
 
 ### What's new
 
@@ -462,9 +463,9 @@ approved._
 
 ### Description
 
-Procura uma forma simples e privada de praticar a gratidão todos os dias? O Tackbok é um diário de gratidão tranquilo e de código aberto que ajuda você a notar e guardar os bons momentos do dia.
+Procura uma forma simples e privada de praticar a gratidão todos os dias? O Tackbok é um diário de gratidão tranquilo e de código aberto que ajuda a notar e guardar os bons momentos do dia.
 
-Tackbok significa “livro de agradecimentos” em sueco. Escreva uma linha pela manhã ou anote momentos ao longo do dia. O seu diário de gratidão fica no seu telefone, e você não precisa criar uma conta.
+Tackbok significa “livro de agradecimentos” em sueco. Escreva uma linha pela manhã ou anote momentos ao longo do dia. O seu diário de gratidão fica no seu telefone, e não é preciso criar uma conta.
 
 PRIVADO DESDE O INÍCIO
 • O seu diário fica guardado no seu dispositivo
@@ -475,17 +476,17 @@ PRIVADO DESDE O INÍCIO
 GUARDE O MOMENTO POR INTEIRO
 • Escreva quantas entradas quiser
 • Adicione fotos e notas de voz ao seu diário
-• Acompanhe o seu humor e organize tudo com etiquetas
-• Encontre sugestões de escrita acolhedoras quando precisar de inspiração
+• Acompanhe o seu humor e organize as entradas com etiquetas
+• Encontre sugestões gentis para escrever quando precisar de inspiração
 
-VEJA O SEU CAMINHO
-Tendências de humor, sequências de dias, um mapa do ano, marcos para comemorar e lembranças deste mesmo dia em anos anteriores. Uma forma consciente de ver o seu bem-estar crescer.
+VEJA O SEU PERCURSO
+Tendências do seu humor, sequências de dias, um mapa do ano, marcos para comemorar e lembranças deste mesmo dia em anos anteriores. Uma forma serena de ver o seu bem-estar crescer.
 
-DO SEU JEITO
-Mais de 25 temas, incluindo ilustrados e festivos, além de fontes e ícones do app à sua escolha. Um lembrete diário discreto, se você quiser. O Tackbok fala 14 idiomas.
+À SUA MANEIRA
+Mais de 25 temas, incluindo opções ilustradas e festivas, além de fontes e ícones do app à sua escolha. Um lembrete diário gentil, se você quiser. O Tackbok está disponível em 14 idiomas.
 
 BACKUP COMO VOCÊ PREFERIR
-O Tackbok funciona totalmente offline. Exporte e restaure backups, importe de outros apps de gratidão ou sincronize com o seu próprio Google Drive, com backups diários guardados por 30 dias.
+O Tackbok funciona totalmente offline. Exporte e restaure backups, importe entradas de outros apps de gratidão ou sincronize com o seu próprio Google Drive, com backups diários guardados por 30 dias.
 
 APOIE O DESENVOLVIMENTO INDEPENDENTE
 As compras de apoio são opcionais, de pagamento único, e não desbloqueiam nada extra. Todas as pessoas têm o mesmo diário de gratidão completo.
@@ -507,4 +508,4 @@ What's new uses Play's 500 limit; the App Store allows 4000.
 | it   | 30            | 21            | 124                    | 95             | 75                     | 491              | 1667               |
 | fr   | 30            | 20            | 156                    | 96             | 79                     | 495              | 1737               |
 | ru   | 30            | 27            | 121                    | 94             | 77                     | 458              | 1637               |
-| pt   | 28            | 26            | 128                    | 100            | 76                     | –                | 1667               |
+| pt   | 28            | 26            | 135                    | 96             | 80                     | –                | 1694               |
