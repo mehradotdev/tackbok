@@ -9,7 +9,7 @@
  * KITCHENWIZ_SCENE is detailed (wood grain, shading, leaves), so it is drawn
  * once into a texture; per frame only KITCHENWIZ_STEAM runs, in the box above
  * the pot (kitchenwizSteamBox). The monogram is a vector path the backdrop
- * draws on the board (KITCHENWIZ_MONOGRAM, kitchenwizMonogramRect).
+ * bakes onto the board (KITCHENWIZ_MONOGRAM, kitchenwizMonogramRect).
  *
  * Text lines start at the left and end ragged, so the rail hangs at the right,
  * level with the first entry. The home action dock covers about 104 pt at the

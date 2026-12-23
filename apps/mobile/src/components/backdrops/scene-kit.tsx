@@ -57,7 +57,8 @@ export type ShaderInput = { image: SkImage; rect: SkRect; extendDown?: boolean }
  * Renders a detailed shader once into a texture at `density` pixels per point.
  * The shader always sees full-screen point coordinates; `region` limits the
  * texture to the part of the screen the art covers. `input`, if given, is the
- * shader's one child.
+ * shader's one child. `overlay` is drawn on top in screen points; memoize it, as
+ * a new element redraws the texture.
  */
 export function useShaderTexture(
   effect: SkRuntimeEffect | null,
@@ -65,6 +66,7 @@ export function useShaderTexture(
   region: Region,
   density: number,
   input?: ShaderInput,
+  overlay?: ReactNode,
 ) {
   const { x, y, width, height } = region;
   // useTexture redraws whenever the size object changes identity, so keep it stable.
@@ -93,6 +95,7 @@ export function useShaderTexture(
           </Shader>
         </Rect>
       )}
+      {effect && overlay}
     </Group>
   );
   return useTexture(element, pixels, [
@@ -106,6 +109,7 @@ export function useShaderTexture(
     input?.image,
     JSON.stringify(input?.rect),
     input?.extendDown,
+    overlay,
   ]);
 }
 

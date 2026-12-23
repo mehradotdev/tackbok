@@ -547,18 +547,30 @@ function KitchenWizScene({ width, height, preview }: Size & { preview: boolean }
   );
   const full = useMemo(() => ({ x: 0, y: 0, width, height }), [width, height]);
   const steamBox = useMemo(() => kitchenwizSteamBox(width, height), [width, height]);
-  const texture = useShaderTexture(kitchenwizScene, scene, full, PixelRatio.get());
-  const steam = useDerivedValue(() => ({ size: scene.size, time: time.value }));
+  // The monogram never moves, so it is baked onto its board with the scene.
   const monogram = useMemo(() => {
+    if (!kitchenwizMonogram) return null;
     const r = kitchenwizMonogramRect(width, height);
     const k = r.height / KITCHENWIZ_MONOGRAM_BOX.height;
-    return [{ translateX: r.x }, { translateY: r.y }, { scale: k }];
+    return (
+      <Path
+        path={kitchenwizMonogram}
+        color={KITCHENWIZ_MONOGRAM_COLOR}
+        opacity={KITCHENWIZ_MONOGRAM_OPACITY}
+        transform={[{ translateX: r.x }, { translateY: r.y }, { scale: k }]}
+      />
+    );
   }, [width, height]);
-  // Burned into the board, so it waits for the baked scene; so does the steam
-  // rising from the baked pot.
-  const monogramOpacity = useDerivedValue(() =>
-    texture.value ? KITCHENWIZ_MONOGRAM_OPACITY : 0,
+  const texture = useShaderTexture(
+    kitchenwizScene,
+    scene,
+    full,
+    PixelRatio.get(),
+    undefined,
+    monogram,
   );
+  const steam = useDerivedValue(() => ({ size: scene.size, time: time.value }));
+  // The steam rises from the baked pot, so it waits for it.
   const steamOpacity = useDerivedValue(() => (texture.value ? 1 : 0));
 
   return (
@@ -566,15 +578,6 @@ function KitchenWizScene({ width, height, preview }: Size & { preview: boolean }
       {/* The theme colour shows until the texture is ready, or if a shader fails. */}
       <Rect x={0} y={0} width={width} height={height} color={wall} />
       <Image image={texture} x={0} y={0} width={width} height={height} fit="fill" />
-      {/* The monogram and steam belong to the baked board and pot. */}
-      {kitchenwizScene && kitchenwizMonogram && (
-        <Path
-          path={kitchenwizMonogram}
-          color={KITCHENWIZ_MONOGRAM_COLOR}
-          opacity={monogramOpacity}
-          transform={monogram}
-        />
-      )}
       {kitchenwizScene && kitchenwizSteam && (
         <Rect {...steamBox} opacity={steamOpacity}>
           <Shader source={kitchenwizSteam} uniforms={steam} />

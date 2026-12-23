@@ -192,8 +192,8 @@ KitchenWiz is a collaboration with KitchenWiz (kitchenwiz.se): a
 sunny kitchen counter seen from a little above, with a wall rail of utensils
 and a maple board, a steaming jade enamel pot, a walnut board of vegetables
 and a blue tea towel (light, Figtree, with a green header bar). The KW
-monogram on the maple board is a vector path (`KITCHENWIZ_MONOGRAM`) drawn
-over the texture at `kitchenwizMonogramRect`.
+monogram on the maple board is a vector path (`KITCHENWIZ_MONOGRAM`) baked
+into the scene's texture at `kitchenwizMonogramRect`.
 The detailed layers (`BEA_SCENE`, `DENISE_ROOM`, `DENISE_FIGURE`,
 `DENISE_HEAD`, `GIUSEPPE_LAKE`, `GIUSEPPE_CAIRN`, `KRISTEN_SCENE`, `ERIKA_SCENE`,
 `KITCHENWIZ_SCENE`)
@@ -229,7 +229,7 @@ inside `erikaLanternBox`). KitchenWiz animates only its pot's steam
 `STEAM_RIGHT` edges and end before its top and bottom (`STEAM_TOP` and
 `STEAM_BOTTOM` only size the box), and stay below the hanging board when the
 rail hangs low on small cards (so the smallest picker cards show no steam).
-The monogram and steam wait for the baked scene. Motion runs on `useForwardTime` from
+The steam waits for the baked scene. Motion runs on `useForwardTime` from
 `scene-kit.tsx` and stops when the screen loses focus or the app goes to the
 background; previews and
 Reduce Motion show still scenes. The theme background colour is painted first,
