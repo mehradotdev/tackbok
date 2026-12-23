@@ -24,7 +24,7 @@ import { fr } from './fr';
 // import { nl } from './nl';
 // import { pl } from './pl';
 import { ru } from './ru';
-// import { pt } from './pt';
+import { pt } from './pt';
 import { it } from './it';
 import { hi } from './hi';
 import { ko } from './ko';
@@ -54,7 +54,7 @@ export const translations: Record<SupportedLocale, Translations> = {
   // nl,
   // pl,
   ru,
-  // pt,
+  pt,
   it,
   hi,
   ko,
@@ -105,7 +105,7 @@ export const languages: LanguageInfo[] = [
   // { code: 'ml', displayName: 'Malayalam', nativeName: 'മലയാളം', isRTL: false },
   // { code: 'mr', displayName: 'Marathi', nativeName: 'मराठी', isRTL: false },
   // { code: 'pl', displayName: 'Polish', nativeName: 'Polski', isRTL: false },
-  // { code: 'pt', displayName: 'Portuguese', nativeName: 'Português', isRTL: false },
+  { code: 'pt', displayName: 'Portuguese', nativeName: 'Português', isRTL: false },
   { code: 'ru', displayName: 'Russian', nativeName: 'Русский', isRTL: false },
   { code: 'es', displayName: 'Spanish', nativeName: 'Español', isRTL: false },
   { code: 'sv', displayName: 'Swedish', nativeName: 'Svenska', isRTL: false },

@@ -20,6 +20,7 @@ import { CaminoLandscape } from './CaminoLandscape';
 import { delayedCycle, easeInOutSine, pingPong } from './loop-phase';
 import { useForwardTime } from './scene-kit';
 import { useBakedTexture } from './useBakedTexture';
+import { BACKDROP_FPS, DRIFT_SCENE_FPS } from './backdrop-fps';
 import { useBackdropReducedMotion } from './backdrop-still';
 import { useBackdropCanvasAndroid } from './backdrop-surface';
 
@@ -59,7 +60,8 @@ function CaminoBackdrop({
   // shortcut: the 14 s shimmer and the bird cycle don't divide the clock's 6 h
   // wrap, so after 6 h on screen the shimmer jumps once and a flock mid-crossing
   // vanishes for 8 s; give them wrap-dividing periods if that ever shows.
-  const time = useForwardTime(preview);
+  // The birds cross fast enough to need the full rate; the night has none.
+  const time = useForwardTime(preview, night ? DRIFT_SCENE_FPS : BACKDROP_FPS);
   const drift = useDerivedValue(() => easeInOutSine(pingPong(time.value, 48)));
   const sway = useDerivedValue(() => easeInOutSine(pingPong(time.value, 7)));
   // Night shows no birds, so keep the flock parked off-canvas.
