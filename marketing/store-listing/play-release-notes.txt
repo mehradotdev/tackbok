@@ -88,6 +88,16 @@ Uma atualização aconchegante para as festas:
 🔋 Temas animados usam menos energia e memória.
 🐛 Correções: sem lembrete se você já escreveu hoje e sem falhas ao abrir o app em alguns telefones antigos.
 </pt-PT>
+<ru-RU>
+Уютное обновление к праздникам:
+
+🍳 Тема KitchenWiz: солнечная кухня, пар над кастрюлей и значок в тон.
+🌍 Olá! Tackbok теперь говорит по-португальски.
+🔄 Потяните главный экран Tackbok вниз для синхронизации с Google Диском.
+🎅 Праздничное настроение: шапка Санты и снежок на главном экране, обновлённый рождественский значок.
+🔋 Анимированные темы тратят меньше энергии и памяти.
+🐛 Исправления: нет напоминания, если вы сегодня уже писали, и нет сбоя при запуске на некоторых старых телефонах.
+</ru-RU>
 <sv-SE>
 En mysig liten uppdatering till högtiderna:
 

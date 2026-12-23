@@ -10,7 +10,8 @@ the same as the screenshots:
 - es → `es-ES` + `es-MX` / `es-ES` + `es-419` + `es-US`
 - it → `it` / `it-IT`
 - fr → `fr-FR` + `fr-CA` / `fr-FR` + `fr-CA`
-- ru → `ru` / `ru-RU`; also Galaxy Store's Russian listing (required to sell in Russia)
+- ru → `ru` / `ru-RU`, on both stores from 2.0.1; also the Galaxy Store, which had it
+  first because it requires Russian to sell in Russia
 - pt → `pt-BR` + `pt-PT` on both stores; one neutral text, with Brazilian forms where
   a choice is forced (see [`docs/localization.md`](../../docs/localization.md))
 
