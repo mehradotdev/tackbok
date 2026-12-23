@@ -1,6 +1,6 @@
 import { presets, storeLocales } from './presets.mjs';
 import { createRequire } from 'node:module';
-import { readFile, writeFile, mkdir, readdir, rm } from 'node:fs/promises';
+import { access, readFile, writeFile, mkdir, readdir, rm } from 'node:fs/promises';
 import { dirname, resolve, relative, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -123,6 +123,10 @@ const captionFonts = {
     },
   },
 };
+// Pango silently uses another font when a file is missing, so stop here instead.
+for (const { title, subtitle } of [figtree, ...Object.values(captionFonts)]) {
+  await Promise.all([access(title.file), access(subtitle.file)]);
+}
 
 // Pango shapes and measures the real text with the bundled fonts. Returns the
 // rendered PNG and its size; the caller places it.

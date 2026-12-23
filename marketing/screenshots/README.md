@@ -137,8 +137,9 @@ steps are in the screenshots README linked above.
 2. Update its `file` and `crop` in `inputs.json` if the layout moved. Crop
    coordinates are pixels in the original image.
 3. Edit captions in `captions/<language>.json`. For a new language, add its file
-   and its store locales in `presets.mjs`. If Figtree lacks its letters, also add a
-   font to `captionFonts` in `render.mjs` and its folder to `fonts.conf`.
+   and its store locales in `presets.mjs`. If Figtree lacks its letters, also add
+   title and subtitle fonts to `captionFonts` in `render.mjs` and their folders to
+   `fonts.conf`.
 4. Render and inspect every contact sheet. Check text clipping, image sharpness,
    system bars, private information and accurate feature claims.
 
