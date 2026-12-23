@@ -45,6 +45,7 @@ jest.mock('expo', () => ({
       'Plum',
       'Blueprint',
       'Christmas',
+      'KitchenWiz',
       'Classic',
     ],
   }),
@@ -111,6 +112,7 @@ test('beta offers every icon and selects its Blueprint default', () => {
     'Plum',
     'Blueprint',
     'Christmas',
+    'KitchenWiz',
   ]);
   expect(
     radios

@@ -51,7 +51,7 @@ test('only Android asks before changing, because the app closes there', () => {
   expect(load({ native: fakeNative(), os: 'ios' }).appIconChangeClosesApp).toBe(false);
 });
 
-// The alternates of the first icon picker, before Christmas.
+// The alternates of the first icon picker, before Christmas (2.0.0) and KitchenWiz (2.0.1).
 const ORIGINAL_ICONS = [
   'Sage',
   'Midnight',
@@ -65,6 +65,11 @@ const ORIGINAL_ICONS = [
 test.each([
   [
     'a current Android binary',
+    [...ORIGINAL_ICONS, 'Christmas', 'KitchenWiz'],
+    [...ORIGINAL_ICONS, 'Christmas', 'KitchenWiz'],
+  ],
+  [
+    'the 2.0.0 Android binary',
     [...ORIGINAL_ICONS, 'Christmas'],
     [...ORIGINAL_ICONS, 'Christmas'],
   ],
@@ -90,10 +95,21 @@ test.each([
   },
 );
 
-// 2.0.0 on iOS: no registeredIcons, but Christmas is in the binary.
+// 2.0.0 on iOS: no registeredIcons. Christmas is in the binary, KitchenWiz isn't.
 test('an older iOS binary offers exactly the icons 2.0.0 shipped', () => {
   const { APP_ICON_CHOICES } = load({ native: fakeNative(), os: 'ios' });
   expect(APP_ICON_CHOICES).toEqual(['Classic', ...ORIGINAL_ICONS, 'Christmas']);
+});
+
+test('a current iOS binary offers the KitchenWiz icon', () => {
+  const native = fakeNative([...ORIGINAL_ICONS, 'Christmas', 'KitchenWiz']);
+  const { APP_ICON_CHOICES } = load({ native, os: 'ios' });
+  expect(APP_ICON_CHOICES).toEqual([
+    'Classic',
+    ...ORIGINAL_ICONS,
+    'Christmas',
+    'KitchenWiz',
+  ]);
 });
 
 test('iOS offers only the icons the binary registered', async () => {
@@ -109,7 +125,7 @@ test.each(['android', 'ios'] as const)(
   'a beta binary on %s offers every icon, with Blueprint as the bundled default',
   async (os) => {
     const { BETA_ALTERNATE_APP_ICONS } = load({ native: null });
-    const native = fakeNative(os === 'android' ? BETA_ALTERNATE_APP_ICONS : undefined);
+    const native = fakeNative(BETA_ALTERNATE_APP_ICONS);
     const { APP_ICON_CHOICES, useAppIconStore } = load({
       native,
       appVariant: 'beta',
