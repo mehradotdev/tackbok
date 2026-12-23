@@ -176,6 +176,15 @@ export const THEMES = [
     "defaultTitleFontId": "bagelfatone"
   },
   {
+    "id": "kitchenwiz",
+    "name": "KitchenWiz",
+    "description": "A sunny kitchen counter with a steaming jade pot",
+    "variant": "light",
+    "enableTimelineBorders": false,
+    "backdropId": "kitchenwiz",
+    "defaultTitleFontId": "figtree"
+  },
+  {
     "id": "christmas",
     "name": "Christmas",
     "description": "Snow falling on a moonlit pine valley",

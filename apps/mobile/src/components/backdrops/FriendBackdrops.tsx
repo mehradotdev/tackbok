@@ -4,6 +4,7 @@ import {
   Canvas,
   Group,
   Image,
+  Path,
   Rect,
   Shader,
   Skia,
@@ -21,6 +22,7 @@ import {
   HIGA_TEXT_CONTRAST,
   KRISTEN_CONTRAST,
   KRISTEN_PALETTE,
+  KITCHENWIZ_TEXT_CONTRAST,
 } from '~/lib/theme/theme-tokens';
 import {
   ERIKA_LANTERN,
@@ -47,6 +49,16 @@ import {
 import { BEA_MIST, BEA_SCENE } from './bea-shader';
 import { GIUSEPPE_BOKEH, GIUSEPPE_CAIRN, GIUSEPPE_LAKE } from './giuseppe-shader';
 import { HIGA_SCENE } from './higa-shader';
+import {
+  KITCHENWIZ_MONOGRAM,
+  KITCHENWIZ_MONOGRAM_BOX,
+  KITCHENWIZ_MONOGRAM_COLOR,
+  KITCHENWIZ_MONOGRAM_OPACITY,
+  KITCHENWIZ_SCENE,
+  KITCHENWIZ_STEAM,
+  kitchenwizMonogramRect,
+  kitchenwizSteamBox,
+} from './kitchenwiz-shader';
 import {
   KRISTEN_LIFE,
   KRISTEN_MIST,
@@ -86,6 +98,11 @@ const kristenScene = Skia.RuntimeEffect.Make(KRISTEN_SCENE);
 const kristenMist = Skia.RuntimeEffect.Make(KRISTEN_MIST);
 const kristenLife = Skia.RuntimeEffect.Make(KRISTEN_LIFE);
 const higaScene = Skia.RuntimeEffect.Make(HIGA_SCENE);
+const kitchenwizScene = Skia.RuntimeEffect.Make(KITCHENWIZ_SCENE);
+const kitchenwizSteam = Skia.RuntimeEffect.Make(KITCHENWIZ_STEAM);
+// Native MakeFromSVGString throws on bad data (CanvasKit returns null), so the
+// path is a checked constant: render-friends.cjs fails if it doesn't parse.
+const kitchenwizMonogram = Skia.Path.MakeFromSVGString(KITCHENWIZ_MONOGRAM);
 const erikaScene = Skia.RuntimeEffect.Make(ERIKA_SCENE);
 const erikaMist = Skia.RuntimeEffect.Make(ERIKA_MIST);
 const erikaLight = Skia.RuntimeEffect.Make(ERIKA_LIGHT);
@@ -533,6 +550,75 @@ function HigaScene({ width, height, preview }: Size & { preview: boolean }) {
       {higaScene && (
         <Rect x={0} y={0} width={width} height={height}>
           <Shader source={higaScene} uniforms={uniforms} />
+        </Rect>
+      )}
+    </Canvas>
+  );
+}
+
+export function KitchenWizBackdrop({ preview = false }: { preview?: boolean }) {
+  return (
+    <MeasuredHost>
+      {(size) => <KitchenWizScene {...size} preview={preview} />}
+    </MeasuredHost>
+  );
+}
+
+function KitchenWizScene({ width, height, preview }: Size & { preview: boolean }) {
+  const android = useBackdropCanvasAndroid();
+  const [background, foreground] = useCSSVariable([
+    '--color-background',
+    '--color-foreground',
+  ]);
+  // The steam rises with time that only moves forward.
+  const time = useForwardTime(preview);
+  const wall = typeof background === 'string' ? background : '#e6dacb';
+  const ink = typeof foreground === 'string' ? foreground : '#1f1d1a';
+  const scene = useMemo(
+    () => ({
+      size: [width, height],
+      wall: rgb(wall),
+      ink: rgb(ink),
+      floorRatio: KITCHENWIZ_TEXT_CONTRAST,
+    }),
+    [width, height, wall, ink],
+  );
+  const full = useMemo(() => ({ x: 0, y: 0, width, height }), [width, height]);
+  const steamBox = useMemo(() => kitchenwizSteamBox(width, height), [width, height]);
+  // The monogram never moves, so it is baked onto its board with the scene.
+  const monogram = useMemo(() => {
+    if (!kitchenwizMonogram) return null;
+    const r = kitchenwizMonogramRect(width, height);
+    const k = r.height / KITCHENWIZ_MONOGRAM_BOX.height;
+    return (
+      <Path
+        path={kitchenwizMonogram}
+        color={KITCHENWIZ_MONOGRAM_COLOR}
+        opacity={KITCHENWIZ_MONOGRAM_OPACITY}
+        transform={[{ translateX: r.x }, { translateY: r.y }, { scale: k }]}
+      />
+    );
+  }, [width, height]);
+  const texture = useShaderTexture(
+    kitchenwizScene,
+    scene,
+    full,
+    PixelRatio.get(),
+    undefined,
+    monogram,
+  );
+  const steam = useDerivedValue(() => ({ size: scene.size, time: time.value }));
+  // The steam rises from the baked pot, so it waits for it.
+  const steamOpacity = useDerivedValue(() => (texture.value ? 1 : 0));
+
+  return (
+    <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
+      {/* The theme colour shows until the texture is ready, or if a shader fails. */}
+      <Rect x={0} y={0} width={width} height={height} color={wall} />
+      <Image image={texture} x={0} y={0} width={width} height={height} fit="fill" />
+      {kitchenwizScene && kitchenwizSteam && (
+        <Rect {...steamBox} opacity={steamOpacity}>
+          <Shader source={kitchenwizSteam} uniforms={steam} />
         </Rect>
       )}
     </Canvas>
