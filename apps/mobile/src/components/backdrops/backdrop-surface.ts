@@ -1,6 +1,6 @@
 import { createContext, useContext, type ComponentProps } from 'react';
 import { Platform } from 'react-native';
-import { Skia, type Canvas } from 'react-native-skia';
+import type { Canvas } from 'react-native-skia';
 
 /**
  * Set by `ThemeBackdrop surface`: on Android the scene draws into a
@@ -32,24 +32,16 @@ export const SURFACE_REVEAL_DELAY_MS = 400;
 type AndroidCanvasOptions = ComponentProps<typeof Canvas>['android'];
 const SURFACE_VIEW: AndroidCanvasOptions = { backingView: 'SurfaceView' };
 
-let hasGpu = false;
-
 /**
  * Whether this phone can show a scene on a surface; elsewhere the scene keeps
- * its TextureView.
- * - Android 12 (API 31): before it, a SurfaceView under a partly transparent
- *   parent cuts no hole, so the scene would blink out for every fade.
- * - A GPU Skia can draw with (Vulkan 1.1): without one a canvas stays blank,
- *   which is see-through on a TextureView but black on a surface. Google Play
- *   doesn't offer the app to those phones; other stores and sideloads can.
- * Asked last, as reading `Skia.gpu` starts the GPU if nothing did yet. Only a yes
- * is kept: Skia also says no while it replaces a lost GPU. A scene asks again when
- * it mounts or the theme changes.
+ * its TextureView. Android 12 (API 31): before it, a SurfaceView under a partly
+ * transparent parent cuts no hole, so the scene would blink out for every fade.
+ *
+ * A surface also needs a GPU Skia can draw with, or it stays black. `ThemeBackdrop`
+ * takes care of that: without one it mounts no scene (see `~/lib/skiaGpu`).
  */
 export function sceneSurfaceSupported(): boolean {
-  if (Platform.OS !== 'android' || Number(Platform.Version) < 31) return false;
-  hasGpu ||= Skia.gpu.isAvailable;
-  return hasGpu;
+  return Platform.OS === 'android' && Number(Platform.Version) >= 31;
 }
 
 /** The `android` prop for a backdrop's canvas. */
