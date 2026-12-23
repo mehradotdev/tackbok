@@ -560,14 +560,15 @@ function HigaScene({ width, height, preview }: Size & { preview: boolean }) {
   // Everything here is out of focus, so on a SurfaceView it is drawn at half the
   // resolution and the compositor scales it up for free: a quarter of the pixels
   // to shade, and no visible difference. Elsewhere it keeps its full size.
-  // Centred, as a narrower view starts at the right edge in right-to-left languages.
+  // Centred, as a narrower view starts at the right edge in right-to-left languages,
+  // and a point larger, so rounding to whole pixels leaves no gap at the edges.
   return android ? (
     <Canvas
       key="surface"
       style={{
         alignSelf: 'center',
-        width: Math.ceil(width / 2),
-        height: Math.ceil(height / 2),
+        width: Math.ceil(width / 2) + 1,
+        height: Math.ceil(height / 2) + 1,
         transform: [{ scale: 2 }],
         transformOrigin: 'top center',
       }}
