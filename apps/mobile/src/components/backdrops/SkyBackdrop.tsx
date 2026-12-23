@@ -14,6 +14,7 @@ import {
 } from 'react-native-skia';
 import { useFocusEffect } from 'expo-router';
 import {
+  makeMutable,
   useDerivedValue,
   useSharedValue,
   type SharedValue,
@@ -35,6 +36,11 @@ import {
 } from './meadow-art';
 import { useBackdropReducedMotion } from './backdrop-still';
 import { BACKDROP_FPS } from './backdrop-fps';
+import { useBackdropCanvasAndroid } from './backdrop-surface';
+
+/** Shared by every meadow on screen, so Home's and a pushed screen's show the
+ *  same moment during a transition (see `useFrameClock`). */
+const MEADOW_TIME = makeMutable(0);
 
 const skyEffect = Skia.RuntimeEffect.Make(MEADOW_SKY_SHADER);
 export type SkyMode = 'day' | 'night';
@@ -69,6 +75,7 @@ export function SkyBackdrop({
   mode: SkyMode;
   preview?: boolean;
 }) {
+  const android = useBackdropCanvasAndroid();
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const reducedMotion = useBackdropReducedMotion();
   // Sheets, dialogs and the lock cover pause the meadow like leaving the screen.
@@ -96,7 +103,7 @@ export function SkyBackdrop({
     [layers],
   );
   // Meadow time is unbounded: visits compare it with their start time.
-  const { time, setRunning, reset } = useFrameClock(BACKDROP_FPS);
+  const { time, setRunning, reset } = useFrameClock(BACKDROP_FPS, undefined, MEADOW_TIME);
   const visitorStart = useSharedValue(-100);
   const duration = useSharedValue(10);
   const direction = useSharedValue(1);
@@ -254,7 +261,7 @@ export function SkyBackdrop({
         )
       }>
       {width > 0 && height > 0 && (
-        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
           <Rect x={0} y={0} width={width} height={height}>
             {skyEffect ? (
               <Shader source={skyEffect} uniforms={uniforms} />

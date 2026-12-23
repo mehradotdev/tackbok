@@ -31,6 +31,12 @@ jest.mock('react-native-reanimated', () => ({
   useDerivedValue: () => ({ value: null }),
   useReducedMotion: () => false,
 }));
+let mockInsets = { left: 0, right: 0 };
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => mockInsets,
+}));
+let mockCanDraw = true;
+jest.mock('~/lib/skiaGpu', () => ({ useCanDrawSkia: () => mockCanDraw }));
 jest.mock('./TitleHat', () => ({ useShowsTitleHat: () => true }));
 jest.mock('react-native-worklets', () => ({
   scheduleOnRN: (fn: () => void) => fn(),
@@ -147,6 +153,7 @@ beforeEach(() => {
   useSettingsStore.setState({ biometricUnlockEnabled: false });
   useAppLockStore.setState({ isLocked: null });
   mockRTL = false;
+  mockCanDraw = true;
   // A fresh launch: the module-level cue is armed again.
   snowCue.arm();
 });
@@ -171,6 +178,15 @@ test('waits for the launch animation, then snows once and settles', () => {
   act(() => mockSettle!(true, false));
   expect(snowing()).toBe(false);
   expect(lastRunning()).toBe(false);
+});
+
+test('no snow and no clock on a phone Skia cannot draw on', () => {
+  mockCanDraw = false;
+  act(() => {
+    root = create(<HeaderSnowfall />);
+  });
+  expect(root!.toJSON()).toBeNull();
+  expect(mockClock.setRunning).not.toHaveBeenCalled();
 });
 
 test('snows again, from the start, each time Home comes back from another screen', () => {
@@ -290,6 +306,17 @@ describe('SnowLedge', () => {
     const svg = renderLedge();
     expect(svg.props.width).toBe(402);
     expect(mirrored(svg)).toBe(false);
+  });
+
+  test('runs under a camera cutout in landscape', () => {
+    mockInsets = { left: 48, right: 0 };
+    renderLedge();
+    const host = root!.root.findByProps({ pointerEvents: 'none' });
+    expect(Object.assign({}, ...host.props.style)).toMatchObject({
+      marginLeft: -48,
+      marginRight: -0,
+    });
+    mockInsets = { left: 0, right: 0 };
   });
 
   test('is mirrored in RTL, so the low snow stays under the avatar', () => {

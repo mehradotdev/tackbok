@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import type { NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
 import { ActivityIndicator, RefreshControl, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
 import { format, subDays, startOfDay } from 'date-fns';
 import { LegendList } from '@legendapp/list/react-native';
@@ -18,7 +19,9 @@ import { Text } from '~/components/ui/text';
 import { TimelineItem } from './GratitudeTimelineItem';
 import { GratitudeMilestone, isMilestone } from './GratitudeMilestone';
 import { ThemeBackdrop } from '~/components/backdrops/ThemeBackdrop';
+import { useSettingsStore } from '~/lib/settings';
 import { useSplashActive } from '~/lib/splash';
+import { getThemeConfig } from '~/lib/theme/themes';
 import { CloudRestoreCard } from './CloudRestoreCard';
 import { ConflictNoticeCard } from './ConflictNoticeCard';
 import { SampleEntriesBanner } from './SampleEntriesBanner';
@@ -72,6 +75,11 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
   // Creating the backdrop's canvas during the launch animation stalls its zoom
   // for 150–300 ms on slower Android phones, so the scene fades in after it.
   const splashActive = useSplashActive((s) => s.active);
+  // Home keeps its content clear of a camera cutout in landscape; the scene
+  // runs under it. RTL swaps these offsets the way it swaps SafeAreaView's
+  // padding, so they always undo it.
+  const insets = useSafeAreaInsets();
+  const hasScene = !!getThemeConfig(useSettingsStore((s) => s.theme)).backdropId;
 
   // Track expanded state for each day group
   const [expandedDays, setExpandedDays] = useState<Set<number>>(
@@ -219,8 +227,10 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
         <Animated.View
           entering={FadeIn.duration(300)}
           pointerEvents="none"
-          style={StyleSheet.absoluteFill}>
-          <ThemeBackdrop celebrate underHeader />
+          // Some scenes let the screen's colour through, so it goes along.
+          className={hasScene ? 'bg-background' : undefined}
+          style={[StyleSheet.absoluteFill, { left: -insets.left, right: -insets.right }]}>
+          <ThemeBackdrop celebrate underHeader surface />
         </Animated.View>
       )}
       <LegendList

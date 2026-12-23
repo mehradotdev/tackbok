@@ -14,6 +14,7 @@ import { useDerivedValue } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
 import { easeInOutQuad, pingPong } from './loop-phase';
 import { useForwardTime } from './scene-kit';
+import { useBackdropCanvasAndroid } from './backdrop-surface';
 
 const SKYLIGHT_OPACITY = 0.12;
 const DAPPLE_OPACITY = 0.12;
@@ -96,12 +97,14 @@ function buildFrond(
  * right, brass berries as accents, all in Clemens's daylight sage tokens.
  */
 export function BotanicalBackdrop({ preview = false }: { preview?: boolean }) {
+  const android = useBackdropCanvasAndroid();
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
-  const [primary, ring, accent] = useCSSVariable([
+  const [primary, ring, accent, background] = useCSSVariable([
     '--color-primary',
     '--color-ring',
     '--color-accent',
-  ]) as [string | undefined, string | undefined, string | undefined];
+    '--color-background',
+  ]) as [string | undefined, string | undefined, string | undefined, string | undefined];
 
   // 0 → 1 → 0 phases driving the dapple drift and the hanging-sprig sway
   // (sway rests at 0.5); they run only while the screen is focused and stay
@@ -188,7 +191,18 @@ export function BotanicalBackdrop({ preview = false }: { preview?: boolean }) {
         )
       }>
       {width > 0 && height > 0 && (
-        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" android={android}>
+          {/* An opaque SurfaceView shows black wherever nothing is drawn, and
+              this scene is otherwise translucent over the screen's colour. */}
+          {android && (
+            <Rect
+              x={0}
+              y={0}
+              width={width}
+              height={height}
+              color={background ?? '#dde8d8'}
+            />
+          )}
           {/* Skylight: soft light falling from the top, like the mood board kitchen */}
           <Group opacity={SKYLIGHT_OPACITY}>
             <Rect x={0} y={0} width={width} height={height * 0.5}>
