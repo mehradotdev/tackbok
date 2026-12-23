@@ -40,7 +40,8 @@ export const NEW_FEATURES: readonly NewFeature[] = [
   { id: 'themes', version: '2.0.1', surfaces: ['profileMenu', 'appearance', 'themeRow'] },
   {
     id: 'appIcon',
-    version: '2.0.0',
+    // 2.0.1 announces the KitchenWiz icon.
+    version: '2.0.1',
     surfaces: ['profileMenu', 'appearance', 'appIconRow'],
   },
   {

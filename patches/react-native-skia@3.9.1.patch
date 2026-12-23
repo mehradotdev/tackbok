@@ -102,3 +102,28 @@ index 853bf9440c5fde896799b5907dd18da47478b033..b1a982973f037afd93f18fcffd90247e
  
    /**
     * Whether views render in Display P3 rather than sRGB: true on Apple
+diff --git a/cpp/rnskia/RNSkThreadPool.h b/cpp/rnskia/RNSkThreadPool.h
+index 5c84a0fb37b59dcdf9930c658dca4f3d821c7a63..8d04d0d313798ab14f241a4eb060333f0805ad9a 100644
+--- a/cpp/rnskia/RNSkThreadPool.h
++++ b/cpp/rnskia/RNSkThreadPool.h
+@@ -18,6 +18,7 @@
+ #include <pthread.h>
+ #include <pthread/qos.h>
+ #elif defined(__ANDROID__)
++#include <fbjni/fbjni.h>
+ #include <pthread.h>
+ #include <sys/resource.h>
+ #include <unistd.h>
+@@ -183,6 +184,12 @@ private:
+ 
+   void run(unsigned index) {
+     configureThread(index);
++#if defined(__ANDROID__)
++    // Attached to the JVM for the thread's life (it never ends): every frame
++    // calls into Java (the density, the present request), and a ThreadScope on
++    // a thread that isn't attached creates and destroys a Java thread each time.
++    facebook::jni::ThreadScope attached;
++#endif
+     auto &worker = *_workers[index];
+     // The last idle request this thread served, and when it ran a job last.
+     uint64_t served = 0;
