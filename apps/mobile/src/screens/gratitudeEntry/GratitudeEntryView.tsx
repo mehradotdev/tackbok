@@ -18,6 +18,7 @@ import { Text } from '~/components/ui/text';
 import { toast } from '~/components/ui/toast';
 import { Button } from '~/components/ui/button';
 import { Icon } from '~/components/ui/icon';
+import { HeaderLine } from '~/components/HeaderLine';
 import { PolaroidPhoto } from '~/components/PolaroidPhoto';
 import { AudioPlayer } from '~/components/AudioPlayer';
 import { OtherVersionBanner } from '~/components/OtherVersionBanner';
@@ -110,7 +111,7 @@ export function GratitudeEntryView({
   return (
     <>
       {/* Header */}
-      <View className="flex-row items-center px-4 py-2 border-b border-border">
+      <View className="flex-row items-center px-4 py-2">
         {/* Back button - fixed width for symmetry */}
         <View className="w-20">
           <Button
@@ -167,6 +168,7 @@ export function GratitudeEntryView({
           </Button>
         </View>
       </View>
+      <HeaderLine />
 
       {/* Content */}
       <ScrollView className="flex-1" contentContainerClassName="px-4 pt-3 pb-safe-or-20">

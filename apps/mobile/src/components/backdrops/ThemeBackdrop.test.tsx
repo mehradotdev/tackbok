@@ -15,6 +15,7 @@ jest.mock('react-native', () => ({
   Platform: { OS: 'android', Version: 31 },
   StyleSheet: { absoluteFill: {} },
 }));
+jest.mock('expo-router', () => ({ useFocusEffect: () => {} }));
 jest.mock('react-native-reanimated', () => ({
   __esModule: true,
   default: { View: 'AnimatedView' },

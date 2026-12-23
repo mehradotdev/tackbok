@@ -639,6 +639,41 @@ export const THEME_DEFINITIONS = [
     },
   },
   {
+    id: 'kitchenwiz',
+    name: 'KitchenWiz',
+    description: 'A sunny kitchen counter with a steaming jade pot',
+    variant: 'light',
+    enableTimelineBorders: false,
+    backdropId: 'kitchenwiz',
+    defaultTitleFontId: 'figtree',
+    bodyFontPackId: 'inter',
+    tokens: {
+      '--color-background': '#e6dacb',
+      '--color-foreground': '#1f1d1a',
+      '--color-card': '#ffffff',
+      '--color-card-foreground': '#1f1d1a',
+      '--color-popover': '#ffffff',
+      '--color-popover-foreground': '#1f1d1a',
+      '--color-primary': '#5a7f17',
+      '--color-primary-foreground': '#ffffff',
+      '--color-secondary': '#efe6d9',
+      '--color-secondary-foreground': '#1f1d1a',
+      '--color-muted': '#efe6d9',
+      '--color-muted-foreground': '#5b554c',
+      '--color-accent': '#d9c8aa',
+      '--color-accent-foreground': '#1f1d1a',
+      '--color-destructive': '#b3361f',
+      '--color-destructive-foreground': '#ffffff',
+      '--color-border': '#cdbfab',
+      '--color-input': '#e0d4c3',
+      '--color-ring': '#0170c8',
+      '--color-active-overlay': 'rgba(31, 29, 26, 0.1)',
+      '--theme-radius': '12px',
+      '--theme-border-width': '1px',
+      '--theme-shadow': '0 6px 16px 0 rgba(31, 29, 26, 0.1)',
+    },
+  },
+  {
     id: 'christmas',
     name: 'Christmas',
     description: 'Snow falling on a moonlit pine valley',
@@ -1166,6 +1201,13 @@ export const ERIKA_TEXT_CONTRAST = 4.7;
  *  shortcut: muted prompt text is not covered (as in Higa and Erika); target the
  *  muted colour if prompts need AA over the view. */
 export const DENISE_TEXT_CONTRAST = 4.7;
+
+/** Body-text contrast KitchenWiz's counter keeps against the foreground: the
+ *  scene lifts any darker pixel toward the wall (4.6 targets 4.5:1 after the
+ *  fine dither), except the bare walnut board. Steam only lightens it.
+ *  shortcut: muted prompt text is not covered (as in Higa and Erika); target the
+ *  muted colour if prompts need AA over the still life. */
+export const KITCHENWIZ_TEXT_CONTRAST = 4.6;
 
 /** Backdrop art colors for the festive scenes; the sky uses the theme background. */
 export const CHRISTMAS_PALETTE = {

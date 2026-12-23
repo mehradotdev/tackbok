@@ -11,6 +11,7 @@ import {
   type SkRect,
   type SkRuntimeEffect,
 } from 'react-native-skia';
+import { makeMutable } from 'react-native-reanimated';
 import { useFrameClock } from '~/hooks/useFrameClock';
 import { backdropCoveredNow, useBackdropCovered } from './backdrop-covered';
 import { BACKDROP_FPS } from './backdrop-fps';
@@ -57,7 +58,8 @@ export type ShaderInput = { image: SkImage; rect: SkRect; extendDown?: boolean }
  * Renders a detailed shader once into a texture at `density` pixels per point.
  * The shader always sees full-screen point coordinates; `region` limits the
  * texture to the part of the screen the art covers. `input`, if given, is the
- * shader's one child. Memoize `uniforms` and `input`: new ones draw it again.
+ * shader's one child. `overlay` is drawn on top in screen points. Memoize
+ * `uniforms`, `input` and `overlay`: new ones draw it again.
  */
 export function useShaderTexture(
   effect: SkRuntimeEffect | null,
@@ -65,6 +67,7 @@ export function useShaderTexture(
   region: Region,
   density: number,
   input?: ShaderInput,
+  overlay?: ReactNode,
 ) {
   const { x, y, width, height } = region;
   const element = useMemo(
@@ -86,9 +89,10 @@ export function useShaderTexture(
             </Shader>
           </Rect>
         )}
+        {effect && overlay}
       </Group>
     ),
-    [effect, uniforms, x, y, width, height, density, input],
+    [effect, uniforms, x, y, width, height, density, input, overlay],
   );
   return useBakedTexture(
     element,
@@ -134,6 +138,10 @@ export function useWhileShown(onChange: (active: boolean) => (() => void) | void
   );
 }
 
+/** Shared by every forward-time scene on screen, so Home's and a pushed
+ *  screen's show the same moment during a transition (see `useFrameClock`). */
+const FORWARD_TIME = makeMutable(0);
+
 /**
  * Seconds of forward motion (falling snow, rising bubbles) while the scene is on
  * screen, ticking at `BACKDROP_FPS`; frozen for previews, Reduce Motion,
@@ -141,7 +149,11 @@ export function useWhileShown(onChange: (active: boolean) => (() => void) | void
  */
 export function useForwardTime(preview: boolean) {
   const reducedMotion = useBackdropReducedMotion();
-  const { time, setRunning, reset } = useFrameClock(BACKDROP_FPS, WRAP_SECONDS);
+  const { time, setRunning, reset } = useFrameClock(
+    BACKDROP_FPS,
+    WRAP_SECONDS,
+    FORWARD_TIME,
+  );
   useWhileShown(
     useCallback(
       (active: boolean) => {
