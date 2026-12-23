@@ -137,12 +137,12 @@ Tacksamhetsdagbok med öppen källkod. Dagens tack med foto, röst och humör.
 
 En mysig liten uppdatering till högtiderna:
 
-🍳 Temat KitchenWiz: ett soligt kök med en stilla ångande gryta, och en matchande appikon.
+🍳 Temat KitchenWiz: ett soligt kök med en lätt ångande gryta och en matchande appikon.
 🌍 Olá! Nu finns Tackbok på portugisiska.
-🔄 Dra för att synka: dra nedåt på startsidan för att synka din Drive-kopia.
-🎅 Festliga detaljer: tomteluva och lite snö på startsidan, och en omritad julikon.
-🔋 Lättare animerade teman: mindre ström och minne.
-🐛 Rättningar: ingen påminnelse om du redan skrivit i dag, och ingen startkrasch på vissa äldre telefoner.
+🔄 Dra nedåt på startsidan för att synka din säkerhetskopia på Drive.
+🎅 Festliga detaljer: en tomteluva och lite snö på startsidan och en omritad julikon.
+🔋 Animerade teman kräver mindre ström och minne.
+🐛 Rättningar: ingen påminnelse om du redan skrivit i dag och inga fler krascher vid start på vissa äldre telefoner.
 
 ### Description
 
@@ -202,14 +202,14 @@ Diario de gratitud de código abierto. Anota tus gracias con fotos, voz y ánimo
 
 ### What's new
 
-Una pequeña y acogedora actualización para las fiestas:
+Una acogedora actualización para las fiestas:
 
 🍳 Tema KitchenWiz: cocina soleada, olla humeante e icono a juego.
 🌍 Olá! Tackbok ya habla portugués.
-🔄 Desliza hacia abajo en el inicio para sincronizar tu copia en Drive.
+🔄 Desliza hacia abajo en el inicio de la app para sincronizar tu copia en Drive.
 🎅 Toques festivos: gorro navideño y algo de nieve en el inicio, e icono de Navidad rediseñado.
-🔋 Temas animados más ligeros: menos energía y memoria.
-🐛 Correcciones: sin recordatorio si ya hay una entrada de hoy y sin cierres al abrir en algunos teléfonos antiguos.
+🔋 Los temas animados usan menos energía y memoria.
+🐛 Correcciones: sin recordatorio si ya hay entrada de hoy y sin fallos al abrir la app en algunos teléfonos antiguos.
 
 ### Description
 
@@ -269,13 +269,13 @@ Diario della gratitudine open source: i tuoi grazie con foto, voce e umore.
 
 ### What's new
 
-Un piccolo aggiornamento accogliente per le feste:
+Un piccolo aggiornamento dal sapore di festa:
 
 🍳 Tema KitchenWiz: cucina soleggiata, pentola fumante e icona abbinata.
 🌍 Olá! Ora Tackbok parla portoghese.
-🔄 Trascina giù la Home per sincronizzare il backup su Drive.
-🎅 Dettagli festivi: cappello di Babbo Natale e un po' di neve nella Home, e icona di Natale ridisegnata.
-🔋 Temi animati più leggeri: meno energia e memoria.
+🔄 Trascina giù la Home dell'app per sincronizzare il backup su Drive.
+🎅 Dettagli festivi: cappello di Babbo Natale, un po' di neve nella Home e icona natalizia ridisegnata.
+🔋 I temi animati usano meno energia e memoria.
 🐛 Correzioni: niente promemoria se hai già scritto oggi e niente più crash all'avvio su alcuni vecchi telefoni.
 
 ### Description
@@ -336,14 +336,14 @@ Journal de gratitude open source. Notez vos mercis avec photos, voix et humeur.
 
 ### What's new
 
-Une mise à jour douillette pour les fêtes :
+Une douce mise à jour pour les fêtes :
 
 🍳 Thème KitchenWiz : cuisine ensoleillée, marmite fumante et icône assortie.
 🌍 Olá ! Tackbok parle portugais.
-🔄 Tirez l'accueil vers le bas pour synchroniser avec Drive.
-🎅 Touches festives : bonnet de Père Noël et flocons sur l'accueil, icône de Noël redessinée.
-🔋 Thèmes animés plus légers : moins d'énergie et de mémoire.
-🐛 Corrections : pas de rappel si vous avez déjà écrit aujourd'hui, ni de plantage au lancement sur certains vieux téléphones.
+🔄 Tirez l'écran principal vers le bas pour synchroniser avec Drive.
+🎅 Touches festives : bonnet de Noël et flocons sur l'écran principal, icône de Noël redessinée.
+🔋 Les thèmes animés utilisent moins d'énergie et de mémoire.
+🐛 Corrections : pas de rappel si vous avez écrit aujourd'hui ni de plantage au lancement sur certains vieux téléphones.
 
 ### Description
 
@@ -407,10 +407,10 @@ Tackbok: дневник благодарности
 
 🍳 Тема KitchenWiz: солнечная кухня, пар над кастрюлей и значок в тон.
 🌍 Olá! Tackbok теперь говорит по-португальски.
-🔄 Потяните главный экран вниз для синхронизации с Google Диском.
-🎅 Праздничное настроение: шапка Санты и лёгкий снег на главном экране, новый вид рождественского значка.
-🔋 Анимированные темы легче: меньше энергии и памяти.
-🐛 Исправления: без напоминания, если вы сегодня уже писали, и без сбоя при запуске на некоторых старых телефонах.
+🔄 Потяните главный экран Tackbok вниз для синхронизации с Google Диском.
+🎅 Праздничное настроение: шапка Санты и снежок на главном экране, обновлённый рождественский значок.
+🔋 Анимированные темы тратят меньше энергии и памяти.
+🐛 Исправления: нет напоминания, если вы сегодня уже писали, и нет сбоя при запуске на некоторых старых телефонах.
 
 ### Description
 
@@ -472,12 +472,12 @@ Diário de gratidão de código aberto. Anote o dia e o seu humor, com fotos e v
 
 Uma atualização aconchegante para as festas:
 
-🍳 Tema KitchenWiz: cozinha ensolarada, panela fumegante e ícone para combinar.
-🌍 Olá! O Tackbok agora fala a sua língua.
-🔄 Puxe a página inicial para baixo e sincronize o backup no Drive.
+🍳 Tema KitchenWiz: cozinha ensolarada, panela fumegante e ícone no mesmo estilo.
+🌍 Olá! O Tackbok agora fala português.
+🔄 Puxe a página inicial do app para baixo e sincronize o backup no Drive.
 🎅 Toques festivos: gorro de Natal, um pouco de neve na página inicial e ícone de Natal redesenhado.
-🔋 Temas animados mais leves: menos energia e memória.
-🐛 Correções: sem lembrete se já escreveu hoje e sem falhas ao abrir o app em alguns telefones antigos.
+🔋 Temas animados usam menos energia e memória.
+🐛 Correções: sem lembrete se você já escreveu hoje e sem falhas ao abrir o app em alguns telefones antigos.
 
 ### Description
 
@@ -522,8 +522,8 @@ What's new uses Play's 500 limit; the App Store allows 4000.
 | ---- | ------------- | ------------- | ---------------------- | -------------- | ---------------------- | ---------------- | ------------------ |
 | en   | 27            | 26            | 113                    | 97             | 80                     | 482              | 1460               |
 | sv   | 27            | 28            | 123                    | 99             | 74                     | 497              | 1509               |
-| es   | 28            | 27            | 139                    | 96             | 79                     | 500              | 1612               |
-| it   | 30            | 21            | 124                    | 95             | 75                     | 496              | 1667               |
+| es   | 28            | 27            | 139                    | 96             | 79                     | 498              | 1612               |
+| it   | 30            | 21            | 124                    | 95             | 75                     | 493              | 1667               |
 | fr   | 30            | 20            | 156                    | 96             | 79                     | 500              | 1737               |
-| ru   | 30            | 27            | 121                    | 94             | 77                     | 492              | 1637               |
-| pt   | 28            | 26            | 135                    | 96             | 80                     | 496              | 1694               |
+| ru   | 30            | 27            | 121                    | 94             | 77                     | 496              | 1637               |
+| pt   | 28            | 26            | 135                    | 96             | 80                     | 500              | 1694               |

@@ -39,7 +39,7 @@ For each of the two languages:
 For every language already on the App Store:
 
 - [ ] Paste What's new from `store-text.md`, with the emoji removed.
-- [ ] Paste the description from `store-text.md` again (14 languages).
+- [ ] Paste the description from `store-text.md` again (it now says 14 languages).
 
 ## Google Play Console
 
@@ -59,11 +59,13 @@ For each of the two languages:
 For the 2.0.1 release itself, once for all languages:
 
 - [ ] Release notes: paste all of [`play-release-notes.txt`](play-release-notes.txt),
-      which includes `<pt-BR>` and `<pt-PT>`.
+      which includes `<pt-BR>` and `<pt-PT>`. It has no `<ru-RU>` block, same as for
+      2.0.0; if Google Play has a Russian listing, add the Russian text from
+      `store-text.md`.
 
 For every language already on Google Play (and the Galaxy Store):
 
-- [ ] Paste the full description from `store-text.md` again (14 languages).
+- [ ] Paste the full description from `store-text.md` again (it now says 14 languages).
 - [ ] Galaxy Store: also paste What's new from `store-text.md`, emoji included.
 
 `contact-sheets/` is for review only. Don't upload it.
