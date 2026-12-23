@@ -269,10 +269,12 @@ export default function Layout() {
     };
   }, [devSetupReady, hasHydrated, launchAnimating, profileReady, success]);
 
-  // Without a launch animation (app lock, a link) nothing has asked yet.
+  // Without a launch animation (app lock, a link) nothing has asked yet. The
+  // timeout gets the answer in before a scene on a surface is revealed: without a
+  // GPU that is black (SURFACE_REVEAL_DELAY_MS).
   useEffect(() => {
     if (launchAnimating) return;
-    const idle = requestIdleCallback(() => canDrawSkia());
+    const idle = requestIdleCallback(() => canDrawSkia(), { timeout: 200 });
     return () => cancelIdleCallback(idle);
   }, [launchAnimating]);
 

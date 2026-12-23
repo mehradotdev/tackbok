@@ -14,7 +14,8 @@ import type { Canvas } from 'react-native-skia';
  * sliding push dragged each screen's hole sideways, so the screens that draw a
  * surface over Home (MatchedSceneBackdrop) fade instead, with their scene at
  * Home's position and on Home's clock: during the fade both surfaces show the
- * same picture in the same place.
+ * same picture in the same place. Over a screen without a scene they wait and
+ * fade the scene in late, as Home does.
  */
 export const BackdropSurfaceContext = createContext(false);
 

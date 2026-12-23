@@ -75,8 +75,8 @@ export const BACKDROPS: Record<BackdropId, ComponentType<BackdropProps>> = {
  * Renders the active theme's backdrop art, or nothing for themes without one and
  * on phones Skia can't draw on —
  * always safe to mount. Place as the first child of a screen's root view so
- * the scene sits behind the content. Only the home timeline passes `celebrate`
- * and `underHeader`.
+ * the scene sits behind the content. Only the home timeline passes `celebrate`;
+ * it and `MatchedSceneBackdrop` pass `underHeader`.
  */
 export function ThemeBackdrop({
   celebrate = false,

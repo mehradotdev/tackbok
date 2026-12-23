@@ -30,8 +30,9 @@ export function canDrawSkia(): boolean {
 /**
  * `canDrawSkia` for components, which never asks and so never holds up a render:
  * true until the answer is known, during the launch animation or just after launch
- * when there is none. Until then a phone without a GPU has blank, see-through
- * canvases, which look the same as no canvas.
+ * when there is none. Until then a phone without a GPU has blank canvases. They are
+ * see-through, which looks the same as no canvas, except on a SurfaceView: that is
+ * black, and the reveal delay hides it (see `backdrop-surface.ts`).
  */
 export function useCanDrawSkia(): boolean {
   return useSkiaGpu((s) => s.canDraw !== false);
