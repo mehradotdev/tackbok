@@ -598,7 +598,7 @@ function KitchenWizScene({ width, height, preview }: Size & { preview: boolean }
     '--color-foreground',
   ]);
   // The steam rises with time that only moves forward.
-  const time = useForwardTime(preview);
+  const time = useForwardTime(preview, SLOW_SCENE_FPS);
   const wall = typeof background === 'string' ? background : '#e6dacb';
   const ink = typeof foreground === 'string' ? foreground : '#1f1d1a';
   const scene = useMemo(
