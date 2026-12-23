@@ -44,6 +44,7 @@ import {
 import { APP_FONT_ASSETS } from '~/lib/theme/fonts';
 import { AchievementDialogHost } from '~/components/achievement-dialog-host';
 import { SplashAnimation } from '~/components/SplashAnimation';
+import { canDrawSkia } from '~/lib/skiaGpu';
 import {
   endSplash,
   getSplashMode,
@@ -267,6 +268,13 @@ export default function Layout() {
       cloudSyncRuntime.stop();
     };
   }, [devSetupReady, hasHydrated, launchAnimating, profileReady, success]);
+
+  // Without a launch animation (app lock, a link) nothing has asked yet.
+  useEffect(() => {
+    if (launchAnimating) return;
+    const idle = requestIdleCallback(() => canDrawSkia());
+    return () => cancelIdleCallback(idle);
+  }, [launchAnimating]);
 
   // A donation that was pending (UPI, Ask to Buy) can complete while the app is
   // closed or on another screen. Only devices with such a donation, or with an

@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Calendar, ChevronLeft, ChevronRight, PawPrint, Plus } from 'lucide-react-native';
 import { cn } from 'tailwind-variants';
 import { useSettingsStore } from '~/lib/settings';
+import { useCanDrawSkia } from '~/lib/skiaGpu';
 import { usePetInteraction } from '~/components/backdrops/PetInteraction';
 import { gratitudeDockHeight } from './gratitude-dock-layout';
 import { useCoachMarkTarget } from './coachMarkTargets';
@@ -115,7 +116,9 @@ export function GratitudeActionDock(props: GratitudeActionDockProps) {
   const { bottom: bottomInset } = useSafeAreaInsets();
   const theme = useSettingsStore((s) => s.theme);
   const pet = usePetInteraction();
-  const showPet = (theme === 'shiro' || theme === 'shadow') && pet !== null;
+  // No pet to play with where the scene can't be drawn.
+  const canDraw = useCanDrawSkia();
+  const showPet = (theme === 'shiro' || theme === 'shadow') && pet !== null && canDraw;
   const minimumHeight =
     gratitudeDockHeight(showPet) +
     bottomInset +

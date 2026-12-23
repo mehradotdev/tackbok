@@ -34,6 +34,7 @@ import {
   type ConfettiShape,
   type Rect,
 } from '~/lib/milestone-confetti';
+import { useCanDrawSkia } from '~/lib/skiaGpu';
 
 /** Lets the dialog's fade-in start first; also covers Android's late first Skia draw. */
 const START_DELAY_MS = 150;
@@ -106,9 +107,13 @@ type MilestoneConfettiProps = {
 /**
  * One Skia canvas over the milestone dialog; it takes no touches. Every frame
  * re-records a single picture on the UI thread from the closed-form poses, so
- * the JS thread is idle while it plays.
+ * the JS thread is idle while it plays. A phone Skia can't draw on gets none.
  */
-export function MilestoneConfetti({
+export function MilestoneConfetti(props: MilestoneConfettiProps) {
+  return useCanDrawSkia() ? <Confetti {...props} /> : null;
+}
+
+function Confetti({
   card,
   themeId,
   journaledDays,

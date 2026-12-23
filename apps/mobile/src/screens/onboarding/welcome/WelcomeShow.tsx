@@ -40,6 +40,7 @@ import {
 } from 'react-native-skia';
 import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
+import { useCanDrawSkia } from '~/lib/skiaGpu';
 import { useSplashActive } from '~/lib/splash';
 import {
   getTitleFont,
@@ -48,7 +49,7 @@ import {
 } from '~/lib/theme/typography';
 import { getThemeConfig, type ThemeId } from '~/lib/theme/themes';
 import { BACKDROPS, ThemeBackdrop } from '~/components/backdrops/ThemeBackdrop';
-import { TACKBOK_LOGO_PATHS } from '~/components/TackbokLogo';
+import { TACKBOK_LOGO_PATHS, TackbokLogo } from '~/components/TackbokLogo';
 import { Text } from '~/components/ui/text';
 import {
   GREETING_COUNT,
@@ -137,7 +138,8 @@ export function useWelcomeShow() {
   const { locale } = useTranslation();
   const themeId = useSettingsStore((s) => s.theme);
   const { width, height } = useWindowDimensions();
-  const stillsOn = canShowStills(width, height);
+  const canDraw = useCanDrawSkia();
+  const stillsOn = canDraw && canShowStills(width, height);
 
   const words = useMemo(() => orderGreetings(locale), [locale]);
   const stops = useMemo(() => showStops(themeId), [themeId]);
@@ -243,19 +245,36 @@ export function useWelcomeShowLayout(show: WelcomeShow) {
   return { logoCenter, taglineRef, footerRef, measureVeil };
 }
 
-/**
- * Full-screen pictures behind the screen; the live art fades in once settled.
- * With a theme dial (`cycle`), the backdrop then follows the dial.
- */
-export function WelcomeShowBackdrop({
-  show,
-  logoCenter,
-  cycle,
-}: {
+interface WelcomeShowBackdropProps {
   show: WelcomeShow;
   logoCenter: SharedValue<[number, number]>;
   cycle?: ThemeCycle;
-}) {
+}
+
+/** The theme on screen: the show's until it settles, then the dial's. */
+function shownTheme(show: WelcomeShow, cycle: ThemeCycle | undefined) {
+  return show.settled && cycle ? cycle.shownThemeId : show.shownThemeId;
+}
+
+/**
+ * Full-screen pictures behind the screen; the live art fades in once settled.
+ * With a theme dial (`cycle`), the backdrop then follows the dial. A phone Skia
+ * can't draw on gets each theme's plain colour instead, changing together with
+ * the text on it.
+ */
+export function WelcomeShowBackdrop(props: WelcomeShowBackdropProps) {
+  const canDraw = useCanDrawSkia();
+  if (canDraw) return <DrawnBackdrop {...props} />;
+  const { background } = stopFor(shownTheme(props.show, props.cycle));
+  return (
+    <View
+      pointerEvents="none"
+      style={[StyleSheet.absoluteFill, { backgroundColor: background }]}
+    />
+  );
+}
+
+function DrawnBackdrop({ show, logoCenter, cycle }: WelcomeShowBackdropProps) {
   const { isRTL } = useTranslation();
   const { width, height } = useWindowDimensions();
   const { clock, settled, stops, images, veilTop } = show;
@@ -474,7 +493,8 @@ export function WelcomeShowStage({
   const themeId = useSettingsStore((s) => s.theme);
   const titleFont = useSettingsStore((s) => s.titleFont);
   const { clock, finish, words, stops, wordIndex } = show;
-  const { logoPaths: paths } = skiaAssets();
+  const canDraw = useCanDrawSkia();
+  const paths = canDraw ? skiaAssets().logoPaths : [];
   const logoRef = useRef<ComponentRef<typeof View>>(null);
   // The final circle opens from the logo. Measured again on every greeting:
   // the first layout can land mid screen transition (a replay) or the content
@@ -595,32 +615,45 @@ export function WelcomeShowStage({
       accessibilityRole="header"
       accessibilityLabel={t('common.tackbok')}>
       <View ref={logoRef} onLayout={measureLogo}>
-        <Canvas style={{ width: LOGO_BOX, height: LOGO_BOX_H }}>
-          <Group transform={lift}>
-            {[
-              { clip: rect(0, 0, LOGO_BOX / 2, LOGO_BOX_H), transform: leftWing },
-              {
-                clip: rect(LOGO_BOX / 2, 0, LOGO_BOX / 2, LOGO_BOX_H),
-                transform: rightWing,
-              },
-            ].map((half, i) => (
-              <Group
-                key={i}
-                origin={vec(LOGO_BOX / 2, LOGO_BOX_H / 2)}
-                transform={half.transform}
-                clip={half.clip}>
+        {canDraw ? (
+          <Canvas style={{ width: LOGO_BOX, height: LOGO_BOX_H }}>
+            <Group transform={lift}>
+              {[
+                { clip: rect(0, 0, LOGO_BOX / 2, LOGO_BOX_H), transform: leftWing },
+                {
+                  clip: rect(LOGO_BOX / 2, 0, LOGO_BOX / 2, LOGO_BOX_H),
+                  transform: rightWing,
+                },
+              ].map((half, i) => (
                 <Group
-                  transform={[
-                    { translateX: (LOGO_BOX - LOGO) / 2 },
-                    { translateY: (LOGO_BOX_H - LOGO) / 2 },
-                    { scale: LOGO / 250 },
-                  ]}>
-                  {paths.map((p, j) => p && <Path key={j} path={p} color={logoColor} />)}
+                  key={i}
+                  origin={vec(LOGO_BOX / 2, LOGO_BOX_H / 2)}
+                  transform={half.transform}
+                  clip={half.clip}>
+                  <Group
+                    transform={[
+                      { translateX: (LOGO_BOX - LOGO) / 2 },
+                      { translateY: (LOGO_BOX_H - LOGO) / 2 },
+                      { scale: LOGO / 250 },
+                    ]}>
+                    {paths.map(
+                      (p, j) => p && <Path key={j} path={p} color={logoColor} />,
+                    )}
+                  </Group>
                 </Group>
-              </Group>
-            ))}
-          </Group>
-        </Canvas>
+              ))}
+            </Group>
+          </Canvas>
+        ) : (
+          <View
+            style={{ width: LOGO_BOX, height: LOGO_BOX_H }}
+            className="items-center justify-center">
+            <TackbokLogo
+              size={LOGO}
+              color={stopFor(shownTheme(show, cycle)).foreground}
+            />
+          </View>
+        )}
       </View>
       <View className="min-h-20 mt-2 items-center justify-center px-6">
         {isFinal ? (

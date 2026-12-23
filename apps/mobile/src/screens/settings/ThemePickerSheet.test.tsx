@@ -12,6 +12,8 @@ const mockSettings = {
   setTheme: jest.fn(),
   setShowTimelineBorders: jest.fn(),
 };
+let mockCanDraw = true;
+jest.mock('~/lib/skiaGpu', () => ({ useCanDrawSkia: () => mockCanDraw }));
 jest.mock('~/lib/settings', () => ({
   useSettingsStore: Object.assign(
     (select: (state: typeof mockSettings) => unknown) => select(mockSettings),
@@ -65,6 +67,7 @@ let renderer: ReactTestRenderer | undefined;
 beforeEach(() => {
   jest.useFakeTimers({ now: new Date(2026, 6, 15) });
   mockVersion = '2.0.0';
+  mockCanDraw = true;
   mockSettings.theme = 'bea';
   mockSettings.festiveTouchesEnabled = true;
   mockTrack.mockClear();
@@ -176,4 +179,17 @@ test("draws a backdrop card's still once the card has a size", () => {
   ).toBe(true);
   expect(Object.values(PICKER_STILLS).some((s) => s.phone === phone)).toBe(true);
   expect(still()[0].props.fadeDuration).toBe(0);
+});
+
+test('shows cards without art, and every logo, where Skia cannot draw', () => {
+  const logos = () =>
+    renderer!.root.findAll((node) => String(node.type) === 'TackbokLogo').length;
+  render();
+  const withArt = logos();
+  act(() => renderer!.unmount());
+  mockCanDraw = false;
+  render();
+  // The two pet cards leave room for their pet instead of the logo.
+  expect(logos()).toBe(withArt + 2);
+  expect(renderer!.root.findAllByProps({ pointerEvents: 'none' })).toHaveLength(0);
 });
