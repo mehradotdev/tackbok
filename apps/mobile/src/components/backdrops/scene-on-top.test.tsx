@@ -10,9 +10,6 @@ jest.mock('react-native', () => ({
   useWindowDimensions: () => ({ width: 400, height: 900 }),
   StyleSheet: { absoluteFill: {} },
 }));
-jest.mock('react-native-safe-area-context', () => ({
-  useSafeAreaInsets: () => ({ left: 0, right: 0 }),
-}));
 jest.mock('react-native-skia', () => ({ Skia: { gpu: { isAvailable: true } } }));
 jest.mock('react-native-reanimated', () => ({
   __esModule: true,
@@ -111,8 +108,12 @@ function go(next: string[]) {
 }
 const push = (name: string) => go([...stack, name]);
 const pop = () => go(stack.slice(0, -1));
-const onSurface = (name: string): boolean =>
-  root.root.findByType(name as never).findByType('Scene' as never).props.onSurface;
+/** Whether the screen's scene waits and fades in; it must be on a surface. */
+const fadesIn = (name: string): boolean => {
+  const screen = root.root.findByType(name as never);
+  expect(screen.findByType('Scene' as never).props.onSurface).toBe(true);
+  return screen.findAllByType('Revealed' as never).length > 0;
+};
 
 const REVEAL_MS = 700;
 const wait = (ms: number) => act(() => jest.advanceTimersByTime(ms));
@@ -136,39 +137,39 @@ describe.each([
     jest.useRealTimers();
   });
 
-  it('draws on a surface from Home to an entry, and through a date to an entry', () => {
+  it('shows at once from Home to an entry, and through a date to an entry', () => {
     wait(REVEAL_MS);
     push('entry');
-    expect(onSurface('entry')).toBe(true);
+    expect(fadesIn('entry')).toBe(false);
     pop();
     push('date');
-    expect(onSurface('date')).toBe(true);
+    expect(fadesIn('date')).toBe(false);
     push('entry');
-    expect(onSurface('entry')).toBe(true);
+    expect(fadesIn('entry')).toBe(false);
   });
 
   it.each(['insights', 'otherVersions'])(
-    'keeps the normal canvas for an entry opened from %s',
+    'fades in late for an entry opened from %s',
     (screen) => {
       wait(REVEAL_MS);
       push(screen);
       push('entry');
-      expect(onSurface('entry')).toBe(false);
+      expect(fadesIn('entry')).toBe(true);
     },
   );
 
-  it("keeps the normal canvas for an entry opened from Home's search", () => {
+  it("fades in late for an entry opened from Home's search", () => {
     wait(REVEAL_MS);
     searching = true;
     go(stack);
     push('entry');
-    expect(onSurface('entry')).toBe(false);
+    expect(fadesIn('entry')).toBe(true);
     pop();
     searching = false;
     go(stack);
     wait(REVEAL_MS);
     push('entry');
-    expect(onSurface('entry')).toBe(true);
+    expect(fadesIn('entry')).toBe(false);
   });
 
   it('starts over when the theme changes under a focused Home', () => {
@@ -189,18 +190,18 @@ describe.each([
     expect(isSceneOnTop()).toBe(false);
   });
 
-  it('draws on a surface again as soon as Home is back', () => {
+  it('shows at once again as soon as Home is back', () => {
     wait(REVEAL_MS);
     push('insights');
     pop();
     push('entry');
-    expect(onSurface('entry')).toBe(true);
+    expect(fadesIn('entry')).toBe(false);
   });
 
-  it("keeps the normal canvas for an entry opened before Home's own scene has shown", () => {
+  it("fades in late for an entry opened before Home's own scene has shown", () => {
     wait(REVEAL_MS - 1);
     push('entry');
-    expect(onSurface('entry')).toBe(false);
+    expect(fadesIn('entry')).toBe(true);
     // Home blurred first, so its pending mark must not land on this screen.
     pop();
     push('insights');
@@ -208,12 +209,17 @@ describe.each([
     expect(isSceneOnTop()).toBe(false);
   });
 
-  it('keeps the normal canvas for an entry over a date opened from Insights', () => {
+  it('fades in late from Insights to a date, and to an entry before that date shows', () => {
     wait(REVEAL_MS);
     push('insights');
     push('date');
-    expect(onSurface('date')).toBe(false);
+    expect(fadesIn('date')).toBe(true);
+    wait(REVEAL_MS - 1);
     push('entry');
-    expect(onSurface('entry')).toBe(false);
+    expect(fadesIn('entry')).toBe(true);
+    pop();
+    wait(1);
+    push('entry');
+    expect(fadesIn('entry')).toBe(false);
   });
 });

@@ -6,8 +6,8 @@ import { isSceneOnTop } from './scene-on-top';
 
 /**
  * A pushed screen's scene, drawn where Home's sits so the two line up during
- * the push and pop (#359). Over another scene on Android it gets its own
- * SurfaceView, like Home's. Above it the screen's own colour shows as a header strip.
+ * the push and pop (#359). On Android it gets its own SurfaceView, like Home's.
+ * Above it the screen's own colour shows as a header strip.
  *
  * shortcut: over another scene the push fade hides the new surface's first
  * frame only if it draws early in the fade (clean on the RMX3392); if a slower
@@ -25,10 +25,12 @@ export function MatchedSceneBackdrop() {
       : null;
   // Over a scene (Home, a date's entries), that scene shows through until this
   // surface draws and after it is gone. Over any other screen (Insights,
-  // Settings, a cold deep link) black would, so the scene keeps its normal
-  // canvas there. Fixed at mount: switching would remount the scene. Only right
-  // for a push: `router.replace` would take the scene underneath away.
-  const [surface] = useState(isSceneOnTop);
+  // Settings, search, a cold deep link) black would. On the way in the scene
+  // waits and fades in late, as Home's does. On the way back one black frame
+  // (~20 ms) can show at the end of the fade; that is accepted for the CPU the
+  // surface saves. Fixed at mount: switching would remount the scene. Only
+  // right for a push: `router.replace` would take the scene underneath away.
+  const [overScene] = useState(isSceneOnTop);
   return (
     <View
       pointerEvents="none"
@@ -44,7 +46,7 @@ export function MatchedSceneBackdrop() {
             }
           : StyleSheet.absoluteFill
       }>
-      <ThemeBackdrop underHeader surface={surface} reveal={false} />
+      <ThemeBackdrop underHeader surface reveal={!overScene} />
       {/* The strip above is the screen's colour; fade the scene's top edge
           into it so no hard line shows where a scene's sky differs. */}
       <View className="absolute inset-x-0 top-0 h-16 bg-linear-to-b from-background to-background/0" />

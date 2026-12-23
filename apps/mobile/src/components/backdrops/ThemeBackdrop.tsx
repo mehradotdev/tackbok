@@ -90,7 +90,7 @@ export function ThemeBackdrop({
   still?: boolean;
   /** On Android 12 and up, draw an animated scene into a SurfaceView below
    *  the window and fade it in once it has drawn (see backdrop-surface.ts).
-   *  For Home and the scenes pushed over it (MatchedSceneBackdrop). */
+   *  For Home and the screens that match its scene (MatchedSceneBackdrop). */
   surface?: boolean;
   /** False skips the reveal delay, for a screen pushed over the same scene:
    *  that scene shows until the new surface draws. */

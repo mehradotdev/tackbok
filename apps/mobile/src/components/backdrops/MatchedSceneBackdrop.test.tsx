@@ -44,12 +44,12 @@ const rect = (y: number, height: number) => ({
 const outerStyle = () => root.root.findAllByType('View' as never)[0].props.style;
 const backdrop = () => root.root.findByType('ThemeBackdrop' as never).props;
 
-it("sits where Home's scene is and draws on a surface over it", () => {
+it("sits where Home's scene is and shows at once over it", () => {
   mockSceneOnTop = true;
   act(() => setHomeSceneRect(rect(120, 700), home));
   render();
   expect(outerStyle()).toMatchObject({ left: 0, right: 0, top: 120, height: 700 });
-  expect(backdrop().surface).toBe(true);
+  expect(backdrop()).toMatchObject({ surface: true, reveal: false });
 });
 
 it("follows Home's scene when Home lays out again", () => {
@@ -59,24 +59,24 @@ it("follows Home's scene when Home lays out again", () => {
   expect(outerStyle()).toMatchObject({ top: 60, height: 330 });
 });
 
-it('keeps its normal canvas over a screen without a scene while Home is only covered', () => {
+it('fades in late over a screen without a scene while Home is only covered', () => {
   // Home → Insights → entry: Home's rect is still set.
   act(() => setHomeSceneRect(rect(120, 700), home));
   render();
   expect(outerStyle()).toMatchObject({ top: 120, height: 700 });
-  expect(backdrop().surface).toBe(false);
+  expect(backdrop()).toMatchObject({ surface: true, reveal: true });
 });
 
-it("fills the screen on its normal canvas without Home's scene", () => {
+it("fills the screen and fades in late without Home's scene", () => {
   render();
   expect(outerStyle()).toBe(StyleSheet.absoluteFill);
-  expect(backdrop().surface).toBe(false);
+  expect(backdrop()).toMatchObject({ surface: true, reveal: true });
   mockSceneOnTop = true;
-  // Home laying out later moves the scene but keeps the canvas, so the scene
+  // Home laying out later moves the scene but keeps the fade, so the scene
   // isn't remounted.
   act(() => setHomeSceneRect(rect(120, 700), home));
   expect(outerStyle()).toMatchObject({ top: 120, height: 700 });
-  expect(backdrop().surface).toBe(false);
+  expect(backdrop()).toMatchObject({ surface: true, reveal: true });
 });
 
 it('goes back to filling the screen when Home clears its rect', () => {
@@ -87,8 +87,8 @@ it('goes back to filling the screen when Home clears its rect', () => {
   expect(outerStyle()).toBe(StyleSheet.absoluteFill);
   mockSceneOnTop = false;
   rerender();
-  // Still on its surface: switching would remount the scene.
-  expect(backdrop().surface).toBe(true);
+  // Still without the fade: switching would remount the scene.
+  expect(backdrop()).toMatchObject({ surface: true, reveal: false });
 });
 
 // A covered Home doesn't lay out again, so its rect is from the old window.
