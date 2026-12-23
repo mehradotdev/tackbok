@@ -76,6 +76,9 @@ panel also takes an optional `tagline`, shown under the app name. Text never
 shrinks to fit: a caption that overflows its layout fails
 the render, so shorten it.
 
+Captions use Figtree, which has no Cyrillic, so Russian uses Inter instead
+(`captionFonts` in `render.mjs`). The app name on the `card` panel is always Figtree.
+
 ## What belongs where
 
 | Path            | Purpose                                                            |
@@ -86,7 +89,7 @@ the render, so shorten it.
 | `presets.mjs`   | Output sizes, store folders, and caption language → store locales  |
 | `render.mjs`    | Composes the panels and contact sheets                             |
 | `verify.mjs`    | Checks exports and rejection of invalid inputs                     |
-| `fonts.conf`    | Uses the repository's bundled fonts                                |
+| `fonts.conf`    | Lists the font folders: Figtree, and Inter for Russian             |
 | `demo-journal/` | Builds the made-up journal the captures show, with its two photos  |
 | `.cache/fonts/` | Disposable font cache, recreated automatically and ignored by Git  |
 
@@ -134,7 +137,8 @@ steps are in the screenshots README linked above.
 2. Update its `file` and `crop` in `inputs.json` if the layout moved. Crop
    coordinates are pixels in the original image.
 3. Edit captions in `captions/<language>.json`. For a new language, add its file
-   and its store locales in `presets.mjs`.
+   and its store locales in `presets.mjs`. If Figtree lacks its letters, also add a
+   font to `captionFonts` in `render.mjs` and its folder to `fonts.conf`.
 4. Render and inspect every contact sheet. Check text clipping, image sharpness,
    system bars, private information and accurate feature claims.
 

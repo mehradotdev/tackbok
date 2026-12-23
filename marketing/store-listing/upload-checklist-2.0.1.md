@@ -7,12 +7,13 @@ listed keep their screenshots (see
 say 14 languages instead of 13.
 
 Folder paths are relative to `marketing/screenshots/output/`, the renderer's
-git-ignored output. Portuguese is in `2.0.1/`. Russian was rendered with the 2.0.0 set
-and hasn't changed, so it is in `2.0.0/`. Rebuild them from the repository root with:
+git-ignored output. Use the Russian set in `2.0.1/`, which has cleaner titles in one
+font; the one in `2.0.0/` is what the Galaxy Store has. Rebuild both languages from the
+repository root with:
 
 ```sh
 bun marketing/screenshots/render.mjs --locale=pt --out=marketing/screenshots/output/2.0.1
-bun marketing/screenshots/render.mjs --locale=ru --out=marketing/screenshots/output/2.0.0
+bun marketing/screenshots/render.mjs --locale=ru --out=marketing/screenshots/output/2.0.1
 ```
 
 The text for every field is in [`store-text.md`](store-text.md) under
@@ -28,7 +29,7 @@ in name order (01 … 08).
 | ------------------------------ | ---------------------------------- | ------------------------------- |
 | Portuguese (Brazil), `pt-BR`   | `2.0.1/app-store/pt-BR/iphone-6.3` | `2.0.1/app-store/pt-BR/ipad-13` |
 | Portuguese (Portugal), `pt-PT` | `2.0.1/app-store/pt-PT/iphone-6.3` | `2.0.1/app-store/pt-PT/ipad-13` |
-| Russian, `ru`                  | `2.0.0/app-store/ru/iphone-6.3`    | `2.0.0/app-store/ru/ipad-13`    |
+| Russian, `ru`                  | `2.0.1/app-store/ru/iphone-6.3`    | `2.0.1/app-store/ru/ipad-13`    |
 
 For each of the three languages:
 
@@ -53,7 +54,7 @@ Grow → Store presence → Main store listing → Translations → add the lang
 | ------------------------------ | ------------------------------- | ------------------------------------ |
 | Portuguese (Brazil), `pt-BR`   | `2.0.1/google-play/pt-BR/phone` | `2.0.1/google-play/pt-BR/tablet-7in` |
 | Portuguese (Portugal), `pt-PT` | `2.0.1/google-play/pt-PT/phone` | `2.0.1/google-play/pt-PT/tablet-7in` |
-| Russian, `ru-RU`               | `2.0.0/google-play/ru-RU/phone` | `2.0.0/google-play/ru-RU/tablet-7in` |
+| Russian, `ru-RU`               | `2.0.1/google-play/ru-RU/phone` | `2.0.1/google-play/ru-RU/tablet-7in` |
 
 For each of the three languages:
 
