@@ -90,9 +90,19 @@ test.each([
   },
 );
 
-test('production iOS offers the Christmas icon', () => {
+// 2.0.0 on iOS: no registeredIcons, but Christmas is in the binary.
+test('an older iOS binary offers exactly the icons 2.0.0 shipped', () => {
   const { APP_ICON_CHOICES } = load({ native: fakeNative(), os: 'ios' });
-  expect(APP_ICON_CHOICES).toContain('Christmas');
+  expect(APP_ICON_CHOICES).toEqual(['Classic', ...ORIGINAL_ICONS, 'Christmas']);
+});
+
+test('iOS offers only the icons the binary registered', async () => {
+  const native = fakeNative(['Sage', 'Ocean']);
+  const { APP_ICON_CHOICES, useAppIconStore } = load({ native, os: 'ios' });
+
+  expect(APP_ICON_CHOICES).toEqual(['Classic', 'Sage', 'Ocean']);
+  await useAppIconStore.getState().setIcon('Ocean');
+  expect(native.setAppIcon).toHaveBeenLastCalledWith('Ocean', ['Sage', 'Ocean']);
 });
 
 test.each(['android', 'ios'] as const)(

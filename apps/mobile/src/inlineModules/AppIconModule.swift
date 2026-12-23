@@ -6,6 +6,14 @@ class AppIconModule: Module {
   func definition() -> ModuleDefinition {
     Name("AppIconModule")
 
+    // The alternate icons in this binary, so an over-the-air update never offers
+    // one it lacks. The asset catalog compiler lists them in Info.plist.
+    Constant("registeredIcons") { () -> [String] in
+      let icons = Bundle.main.object(forInfoDictionaryKey: "CFBundleIcons") as? [String: Any]
+      let alternates = icons?["CFBundleAlternateIcons"] as? [String: Any]
+      return alternates.map { Array($0.keys) } ?? []
+    }
+
     // `icons` (the alternate names) is only needed on Android.
     AsyncFunction("getAppIconName") { (_: [String]) -> String? in
       UIApplication.shared.alternateIconName
