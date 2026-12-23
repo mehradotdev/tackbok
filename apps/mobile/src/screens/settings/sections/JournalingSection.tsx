@@ -58,7 +58,10 @@ export function JournalingSection() {
         icon={ScrollText}
         rightElement={
           <Select value={currentValue} onValueChange={handlePromptsChange}>
-            <SelectTrigger className="min-w-30">
+            <SelectTrigger
+              className="min-w-30"
+              accessibilityLabel={t('journaling.journalPrompts')}
+              accessibilityValue={{ text: currentValue?.label }}>
               <SelectValue placeholder={t('journaling.off')} />
             </SelectTrigger>
             <SelectContent className="min-w-45">

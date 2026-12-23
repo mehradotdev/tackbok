@@ -58,6 +58,7 @@ export function TimelineSection() {
                 {t('appearance.numberOfLinesShownInTheTimeline')}
               </Text>
               <SettingsSlider
+                accessibilityLabel={t('appearance.timelineEntryLength')}
                 value={timelineEntryLength}
                 onValueChange={setTimelineEntryLength}
                 minimumValue={1}

@@ -108,7 +108,13 @@ function SelectContent({
       <FullWindowOverlay>
         <SelectPrimitive.Overlay style={StyleSheet.absoluteFill}>
           <TextClassContext.Provider value="text-popover-foreground">
-            <NativeOnlyAnimatedView className="z-50" entering={FadeIn} exiting={FadeOut}>
+            {/* Fills the overlay: the menu is absolutely positioned, and VoiceOver skips
+                everything inside a wrapper with no height. */}
+            <NativeOnlyAnimatedView
+              className="absolute inset-0 z-50"
+              pointerEvents="box-none"
+              entering={FadeIn}
+              exiting={FadeOut}>
               <SelectPrimitive.Content
                 className={cn(
                   'bg-popover border-border relative z-50 min-w-32 rounded-md border shadow-md shadow-black/5 p-1',

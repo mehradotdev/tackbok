@@ -229,8 +229,10 @@ export function HomeCoachMarks() {
     <Pressable
       className="absolute inset-0 z-50"
       onPress={handleAdvance}
-      accessibilityViewIsModal
-      accessibilityLabel={mark.text}>
+      // Not one element itself, so VoiceOver can reach Skip and Next in the bubble.
+      accessible={false}
+      importantForAccessibility="no"
+      accessibilityViewIsModal>
       {/* Measured coordinates are physical, so this layer lays out LTR even
           in RTL languages; the bubble's own content follows the language. */}
       <View

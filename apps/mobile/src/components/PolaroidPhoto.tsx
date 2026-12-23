@@ -15,7 +15,7 @@ interface PolaroidPhotoProps {
     height?: number;
   };
   onRemove?: () => void;
-  onPress?: () => void;
+  onPress: () => void;
   // Optional override for total horizontal padding (screen padding + component padding)
   // Default is 48 (px-4 = 32 + p-2 = 16)
   horizontalPadding?: number;
@@ -49,9 +49,9 @@ export function PolaroidPhoto({
     targetWidth = targetHeight * imageAspectRatio;
   }
 
-  const inner = (
+  return (
     <View
-      className="bg-popover p-2 pb-6 shadow-theme border-theme border-border"
+      className="bg-popover shadow-theme border-theme border-border"
       style={{
         alignSelf: 'center', // Center the polaroid if it's narrower than full width
         transform: [
@@ -60,20 +60,26 @@ export function PolaroidPhoto({
           },
         ],
       }}>
-      <Image
-        source={{ uri: getFullPhotoUri(photo.uri) }}
-        style={{
-          width: targetWidth,
-          height: targetHeight,
-        }}
-        resizeMode="contain"
-      />
-      {/* Remove photo button */}
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="imagebutton"
+        accessibilityLabel={t('entry.photo')}
+        className="p-2 pb-6">
+        <Image
+          source={{ uri: getFullPhotoUri(photo.uri) }}
+          style={{
+            width: targetWidth,
+            height: targetHeight,
+          }}
+          resizeMode="contain"
+        />
+      </Pressable>
+      {/* Beside the photo's button, not inside it, so VoiceOver can reach it. */}
       {onRemove && (
         <Button
           variant="ghost"
           size="none"
-          accessibilityLabel={t('common.remove')}
+          accessibilityLabel={t('profile.removePhoto')}
           onPress={onRemove}
           hitSlop={6}
           className="absolute top-1 right-1 z-10 rounded-full">
@@ -86,14 +92,4 @@ export function PolaroidPhoto({
       )}
     </View>
   );
-
-  if (onPress) {
-    return (
-      <Pressable onPress={onPress} style={{ alignSelf: 'center' }}>
-        {inner}
-      </Pressable>
-    );
-  }
-
-  return inner;
 }
