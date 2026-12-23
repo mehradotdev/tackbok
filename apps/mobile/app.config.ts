@@ -25,6 +25,7 @@ const nativeLocales = [
   'fr',
   'de',
   'ru',
+  'pt',
   'it',
   'hi',
   'ko',

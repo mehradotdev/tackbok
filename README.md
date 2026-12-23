@@ -86,7 +86,7 @@ No accounts. No ads. Your journal stays on your device.
 - **🎨 25+ Themes**: Light and dark palettes plus animated illustrated scenes (Denise, Giuseppe, Kristen, Higa and more), festive Christmas and New Year looks, alternate app icons, and customizable typography.
 - **⏰ Gentle Reminders**: Build a consistent daily rhythm with customizable notifications.
 - **📦 Bring Your History**: Full export/backup and restore, plus one-click import from **Presently**, **Gratitude App**, and Tackbok backups.
-- **🌍 13 Languages & RTL**: English, Swedish, Spanish, French, Italian, German, Russian, Korean, Hindi, Arabic, Hebrew, and Simplified and Traditional Chinese, with full right-to-left (RTL) support.
+- **🌍 14 Languages & RTL**: English, Swedish, Spanish, French, Italian, Portuguese, German, Russian, Korean, Hindi, Arabic, Hebrew, and Simplified and Traditional Chinese, with full right-to-left (RTL) support.
 
 ---
 
