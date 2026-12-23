@@ -1,7 +1,6 @@
 # Store text in seven languages
 
-The current App Store and Google Play listing text (last updated for 2.0.0;
-Portuguese added for 2.0.1). Copy and paste into App Store Connect and Play Console,
+The current App Store and Google Play listing text (last updated for 2.0.1). Copy and paste into App Store Connect and Play Console,
 and update this file when the listing changes so git history keeps each release's
 wording. Character counts per field are at the end of this file. Locale mapping is
 the same as the screenshots:
@@ -40,7 +39,8 @@ keyword lists and promotional words ("free", "best", "#1") in the short
 description, and every translation must follow the same rules.
 
 [`play-release-notes.txt`](play-release-notes.txt) has the What's new texts with
-Play's language tags, ready to paste into a release.
+Play's language tags, ready to paste into a release. For the App Store, remove the
+emoji before pasting (see [`docs/release-notes.md`](../../docs/release-notes.md#store-text)).
 
 ---
 
@@ -68,12 +68,14 @@ Open-source gratitude journal. Log daily thanks with photos, voice notes & mood.
 
 ### What's new
 
-Tackbok 2.0 is our biggest update yet:
+A cosy little update for the holidays:
 
-🎨 Fresh Look: 8 new themes, including Christmas and New Year, a festive app icon, and a brand-new welcome.
-🌍 More Languages: Italian, French, Korean and Russian.
-☁️ Faster, Safer Sync: Quicker backups and restores, daily backups kept for 30 days, and gentler conflict handling.
-🎉 Little Joys: Milestone confetti, holiday greetings, and saving a single photo or voice note.
+🍳 KitchenWiz Theme: A sunny kitchen with a gently steaming pot, plus a matching app icon.
+🌍 Olá! Tackbok now speaks Portuguese.
+🔄 Pull to Sync: Pull down on Home to sync your Drive backup.
+🎅 Festive Touches: A Santa hat and a little snow on Home, and a redrawn Christmas icon.
+🔋 Lighter Themes: Animated themes need less power and memory.
+🐛 Fixes: No reminder once you've written today, and no more crash at launch on some older phones.
 
 ### Description
 
@@ -133,12 +135,14 @@ Tacksamhetsdagbok med öppen källkod. Dagens tack med foto, röst och humör.
 
 ### What's new
 
-Tackbok 2.0 är vår största uppdatering hittills:
+En mysig liten uppdatering till högtiderna:
 
-🎨 Nytt utseende: 8 nya teman, bland annat jul och nyår, en festlig appikon och en helt ny välkomstskärm.
-🌍 Fler språk: italienska, franska, koreanska och ryska.
-☁️ Snabbare, säkrare synk: snabbare säkerhetskopiering och återställning, dagliga kopior som sparas i 30 dagar och varsammare hantering av konflikter.
-🎉 Små glädjeämnen: konfetti vid milstolpar, högtidshälsningar och möjlighet att spara ett enskilt foto eller en röstanteckning.
+🍳 Temat KitchenWiz: ett soligt kök med en stilla ångande gryta, och en matchande appikon.
+🌍 Olá! Nu finns Tackbok på portugisiska.
+🔄 Dra för att synka: dra nedåt på startsidan för att synka din Drive-kopia.
+🎅 Festliga detaljer: tomteluva och lite snö på startsidan, och en omritad julikon.
+🔋 Lättare animerade teman: mindre ström och minne.
+🐛 Rättningar: ingen påminnelse om du redan skrivit i dag, och ingen startkrasch på vissa äldre telefoner.
 
 ### Description
 
@@ -198,12 +202,14 @@ Diario de gratitud de código abierto. Anota tus gracias con fotos, voz y ánimo
 
 ### What's new
 
-Tackbok 2.0 es nuestra mayor actualización hasta ahora:
+Una pequeña y acogedora actualización para las fiestas:
 
-🎨 Nuevo aspecto: 8 temas nuevos, entre ellos Navidad y Año Nuevo, un icono festivo y una bienvenida totalmente nueva.
-🌍 Más idiomas: italiano, francés, coreano y ruso.
-☁️ Sincronización más rápida y segura: copias y restauraciones más rápidas, copias diarias guardadas durante 30 días y conflictos mejor resueltos.
-🎉 Pequeñas alegrías: confeti en los hitos, felicitaciones festivas y la opción de guardar una sola foto o nota de voz.
+🍳 Tema KitchenWiz: cocina soleada, olla humeante e icono a juego.
+🌍 Olá! Tackbok ya habla portugués.
+🔄 Desliza hacia abajo en el inicio para sincronizar tu copia en Drive.
+🎅 Toques festivos: gorro navideño y algo de nieve en el inicio, e icono de Navidad rediseñado.
+🔋 Temas animados más ligeros: menos energía y memoria.
+🐛 Correcciones: sin recordatorio si ya hay una entrada de hoy y sin cierres al abrir en algunos teléfonos antiguos.
 
 ### Description
 
@@ -263,12 +269,14 @@ Diario della gratitudine open source: i tuoi grazie con foto, voce e umore.
 
 ### What's new
 
-Tackbok 2.0 è il nostro aggiornamento più grande finora:
+Un piccolo aggiornamento accogliente per le feste:
 
-🎨 Nuovo look: 8 nuovi temi, tra cui Natale e Capodanno, un'icona festiva e un benvenuto tutto nuovo.
-🌍 Più lingue: italiano, francese, coreano e russo.
-☁️ Sincronizzazione più veloce e sicura: backup e ripristini più rapidi, backup giornalieri conservati per 30 giorni e conflitti gestiti con più cura.
-🎉 Piccole gioie: coriandoli per i traguardi, auguri per le feste e la possibilità di salvare una singola foto o un memo vocale.
+🍳 Tema KitchenWiz: cucina soleggiata, pentola fumante e icona abbinata.
+🌍 Olá! Ora Tackbok parla portoghese.
+🔄 Trascina giù la Home per sincronizzare il backup su Drive.
+🎅 Dettagli festivi: cappello di Babbo Natale e un po' di neve nella Home, e icona di Natale ridisegnata.
+🔋 Temi animati più leggeri: meno energia e memoria.
+🐛 Correzioni: niente promemoria se hai già scritto oggi e niente più crash all'avvio su alcuni vecchi telefoni.
 
 ### Description
 
@@ -328,12 +336,14 @@ Journal de gratitude open source. Notez vos mercis avec photos, voix et humeur.
 
 ### What's new
 
-Tackbok 2.0 est notre plus grande mise à jour à ce jour :
+Une mise à jour douillette pour les fêtes :
 
-🎨 Nouveau look : 8 nouveaux thèmes, dont Noël et Nouvel An, une icône festive et un tout nouvel accueil.
-🌍 Plus de langues : italien, français, coréen et russe.
-☁️ Synchro plus rapide et plus sûre : sauvegardes et restaurations plus rapides, sauvegardes quotidiennes conservées 30 jours et conflits mieux gérés.
-🎉 Petits bonheurs : confettis pour les étapes, vœux de fêtes et possibilité d'enregistrer une seule photo ou note vocale.
+🍳 Thème KitchenWiz : cuisine ensoleillée, marmite fumante et icône assortie.
+🌍 Olá ! Tackbok parle portugais.
+🔄 Tirez l'accueil vers le bas pour synchroniser avec Drive.
+🎅 Touches festives : bonnet de Père Noël et flocons sur l'accueil, icône de Noël redessinée.
+🔋 Thèmes animés plus légers : moins d'énergie et de mémoire.
+🐛 Corrections : pas de rappel si vous avez déjà écrit aujourd'hui, ni de plantage au lancement sur certains vieux téléphones.
 
 ### Description
 
@@ -393,12 +403,14 @@ Tackbok: дневник благодарности
 
 ### What's new
 
-Tackbok 2.0 — наше самое большое обновление:
+Уютное обновление к праздникам:
 
-🎨 Новый облик: 8 новых тем, включая Рождество и Новый год, праздничная иконка и новое приветствие.
-🌍 Больше языков: итальянский, французский, корейский и русский.
-☁️ Быстрее и надёжнее: быстрые копирование и восстановление, ежедневные копии хранятся 30 дней, бережное решение конфликтов.
-🎉 Маленькие радости: конфетти за достижения, праздничные поздравления и сохранение отдельного фото или голосовой заметки.
+🍳 Тема KitchenWiz: солнечная кухня, пар над кастрюлей и значок в тон.
+🌍 Olá! Tackbok теперь говорит по-португальски.
+🔄 Потяните главный экран вниз для синхронизации с Google Диском.
+🎅 Праздничное настроение: шапка Санты и лёгкий снег на главном экране, новый вид рождественского значка.
+🔋 Анимированные темы легче: меньше энергии и памяти.
+🐛 Исправления: без напоминания, если вы сегодня уже писали, и без сбоя при запуске на некоторых старых телефонах.
 
 ### Description
 
@@ -458,8 +470,14 @@ Diário de gratidão de código aberto. Anote o dia e o seu humor, com fotos e v
 
 ### What's new
 
-_Placeholder: do not paste. The 2.0.1 notes get translated once the English is
-approved._
+Uma atualização aconchegante para as festas:
+
+🍳 Tema KitchenWiz: cozinha ensolarada, panela fumegante e ícone para combinar.
+🌍 Olá! O Tackbok agora fala a sua língua.
+🔄 Puxe a página inicial para baixo e sincronize o backup no Drive.
+🎅 Toques festivos: gorro de Natal, um pouco de neve na página inicial e ícone de Natal redesenhado.
+🔋 Temas animados mais leves: menos energia e memória.
+🐛 Correções: sem lembrete se já escreveu hoje e sem falhas ao abrir o app em alguns telefones antigos.
 
 ### Description
 
@@ -502,10 +520,10 @@ What's new uses Play's 500 limit; the App Store allows 4000.
 
 | Lang | App name (30) | Subtitle (30) | Promotional text (170) | Keywords (100) | Short description (80) | What's new (500) | Description (4000) |
 | ---- | ------------- | ------------- | ---------------------- | -------------- | ---------------------- | ---------------- | ------------------ |
-| en   | 27            | 26            | 113                    | 97             | 80                     | 415              | 1460               |
-| sv   | 27            | 28            | 123                    | 99             | 74                     | 492              | 1509               |
-| es   | 28            | 27            | 139                    | 96             | 79                     | 493              | 1612               |
-| it   | 30            | 21            | 124                    | 95             | 75                     | 491              | 1667               |
-| fr   | 30            | 20            | 156                    | 96             | 79                     | 495              | 1737               |
-| ru   | 30            | 27            | 121                    | 94             | 77                     | 458              | 1637               |
-| pt   | 28            | 26            | 135                    | 96             | 80                     | –                | 1694               |
+| en   | 27            | 26            | 113                    | 97             | 80                     | 482              | 1460               |
+| sv   | 27            | 28            | 123                    | 99             | 74                     | 497              | 1509               |
+| es   | 28            | 27            | 139                    | 96             | 79                     | 500              | 1612               |
+| it   | 30            | 21            | 124                    | 95             | 75                     | 496              | 1667               |
+| fr   | 30            | 20            | 156                    | 96             | 79                     | 500              | 1737               |
+| ru   | 30            | 27            | 121                    | 94             | 77                     | 492              | 1637               |
+| pt   | 28            | 26            | 135                    | 96             | 80                     | 496              | 1694               |

@@ -31,13 +31,14 @@ For each of the two languages:
 - [ ] iPhone 6.3" and iPad 13" screenshots.
 - [ ] Promotional text, description and keywords on the version page.
 - [ ] App name and subtitle under App Information.
-- [ ] What's new, once the 2.0.1 notes are approved and translated.
+- [ ] What's new, with the emoji removed.
 - [ ] Support and marketing URLs, if they are empty: the same as en-US.
 - [ ] Leave the previews empty, so the App Store shows the en-US ones. If it asks
       for a header, use the en-US files from 2.0.0; they have no text.
 
 For every language already on the App Store:
 
+- [ ] Paste What's new from `store-text.md`, with the emoji removed.
 - [ ] Paste the description from `store-text.md` again (14 languages).
 
 ## Google Play Console
@@ -54,11 +55,15 @@ For each of the two languages:
 - [ ] App name, short description and full description.
 - [ ] Phone and 7-inch tablet screenshots. Leave the 10-inch slot empty.
 - [ ] The video URL can stay the English one.
-- [ ] Release notes in the 2.0.1 release, with `<pt-BR>` and `<pt-PT>` tags, once
-      they are approved and translated.
+
+For the 2.0.1 release itself, once for all languages:
+
+- [ ] Release notes: paste all of [`play-release-notes.txt`](play-release-notes.txt),
+      which includes `<pt-BR>` and `<pt-PT>`.
 
 For every language already on Google Play (and the Galaxy Store):
 
 - [ ] Paste the full description from `store-text.md` again (14 languages).
+- [ ] Galaxy Store: also paste What's new from `store-text.md`, emoji included.
 
 `contact-sheets/` is for review only. Don't upload it.
