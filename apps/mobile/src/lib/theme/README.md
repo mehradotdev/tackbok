@@ -197,7 +197,7 @@ into the scene's texture at `kitchenwizMonogramRect`.
 The detailed layers (`BEA_SCENE`, `DENISE_ROOM`, `DENISE_FIGURE`,
 `DENISE_HEAD`, `GIUSEPPE_LAKE`, `GIUSEPPE_CAIRN`, `KRISTEN_SCENE`, `ERIKA_SCENE`,
 `KITCHENWIZ_SCENE`)
-are expensive, so each is drawn once into a texture with `useTexture`.
+are expensive, so each is drawn once into a texture with `useBakedTexture`.
 Giuseppe's cairn texture and Denise's figure and head textures cover only
 their boxes (`DENISE_GEOMETRY` in `denise-shader.ts`). Denise's outlines are
 generated from hand-placed points by `scripts/art/generate-denise-outlines.py`.

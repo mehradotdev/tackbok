@@ -110,7 +110,11 @@ export const Header: React.FC<IHeaderProps> = ({
         {/* Search Input Row */}
         <View className="flex-row w-full items-center justify-between px-safe-or-4 py-2">
           {/* Back Button */}
-          <Button className="p-1" onPress={onBackPress} variant="ghost">
+          <Button
+            className="p-1"
+            onPress={onBackPress}
+            variant="ghost"
+            accessibilityLabel={t('common.back')}>
             <Icon
               as={isRTL ? ArrowRight : ArrowLeft}
               className="text-header-foreground"

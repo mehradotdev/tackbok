@@ -36,6 +36,7 @@ export const SearchResultItem: React.FC<ISearchResultItemProps> = ({ item, onPre
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
       className="flex-row w-full px-safe-or-3 py-3 border-b border-border active:bg-muted">
       {/* Column 1: Date */}
       <View className="items-center justify-center pr-2 mr-3 border-r-2 border-border">
