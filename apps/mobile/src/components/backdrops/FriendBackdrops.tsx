@@ -64,7 +64,11 @@ import {
 import { useBackdropReducedMotion } from './backdrop-still';
 import { easedSwing } from './loop-phase';
 import { BACKDROP_FPS } from './backdrop-fps';
-import { SURFACE_REVEAL_DELAY_MS, useBackdropCanvasAndroid } from './backdrop-surface';
+import {
+  SURFACE_REVEAL_DELAY_MS,
+  SURFACE_REVEAL_FADE_MS,
+  useBackdropCanvasAndroid,
+} from './backdrop-surface';
 
 const deniseRoom = Skia.RuntimeEffect.Make(DENISE_ROOM);
 const deniseStill = Skia.RuntimeEffect.Make(DENISE_STILL);
@@ -173,7 +177,7 @@ function DeniseStills(props: DeniseProps) {
     // over by the time the stills decode, so nothing else would hide it.
     return android && !cached ? (
       <Animated.View
-        entering={FadeIn.delay(SURFACE_REVEAL_DELAY_MS).duration(300)}
+        entering={FadeIn.delay(SURFACE_REVEAL_DELAY_MS).duration(SURFACE_REVEAL_FADE_MS)}
         pointerEvents="none"
         style={StyleSheet.absoluteFill}>
         {scene}

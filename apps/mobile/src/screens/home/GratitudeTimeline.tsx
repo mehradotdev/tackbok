@@ -214,9 +214,7 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
   return (
     <View
       className="flex-1 bg-background w-full"
-      onLayout={(event) => {
-        setViewportHeight(event.nativeEvent.layout.height);
-      }}>
+      onLayout={(event) => setViewportHeight(event.nativeEvent.layout.height)}>
       {!splashActive && (
         <Animated.View
           entering={FadeIn.duration(300)}
