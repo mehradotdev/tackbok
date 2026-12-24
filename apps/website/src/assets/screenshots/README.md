@@ -30,7 +30,8 @@ The `home-*` captures for the 2.0.1 themes panel were taken on 2026-12-24 from
 production Release builds of 2.0.1 with festive touches off. They show Home at the
 100-day milestone with the December 10 entry open, using the promo video's made-up
 journal (`cache/journals/mug.zip` in the video-studio project, not in this
-repository). The mug photo is the maintainer's own.
+repository). The mug photo is the maintainer's own. The
+Android ones have a normal status bar, not 9:41; the store panels crop it off.
 
 | Folder     | Device                                   | Size      |
 | ---------- | ---------------------------------------- | --------- |
@@ -144,7 +145,8 @@ appear in an alert and the rest still apply.
 
 ## Files
 
-The website and the store panels use only light captures. The dark ones feed the
+Except for the `home-*` theme shots, the website and the store panels use only light
+captures. The dark ones feed the
 README's light/dark `<picture>`.
 
 | File                                  | Screen                                                                             | Used on                                              |
@@ -175,8 +177,9 @@ README's light/dark `<picture>`.
 | `ios/welcome-dial-a.webp`, `-b`       | Welcome screen's theme dial on Bea and Erika (2.0.0)                               | —                                                    |
 | `ios/home-<theme>.webp`               | Home in six themes: New Year, Christmas, Kristen, Denise, KitchenWiz, Higa (2.0.1) | Stores                                               |
 | `ipad/home-*`, `android/home-*`       | The same six, on iPad and Android (2.0.1)                                          | Stores (App Store iPad, Play)                        |
-| `ipad/*-light.webp`, `ipad/welcome-*` | The iPhone store screens, on iPad (2.0.0)                                          | Stores (App Store iPad, Play tablets)                |
-| `android/*-light.webp`, `welcome-*`   | The iPhone store screens, on Android (2.0.0)                                       | Stores (Play phone)                                  |
+| `ipad/*-light.webp`                   | The iPhone store screens, on iPad (2.0.0)                                          | Stores (App Store iPad, Play tablets)                |
+| `android/*-light.webp`                | The iPhone store screens, on Android (2.0.0)                                       | Stores (Play phone)                                  |
+| `ipad/welcome-*`, `android/welcome-*` | The theme dial, on iPad and Android (2.0.0)                                        | —                                                    |
 | `android/timeline-dark.webp`          | Timeline on Android, Dark theme (2026-11-18)                                       | —                                                    |
 
 The 2.0.0 files (`timeline-100-light`, `language-ar`) were captured on 2026-11-30 the

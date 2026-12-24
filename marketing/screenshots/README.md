@@ -69,7 +69,8 @@ The tablet sets are portrait: Xcode 27 simulators can't be rotated from a script
 
 In a `fan`, the captures go left, front, right for the top fan and then the same for
 the bottom one. Each size has its own card widths, angle and gaps (`fan` in
-`presets.mjs`).
+`presets.mjs`). A title with only one line can leave the cards short of the canvas
+edge; the render then fails, so widen the cards.
 
 Tablet panels ignore `bottom`, `top` and `dual`: they show the whole first
 screen, top to bottom, under the caption.
@@ -102,7 +103,9 @@ Captions use Figtree, which has no Cyrillic, so Russian uses Inter instead
 
 ## Demo journal
 
-The captures show a made-up journal, not anyone's real entries.
+The captures show a made-up journal, not anyone's real entries. The `home-*` ones in
+picture 03 use another made-up journal; see the
+[captures README](../../apps/website/src/assets/screenshots/README.md).
 `demo-journal/build.mjs` writes a Tackbok backup ZIP with 176 entry days (so the
 timeline shows "175 days of gratitude" below yesterday's entry), an "On this day"
 memory four years back, a text-to-speech voice note and two photos. Text lives in

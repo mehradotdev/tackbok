@@ -115,10 +115,23 @@ try {
   await writeFile(inputPath, JSON.stringify(cropInputs));
   failed(run('--target=play-phone'), /Invalid capture crop/);
   await writeFile(inputPath, original);
+  const panelsPath = resolve(fixture, 'panels.json');
+  const originalPanels = await readFile(panelsPath, 'utf8');
+  const panels = JSON.parse(originalPanels);
+  const fan = panels.find((panel) => panel.layout === 'fan');
+  fan.captures.pop();
+  await writeFile(panelsPath, JSON.stringify(panels));
+  failed(run('--target=iphone-63'), /Incorrect capture count/);
+  await writeFile(panelsPath, originalPanels);
   const captionsPath = resolve(fixture, 'captions/en.json');
   const captions = JSON.parse(await readFile(captionsPath, 'utf8'));
   const firstId = Object.keys(captions)[0];
   const cardTitle = captions['08-yours'].title;
+  const fanTitle = captions[fan.id].title;
+  captions[fan.id].title = 'One line';
+  await writeFile(captionsPath, JSON.stringify(captions));
+  failed(run('--target=iphone-63', '--locale=en'), /Fan stops short/);
+  captions[fan.id].title = fanTitle;
   captions['08-yours'].tagline = '';
   await writeFile(captionsPath, JSON.stringify(captions));
   failed(run('--target=iphone-63'), /Missing caption/);
@@ -134,7 +147,7 @@ try {
   failed(run('--target=iphone-63'), /Missing caption/);
   assert.equal(await readFile(sentinelPath, 'utf8'), 'sentinel');
   console.log(
-    'Passed: every export size and store folder, opaque PNGs, check-only mode, invalid target and locale, missing input, path bounds, crop bounds, text and tagline overflow, missing caption or tagline, and validation failures preserving exports.',
+    'Passed: every export size and store folder, opaque PNGs, check-only mode, invalid target and locale, missing input, path bounds, crop bounds, fan capture count and reach, text and tagline overflow, missing caption or tagline, and validation failures preserving exports.',
   );
 } finally {
   await rm(temp, { recursive: true, force: true });

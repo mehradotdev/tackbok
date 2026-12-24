@@ -89,6 +89,8 @@ for (const panel of panels) {
   const count = { dual: 2, fan: 6, card: 0 }[panel.layout] ?? 1;
   if (panel.captures.length !== count)
     throw new Error(`Incorrect capture count: ${panel.id}`);
+  const missing = targets.find((name) => panel.layout === 'fan' && !presets[name].fan);
+  if (missing) throw new Error(`No fan settings for ${missing} in presets.mjs`);
 }
 
 const escape = (text) =>
@@ -325,18 +327,23 @@ const deviceSize = (ratio, kind, screenWidth) => {
 // turned by `turn` degrees. `edge` is where the front card ends, on the caption
 // side; `up` puts the fan above the caption. The outer cards stay `drop` further
 // from the caption, measured on their turned corners.
-async function fan(shots, kind, { front, side, spread, turn, drop }, edge, up, scale) {
+async function fan(shots, kind, settings, edge, up, canvas) {
+  const { front, side, spread, turn, drop } = settings;
+  const [left, middle, right] = shots;
+  const reach = deviceSize(middle.ratio, kind, front).height;
+  if (up ? edge - reach > 0 : edge + reach < canvas.height)
+    throw new Error('Fan stops short of the canvas edge: widen its cards');
   const card = async (shot, screenWidth, offset, degrees, y) => {
     // Shrink the capture first: six full-size ones make the SVG too large.
     const png = await sharp(shot.png)
-      .resize(Math.ceil(screenWidth * scale))
+      .resize(Math.ceil(screenWidth * canvas.scale))
       .png()
       .toBuffer();
     const size = deviceSize(shot.ratio, kind, screenWidth);
     const angle = (Math.abs(degrees) * Math.PI) / 180;
     const turned = size.height * Math.cos(angle) + size.width * Math.sin(angle);
     const centerY = up ? y - turned / 2 : y + turned / 2;
-    const centerX = 540 + offset;
+    const centerX = canvas.width / 2 + offset;
     const { svg } = device(
       { ...shot, png },
       kind,
@@ -348,7 +355,6 @@ async function fan(shots, kind, { front, side, spread, turn, drop }, edge, up, s
   };
   const outer = up ? edge - drop : edge + drop;
   const tilt = up ? turn : -turn;
-  const [left, middle, right] = shots;
   return (
     await Promise.all([
       card(left, side, -spread, tilt, outer),
@@ -431,7 +437,7 @@ async function compose(panel, copy, fonts, target) {
     const text = await caption(copy, fonts, colors, width, scale, height * 0.26);
     const textY = (height - text.height) / 2;
     const kind = card ? 'card' : target.device;
-    const pixels = target.width / width;
+    const canvas = { width, height, scale: target.width / width };
     const space = target.fan.gap;
     content += await fan(
       shots.slice(0, 3),
@@ -439,7 +445,7 @@ async function compose(panel, copy, fonts, target) {
       target.fan,
       textY - space,
       true,
-      pixels,
+      canvas,
     );
     content += await fan(
       shots.slice(3),
@@ -447,7 +453,7 @@ async function compose(panel, copy, fonts, target) {
       target.fan,
       textY + text.height + space,
       false,
-      pixels,
+      canvas,
     );
     content += text.place(textY);
   } else if (layout === 'whole') {
