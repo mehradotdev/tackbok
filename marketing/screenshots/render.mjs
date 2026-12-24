@@ -74,7 +74,7 @@ const palette = {
   ink: { bg: '#283A35', fg: '#F8F0DF', sub: '#D1BD89', wash: '#3C5146' },
   sage: { bg: '#E7EBDC', fg: '#303F34', sub: '#556453', wash: '#CED8BC' },
 };
-const layouts = ['bottom', 'top', 'dual', 'card'];
+const layouts = ['bottom', 'top', 'dual', 'fan', 'card'];
 // Google Play takes at most 8 screenshots per slot; file names drop the "NN-".
 if (panels.length < 1 || panels.length > 8) throw new Error('Expected 1–8 panels');
 if (new Set(panels.map((panel) => panel.id)).size !== panels.length) {
@@ -86,7 +86,7 @@ for (const panel of panels) {
   if (!palette[panel.theme] || !layouts.includes(panel.layout)) {
     throw new Error(`Unknown theme/layout: ${panel.id}`);
   }
-  const count = { dual: 2, card: 0 }[panel.layout] ?? 1;
+  const count = { dual: 2, fan: 6, card: 0 }[panel.layout] ?? 1;
   if (panel.captures.length !== count)
     throw new Error(`Incorrect capture count: ${panel.id}`);
 }
@@ -321,6 +321,43 @@ const deviceSize = (ratio, kind, screenWidth) => {
   return { width: screenWidth + bezel * 2, height: screenWidth * ratio + bezel * 2 };
 };
 
+// Three overlapping cards, the middle one straight and in front, the outer ones
+// turned by `turn` degrees. `edge` is where the front card ends, on the caption
+// side; `up` puts the fan above the caption. The outer cards stay `drop` further
+// from the caption, measured on their turned corners.
+async function fan(shots, kind, { front, side, spread, turn, drop }, edge, up, scale) {
+  const card = async (shot, screenWidth, offset, degrees, y) => {
+    // Shrink the capture first: six full-size ones make the SVG too large.
+    const png = await sharp(shot.png)
+      .resize(Math.ceil(screenWidth * scale))
+      .png()
+      .toBuffer();
+    const size = deviceSize(shot.ratio, kind, screenWidth);
+    const angle = (Math.abs(degrees) * Math.PI) / 180;
+    const turned = size.height * Math.cos(angle) + size.width * Math.sin(angle);
+    const centerY = up ? y - turned / 2 : y + turned / 2;
+    const centerX = 540 + offset;
+    const { svg } = device(
+      { ...shot, png },
+      kind,
+      centerX - size.width / 2,
+      centerY - size.height / 2,
+      screenWidth,
+    );
+    return `<g transform="rotate(${degrees} ${centerX} ${centerY})">${svg}</g>`;
+  };
+  const outer = up ? edge - drop : edge + drop;
+  const tilt = up ? turn : -turn;
+  const [left, middle, right] = shots;
+  return (
+    await Promise.all([
+      card(left, side, -spread, tilt, outer),
+      card(right, side, spread, -tilt, outer),
+      card(middle, front, 0, 0, edge),
+    ])
+  ).join('');
+}
+
 async function compose(panel, copy, fonts, target) {
   // Compose at 1080 wide; the export is scaled to the target's exact size.
   const width = 1080;
@@ -338,7 +375,7 @@ async function compose(panel, copy, fonts, target) {
   let layout = panel.layout;
   // Tablets show one whole screen under the caption: on their wider canvases a
   // bleed leaves an empty gap. The dual panel uses its first shot.
-  if (tablet && layout !== 'card') layout = 'whole';
+  if (tablet && !['card', 'fan'].includes(layout)) layout = 'whole';
 
   if (layout === 'card') {
     const text = await caption(copy, fonts, colors, width, scale, height * 0.3);
@@ -388,6 +425,31 @@ async function compose(panel, copy, fonts, target) {
         tagline.height,
       );
     }
+  } else if (layout === 'fan') {
+    // One fan bleeds off the top, the other off the bottom, and the caption sits
+    // between them.
+    const text = await caption(copy, fonts, colors, width, scale, height * 0.26);
+    const textY = (height - text.height) / 2;
+    const kind = card ? 'card' : target.device;
+    const pixels = target.width / width;
+    const space = target.fan.gap;
+    content += await fan(
+      shots.slice(0, 3),
+      kind,
+      target.fan,
+      textY - space,
+      true,
+      pixels,
+    );
+    content += await fan(
+      shots.slice(3),
+      kind,
+      target.fan,
+      textY + text.height + space,
+      false,
+      pixels,
+    );
+    content += text.place(textY);
   } else if (layout === 'whole') {
     const text = await caption(copy, fonts, colors, width, scale, height * 0.25);
     content += text.place(margin);

@@ -12,6 +12,7 @@ export const presets = {
     device: 'phone',
     store: 'app-store',
     frame: 'card',
+    fan: { front: 500, side: 470, spread: 325, turn: 8, drop: 30, gap: 80 },
     folders: ['iphone-6.3'],
   },
   'ipad-13': {
@@ -21,6 +22,7 @@ export const presets = {
     device: 'tablet',
     store: 'app-store',
     frame: 'card',
+    fan: { front: 480, side: 430, spread: 330, turn: 7, drop: 24, gap: 54 },
     folders: ['ipad-13'],
   },
   'play-phone': {
@@ -30,6 +32,7 @@ export const presets = {
     device: 'phone',
     store: 'google-play',
     frame: 'card',
+    fan: { front: 440, side: 410, spread: 325, turn: 8, drop: 26, gap: 60 },
     folders: ['phone'],
   },
   'play-tablet': {
@@ -39,6 +42,7 @@ export const presets = {
     device: 'tablet',
     store: 'google-play',
     frame: 'card',
+    fan: { front: 600, side: 540, spread: 350, turn: 7, drop: 30, gap: 64 },
     folders: ['tablet-7in'],
   },
 };

@@ -64,7 +64,12 @@ The tablet sets are portrait: Xcode 27 simulators can't be rotated from a script
 | `bottom` | Caption at the top; the device bleeds off the bottom                                              |
 | `top`    | The device bleeds off the top; caption at the bottom                                              |
 | `dual`   | Two phones, one off the top and one off the bottom, caption between (tablets show the first only) |
+| `fan`    | Six cards in two fans of three, one off the top and one off the bottom, caption between           |
 | `card`   | Caption over the app icon and name, no device                                                     |
+
+In a `fan`, the captures go left, front, right for the top fan and then the same for
+the bottom one. Each size has its own card widths, angle and gaps (`fan` in
+`presets.mjs`).
 
 Tablet panels ignore `bottom`, `top` and `dual`: they show the whole first
 screen, top to bottom, under the caption.

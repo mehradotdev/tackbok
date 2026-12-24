@@ -6,11 +6,23 @@
     "entry": {
       "file": "ios/entry-light.webp"
     },
-    "dialA": {
-      "file": "ios/welcome-dial-a.webp"
+    "newYear": {
+      "file": "ios/home-new-year.webp"
     },
-    "dialB": {
-      "file": "ios/welcome-dial-b.webp"
+    "christmas": {
+      "file": "ios/home-christmas.webp"
+    },
+    "kristen": {
+      "file": "ios/home-kristen.webp"
+    },
+    "denise": {
+      "file": "ios/home-denise.webp"
+    },
+    "kitchenwiz": {
+      "file": "ios/home-kitchenwiz.webp"
+    },
+    "higa": {
+      "file": "ios/home-higa.webp"
     },
     "appearance": {
       "file": "ios/appearance-light.webp"
@@ -32,11 +44,59 @@
     "entry": {
       "file": "android/entry-light.webp"
     },
-    "dialA": {
-      "file": "android/welcome-dial-a.webp"
+    "newYear": {
+      "file": "android/home-new-year.webp",
+      "crop": {
+        "left": 0,
+        "top": 0,
+        "width": 1080,
+        "height": 2340
+      }
     },
-    "dialB": {
-      "file": "android/welcome-dial-b.webp"
+    "christmas": {
+      "file": "android/home-christmas.webp",
+      "crop": {
+        "left": 0,
+        "top": 0,
+        "width": 1080,
+        "height": 2340
+      }
+    },
+    "kristen": {
+      "file": "android/home-kristen.webp",
+      "crop": {
+        "left": 0,
+        "top": 0,
+        "width": 1080,
+        "height": 2340
+      }
+    },
+    "denise": {
+      "file": "android/home-denise.webp",
+      "crop": {
+        "left": 0,
+        "top": 0,
+        "width": 1080,
+        "height": 2340
+      }
+    },
+    "kitchenwiz": {
+      "file": "android/home-kitchenwiz.webp",
+      "crop": {
+        "left": 0,
+        "top": 0,
+        "width": 1080,
+        "height": 2340
+      }
+    },
+    "higa": {
+      "file": "android/home-higa.webp",
+      "crop": {
+        "left": 0,
+        "top": 0,
+        "width": 1080,
+        "height": 2340
+      }
     },
     "appearance": {
       "file": "android/appearance-light.webp"
@@ -58,11 +118,23 @@
     "entry": {
       "file": "ipad/entry-light.webp"
     },
-    "dialA": {
-      "file": "ipad/welcome-dial-a.webp"
+    "newYear": {
+      "file": "ipad/home-new-year.webp"
     },
-    "dialB": {
-      "file": "ipad/welcome-dial-b.webp"
+    "christmas": {
+      "file": "ipad/home-christmas.webp"
+    },
+    "kristen": {
+      "file": "ipad/home-kristen.webp"
+    },
+    "denise": {
+      "file": "ipad/home-denise.webp"
+    },
+    "kitchenwiz": {
+      "file": "ipad/home-kitchenwiz.webp"
+    },
+    "higa": {
+      "file": "ipad/home-higa.webp"
     },
     "appearance": {
       "file": "ipad/appearance-light.webp"

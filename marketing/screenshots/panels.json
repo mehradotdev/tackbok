@@ -1,15 +1,50 @@
 [
-  { "id": "01-journal", "layout": "bottom", "theme": "paper", "captures": ["timeline"] },
-  { "id": "02-memories", "layout": "top", "theme": "rose", "captures": ["entry"] },
-  { "id": "03-themes", "layout": "dual", "theme": "ink", "captures": ["dialA", "dialB"] },
+  {
+    "id": "01-journal",
+    "layout": "bottom",
+    "theme": "paper",
+    "captures": ["timeline"]
+  },
+  {
+    "id": "02-memories",
+    "layout": "top",
+    "theme": "rose",
+    "captures": ["entry"]
+  },
+  {
+    "id": "03-themes",
+    "layout": "fan",
+    "theme": "ink",
+    "captures": ["newYear", "christmas", "kristen", "denise", "kitchenwiz", "higa"]
+  },
   {
     "id": "04-customize",
     "layout": "bottom",
     "theme": "sage",
     "captures": ["appearance"]
   },
-  { "id": "05-prompts", "layout": "top", "theme": "paper", "captures": ["worksheet"] },
-  { "id": "06-revisit", "layout": "bottom", "theme": "rose", "captures": ["revisit"] },
-  { "id": "07-backup", "layout": "bottom", "theme": "sage", "captures": ["backup"] },
-  { "id": "08-yours", "layout": "card", "theme": "ink", "captures": [] }
+  {
+    "id": "05-prompts",
+    "layout": "top",
+    "theme": "paper",
+    "captures": ["worksheet"]
+  },
+  {
+    "id": "06-revisit",
+    "layout": "bottom",
+    "theme": "rose",
+    "captures": ["revisit"]
+  },
+  {
+    "id": "07-backup",
+    "layout": "bottom",
+    "theme": "sage",
+    "captures": ["backup"]
+  },
+  {
+    "id": "08-yours",
+    "layout": "card",
+    "theme": "ink",
+    "captures": []
+  }
 ]
