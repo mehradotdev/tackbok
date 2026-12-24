@@ -26,6 +26,13 @@ light iPad capture, and every light Android capture (an arm64 production Release
 build on the emulator). The two dial captures show the welcome screen's theme
 dial resting on Bea (`-a`) and Erika (`-b`).
 
+The `home-*` captures for the 2.0.1 themes panel were taken on 2026-12-24 from
+production Release builds of 2.0.1 with festive touches off. They show Home at the
+100-day milestone with the December 10 entry open, using the promo video's made-up
+journal (`cache/journals/mug.zip` in the video-studio project, not in this
+repository). The mug photo is the maintainer's own. The
+Android ones have a normal status bar, not 9:41; the store panels crop it off.
+
 | Folder     | Device                                   | Size      |
 | ---------- | ---------------------------------------- | --------- |
 | `ios/`     | iPhone 18 Pro simulator, iOS 27.0        | 1206×2622 |
@@ -138,38 +145,42 @@ appear in an alert and the rest still apply.
 
 ## Files
 
-The website and the store panels use only light captures. The dark ones feed the
+Except for the `home-*` theme shots, the website and the store panels use only light
+captures. The dark ones feed the
 README's light/dark `<picture>`.
 
-| File                                  | Screen                                                     | Used on                                              |
-| ------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------- |
-| `ios/timeline-light.webp`             | Timeline: yesterday's entry, photos, 175-day milestone     | Home voice-note video poster, README, stores         |
-| `ios/timeline-100-light.webp`         | Timeline: today's entry, photos, 100-day milestone (2.0.0) | Home hero poster (so also `og.png`), structured data |
-| `ios/timeline-dark.webp`              | Same, Dark theme                                           | README (dark mode)                                   |
-| `ios/editor-light.webp`               | Editing that entry: mood, voice note, photos, tool bar     | Home structured data, README                         |
-| `ios/editor-dark.webp`                | Same, Dark theme                                           | README (dark mode)                                   |
-| `ios/entry-light.webp`                | Reading that entry                                         | Stores                                               |
-| `ios/entry-dark.webp`                 | Same, Dark theme                                           | —                                                    |
-| `ios/worksheet-light.webp`            | Journaling worksheet sheet                                 | Home features, stores                                |
-| `ios/insights-light.webp`             | Insights: On this day, score, streaks, totals              | Home features, stores                                |
-| `ios/insights-ar.webp`                | Insights in Arabic (right-to-left), example entries        | —                                                    |
-| `ios/language-ar.webp`                | Settings in Arabic (right-to-left), Language at the top    | Home "Yours, wherever you are"                       |
-| `ios/themes-light.webp`               | Theme picker                                               | Home structured data                                 |
-| `ios/themes-dark.webp`                | Same, Dark theme                                           | —                                                    |
-| `ios/app-icon-light.webp`             | App icon picker                                            | —                                                    |
-| `ios/prompt-title-light.webp`         | New entry with a prompt as its title                       | `/gratitude-journal-prompts`                         |
-| `ios/prompt-library-light.webp`       | All prompts, Family tab                                    | `/gratitude-journal-prompts`                         |
-| `ios/settings-backup-light.webp`      | Settings: app lock on, Backup & restore                    | —                                                    |
-| `ios/settings-import-light.webp`      | Settings: Backup & restore with both import rows           | `/import/presently`, `/import/gratitude-app`         |
-| `ios/import-mode-light.webp`          | Choose import mode dialog                                  | `/import/gratitude-app`                              |
-| `ios/cloud-backup-light.webp`         | Cloud backup & sync, signed out                            | Home "New in 2.0", stores                            |
-| `ios/onboarding-theme-light.webp`     | Onboarding "Make it yours" step                            | —                                                    |
-| `ios/welcome-dark.webp`               | Older welcome screen (2026-09), Dark theme                 | —                                                    |
-| `ios/appearance-light.webp`           | Appearance: app icon, title font, text size (2.0.0)        | Stores                                               |
-| `ios/welcome-dial-a.webp`, `-b`       | Welcome screen's theme dial on Bea and Erika (2.0.0)       | Stores                                               |
-| `ipad/*-light.webp`, `ipad/welcome-*` | The iPhone store screens, on iPad (2.0.0)                  | Stores (App Store iPad, Play tablets)                |
-| `android/*-light.webp`, `welcome-*`   | The iPhone store screens, on Android (2.0.0)               | Stores (Play phone)                                  |
-| `android/timeline-dark.webp`          | Timeline on Android, Dark theme (2026-11-18)               | —                                                    |
+| File                                  | Screen                                                                             | Used on                                              |
+| ------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `ios/timeline-light.webp`             | Timeline: yesterday's entry, photos, 175-day milestone                             | Home voice-note video poster, README, stores         |
+| `ios/timeline-100-light.webp`         | Timeline: today's entry, photos, 100-day milestone (2.0.0)                         | Home hero poster (so also `og.png`), structured data |
+| `ios/timeline-dark.webp`              | Same, Dark theme                                                                   | README (dark mode)                                   |
+| `ios/editor-light.webp`               | Editing that entry: mood, voice note, photos, tool bar                             | Home structured data, README                         |
+| `ios/editor-dark.webp`                | Same, Dark theme                                                                   | README (dark mode)                                   |
+| `ios/entry-light.webp`                | Reading that entry                                                                 | Stores                                               |
+| `ios/entry-dark.webp`                 | Same, Dark theme                                                                   | —                                                    |
+| `ios/worksheet-light.webp`            | Journaling worksheet sheet                                                         | Home features, stores                                |
+| `ios/insights-light.webp`             | Insights: On this day, score, streaks, totals                                      | Home features, stores                                |
+| `ios/insights-ar.webp`                | Insights in Arabic (right-to-left), example entries                                | —                                                    |
+| `ios/language-ar.webp`                | Settings in Arabic (right-to-left), Language at the top                            | Home "Yours, wherever you are"                       |
+| `ios/themes-light.webp`               | Theme picker                                                                       | Home structured data                                 |
+| `ios/themes-dark.webp`                | Same, Dark theme                                                                   | —                                                    |
+| `ios/app-icon-light.webp`             | App icon picker                                                                    | —                                                    |
+| `ios/prompt-title-light.webp`         | New entry with a prompt as its title                                               | `/gratitude-journal-prompts`                         |
+| `ios/prompt-library-light.webp`       | All prompts, Family tab                                                            | `/gratitude-journal-prompts`                         |
+| `ios/settings-backup-light.webp`      | Settings: app lock on, Backup & restore                                            | —                                                    |
+| `ios/settings-import-light.webp`      | Settings: Backup & restore with both import rows                                   | `/import/presently`, `/import/gratitude-app`         |
+| `ios/import-mode-light.webp`          | Choose import mode dialog                                                          | `/import/gratitude-app`                              |
+| `ios/cloud-backup-light.webp`         | Cloud backup & sync, signed out                                                    | Home "New in 2.0", stores                            |
+| `ios/onboarding-theme-light.webp`     | Onboarding "Make it yours" step                                                    | —                                                    |
+| `ios/welcome-dark.webp`               | Older welcome screen (2026-09), Dark theme                                         | —                                                    |
+| `ios/appearance-light.webp`           | Appearance: app icon, title font, text size (2.0.0)                                | Stores                                               |
+| `ios/welcome-dial-a.webp`, `-b`       | Welcome screen's theme dial on Bea and Erika (2.0.0)                               | —                                                    |
+| `ios/home-<theme>.webp`               | Home in six themes: New Year, Christmas, Kristen, Denise, KitchenWiz, Higa (2.0.1) | Stores                                               |
+| `ipad/home-*`, `android/home-*`       | The same six, on iPad and Android (2.0.1)                                          | Stores (App Store iPad, Play)                        |
+| `ipad/*-light.webp`                   | The iPhone store screens, on iPad (2.0.0)                                          | Stores (App Store iPad, Play tablets)                |
+| `android/*-light.webp`                | The iPhone store screens, on Android (2.0.0)                                       | Stores (Play phone)                                  |
+| `ipad/welcome-*`, `android/welcome-*` | The theme dial, on iPad and Android (2.0.0)                                        | —                                                    |
+| `android/timeline-dark.webp`          | Timeline on Android, Dark theme (2026-11-18)                                       | —                                                    |
 
 The 2.0.0 files (`timeline-100-light`, `language-ar`) were captured on 2026-11-30 the
 same way, from a production Release build on a throwaway iPhone 18 Pro simulator,

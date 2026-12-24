@@ -40,8 +40,9 @@ Each folder gets numbered PNGs named with their locale and folder
 drag into App Store Connect or Play Console, and `contact-sheets/` gets one
 overview per language and target for review. Exports have no alpha channel. A
 caption language can fill several store locales (Spanish goes to es-ES and es-MX
-on the App Store, es-ES, es-419 and es-US on Play); `storeLocales` in `presets.mjs` lists
-them. These commands create files locally; they never upload or publish anything.
+on the App Store, es-ES, es-419 and es-US on Play; Portuguese goes to pt-BR and
+pt-PT on both); `storeLocales` in `presets.mjs` lists them.
+These commands create files locally; they never upload or publish anything.
 
 Keep each release in its own folder: render with
 `--out=marketing/screenshots/output/<version>` (for example `output/2.0.0/`) and
@@ -63,7 +64,13 @@ The tablet sets are portrait: Xcode 27 simulators can't be rotated from a script
 | `bottom` | Caption at the top; the device bleeds off the bottom                                              |
 | `top`    | The device bleeds off the top; caption at the bottom                                              |
 | `dual`   | Two phones, one off the top and one off the bottom, caption between (tablets show the first only) |
+| `fan`    | Six cards in two fans of three, one off the top and one off the bottom, caption between           |
 | `card`   | Caption over the app icon and name, no device                                                     |
+
+In a `fan`, the captures go left, front, right for the top fan and then the same for
+the bottom one. Each size has its own card widths, angle and gaps (`fan` in
+`presets.mjs`). A title with only one line can leave the cards short of the canvas
+edge; the render then fails, so widen the cards.
 
 Tablet panels ignore `bottom`, `top` and `dual`: they show the whole first
 screen, top to bottom, under the caption.
@@ -75,6 +82,9 @@ panel also takes an optional `tagline`, shown under the app name. Text never
 shrinks to fit: a caption that overflows its layout fails
 the render, so shorten it.
 
+Captions use Figtree, which has no Cyrillic, so Russian uses Inter instead
+(`captionFonts` in `render.mjs`). The app name on the `card` panel is always Figtree.
+
 ## What belongs where
 
 | Path            | Purpose                                                            |
@@ -85,7 +95,7 @@ the render, so shorten it.
 | `presets.mjs`   | Output sizes, store folders, and caption language → store locales  |
 | `render.mjs`    | Composes the panels and contact sheets                             |
 | `verify.mjs`    | Checks exports and rejection of invalid inputs                     |
-| `fonts.conf`    | Uses the repository's bundled fonts                                |
+| `fonts.conf`    | Lists the font folders: Figtree, and Inter for Russian             |
 | `demo-journal/` | Builds the made-up journal the captures show, with its two photos  |
 | `.cache/fonts/` | Disposable font cache, recreated automatically and ignored by Git  |
 
@@ -93,7 +103,9 @@ the render, so shorten it.
 
 ## Demo journal
 
-The captures show a made-up journal, not anyone's real entries.
+The captures show a made-up journal, not anyone's real entries. The `home-*` ones in
+picture 03 use another made-up journal; see the
+[captures README](../../apps/website/src/assets/screenshots/README.md).
 `demo-journal/build.mjs` writes a Tackbok backup ZIP with 176 entry days (so the
 timeline shows "175 days of gratitude" below yesterday's entry), an "On this day"
 memory four years back, a text-to-speech voice note and two photos. Text lives in
@@ -133,7 +145,9 @@ steps are in the screenshots README linked above.
 2. Update its `file` and `crop` in `inputs.json` if the layout moved. Crop
    coordinates are pixels in the original image.
 3. Edit captions in `captions/<language>.json`. For a new language, add its file
-   and its store locales in `presets.mjs`.
+   and its store locales in `presets.mjs`. If Figtree lacks its letters, also add
+   title and subtitle fonts to `captionFonts` in `render.mjs` and their folders to
+   `fonts.conf`.
 4. Render and inspect every contact sheet. Check text clipping, image sharpness,
    system bars, private information and accurate feature claims.
 

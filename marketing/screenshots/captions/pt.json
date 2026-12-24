@@ -1,0 +1,27 @@
+{
+  "01-journal": {
+    "title": "O seu diário\nde gratidão\npara o dia a dia"
+  },
+  "02-memories": {
+    "title": "Guarde a foto.\nGrave a sua voz."
+  },
+  "03-themes": {
+    "title": "Encontre o visual\nque combina\ncom você"
+  },
+  "04-customize": {
+    "title": "Personalize\ncada detalhe"
+  },
+  "05-prompts": {
+    "title": "Uma ajudinha\npara começar"
+  },
+  "06-revisit": {
+    "title": "Reviva os seus\nbons momentos"
+  },
+  "07-backup": {
+    "title": "Backup no seu\npróprio Google Drive"
+  },
+  "08-yours": {
+    "title": "Sem anúncios.\nSó o seu diário.",
+    "tagline": "Offline. Grátis. Privado."
+  }
+}

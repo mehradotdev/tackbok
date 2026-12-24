@@ -1,16 +1,19 @@
-# Store text in six languages
+# Store text in seven languages
 
-The current App Store and Google Play listing text (last updated for 2.0.0). Copy
-and paste into App Store Connect and Play Console, and update this file when the
-listing changes so git history keeps each release's wording. Character counts per
-field are at the end of this file. Locale mapping is the same as the screenshots:
+The current App Store and Google Play listing text (last updated for 2.0.1). Copy and paste into App Store Connect and Play Console,
+and update this file when the listing changes so git history keeps each release's
+wording. Character counts per field are at the end of this file. Locale mapping is
+the same as the screenshots:
 
 - en → App Store `en-US`, Play `en-US`
 - sv → `sv` / `sv-SE`
 - es → `es-ES` + `es-MX` / `es-ES` + `es-419` + `es-US`
 - it → `it` / `it-IT`
 - fr → `fr-FR` + `fr-CA` / `fr-FR` + `fr-CA`
-- ru → `ru` / `ru-RU`; also Galaxy Store's Russian listing (required to sell in Russia)
+- ru → `ru` / `ru-RU`, on both stores from 2.0.1; also the Galaxy Store, which had it
+  first because it requires Russian to sell in Russia
+- pt → `pt-BR` + `pt-PT` on both stores; one neutral text, with Brazilian forms where
+  a choice is forced (see [`docs/localization.md`](../../docs/localization.md))
 
 The same text works for both variants of a language.
 
@@ -31,13 +34,14 @@ each other. The subtitle adds what the name doesn't say: open source and private
 
 Google Play, unlike Apple, searches the short and full descriptions. So each
 language's main search phrase ("gratitude journal", "tacksamhetsdagbok", "diario
-de gratitud", "diario della gratitudine", "journal de gratitude", "дневник благодарности") leads the short
+de gratitud", "diario della gratitudine", "journal de gratitude", "дневник благодарности", "diário de gratidão") leads the short
 description and appears naturally a few times in the description. Play bans
 keyword lists and promotional words ("free", "best", "#1") in the short
 description, and every translation must follow the same rules.
 
 [`play-release-notes.txt`](play-release-notes.txt) has the What's new texts with
-Play's language tags, ready to paste into a release.
+Play's language tags, ready to paste into a release. For the App Store, remove the
+emoji before pasting (see [`docs/release-notes.md`](../../docs/release-notes.md#store-text)).
 
 ---
 
@@ -65,12 +69,14 @@ Open-source gratitude journal. Log daily thanks with photos, voice notes & mood.
 
 ### What's new
 
-Tackbok 2.0 is our biggest update yet:
+A cosy little update for the holidays:
 
-🎨 Fresh Look: 8 new themes, including Christmas and New Year, a festive app icon, and a brand-new welcome.
-🌍 More Languages: Italian, French, Korean and Russian.
-☁️ Faster, Safer Sync: Quicker backups and restores, daily backups kept for 30 days, and gentler conflict handling.
-🎉 Little Joys: Milestone confetti, holiday greetings, and saving a single photo or voice note.
+🍳 KitchenWiz Theme: A sunny kitchen with a gently steaming pot, plus a matching app icon.
+🌍 Olá! Tackbok now speaks Portuguese.
+🔄 Pull to Sync: Pull down on Home to sync your Drive backup.
+🎅 Festive Touches: A Santa hat and a little snow on Home, and a redrawn Christmas icon.
+🔋 Lighter Themes: Animated themes need less power and memory.
+🐛 Fixes: No reminder once you've written today, and no more crash at launch on some older phones.
 
 ### Description
 
@@ -130,12 +136,14 @@ Tacksamhetsdagbok med öppen källkod. Dagens tack med foto, röst och humör.
 
 ### What's new
 
-Tackbok 2.0 är vår största uppdatering hittills:
+En mysig liten uppdatering till högtiderna:
 
-🎨 Nytt utseende: 8 nya teman, bland annat jul och nyår, en festlig appikon och en helt ny välkomstskärm.
-🌍 Fler språk: italienska, franska, koreanska och ryska.
-☁️ Snabbare, säkrare synk: snabbare säkerhetskopiering och återställning, dagliga kopior som sparas i 30 dagar och varsammare hantering av konflikter.
-🎉 Små glädjeämnen: konfetti vid milstolpar, högtidshälsningar och möjlighet att spara ett enskilt foto eller en röstanteckning.
+🍳 Temat KitchenWiz: ett soligt kök med en lätt ångande gryta och en matchande appikon.
+🌍 Olá! Nu finns Tackbok på portugisiska.
+🔄 Dra nedåt på startsidan för att synka din säkerhetskopia på Drive.
+🎅 Festliga detaljer: en tomteluva och lite snö på startsidan och en omritad julikon.
+🔋 Animerade teman kräver mindre ström och minne.
+🐛 Rättningar: ingen påminnelse om du redan skrivit i dag och inga fler krascher vid start på vissa äldre telefoner.
 
 ### Description
 
@@ -195,12 +203,14 @@ Diario de gratitud de código abierto. Anota tus gracias con fotos, voz y ánimo
 
 ### What's new
 
-Tackbok 2.0 es nuestra mayor actualización hasta ahora:
+Una acogedora actualización para las fiestas:
 
-🎨 Nuevo aspecto: 8 temas nuevos, entre ellos Navidad y Año Nuevo, un icono festivo y una bienvenida totalmente nueva.
-🌍 Más idiomas: italiano, francés, coreano y ruso.
-☁️ Sincronización más rápida y segura: copias y restauraciones más rápidas, copias diarias guardadas durante 30 días y conflictos mejor resueltos.
-🎉 Pequeñas alegrías: confeti en los hitos, felicitaciones festivas y la opción de guardar una sola foto o nota de voz.
+🍳 Tema KitchenWiz: cocina soleada, olla humeante e icono a juego.
+🌍 Olá! Tackbok ya habla portugués.
+🔄 Desliza hacia abajo en el inicio de la app para sincronizar tu copia en Drive.
+🎅 Toques festivos: gorro navideño y algo de nieve en el inicio, e icono de Navidad rediseñado.
+🔋 Los temas animados usan menos energía y memoria.
+🐛 Correcciones: sin recordatorio si ya hay entrada de hoy y sin fallos al abrir la app en algunos teléfonos antiguos.
 
 ### Description
 
@@ -260,12 +270,14 @@ Diario della gratitudine open source: i tuoi grazie con foto, voce e umore.
 
 ### What's new
 
-Tackbok 2.0 è il nostro aggiornamento più grande finora:
+Un piccolo aggiornamento dal sapore di festa:
 
-🎨 Nuovo look: 8 nuovi temi, tra cui Natale e Capodanno, un'icona festiva e un benvenuto tutto nuovo.
-🌍 Più lingue: italiano, francese, coreano e russo.
-☁️ Sincronizzazione più veloce e sicura: backup e ripristini più rapidi, backup giornalieri conservati per 30 giorni e conflitti gestiti con più cura.
-🎉 Piccole gioie: coriandoli per i traguardi, auguri per le feste e la possibilità di salvare una singola foto o un memo vocale.
+🍳 Tema KitchenWiz: cucina soleggiata, pentola fumante e icona abbinata.
+🌍 Olá! Ora Tackbok parla portoghese.
+🔄 Trascina giù la Home dell'app per sincronizzare il backup su Drive.
+🎅 Dettagli festivi: cappello di Babbo Natale, un po' di neve nella Home e icona natalizia ridisegnata.
+🔋 I temi animati usano meno energia e memoria.
+🐛 Correzioni: niente promemoria se hai già scritto oggi e niente più crash all'avvio su alcuni vecchi telefoni.
 
 ### Description
 
@@ -325,12 +337,14 @@ Journal de gratitude open source. Notez vos mercis avec photos, voix et humeur.
 
 ### What's new
 
-Tackbok 2.0 est notre plus grande mise à jour à ce jour :
+Une douce mise à jour pour les fêtes :
 
-🎨 Nouveau look : 8 nouveaux thèmes, dont Noël et Nouvel An, une icône festive et un tout nouvel accueil.
-🌍 Plus de langues : italien, français, coréen et russe.
-☁️ Synchro plus rapide et plus sûre : sauvegardes et restaurations plus rapides, sauvegardes quotidiennes conservées 30 jours et conflits mieux gérés.
-🎉 Petits bonheurs : confettis pour les étapes, vœux de fêtes et possibilité d'enregistrer une seule photo ou note vocale.
+🍳 Thème KitchenWiz : cuisine ensoleillée, marmite fumante et icône assortie.
+🌍 Olá ! Tackbok parle portugais.
+🔄 Tirez l'écran principal vers le bas pour synchroniser avec Drive.
+🎅 Touches festives : bonnet de Noël et flocons sur l'écran principal, icône de Noël redessinée.
+🔋 Les thèmes animés utilisent moins d'énergie et de mémoire.
+🐛 Corrections : pas de rappel si vous avez écrit aujourd'hui ni de plantage au lancement sur certains vieux téléphones.
 
 ### Description
 
@@ -390,12 +404,14 @@ Tackbok: дневник благодарности
 
 ### What's new
 
-Tackbok 2.0 — наше самое большое обновление:
+Уютное обновление к праздникам:
 
-🎨 Новый облик: 8 новых тем, включая Рождество и Новый год, праздничная иконка и новое приветствие.
-🌍 Больше языков: итальянский, французский, корейский и русский.
-☁️ Быстрее и надёжнее: быстрые копирование и восстановление, ежедневные копии хранятся 30 дней, бережное решение конфликтов.
-🎉 Маленькие радости: конфетти за достижения, праздничные поздравления и сохранение отдельного фото или голосовой заметки.
+🍳 Тема KitchenWiz: солнечная кухня, пар над кастрюлей и значок в тон.
+🌍 Olá! Tackbok теперь говорит по-португальски.
+🔄 Потяните главный экран Tackbok вниз для синхронизации с Google Диском.
+🎅 Праздничное настроение: шапка Санты и снежок на главном экране, обновлённый рождественский значок.
+🔋 Анимированные темы тратят меньше энергии и памяти.
+🐛 Исправления: нет напоминания, если вы сегодня уже писали, и нет сбоя при запуске на некоторых старых телефонах.
 
 ### Description
 
@@ -431,6 +447,73 @@ Tackbok полностью работает офлайн. Экспортируй
 
 ---
 
+## Português (pt)
+
+### App name
+
+Tackbok - Diário de gratidão
+
+### Subtitle
+
+Privado e de código aberto
+
+### Promotional text
+
+Novidades da versão 2.0: visual renovado com temas de Natal e Ano-Novo, quatro novos idiomas e backups na nuvem mais rápidos e seguros.
+
+### Keywords
+
+humor,emoções,autocuidado,hábitos,bem-estar,reflexão,mindfulness,notas,pessoal,fotos,voz,offline
+
+### Short description (Play)
+
+Diário de gratidão de código aberto. Anote o dia e o seu humor, com fotos e voz.
+
+### What's new
+
+Uma atualização aconchegante para as festas:
+
+🍳 Tema KitchenWiz: cozinha ensolarada, panela fumegante e ícone no mesmo estilo.
+🌍 Olá! O Tackbok agora fala português.
+🔄 Puxe a página inicial do app para baixo e sincronize o backup no Drive.
+🎅 Toques festivos: gorro de Natal, um pouco de neve na página inicial e ícone de Natal redesenhado.
+🔋 Temas animados usam menos energia e memória.
+🐛 Correções: sem lembrete se você já escreveu hoje e sem falhas ao abrir o app em alguns telefones antigos.
+
+### Description
+
+Procura uma forma simples e privada de praticar a gratidão todos os dias? O Tackbok é um diário de gratidão tranquilo e de código aberto que ajuda a notar e guardar os bons momentos do dia.
+
+Tackbok significa “livro de agradecimentos” em sueco. Escreva uma linha pela manhã ou anote momentos ao longo do dia. O seu diário de gratidão fica no seu telefone, e não é preciso criar uma conta.
+
+PRIVADO DESDE O INÍCIO
+• O seu diário fica guardado no seu dispositivo
+• Sem conta e sem anúncios
+• Código aberto sob a licença Apache 2.0
+• Estatísticas anônimas opcionais, desativadas por padrão
+
+GUARDE O MOMENTO POR INTEIRO
+• Escreva quantas entradas quiser
+• Adicione fotos e notas de voz ao seu diário
+• Acompanhe o seu humor e organize as entradas com etiquetas
+• Encontre sugestões gentis para escrever quando precisar de inspiração
+
+VEJA O SEU PERCURSO
+Tendências do seu humor, sequências de dias, um mapa do ano, marcos para comemorar e lembranças deste mesmo dia em anos anteriores. Uma forma serena de ver o seu bem-estar crescer.
+
+À SUA MANEIRA
+Mais de 25 temas, incluindo opções ilustradas e festivas, além de fontes e ícones do app à sua escolha. Um lembrete diário gentil, se você quiser. O Tackbok está disponível em 14 idiomas.
+
+BACKUP COMO VOCÊ PREFERIR
+O Tackbok funciona totalmente offline. Exporte e restaure backups, importe entradas de outros apps de gratidão ou sincronize com o seu próprio Google Drive, com backups diários guardados por 30 dias.
+
+APOIE O DESENVOLVIMENTO INDEPENDENTE
+As compras de apoio são opcionais, de pagamento único, e não desbloqueiam nada extra. Todas as pessoas têm o mesmo diário de gratidão completo.
+
+Saiba mais em tackbok.org ou contribua no GitHub.
+
+---
+
 ## Character counts
 
 UTF-16 code units (what both consoles count), with each limit in brackets.
@@ -438,9 +521,10 @@ What's new uses Play's 500 limit; the App Store allows 4000.
 
 | Lang | App name (30) | Subtitle (30) | Promotional text (170) | Keywords (100) | Short description (80) | What's new (500) | Description (4000) |
 | ---- | ------------- | ------------- | ---------------------- | -------------- | ---------------------- | ---------------- | ------------------ |
-| en   | 27            | 26            | 113                    | 97             | 80                     | 415              | 1460               |
-| sv   | 27            | 28            | 123                    | 99             | 74                     | 492              | 1509               |
-| es   | 28            | 27            | 139                    | 96             | 79                     | 493              | 1612               |
-| it   | 30            | 21            | 124                    | 95             | 75                     | 491              | 1667               |
-| fr   | 30            | 20            | 156                    | 96             | 79                     | 495              | 1737               |
-| ru   | 30            | 27            | 121                    | 94             | 77                     | 458              | 1637               |
+| en   | 27            | 26            | 113                    | 97             | 80                     | 482              | 1460               |
+| sv   | 27            | 28            | 123                    | 99             | 74                     | 497              | 1509               |
+| es   | 28            | 27            | 139                    | 96             | 79                     | 498              | 1612               |
+| it   | 30            | 21            | 124                    | 95             | 75                     | 493              | 1667               |
+| fr   | 30            | 20            | 156                    | 96             | 79                     | 500              | 1737               |
+| ru   | 30            | 27            | 121                    | 94             | 77                     | 496              | 1637               |
+| pt   | 28            | 26            | 135                    | 96             | 80                     | 500              | 1694               |
