@@ -36,7 +36,7 @@ For each of the three languages:
 - [ ] What's new, with the emoji removed.
 - [ ] Support and marketing URLs, if they are empty: the same as en-US.
 - [ ] Leave the previews empty, so the App Store shows the en-US ones. If it asks
-      for a header, use the en-US files below; they have no text.
+      for a header, use the en-US image below; it has no text.
 
 For every language already on the App Store:
 
@@ -59,13 +59,12 @@ For every language already on the App Store:
 ### Header (iOS 27 product page)
 
 App → 2.0.1 → en-US → Product Page Information → Header and Search Results → Header.
-The files are in `2.0.1/app-store/en-US/creative/`.
 
-- [ ] Replace the old header with `header.mp4` (3840 × 1646).
-- [ ] If the video gets stuck, upload a still instead: `header.png` (Kristen) or
-      `header-christmas.png`.
-- [ ] Other languages: use the same files wherever App Store Connect asks. They have
-      no text.
+- [x] Replace the old header with the still image
+      `2.0.1/app-store/en-US/creative/header.png` (Kristen). A video header didn't play
+      properly in App Store Connect, so 2.0.1 has none.
+- [ ] Other languages: use the same image wherever App Store Connect asks. It has no
+      text.
 
 ## Google Play Console
 
