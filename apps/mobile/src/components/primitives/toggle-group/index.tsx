@@ -31,7 +31,11 @@ const Root = ({
           onValueChange,
         } as RootProps
       }>
-      <Component ref={ref} role="group" {...viewProps} />
+      <Component
+        ref={ref}
+        role={type === 'single' ? 'radiogroup' : 'group'}
+        {...viewProps}
+      />
     </ToggleGroupContext.Provider>
   );
 };
@@ -73,10 +77,7 @@ const Item = ({
     onPressProp?.(ev);
   }
 
-  const isChecked =
-    type === 'single' ? ToggleGroupUtils.getIsSelected(value, itemValue) : undefined;
-  const isSelected =
-    type === 'multiple' ? ToggleGroupUtils.getIsSelected(value, itemValue) : undefined;
+  const isChecked = ToggleGroupUtils.getIsSelected(value, itemValue);
 
   const Component = asChild ? Slot : Pressable;
   return (
@@ -87,12 +88,10 @@ const Item = ({
         role={type === 'single' ? 'radio' : 'checkbox'}
         onPress={onPress}
         aria-checked={isChecked}
-        aria-selected={isSelected}
         disabled={(disabled || disabledProp) ?? false}
         accessibilityState={{
           disabled: (disabled || disabledProp) ?? false,
           checked: isChecked,
-          selected: isSelected,
         }}
         {...props}
       />
