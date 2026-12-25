@@ -160,7 +160,7 @@ export function GratitudeDatepickerModal({
     <Dialog open={visible} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="w-full max-w-sm items-center border-0 bg-transparent p-0 shadow-none">
+        className="w-full max-w-sm items-center border-0! bg-transparent p-0 shadow-none!">
         <DatePicker
           value={selectedDate}
           onChange={handleDateChange}
