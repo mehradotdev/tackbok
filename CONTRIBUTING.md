@@ -133,6 +133,11 @@ For maintainers: apply `good first issue` only to small, well-described tasks wi
 clear acceptance criteria. Use `help wanted` for work that is ready for outside
 contributions, and `bug`, `enhancement`, or `documentation` to describe the work.
 
+## Store releases (maintainers)
+
+[docs/store-releases.md](docs/store-releases.md) covers sending a version and its
+store page to Google Play, the App Store and the Galaxy Store.
+
 ## Release notes (maintainers)
 
 Write release notes in the GitHub release for each version tag, following

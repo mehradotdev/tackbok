@@ -285,6 +285,9 @@ The `tackbok-universal.apks` file generated in the previous step is a `.zip` fil
 
 ### Google Play and Samsung Galaxy Store
 
+For the full release steps and when each store page can change, see
+[Store releases](../../docs/store-releases.md).
+
 #### Android release optimization
 
 Android release builds enable R8 minification and resource shrinking through
@@ -325,10 +328,11 @@ To validate a release after changing optimization settings, run from `apps/mobil
 bunx eas build --platform android --profile production-local --local
 
 # Create the Google Play release AAB with the production EAS environment.
-bunx eas build --platform android --profile production
+# Build locally: EAS's medium cloud workers run out of memory on Android release builds.
+TMPDIR=/tmp/tackbok-build/ bunx eas build --platform android --profile production --local
 
-# After reviewing the build, submit that exact build to the configured internal track.
-bunx eas submit --platform android --profile production --id <build-id>
+# After reviewing the build, submit that exact file to the configured internal track.
+bunx eas submit --platform android --profile production --path <file>.aab
 ```
 
 `production-local` inherits production settings and overrides `autoIncrement` to
@@ -361,8 +365,9 @@ The existing beta identity remains available for ordinary local development.
 Run from `apps/mobile`:
 
 ```sh
-# Google Play AAB (also retains the existing iOS production profile)
-bunx eas build --platform android --profile production
+# Google Play AAB (also retains the existing iOS production profile). Build it first
+# and locally, like the Galaxy builds: it raises the version code they reuse.
+TMPDIR=/tmp/tackbok-build/ bunx eas build --platform android --profile production --local
 
 # Galaxy Store APK, production billing (including Galaxy Store beta submissions).
 # Build locally: EAS's medium cloud workers run out of memory on Android release builds.
