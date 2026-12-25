@@ -363,11 +363,11 @@ const Item = ({
         role="option"
         onPress={onPress}
         disabled={disabled}
-        aria-checked={value?.value === itemValue}
+        aria-selected={value?.value === itemValue}
         aria-disabled={!!disabled}
         accessibilityState={{
           disabled: !!disabled,
-          checked: value?.value === itemValue,
+          selected: value?.value === itemValue,
         }}
         {...props}
       />

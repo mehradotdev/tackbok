@@ -3,7 +3,11 @@ import { BackHandler, GestureResponderEvent, Pressable, View } from 'react-nativ
 import { NavigationContext, usePreventRemove } from 'expo-router/react-navigation';
 import { Text } from '~/components/ui/text';
 import type { NavigationProp, ParamListBase } from 'expo-router/react-navigation';
-import { useControllableState } from '~/components/primitives/hooks';
+import {
+  useAndroidAccessibilityFocus,
+  useComposedRefs,
+  useControllableState,
+} from '~/components/primitives/hooks';
 import { Portal as RNPPortal } from '~/components/primitives/portal';
 import { Slot } from '~/components/primitives/slot';
 import type {
@@ -29,6 +33,7 @@ type DialogNavigation = NavigationProp<ParamListBase>;
 
 type DialogContextValue = RootContext & {
   nativeID: string;
+  titleRef: React.RefObject<TitleRef | null>;
   navigation?: DialogNavigation;
   allowNavigationRemoval: boolean;
   setAllowNavigationRemoval: React.Dispatch<React.SetStateAction<boolean>>;
@@ -71,6 +76,7 @@ const Root = ({
   ...viewProps
 }: RootProps & { ref?: React.Ref<RootRef> }) => {
   const nativeID = React.useId();
+  const titleRef = React.useRef<TitleRef>(null);
   // Optional so this primitive can also render in tests/Storybook without a navigator.
   const navigation = React.useContext(NavigationContext) as DialogNavigation | undefined;
   const [allowNavigationRemoval, setAllowNavigationRemoval] = React.useState(false);
@@ -87,6 +93,7 @@ const Root = ({
         open,
         onOpenChange,
         nativeID,
+        titleRef,
         dismissible,
         navigation,
         allowNavigationRemoval,
@@ -180,7 +187,16 @@ const Overlay = ({
   }
 
   const Component = asChild ? Slot : Pressable;
-  return <Component ref={ref} onPress={onPress} {...props} />;
+  return (
+    <Component
+      ref={ref}
+      onPress={onPress}
+      // Only a touch target: as an element, it would be a stop with no name.
+      accessible={false}
+      importantForAccessibility="no"
+      {...props}
+    />
+  );
 };
 
 Overlay.displayName = 'OverlayNativeDialog';
@@ -194,12 +210,16 @@ const Content = ({
   const {
     open,
     nativeID,
+    titleRef,
     onOpenChange,
     dismissible,
     navigation,
     allowNavigationRemoval,
     setAllowNavigationRemoval,
   } = useRootContext();
+  const contentRef = React.useRef<ContentRef>(null);
+  const composedRef = useComposedRefs(ref, contentRef);
+  useAndroidAccessibilityFocus(open, titleRef, contentRef);
 
   React.useEffect(() => {
     if (!open) return;
@@ -240,12 +260,13 @@ const Content = ({
         />
       ) : null}
       <Component
-        ref={ref}
+        ref={composedRef}
         role="dialog"
         nativeID={nativeID}
         aria-labelledby={`${nativeID}_label`}
         aria-describedby={`${nativeID}_desc`}
         aria-modal={true}
+        onAccessibilityEscape={dismissible ? () => onOpenChange(false) : undefined}
         {...props}
       />
     </>
@@ -291,9 +312,17 @@ const Title = ({
   ref,
   ...props
 }: TitleProps & { ref?: React.Ref<TitleRef> }) => {
-  const { nativeID } = useRootContext();
+  const { nativeID, titleRef } = useRootContext();
+  const composedRef = useComposedRefs(ref, titleRef);
   const Component = asChild ? Slot : Text;
-  return <Component ref={ref} role="heading" nativeID={`${nativeID}_label`} {...props} />;
+  return (
+    <Component
+      ref={composedRef}
+      role="heading"
+      nativeID={`${nativeID}_label`}
+      {...props}
+    />
+  );
 };
 
 Title.displayName = 'TitleNativeDialog';
