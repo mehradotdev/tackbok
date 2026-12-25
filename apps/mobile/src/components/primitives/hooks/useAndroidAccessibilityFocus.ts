@@ -6,8 +6,9 @@ import { AccessibilityInfo, Platform, type HostInstance } from 'react-native';
  * are not a new window to Android, so focus would stay on the screen behind.
  * iOS needs nothing: FullWindowOverlay moves VoiceOver.
  *
- * The title gets the focus. TalkBack ignores the content container unless the
- * container has text of its own, so it is only the fallback without a title.
+ * The title gets the focus. TalkBack skips the content container when it has no
+ * text to read for it (an alert's text sits in a ScrollView), so the container
+ * is only the fallback without a title.
  */
 export function useAndroidAccessibilityFocus(
   open: boolean,
@@ -16,7 +17,7 @@ export function useAndroidAccessibilityFocus(
 ) {
   React.useEffect(() => {
     if (!open || Platform.OS !== 'android') return;
-    // The portal attaches the content a moment after `open` changes.
+    // The refs are set by now, but Android may not have laid out the views yet.
     const timeout = setTimeout(() => {
       const target = titleRef.current ?? contentRef.current;
       if (target) AccessibilityInfo.sendAccessibilityEvent(target, 'focus');
