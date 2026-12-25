@@ -6,7 +6,7 @@
     "storeUrl": "https://apps.apple.com/us/app/tackbok-gratitude-journal/id6757330507"
   },
   "android": {
-    "latest": "2.0.0",
+    "latest": "2.0.1",
     "minimumSupported": "1.0.0",
     "storeUrl": "https://play.google.com/store/apps/details?id=dev.mehra.tackbok"
   },
