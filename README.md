@@ -209,4 +209,5 @@ can contribute without configuring native mobile builds or service credentials.
 ## 📄 License & Acknowledgments
 
 - **License**: Distributed under the [Apache License 2.0](LICENSE). See `LICENSE` for more information.
+- **Components**: The mobile app's UI components build on [RN Primitives](https://github.com/roninoss/rn-primitives) and [React Native Reusables](https://github.com/founded-labs/react-native-reusables), both under the [MIT license](apps/mobile/src/components/LICENSE.txt).
 - **Special Thanks**: Heartfelt appreciation to Alison and the contributors of [Presently](https://github.com/alisonthemonster/Presently) for creating the wonderful gratitude app that inspired Tackbok.
