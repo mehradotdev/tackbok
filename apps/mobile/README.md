@@ -133,11 +133,9 @@ Testing conventions in this app:
 
 ## 📦 Building & Generating APKs
 
-To build the app for production, you can use EAS Build:
-
-```sh
-bunx eas build -p android --profile production
-```
+To build a version and send it to the stores, follow
+[Store releases](../../docs/store-releases.md). The sections below cover OTA
+updates and how the builds are set up.
 
 ### Publishing OTA updates
 
@@ -323,17 +321,11 @@ To validate a release after changing optimization settings, run from `apps/mobil
 # Optional: run the production build pipeline using this machine's Android SDK.
 # Uses production credentials/environment without incrementing the remote versionCode.
 bunx eas build --platform android --profile production-local --local
-
-# Create the Google Play release AAB with the production EAS environment.
-bunx eas build --platform android --profile production
-
-# After reviewing the build, submit that exact build to the configured internal track.
-bunx eas submit --platform android --profile production --id <build-id>
 ```
 
 `production-local` inherits production settings and overrides `autoIncrement` to
-`false`. It reuses the current remote version code; cloud builds using
-`production` still increment it. The profile controls incrementing, not the
+`false`. It reuses the current remote version code; builds using `production`
+still increment it. The profile controls incrementing, not the
 `--local` flag: always select `production-local` for local validation. Reused
 version codes are for testing, not repeated Play submissions.
 
@@ -358,41 +350,9 @@ uses Samsung IAP with the Galaxy RevenueCat public key. Both production builds u
 `dev.mehra.tackbok`; these are store-specific distributions, not side-by-side apps.
 The existing beta identity remains available for ordinary local development.
 
-Run from `apps/mobile`:
-
-```sh
-# Google Play AAB (also retains the existing iOS production profile)
-bunx eas build --platform android --profile production
-
-# Galaxy Store APK, production billing (including Galaxy Store beta submissions).
-# Build locally: EAS's medium cloud workers run out of memory on Android release builds.
-# arm64 only: Samsung turns an AAB into one universal APK, so ABIs can't be split there.
-TMPDIR=/tmp/tackbok-build/ bunx eas build --platform android --profile production-galaxy --local
-# Second binary for Galaxy phones that run 32-bit Android (same version code;
-# upload both and Samsung gives each phone the one it supports).
-TMPDIR=/tmp/tackbok-build/ bunx eas build --platform android --profile production-galaxy-32bit --local
-```
-
-### GitHub release APK
-
-Each GitHub release attaches an arm64-only APK for sideloading. It uses Google
-Play billing and the production OTA channel, like the Play build, and the same
-signing key (Play App Signing uses the EAS key), so it installs over and updates
-a Play or GitHub install. Always build it on this machine: EAS's medium cloud
-workers run out of memory on the Android release build.
-
-```sh
-mkdir -p /tmp/tackbok-build
-TMPDIR=/tmp/tackbok-build/ bunx eas build --platform android --profile production-apk --local
-unzip -l build-*.apk | grep 'lib/' | awk '{print $4}' | cut -d/ -f2 | sort -u  # expect only arm64-v8a
-```
-
-`production-apk` doesn't increment the version code: it reuses the one from the
-latest Play build. Rename the file to `tackbok-v<version>-arm64.apk` before
-attaching it to the release.
-
-Upload the Galaxy production APK through Samsung Seller Portal. Samsung billing
-always runs in production mode; there is no Samsung test-billing build.
+The build commands and what each profile is for are in
+[Store releases](../../docs/store-releases.md#build). Samsung billing always runs in
+production mode; there is no Samsung test-billing build.
 
 Set `EXPO_PUBLIC_REVENUECAT_GALAXY_API_KEY` in the EAS `production` environment
 before building or publishing Samsung OTA updates. The Galaxy build profiles and

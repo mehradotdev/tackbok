@@ -48,8 +48,9 @@ Keep each release in its own folder: render with
 `--out=marketing/screenshots/output/<version>` (for example `output/2.0.0/`) and
 add the preview videos there. `output/` is ignored by Git, so it exists only in
 that checkout: it is not backed up, and `git clean -fdx` deletes it. Copy anything
-you need to keep elsewhere. The store text, release notes and upload checklists
-are in git, in [`marketing/store-listing/`](../store-listing/).
+you need to keep elsewhere. The store text and release notes are in git, in
+[`marketing/store-listing/`](../store-listing/). How to upload everything is in
+[Store releases](../../docs/store-releases.md).
 
 The tablet sets are portrait: Xcode 27 simulators can't be rotated from a script.
 `capture()` only accepts portrait sources.
@@ -155,3 +156,32 @@ The renderer fits images proportionally and validates every input and caption
 before writing any panels. A validation failure leaves existing exports
 untouched, so check the command's exit status before using them. The font cache
 can be deleted at any time.
+
+## Store media rules
+
+Captions, for both stores and every language (from Google Play's listing guidance):
+
+- No ranking words: Best, #1, Top, Award-winning.
+- No comparisons, and no other apps' names or logos.
+- Keep the text short.
+
+Panel 8 says "No ads" and "Free". Google's guidance says screenshot text "should not
+indicate price and promotional information", so a reviewer could object. If one does,
+drop those words.
+
+The media below is made by hand and isn't in git:
+
+- **App Store previews** (en-US only): H.264 High at Level 4.0, constant 30 fps, about
+  11 Mbps CBR, with a silent stereo AAC track (256 kbps, 48 kHz), because Apple
+  requires an audio track. iPhone is 886 × 1920 and iPad 1200 × 1600. Set each
+  preview's poster frame; the default is 0:05.
+- **App Store header** (iOS 27 product page): a still image without an alpha channel, or
+  a 3840 × 1646 video. Video headers didn't play properly in App Store Connect for
+  2.0.1, so it uses `header.png`. iPhone shows only the middle, so keep the mark inside
+  Apple's 1646 × 661 safe area. Leave the search results asset empty: the App Store
+  then shows the first screenshots. The header has no text, so every language can use
+  the same file.
+- **Video**: the 2.0 promo on YouTube. Google Play uses the
+  [portrait cut](https://www.youtube.com/watch?v=yqcZss23SYY), so the tile is as tall as
+  the screenshots; use the [landscape cut](https://www.youtube.com/watch?v=8M4ENzyOPC0)
+  elsewhere. The other languages can leave it empty.
