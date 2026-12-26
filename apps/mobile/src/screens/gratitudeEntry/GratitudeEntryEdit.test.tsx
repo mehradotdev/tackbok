@@ -136,8 +136,10 @@ let root: ReactTestRenderer;
 afterEach(() => {
   act(() => root?.unmount());
   mockUpsert.mockClear();
+  onCancel.mockClear();
 });
 
+const onCancel = jest.fn();
 function render(createdAt: number) {
   const entry = {
     note_id: 'entry',
@@ -149,7 +151,7 @@ function render(createdAt: number) {
       <GratitudeEntryEdit
         initialEntry={entry}
         onSaveSuccess={jest.fn()}
-        onCancel={jest.fn()}
+        onCancel={onCancel}
         onPhotoPress={jest.fn()}
       />,
     );
@@ -157,6 +159,12 @@ function render(createdAt: number) {
 }
 const picker = () => root.root.findByType('TimePickerModal' as never);
 const screenText = () => JSON.stringify(root.toJSON());
+const headerButton = (label: string) =>
+  root.root.find(
+    (node) =>
+      (node.type as unknown) === 'Button' &&
+      node.props.accessibilityLargeContentTitle === label,
+  );
 
 test.each([
   ['en-US', false, /3:45\sPM/],
@@ -181,11 +189,16 @@ test('a picked time is saved on the same day', async () => {
   act(() => picker().props.onValueChange('21:05'));
   expect(picker().props.value).toBe('21:05');
 
-  const save = root.root.find(
-    (node) =>
-      (node.type as unknown) === 'Button' &&
-      node.props.accessibilityLargeContentTitle === 'common.save',
-  );
-  await act(async () => save.props.onPress());
+  await act(async () => headerButton('common.save').props.onPress());
   expect(mockUpsert.mock.calls[0][0].created_at).toBe(at(21, 5));
+});
+
+test('picking the time the entry already has is not an unsaved change', () => {
+  mockLanguageTag = 'en-US';
+  mock24hour = false;
+  // Entries keep the seconds they were written at.
+  render(at(15, 45) + 30_500);
+  act(() => picker().props.onValueChange('15:45'));
+  act(() => headerButton('common.cancel').props.onPress());
+  expect(onCancel).toHaveBeenCalled();
 });

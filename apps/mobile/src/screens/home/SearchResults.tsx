@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator, Keyboard } from 'react-native';
 import { LegendList } from '@legendapp/list/react-native';
 import { type Entry } from '~/types';
 import { useTranslation } from '~/lib/i18n';
@@ -81,8 +81,16 @@ export const SearchResults: React.FC<ISearchResultsProps> = ({
         estimatedItemSize={100}
         keyExtractor={(item) => item.note_id}
         renderItem={({ item }) => (
-          <SearchResultItem item={item} onPress={() => onEntryPress(item)} />
+          <SearchResultItem
+            item={item}
+            onPress={() => {
+              // Or iOS brings the keyboard back on return from the entry.
+              Keyboard.dismiss();
+              onEntryPress(item);
+            }}
+          />
         )}
+        keyboardShouldPersistTaps="handled"
         contentContainerClassName="pb-safe-or-4"
       />
     </View>
