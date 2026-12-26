@@ -124,7 +124,6 @@ async function enable(expectedGeneration: number): Promise<void> {
     personProfiles: 'identified_only',
     preloadFeatureFlags: false,
     disableRemoteFeatureFlags: true,
-    disableRemoteConfig: true,
     disableSurveys: true,
     errorTracking: { autocapture: false, exceptionSteps: { enabled: false } },
     disableGeoip: true,
