@@ -19,16 +19,39 @@ with 2.0.1: the page went out with the open beta.)
 
 ## Order of a release
 
-1. Bump `version` in `apps/mobile/package.json` and merge it. After that, don't
+1. [Update the packages](#update-the-packages-first), before anything else.
+2. Bump `version` in `apps/mobile/package.json` and merge it. After that, don't
    publish an OTA update from `main` until the new version is in the stores.
-2. Update the text in [`store-text.md`](../marketing/store-listing/store-text.md)
+3. Update the text in [`store-text.md`](../marketing/store-listing/store-text.md)
    and [`play-release-notes.txt`](../marketing/store-listing/play-release-notes.txt),
    and [render the screenshots](../marketing/screenshots/README.md) into
    `marketing/screenshots/output/<version>/`.
-3. [Build](#build) the iOS app and the four Android files.
-4. Send the version to each store, as below.
-5. Draft the [GitHub release](#github-release). Publish it once the stores are live.
-6. As each store goes live, [turn on the update prompt](#after-a-store-goes-live) for it.
+4. [Build](#build) the iOS app and the four Android files.
+5. Send the version to each store, as below.
+6. Draft the [GitHub release](#github-release). Publish it once the stores are live.
+7. As each store goes live, [turn on the update prompt](#after-a-store-goes-live) for it.
+
+## Update the packages first
+
+Packages with native code reach people only through a store build, so a missed
+update waits for the next one. Check them about a week before you build, so
+there is time to test:
+
+```sh
+bun outdated --filter '*'                          # from the repository root
+bun audit
+cd apps/mobile && bunx expo install --check </dev/null  # versions Expo tested with this SDK
+```
+
+- [ ] **Expo and native packages:** take the versions `expo install --check` lists,
+      then the minor and patch updates of the other native packages. Read their
+      changelogs, build the beta, and test it on an iPhone and an Android phone.
+- [ ] **JavaScript-only packages:** update them too. They can also go out in an OTA
+      update, if the native fingerprint stays the same.
+- [ ] **Major versions, and a new Expo SDK:** decide on each one. Do it in its own PR
+      early in the cycle, or write down why it waits.
+- [ ] **Skia:** redo or drop [our patch](../patches/README.md) with every new version.
+- [ ] Nothing important is left in `bun audit` for code that ships in the app.
 
 ## Build
 
