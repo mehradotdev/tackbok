@@ -12,6 +12,7 @@
     "lint": "oxlint --report-unused-disable-directives && eslint .",
     "typecheck": "astro check && tsc -p worker",
     "frame-screenshots": "bun scripts/frame-screenshots.mjs",
+    "indexnow": "bun scripts/indexnow.mjs",
     "test": "bun test"
   },
   "dependencies": {

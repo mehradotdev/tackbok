@@ -6,9 +6,9 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 
 // Sitemap <lastmod> only for pages that show a date: the "Last checked" date of
-// the import and compare pages, and the "Last updated" date of /privacy and
-// /terms. Other pages get none rather than a guess (the deploy builds use
-// shallow clones, so git dates aren't reliable).
+// the import and compare pages, the "Last updated" date of /privacy and /terms,
+// and the newest release on /changelog. Other pages get none rather than a guess
+// (the deploy builds use shallow clones, so git dates aren't reliable).
 /** @param {string} path */
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 /**
@@ -48,6 +48,18 @@ for (const page of ['privacy', 'terms']) {
   addLastmod(`/${page}`, isoDay(match?.[1]));
 }
 
+/**
+ * The newest release's date, from the built page: releases are read from GitHub
+ * during the build, and the sitemap is written after the pages.
+ */
+const changelogDay = () => {
+  const day = isoDay(
+    read('./dist/changelog.html').match(/<time datetime="([^"]+)"/)?.[1],
+  );
+  if (!day) console.warn('[sitemap] No release on /changelog, so it gets no <lastmod>.');
+  return day;
+};
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://tackbok.org',
@@ -58,7 +70,8 @@ export default defineConfig({
   integrations: [
     sitemap({
       serialize(item) {
-        const lastmod = lastmodByPath.get(new URL(item.url).pathname);
+        const path = new URL(item.url).pathname;
+        const lastmod = path === '/changelog' ? changelogDay() : lastmodByPath.get(path);
         return lastmod ? { ...item, lastmod } : item;
       },
     }),

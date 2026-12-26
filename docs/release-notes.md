@@ -80,6 +80,9 @@ plain version.
    whose tag points at a commit that contains the workflow (v2.0.0 and later);
    after changing an older release, run the workflow by hand. The workflow can also be run by
    hand from the Actions tab.
+   After deploying, it tells Bing that `/changelog` changed (through
+   [IndexNow](https://www.indexnow.org/)). For other changed pages, run
+   `bun run indexnow /faq` from `apps/website` once they are live.
 3. Paste the store text into each store with the new build (without emoji for
    the App Store).
 

@@ -78,3 +78,10 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: bun run deploy
+      # Bing and others then re-read the page. A failure here doesn't matter: the
+      # site is already deployed.
+      - name: Tell search engines /changelog changed
+        if: steps.secrets.outputs.ready == 'true'
+        continue-on-error: true
+        working-directory: apps/website
+        run: bun run indexnow /changelog
