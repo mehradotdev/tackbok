@@ -337,6 +337,8 @@ function GratitudeEntryEditForm({
   const dateLabel = formatLocalizedDate(timestamp, t, { relative: true });
   const timeLabel = formatTimeLabel(timestamp, t);
   const formattedTime = formatLocalizedTime(new Date(timestamp), locale);
+  // The picker parses HH:MM, so it can't take the localized `formattedTime`.
+  const pickerTime = format(timestamp, 'HH:mm');
   const moodOption = mood ? MOOD_OPTIONS.find((o) => o.value === mood) : null;
 
   const hasUnsavedChanges =
@@ -898,9 +900,10 @@ function GratitudeEntryEditForm({
       <TimePickerModal
         visible={isTimePickerVisible}
         onClose={() => setIsTimePickerVisible(false)}
-        // Not `formattedTime`: the picker parses HH:MM, and that is localized text.
-        value={format(timestamp, 'HH:mm')}
+        value={pickerTime}
         onValueChange={(time) => {
+          // Zeroing the seconds below would count as an unsaved change.
+          if (time === pickerTime) return;
           const [hours, minutes] = time.split(':').map(Number);
           const newDate = new Date(timestamp);
           newDate.setHours(hours, minutes, 0, 0);
