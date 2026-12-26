@@ -44,7 +44,7 @@ export function InsightsSection({
       <InsightsSectionTitle title={title} />
       <View
         className={cn(
-          'bg-card rounded-lg border-theme border-border shadow-theme overflow-hidden p-4',
+          'bg-card rounded-lg border-(length:--theme-border-width) border-border shadow-theme overflow-hidden p-4',
           contentClassName,
         )}>
         {children}

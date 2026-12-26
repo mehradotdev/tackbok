@@ -158,7 +158,7 @@ function ExpandedEntryRow({
           {/* Time & Mood */}
           <Badge
             variant="outline"
-            className="self-start -left-3 py-0.5 mb-2 pl-3 pr-2 bg-muted shadow-theme border-theme border-border">
+            className="self-start -left-3 py-0.5 mb-2 pl-3 pr-2 bg-muted shadow-theme border-(length:--theme-border-width) border-border">
             <Text className="text-sm font-body-bold tracking-wider text-foreground/80">
               {time}
             </Text>
