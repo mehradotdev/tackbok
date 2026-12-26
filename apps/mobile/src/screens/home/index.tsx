@@ -1,7 +1,8 @@
 import { useState, useCallback, useEffect } from 'react';
+import { BackHandler } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { startOfDay } from 'date-fns';
-import { Stack, useRouter } from 'expo-router';
+import { Stack, useFocusEffect, useRouter } from 'expo-router';
 import { useIsFocused } from 'expo-router/react-navigation';
 import { useCSSVariable } from 'uniwind';
 import { type Entry } from '~/types';
@@ -127,11 +128,24 @@ export default function HomeScreen() {
     setSelectedTagIds([]);
   };
 
-  const handleBackPress = () => {
+  const handleBackPress = useCallback(() => {
     setIsSearchMode(false);
     setSearchQuery('');
     setSelectedTagIds([]);
-  };
+  }, []);
+
+  // Search is state on this screen, not a route, so Android's Back would
+  // otherwise leave the app.
+  useFocusEffect(
+    useCallback(() => {
+      if (!isSearchMode) return;
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        handleBackPress();
+        return true;
+      });
+      return () => subscription.remove();
+    }, [isSearchMode, handleBackPress]),
+  );
 
   const handleEntryPress = (entry: Entry) => {
     router.push({
