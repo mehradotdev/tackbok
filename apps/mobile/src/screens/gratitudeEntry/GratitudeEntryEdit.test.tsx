@@ -133,7 +133,10 @@ const at = (hours: number, minutes: number) =>
   new Date(2026, 11, 6, hours, minutes).getTime();
 
 let root: ReactTestRenderer;
-afterEach(() => act(() => root?.unmount()));
+afterEach(() => {
+  act(() => root?.unmount());
+  mockUpsert.mockClear();
+});
 
 function render(createdAt: number) {
   const entry = {

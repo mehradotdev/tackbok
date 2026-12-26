@@ -4,7 +4,6 @@ import HomeScreen from './index';
 
 let mockFocused = true;
 let mockBackHandlers: (() => boolean)[] = [];
-const mockPush = jest.fn();
 
 jest.mock('react-native', () => ({
   BackHandler: {
@@ -23,7 +22,7 @@ jest.mock('react-native-keyboard-controller', () => ({
 }));
 jest.mock('expo-router', () => ({
   Stack: { Screen: 'Stack.Screen' },
-  useRouter: () => ({ push: mockPush }),
+  useRouter: () => ({ push: jest.fn() }),
   useFocusEffect: (effect: () => void | (() => void)) => {
     const focused = mockFocused;
     jest
