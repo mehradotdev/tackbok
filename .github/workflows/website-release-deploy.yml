@@ -83,5 +83,6 @@ jobs:
       - name: Tell search engines /changelog changed
         if: steps.secrets.outputs.ready == 'true'
         continue-on-error: true
+        timeout-minutes: 2
         working-directory: apps/website
         run: bun run indexnow /changelog

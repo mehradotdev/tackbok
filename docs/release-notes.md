@@ -81,8 +81,9 @@ plain version.
    after changing an older release, run the workflow by hand. The workflow can also be run by
    hand from the Actions tab.
    After deploying, it tells Bing that `/changelog` changed (through
-   [IndexNow](https://www.indexnow.org/)). For other changed pages, run
-   `bun run indexnow /faq` from `apps/website` once they are live.
+   [IndexNow](https://www.indexnow.org/)). Releases up to v2.0.1 were tagged
+   before that step existed, so for those, run `bun run indexnow /changelog` from
+   `apps/website` once the page is live. Do the same for any other page that changes.
 3. Paste the store text into each store with the new build (without emoji for
    the App Store).
 

@@ -53,10 +53,15 @@ for (const page of ['privacy', 'terms']) {
  * during the build, and the sitemap is written after the pages.
  */
 const changelogDay = () => {
-  const day = isoDay(
-    read('./dist/changelog.html').match(/<time datetime="([^"]+)"/)?.[1],
-  );
-  if (!day) console.warn('[sitemap] No release on /changelog, so it gets no <lastmod>.');
+  let day;
+  try {
+    const page = read('./dist/changelog.html');
+    day = isoDay(page.match(/<time datetime="([^"]+)"/)?.[1]);
+  } catch {
+    // An error thrown here would drop the whole sitemap, not only this date.
+  }
+  if (!day)
+    console.warn('[sitemap] No date found for /changelog, so it gets no <lastmod>.');
   return day;
 };
 
