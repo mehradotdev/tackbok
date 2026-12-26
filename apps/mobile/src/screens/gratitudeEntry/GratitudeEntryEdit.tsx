@@ -14,6 +14,7 @@ import {
 } from 'react-native-keyboard-controller';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { randomUUID } from 'expo-crypto';
+import { format } from 'date-fns';
 import { useNavigation, usePreventRemove } from 'expo-router';
 import { useCSSVariable } from 'uniwind';
 import { Clock, FilePenLine, Plus, Shuffle, X } from 'lucide-react-native';
@@ -897,7 +898,8 @@ function GratitudeEntryEditForm({
       <TimePickerModal
         visible={isTimePickerVisible}
         onClose={() => setIsTimePickerVisible(false)}
-        value={formattedTime}
+        // Not `formattedTime`: the picker parses HH:MM, and that is localized text.
+        value={format(timestamp, 'HH:mm')}
         onValueChange={(time) => {
           const [hours, minutes] = time.split(':').map(Number);
           const newDate = new Date(timestamp);
