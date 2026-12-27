@@ -119,9 +119,9 @@ function assetFromRow(row: typeof mediaAssets.$inferSelect): Asset {
 }
 
 /**
- * Copies an entry's files out of the archive. A damaged one is reported. If
- * the entry in this journal has its own copy (in `current`), that one is used;
- * if not, the damaged one still is, as it may open.
+ * Copies an entry's files out of the archive. One that is damaged or can't be
+ * read is reported, and the entry's own copy (in `current`) takes its place.
+ * Without one, a damaged file is still used, as it may open.
  */
 async function materializePortableEntryAssets(
   portableEntry: PortableEntry,
@@ -151,23 +151,17 @@ async function materializePortableEntryAssets(
 
   for (const portableAsset of portableEntry.assets ?? []) {
     await yieldToEventLoop();
+    const own = current.find(
+      (asset) =>
+        !!asset.assetId &&
+        asset.assetId === portableAsset.assetId &&
+        importedFileExists(asset),
+    );
     try {
       const archivePath = assertSafeArchivePath(portableAsset.path);
       const bytes = await readSafeZipBytes(zip, archivePath);
       const damaged = zip.isEntryDamaged(archivePath);
-      const own = damaged
-        ? current.find(
-            (asset) =>
-              !!asset.assetId &&
-              asset.assetId === portableAsset.assetId &&
-              importedFileExists(asset),
-          )
-        : undefined;
-      if (own) {
-        assets.push(own);
-        recordFailure(portableAsset, DAMAGED_FILE);
-        continue;
-      }
+      if (damaged && own) throw new Error(DAMAGED_FILE);
       const blobHash = sha256Bytes(bytes);
       // Other devices may hold the good file under this ID.
       const assetId = damaged ? undefined : portableAsset.assetId;
@@ -204,6 +198,7 @@ async function materializePortableEntryAssets(
       if (damaged) recordFailure(portableAsset, DAMAGED_FILE);
       else summary.importedAudio++;
     } catch (error) {
+      if (own) assets.push(own);
       recordFailure(portableAsset, error);
     }
   }
