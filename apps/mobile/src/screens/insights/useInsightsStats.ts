@@ -8,6 +8,7 @@ import {
   type InsightsStats,
 } from '~/lib/insights';
 import { QUERY_KEYS } from '~/hooks/useGratitude';
+import { useTodayMs } from '~/hooks/useTodayMs';
 
 /**
  * Loads the lightweight insights projection and derives all screen stats.
@@ -19,6 +20,7 @@ export function useInsightsStats(): {
   error: Error | null;
 } {
   const firstDayOfWeek = useSettingsStore((s) => s.firstDayOfWeek);
+  const todayMs = useTodayMs();
 
   const query = useQuery({
     queryKey: [QUERY_KEYS.entries, 'insights'],
@@ -28,10 +30,10 @@ export function useInsightsStats(): {
   const stats = useMemo(() => {
     if (!query.data) return null;
     return computeInsightsStats(query.data, {
-      now: new Date(),
+      now: new Date(todayMs),
       weekStartsOn: firstDayToWeekStartsOn(firstDayOfWeek),
     });
-  }, [query.data, firstDayOfWeek]);
+  }, [query.data, firstDayOfWeek, todayMs]);
 
   return { stats, error: query.error };
 }
