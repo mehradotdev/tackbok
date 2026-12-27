@@ -5,7 +5,7 @@ import { cn } from 'tailwind-variants';
 import { Shuffle } from 'lucide-react-native';
 import { MODAL_CLOSE_DELAY } from '~/constants';
 import { useSettingsStore } from '~/lib/settings';
-import { useTranslation } from '~/lib/i18n';
+import { useTranslation, formatLocalizedNumber } from '~/lib/i18n';
 import { useEntryDatesForMonth, useEntryCount } from '~/hooks/useGratitude';
 import { Text } from '~/components/ui/text';
 import { Button } from '~/components/ui/button';
@@ -41,7 +41,7 @@ export function GratitudeDatepickerModal({
   visible,
   onClose,
 }: IGratitudeDatepickerModalProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [currentMonthYear, setCurrentMonthYear] = useState(() => {
     const now = new Date();
@@ -124,7 +124,7 @@ export function GratitudeDatepickerModal({
   // Custom day render — uses isDisabled from DatePicker as the single source of truth
   const renderDay = useCallback(
     (date: Date, isSelected: boolean, isDisabled: boolean, isCurrentMonth: boolean) => {
-      const dayNumber = format(date, 'd');
+      const dayNumber = formatLocalizedNumber(date.getDate(), locale);
       const dateKey = format(date, 'yyyy-MM-dd');
       const hasEntry = existingEntryDates.includes(dateKey);
 
@@ -153,7 +153,7 @@ export function GratitudeDatepickerModal({
         </View>
       );
     },
-    [existingEntryDates, entryMarkerColor],
+    [existingEntryDates, entryMarkerColor, locale],
   );
 
   return (

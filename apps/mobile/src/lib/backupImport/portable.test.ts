@@ -216,6 +216,7 @@ function mockCreateFakeStreamingZipArchive(
     async readEntryJson<T>(path: string): Promise<T> {
       return JSON.parse(await this.readEntryText(path)) as T;
     },
+    isEntryDamaged: () => false,
     async close(): Promise<void> {},
   };
 }

@@ -1,7 +1,6 @@
 import {
   addDays,
   addMonths,
-  addWeeks,
   differenceInCalendarDays,
   getHours,
   startOfDay,
@@ -149,6 +148,13 @@ interface DayAggregate {
   moodTs: number;
 }
 
+/**
+ * The start of the day `days` days from `day`. Where clocks change at midnight
+ * (Egypt, Chile, Cuba), one day a year starts at 01:00; stepping on from it
+ * with `addDays` alone keeps the 01:00 and misses every other day's start.
+ */
+const stepDays = (day: Date, days: number) => startOfDay(addDays(day, days));
+
 // ============================================================================
 // Main computation
 // ============================================================================
@@ -249,10 +255,10 @@ export function computeInsightsStats(
   // Current streak: count back from today; a streak is still "alive" (but not
   // extended) when today has no entry yet and yesterday does.
   let currentStreak = 0;
-  let cursor = dayMap.has(todayMs) ? todayStart : addDays(todayStart, -1);
+  let cursor = dayMap.has(todayMs) ? todayStart : stepDays(todayStart, -1);
   while (dayMap.has(cursor.getTime())) {
     currentStreak += 1;
-    cursor = addDays(cursor, -1);
+    cursor = stepDays(cursor, -1);
   }
 
   // ── Gratitude score (EMA over the did-I-journal series) ─────────────────
@@ -261,7 +267,7 @@ export function computeInsightsStats(
     const firstDay = new Date(journaledDays[0]);
     const totalDays = differenceInCalendarDays(todayStart, firstDay);
     for (let i = 0; i <= totalDays; i++) {
-      const hasEntry = dayMap.has(addDays(firstDay, i).getTime()) ? 1 : 0;
+      const hasEntry = dayMap.has(stepDays(firstDay, i).getTime()) ? 1 : 0;
       score = score * SCORE_MULTIPLIER + hasEntry * (1 - SCORE_MULTIPLIER);
     }
   }
@@ -272,7 +278,7 @@ export function computeInsightsStats(
     journaledDays.length > 0
       ? startOfWeek(new Date(journaledDays[0]), { weekStartsOn })
       : currentWeekStart;
-  const minSpanStart = addWeeks(currentWeekStart, -(MIN_HEATMAP_WEEKS - 1));
+  const minSpanStart = stepDays(currentWeekStart, -7 * (MIN_HEATMAP_WEEKS - 1));
   let weekCursor =
     firstEntryWeekStart.getTime() < minSpanStart.getTime()
       ? firstEntryWeekStart
@@ -283,7 +289,7 @@ export function computeInsightsStats(
     const days: HeatmapDay[] = [];
     let monthIndex: number | null = null;
     for (let i = 0; i < 7; i++) {
-      const date = addDays(weekCursor, i);
+      const date = stepDays(weekCursor, i);
       const dateMs = date.getTime();
       const aggregate = dayMap.get(dateMs);
       if (date.getDate() === 1) monthIndex = date.getMonth();
@@ -295,11 +301,11 @@ export function computeInsightsStats(
       });
     }
     heatmapWeeks.push({ weekStartMs: weekCursor.getTime(), days, monthIndex });
-    weekCursor = addWeeks(weekCursor, 1);
+    weekCursor = stepDays(weekCursor, 7);
   }
 
   // ── Mood trend (weekly averages over the recent window) ─────────────────
-  const trendStart = addWeeks(currentWeekStart, -(MOOD_TREND_WEEKS - 1));
+  const trendStart = stepDays(currentWeekStart, -7 * (MOOD_TREND_WEEKS - 1));
   const weeklyMoodSum = new Map<number, { sum: number; count: number }>();
   let moodDaysInWindow = 0;
   for (const [dayMs, day] of dayMap) {
@@ -317,7 +323,7 @@ export function computeInsightsStats(
     weeklyMoodSum.size >= MOOD_TREND_MIN_WEEKS
   ) {
     for (let i = 0; i < MOOD_TREND_WEEKS; i++) {
-      const weekMs = addWeeks(trendStart, i).getTime();
+      const weekMs = stepDays(trendStart, 7 * i).getTime();
       const bucket = weeklyMoodSum.get(weekMs);
       moodTrend.push({
         weekStartMs: weekMs,
@@ -357,7 +363,9 @@ export function computeInsightsStats(
   }
   const monthly: { monthStartMs: number; count: number }[] = [];
   const currentMonthStart = startOfMonth(todayStart);
-  const defaultStart = addMonths(currentMonthStart, -(MIN_MONTHLY_MONTHS - 1));
+  const defaultStart = startOfMonth(
+    addMonths(currentMonthStart, -(MIN_MONTHLY_MONTHS - 1)),
+  );
   const oldestMonthMs = monthCounts.size
     ? Math.min(...monthCounts.keys())
     : defaultStart.getTime();
@@ -366,7 +374,7 @@ export function computeInsightsStats(
   while (monthCursor.getTime() <= currentMonthStart.getTime()) {
     const monthMs = monthCursor.getTime();
     monthly.push({ monthStartMs: monthMs, count: monthCounts.get(monthMs) ?? 0 });
-    monthCursor = addMonths(monthCursor, 1);
+    monthCursor = startOfMonth(addMonths(monthCursor, 1));
   }
 
   // ── Top tags ────────────────────────────────────────────────────────────

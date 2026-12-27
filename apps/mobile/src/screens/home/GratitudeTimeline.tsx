@@ -4,7 +4,7 @@ import { ActivityIndicator, RefreshControl, StyleSheet, View } from 'react-nativ
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
-import { format, subDays } from 'date-fns';
+import { format, startOfDay, subDays } from 'date-fns';
 import { LegendList } from '@legendapp/list/react-native';
 import {
   type DayGroup,
@@ -61,7 +61,8 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
     viewportHeight * 0.45 + 24,
   );
   const todayMs = useTodayMs();
-  const yesterdayMs = subDays(todayMs, 1).getTime();
+  // Where clocks change at midnight, today starts at 01:00 but yesterday didn't.
+  const yesterdayMs = startOfDay(subDays(todayMs, 1)).getTime();
   const { data, error } = useEntriesGroupByDate();
   const tagMap = useTagMapping();
   const [foregroundColor, headerColor, headerForegroundColor] = useCSSVariable([

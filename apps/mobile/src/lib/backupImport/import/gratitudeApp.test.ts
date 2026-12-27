@@ -12,7 +12,10 @@ const mockUpdateProfileInTransaction = jest.fn(
 );
 const mockSetState = jest.fn((_state: unknown) => undefined);
 const mockCleanupImportedFiles = jest.fn((_relativeUris: string[]): void => {});
-const mockZip = { close: async () => undefined };
+const mockZip = {
+  close: async () => undefined,
+  isEntryDamaged: jest.fn((_path: string) => false),
+};
 const mockReadSafeZipBytes = jest.fn(
   async (_zip: unknown, _path: string): Promise<Uint8Array> => new Uint8Array(),
 );
@@ -26,6 +29,7 @@ jest.mock('expo-crypto', () => ({ randomUUID: () => 'uuid' }));
 
 jest.mock('~/db', () => ({
   entries: { note_id: 'note_id' },
+  userProfile: { profile_id: 'profile_id' },
   runExclusiveDbTransaction: (callback: (transaction: typeof tx) => Promise<unknown>) =>
     mockTransaction(callback),
 }));
@@ -228,6 +232,33 @@ describe('importFromGratitudeAppBackup profile name', () => {
     });
     expect(order).toEqual(['begin', 'write', 'commit']);
     expect(mockSetState).toHaveBeenCalledWith({ profileName: null });
+  });
+
+  it('keeps the current name and photo when the settings file is damaged', async () => {
+    mockProfile.name = 'Mehr#';
+    mockProfile.imagePath = 'profile.jpg';
+    mockZip.isEntryDamaged.mockImplementation((path) => path === 'gratitudeConfig.json');
+    const current = [{ display_name: 'Mehra', photo_asset_id: 'photo' }];
+    const from = jest.fn(async () => [] as unknown[]);
+    from
+      .mockImplementationOnce(async () => [])
+      .mockImplementationOnce(
+        () => ({ where: () => ({ limit: async () => current }) }) as never,
+      );
+    tx.select.mockReturnValue({ from } as never);
+
+    try {
+      const summary = await importFromGratitudeAppBackup('backup.zip', 'overwrite');
+
+      expect(mockUpdateProfileInTransaction).not.toHaveBeenCalled();
+      expect(mockCleanupImportedFiles).toHaveBeenCalledWith(['photos/imported.jpg']);
+      expect(summary.warnings).toEqual([
+        expect.objectContaining({ kind: 'damaged-data' }),
+      ]);
+    } finally {
+      mockZip.isEntryDamaged.mockImplementation(() => false);
+      tx.select.mockImplementation(() => ({ from: jest.fn(async () => []) }));
+    }
   });
 
   it('leaves the profile untouched when the backup has no name', async () => {
