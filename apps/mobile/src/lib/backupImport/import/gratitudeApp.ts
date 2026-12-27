@@ -3,6 +3,7 @@ import { entries, userProfile } from '~/db';
 import { hydrateProfileCache } from '~/lib/settings';
 import {
   type BackupImportSummary,
+  GRATITUDE_APP_CONFIG_PATH,
   GRATITUDE_APP_DATA_PATHS,
   type ImportMode,
 } from '../types';
@@ -58,6 +59,9 @@ export async function importFromGratitudeAppBackup(
     let importedProfileImageUri: string | null = null;
     let profileImageDamaged = false;
     let keepProfileImage = false;
+    // The name and the photo's path come from this file.
+    const profileDamaged = zip.isEntryDamaged(GRATITUDE_APP_CONFIG_PATH);
+    let keepProfileName = false;
 
     reportImportProgress(onProgress, 'gratitudeApp', 'profile', 0.1, totals);
 
@@ -117,13 +121,15 @@ export async function importFromGratitudeAppBackup(
           onProgress,
         );
 
-        if (profileImageDamaged) {
+        // Damaged data never replaces the current name or photo.
+        if (profileDamaged || profileImageDamaged) {
           const [currentProfile] = await tx
             .select()
             .from(userProfile)
             .where(eq(userProfile.profile_id, PROFILE_ROW_ID))
             .limit(1);
           keepProfileImage = !!currentProfile?.photo_asset_id;
+          keepProfileName = profileDamaged && !!currentProfile?.display_name;
         }
       });
     } catch (error) {
@@ -144,7 +150,7 @@ export async function importFromGratitudeAppBackup(
 
     let profilePhotoCommitted = false;
     try {
-      if (profile.name != null) {
+      if (profile.name != null && !keepProfileName) {
         const displayName = profile.name.trim() ? profile.name.trim() : null;
         await runInCloudSyncTransaction((tx) =>
           updateProfileInTransaction(tx, { displayName }),
