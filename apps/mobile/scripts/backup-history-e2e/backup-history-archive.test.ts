@@ -3,9 +3,9 @@
  * `buildBackupHistoryArchive`, read back by `importFromTackbokBackup`, on
  * real SQLite, real files (a temp directory) and the fake provider.
  *
- * Its own `bun test` run (`test:integration`): it mocks modules (settings,
- * the production media store) that other suites need for real, and Bun's
- * module mocks are process-wide.
+ * It mocks modules (settings, the production media store) that other suites
+ * need for real, and Bun's module mocks are process-wide: run it alone or with
+ * `--parallel` (`test:integration`), which isolates each file.
  */
 import { afterAll, afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
 import {

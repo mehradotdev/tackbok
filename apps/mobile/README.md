@@ -107,10 +107,10 @@ If the build still fails while creating symlinks or writing native build files, 
 
 Run both the Jest and Bun cloud-sync integration suites with `bun run test`.
 
-Bun's module mocks are process-wide, so a suite that must mock modules other
-suites use for real (such as the production media store) lives in
-`scripts/backup-history-e2e/` and runs as a separate `bun test` (see
-`test:integration`).
+Bun's module mocks are process-wide, and some suites mock modules that others use
+for real (such as the production media store in `scripts/backup-history-e2e/`).
+`test:integration` therefore needs `--parallel`: it isolates every test file, as
+well as running four at a time.
 
 Run the mobile Jest suite with Bun:
 
