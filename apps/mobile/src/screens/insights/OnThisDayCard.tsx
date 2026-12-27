@@ -49,9 +49,9 @@ export function OnThisDayCard() {
   );
 
   const { data: lookBacks } = useQuery({
-    // Keying by the month-ago day pins the whole target set to "today"; the
+    // Keyed by today, not the month-ago day: Dec 30 and 31 share Nov 30. The
     // shared `entries` prefix keeps it invalidated by every entry mutation.
-    queryKey: [QUERY_KEYS.entries, 'onThisDay', targets[0].dateMs],
+    queryKey: [QUERY_KEYS.entries, 'onThisDay', todayMs],
     queryFn: async (): Promise<LookBack[]> => {
       const results = await Promise.all(
         targets.map(async (target) => ({
