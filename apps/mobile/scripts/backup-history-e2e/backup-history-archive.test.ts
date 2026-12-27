@@ -548,8 +548,12 @@ describe('a damaged backup file', () => {
     const summary = await importDamaged(target, 'media/a.jpg', 'p-1');
     expect(summary).toMatchObject({ updatedEntries: 1, failedAssets: 1 });
     expect(texts(target)).toEqual(['e1:From the backup']);
-    expect(photos(target, 'entry')).toHaveLength(2);
-    expect(photos(target, 'entry')).toContain(OWN);
+    const [entry] = target.database.sqlite.query('SELECT assets FROM entries').all() as {
+      assets: string;
+    }[];
+    const listed = (JSON.parse(entry.assets) as { uri: string }[]).map(({ uri }) => uri);
+    expect(listed).toEqual([OWN, expect.any(String)]);
+    expect(photos(target, 'entry').toSorted()).toEqual(listed.toSorted());
   });
 
   test('both stay when the backup does not say which photo it was', async () => {
