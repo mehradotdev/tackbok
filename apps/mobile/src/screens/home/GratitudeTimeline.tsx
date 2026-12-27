@@ -4,7 +4,7 @@ import { ActivityIndicator, RefreshControl, StyleSheet, View } from 'react-nativ
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCSSVariable } from 'uniwind';
-import { format, subDays, startOfDay } from 'date-fns';
+import { format, subDays } from 'date-fns';
 import { LegendList } from '@legendapp/list/react-native';
 import {
   type DayGroup,
@@ -15,6 +15,7 @@ import {
 import { useTranslation } from '~/lib/i18n';
 import { gratitudeDockHeight } from './gratitude-dock-layout';
 import { useEntriesGroupByDate, useTagMapping } from '~/hooks/useGratitude';
+import { useTodayMs } from '~/hooks/useTodayMs';
 import { Text } from '~/components/ui/text';
 import { TimelineItem } from './GratitudeTimelineItem';
 import { GratitudeMilestone, isMilestone } from './GratitudeMilestone';
@@ -59,10 +60,8 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
     gratitudeDockHeight(true) + 28,
     viewportHeight * 0.45 + 24,
   );
-  const today = startOfDay(new Date());
-  const yesterday = subDays(today, 1);
-  const todayMs = today.getTime();
-  const yesterdayMs = yesterday.getTime();
+  const todayMs = useTodayMs();
+  const yesterdayMs = subDays(todayMs, 1).getTime();
   const { data, error } = useEntriesGroupByDate();
   const tagMap = useTagMapping();
   const [foregroundColor, headerColor, headerForegroundColor] = useCSSVariable([
@@ -81,10 +80,11 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
   const insets = useSafeAreaInsets();
   const hasScene = !!getThemeConfig(useSettingsStore((s) => s.theme)).backdropId;
 
-  // Track expanded state for each day group
-  const [expandedDays, setExpandedDays] = useState<Set<number>>(
-    new Set([todayMs, yesterdayMs]),
-  );
+  // Today and yesterday start expanded, also after the day changes. This keeps
+  // only the days the user expanded or collapsed.
+  const [toggledDays, setToggledDays] = useState<ReadonlyMap<number, boolean>>(new Map());
+  const isDayExpanded = (dateMs: number, toggled = toggledDays) =>
+    toggled.get(dateMs) ?? (dateMs === todayMs || dateMs === yesterdayMs);
 
   // Use safe defaults when data is null
   const groups = data ?? EMPTY_GROUPS;
@@ -117,7 +117,7 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
     if (!hasToday) {
       result.unshift({
         dateMs: todayMs,
-        dateStr: format(today, 'yyyy-MM-dd'),
+        dateStr: format(todayMs, 'yyyy-MM-dd'),
         entries: [],
         isExpanded: false,
         isToday: true,
@@ -128,7 +128,7 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
     if (!hasYesterday) {
       result.splice(1, 0, {
         dateMs: yesterdayMs,
-        dateStr: format(yesterday, 'yyyy-MM-dd'),
+        dateStr: format(yesterdayMs, 'yyyy-MM-dd'),
         entries: [],
         isExpanded: false,
         isYesterday: true,
@@ -137,7 +137,7 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
     }
 
     return result;
-  }, [dayGroups, groups, todayMs, yesterdayMs, today, yesterday, t]);
+  }, [dayGroups, groups, todayMs, yesterdayMs, t]);
 
   // Insert milestones
   const finalList: TimelineListItem[] = useMemo(() => {
@@ -180,15 +180,7 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
   )?.dateMs;
 
   const toggleDayExpanded = (dateMs: number) => {
-    setExpandedDays((prev) => {
-      const next = new Set(prev);
-      if (next.has(dateMs)) {
-        next.delete(dateMs);
-      } else {
-        next.add(dateMs);
-      }
-      return next;
-    });
+    setToggledDays((prev) => new Map(prev).set(dateMs, !isDayExpanded(dateMs, prev)));
   };
 
   if (!data) {
@@ -238,7 +230,7 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
         data={finalList}
         getItemType={(item) => (isMilestoneItem(item) ? 'milestone' : 'dayGroup')}
         estimatedItemSize={180}
-        extraData={[expandedDays, tagMap, coachMarkDateMs]}
+        extraData={[toggledDays, tagMap, coachMarkDateMs]}
         keyExtractor={(item) =>
           isMilestoneItem(item)
             ? `milestone-${item.milestoneDays}`
@@ -255,7 +247,7 @@ export const GratitudeTimeline: React.FC<IGratitudeTimelineProps> = ({
               onEntryPress={onEntryPress}
               onToggleExpand={() => toggleDayExpanded(item.dateMs)}
               onPlaceholderPress={() => onAddEntry?.(item.dateMs)}
-              isExpanded={expandedDays.has(item.dateMs)}
+              isExpanded={isDayExpanded(item.dateMs)}
               isCoachMarkTarget={item.dateMs === coachMarkDateMs}
             />
           ) : null

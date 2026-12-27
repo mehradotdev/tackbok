@@ -2,12 +2,13 @@ import { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
-import { startOfDay, subMonths, subYears } from 'date-fns';
+import { subMonths, subYears } from 'date-fns';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'tailwind-variants';
 import { useTranslation, formatLocalizedDate } from '~/lib/i18n';
 import { getEntriesForDay } from '~/db/queries';
 import { QUERY_KEYS } from '~/hooks/useGratitude';
+import { useTodayMs } from '~/hooks/useTodayMs';
 import { Text } from '~/components/ui/text';
 import { Icon } from '~/components/ui/icon';
 import type { Entry } from '~/types';
@@ -35,16 +36,17 @@ export function OnThisDayCard() {
   const router = useRouter();
   const { t, isRTL } = useTranslation();
 
-  const targets = useMemo(() => {
-    const today = startOfDay(new Date());
-    return [
-      { dateMs: subMonths(today, 1).getTime(), yearsAgo: 0 },
+  const todayMs = useTodayMs();
+  const targets = useMemo(
+    () => [
+      { dateMs: subMonths(todayMs, 1).getTime(), yearsAgo: 0 },
       ...Array.from({ length: LOOKBACK_YEARS }, (_, index) => ({
-        dateMs: subYears(today, index + 1).getTime(),
+        dateMs: subYears(todayMs, index + 1).getTime(),
         yearsAgo: index + 1,
       })),
-    ];
-  }, []);
+    ],
+    [todayMs],
+  );
 
   const { data: lookBacks } = useQuery({
     // Keying by the month-ago day pins the whole target set to "today"; the

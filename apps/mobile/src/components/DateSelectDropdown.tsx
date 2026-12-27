@@ -1,10 +1,11 @@
 import { useState, useCallback } from 'react';
 import { View, ViewProps, Keyboard } from 'react-native';
 import { ChevronDown } from 'lucide-react-native';
-import { startOfDay, subDays } from 'date-fns';
+import { subDays } from 'date-fns';
 import { cn } from 'tailwind-variants';
 import { BAR_MAX_FONT_SCALE } from '~/constants';
 import { useBarTextShrinkToFit } from '~/hooks/useBarTextShrinkToFit';
+import { useTodayMs } from '~/hooks/useTodayMs';
 import { useTranslation, formatLocalizedDate } from '~/lib/i18n';
 import { Icon } from '~/components/ui/icon';
 import {
@@ -50,7 +51,7 @@ export function DateSelectDropdown({
   const shrinkBarTextToFit = useBarTextShrinkToFit();
   const [showDatepicker, setShowDatepicker] = useState(false);
 
-  const today = startOfDay(new Date());
+  const today = useTodayMs();
   const yesterday = subDays(today, 1);
 
   // Format options for display
