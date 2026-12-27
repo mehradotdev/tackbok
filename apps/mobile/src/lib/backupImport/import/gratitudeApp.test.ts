@@ -12,7 +12,7 @@ const mockUpdateProfileInTransaction = jest.fn(
 );
 const mockSetState = jest.fn((_state: unknown) => undefined);
 const mockCleanupImportedFiles = jest.fn((_relativeUris: string[]): void => {});
-const mockZip = { close: async () => undefined };
+const mockZip = { close: async () => undefined, isEntryDamaged: () => false };
 const mockReadSafeZipBytes = jest.fn(
   async (_zip: unknown, _path: string): Promise<Uint8Array> => new Uint8Array(),
 );

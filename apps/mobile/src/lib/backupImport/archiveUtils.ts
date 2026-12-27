@@ -74,6 +74,11 @@ export function cleanupImportedFiles(relativeUris: string[]): void {
   }
 }
 
+/** Whether an attachment's file is on this device. */
+export function importedFileExists(asset: Asset): boolean {
+  return !!asset.uri && new File(Paths.document, asset.uri).exists;
+}
+
 /**
  * Reads image dimensions so imported image assets can retain width and height metadata.
  */

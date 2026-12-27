@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
-import { subMonths, subYears } from 'date-fns';
+import { startOfDay, subMonths, subYears } from 'date-fns';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'tailwind-variants';
 import { useTranslation, formatLocalizedDate } from '~/lib/i18n';
@@ -37,11 +37,12 @@ export function OnThisDayCard() {
   const { t, isRTL } = useTranslation();
 
   const todayMs = useTodayMs();
+  // startOfDay: where clocks change at midnight, today can start at 01:00.
   const targets = useMemo(
     () => [
-      { dateMs: subMonths(todayMs, 1).getTime(), yearsAgo: 0 },
+      { dateMs: startOfDay(subMonths(todayMs, 1)).getTime(), yearsAgo: 0 },
       ...Array.from({ length: LOOKBACK_YEARS }, (_, index) => ({
-        dateMs: subYears(todayMs, index + 1).getTime(),
+        dateMs: startOfDay(subYears(todayMs, index + 1)).getTime(),
         yearsAgo: index + 1,
       })),
     ],

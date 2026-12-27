@@ -5,6 +5,7 @@ export interface ParsedZipEntryMeta {
   path: string;
   compressionMethod: number;
   generalPurposeFlag: number;
+  crc32: number;
   compressedSize: bigint;
   uncompressedSize: bigint;
   localHeaderOffset: bigint;

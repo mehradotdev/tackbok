@@ -114,4 +114,46 @@ describe('openZipReader', () => {
       'Invalid ZIP archive: stored entry has mismatched compressed and uncompressed sizes',
     );
   });
+
+  test.each([
+    ['stored', true],
+    ['compressed', false],
+  ])('reports a %s entry whose bytes do not match its checksum', async (_name, store) => {
+    const bytes = new Uint8Array(
+      encodeZipArchiveBytes(
+        {
+          'good.txt': textEncoder.encode('good'),
+          'bad.txt': textEncoder.encode('hello'),
+        },
+        store,
+      ),
+    );
+    const first = readUint(bytes, findEndOfCentralDirectoryOffset(bytes) + 16);
+    const second = first + 46 + 'good.txt'.length;
+    writeUint(bytes, second + 16, readUint(bytes, second + 16) ^ 1);
+
+    const archive = await openZipReader(createMemoryZipReaderSource(bytes));
+
+    // The bytes still come back: the caller decides what to do with them.
+    await expect(archive.readEntryText('good.txt')).resolves.toBe('good');
+    await expect(archive.readEntryText('bad.txt')).resolves.toBe('hello');
+    expect(archive.isEntryDamaged('good.txt')).toBe(false);
+    expect(archive.isEntryDamaged('bad.txt')).toBe(true);
+  });
+
+  test('a checksum of 0 is taken as missing', async () => {
+    const bytes = new Uint8Array(
+      encodeZipArchiveBytes({ 'sample.txt': textEncoder.encode('hello') }, true),
+    );
+    writeUint(
+      bytes,
+      readUint(bytes, findEndOfCentralDirectoryOffset(bytes) + 16) + 16,
+      0,
+    );
+
+    const archive = await openZipReader(createMemoryZipReaderSource(bytes));
+
+    await expect(archive.readEntryText('sample.txt')).resolves.toBe('hello');
+    expect(archive.isEntryDamaged('sample.txt')).toBe(false);
+  });
 });

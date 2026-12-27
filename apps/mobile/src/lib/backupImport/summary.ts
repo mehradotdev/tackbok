@@ -1,7 +1,9 @@
+import type { ZipReader } from '~/lib/zip';
 import type {
   BackupImportProgressMetrics,
   BackupImportSummary,
   BackupImportWarning,
+  ImportMode,
 } from './types';
 
 const MAX_BACKUP_IMPORT_WARNINGS = 25;
@@ -68,6 +70,7 @@ export function recordImportWarning(
       summary.failedProfileAssets++;
       break;
     case 'profile-settings':
+    case 'damaged-data':
       break;
     default: {
       const exhaustiveWarning: never = warning;
@@ -81,4 +84,24 @@ export function recordImportWarning(
   }
 
   summary.warningsTruncated = true;
+}
+
+/**
+ * The mode for an import whose data files were just read. If one of them is
+ * damaged, the import only adds what is missing: text that may be wrong must
+ * not replace entries that are fine.
+ */
+export function modeForReadData(
+  zip: ZipReader,
+  paths: readonly string[],
+  mode: ImportMode,
+  summary: BackupImportSummary,
+): ImportMode {
+  const damaged = paths.filter((path) => zip.isEntryDamaged(path));
+  if (damaged.length === 0) return mode;
+  recordImportWarning(summary, {
+    kind: 'damaged-data',
+    message: `Damaged backup data, existing entries kept: ${damaged.join(', ')}`,
+  });
+  return 'skip';
 }

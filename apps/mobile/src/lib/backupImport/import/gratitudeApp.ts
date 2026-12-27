@@ -1,10 +1,16 @@
-import { entries } from '~/db';
+import { eq } from 'drizzle-orm';
+import { entries, userProfile } from '~/db';
 import { hydrateProfileCache } from '~/lib/settings';
-import { type BackupImportSummary, type ImportMode } from '../types';
+import {
+  type BackupImportSummary,
+  GRATITUDE_APP_DATA_PATHS,
+  type ImportMode,
+} from '../types';
 import { type ImportProgressCallback, reportImportProgress } from '../progress';
 import {
   createBackupImportSummary,
   createSummaryCounterMetrics,
+  modeForReadData,
   recordImportWarning,
 } from '../summary';
 import {
@@ -22,13 +28,14 @@ import {
 } from '../archiveUtils';
 import { getImportTotals } from './helpers';
 import {
+  PROFILE_ROW_ID,
   runInCloudSyncTransaction,
   updateProfileInTransaction,
 } from '~/lib/cloudSync/storage/repositories';
 
 export async function importFromGratitudeAppBackup(
   uri: string,
-  mode: ImportMode,
+  requestedMode: ImportMode,
   onProgress?: ImportProgressCallback,
 ): Promise<BackupImportSummary> {
   if (!isZipFile(uri)) {
@@ -46,8 +53,11 @@ export async function importFromGratitudeAppBackup(
       gratitudeAppPayload;
     const totals = getImportTotals(portableEntries, portableTags, portablePrompts);
     const summary = createBackupImportSummary();
+    const mode = modeForReadData(zip, GRATITUDE_APP_DATA_PATHS, requestedMode, summary);
     const createdFiles: string[] = [];
     let importedProfileImageUri: string | null = null;
+    let profileImageDamaged = false;
+    let keepProfileImage = false;
 
     reportImportProgress(onProgress, 'gratitudeApp', 'profile', 0.1, totals);
 
@@ -58,6 +68,10 @@ export async function importFromGratitudeAppBackup(
           const profileImage = await writeImportedPhoto(bytes, profile.imagePath);
           importedProfileImageUri = profileImage.uri;
           createdFiles.push(profileImage.uri);
+          // Reported, but still used if there is no photo to lose: it may open.
+          profileImageDamaged = zip.isEntryDamaged(profile.imagePath);
+          if (profileImageDamaged)
+            throw new Error('The file does not match its checksum');
         } catch (error) {
           const message = `Could not restore profile image "${profile.imagePath}".`;
           recordImportWarning(summary, {
@@ -102,6 +116,15 @@ export async function importFromGratitudeAppBackup(
           'gratitudeApp',
           onProgress,
         );
+
+        if (profileImageDamaged) {
+          const [currentProfile] = await tx
+            .select()
+            .from(userProfile)
+            .where(eq(userProfile.profile_id, PROFILE_ROW_ID))
+            .limit(1);
+          keepProfileImage = !!currentProfile?.photo_asset_id;
+        }
       });
     } catch (error) {
       cleanupImportedFiles(createdFiles);
@@ -113,6 +136,11 @@ export async function importFromGratitudeAppBackup(
       processedEntries: portableEntries.length,
       ...createSummaryCounterMetrics(summary),
     });
+
+    if (importedProfileImageUri && keepProfileImage) {
+      cleanupImportedFiles([importedProfileImageUri]);
+      importedProfileImageUri = null;
+    }
 
     let profilePhotoCommitted = false;
     try {

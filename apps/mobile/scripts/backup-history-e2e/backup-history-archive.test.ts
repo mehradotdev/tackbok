@@ -20,11 +20,12 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { expoFiles } from '../cloud-sync/sim/expoFiles';
 import { sha256Bytes } from '../../src/lib/cloudSync/snapshot/sha256';
 import { canonicalize } from '../../src/lib/cloudSync/snapshot/canonical';
+import { encodeZipArchiveBytes } from '../../src/lib/zip/core';
 
 import {
   BunSyncDatabase,
@@ -459,5 +460,117 @@ describe('end to end: an archive built from a backup, read back by the import', 
       expect(summary.failedAssets).toBe(0);
       expect(texts(a)).toContain('e1:With a photo');
     });
+  });
+});
+
+describe('a damaged backup file', () => {
+  const GOOD = new Uint8Array([0xff, 0xd8, 0xff, 0x01]);
+  const OTHER = new Uint8Array([0xff, 0xd8, 0xff, 0x02]);
+  const OWN = 'photos/own.jpg';
+  const json = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
+
+  /** Overwrites from a backup of e1 with one bit flipped in the file `damaged`. */
+  function importDamaged(target: Device, damaged: string, photoId?: string) {
+    // Photos first: their paths are found below, not the ones in entries.json.
+    const files: Record<string, Uint8Array> = {
+      'media/a.jpg': GOOD,
+      'media/b.jpg': OTHER,
+      'media/me.jpg': GOOD,
+      'manifest.json': json({ format: 'tackbok-backup', backupVersion: 1 }),
+      'data/entries.json': json([
+        {
+          textContent: 'From the backup',
+          noteId: 'e1',
+          createdAt: T,
+          updatedAt: T,
+          assets: [
+            { type: AssetType.IMAGE, path: 'media/a.jpg', assetId: photoId },
+            { type: AssetType.IMAGE, path: 'media/b.jpg' },
+          ],
+        },
+      ]),
+      'data/tags.json': json([]),
+      'data/custom-prompts.json': json([]),
+      'data/profile.json': json({ name: null, imagePath: 'media/me.jpg' }),
+    };
+    const zip = Buffer.from(encodeZipArchiveBytes(files, true));
+    // Entries are stored as is, each right after its name.
+    const start = zip.indexOf(damaged) + damaged.length;
+    zip[damaged.endsWith('.json') ? zip.indexOf('From', start) : start + 3] ^= 4;
+    const path = join(FILES, 'damaged.zip');
+    writeFileSync(path, zip);
+    return devices.on(target.database, clock, () =>
+      importFromTackbokBackup(`file://${path}`, 'overwrite'),
+    );
+  }
+
+  /** A device whose e1 has its own good photo, as does its profile. */
+  async function deviceWithPhotos() {
+    const target = device();
+    const file = join(FILES, 'document', OWN);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, GOOD);
+    await addEntry(target, 'e1', {
+      assets: [{ type: AssetType.IMAGE, uri: OWN, assetId: 'p-1' }],
+    });
+    await write(target, (tx) =>
+      repositories.updateProfileInTransaction(tx, { photoUri: 'photos/own-me.jpg' }),
+    );
+    return target;
+  }
+
+  const photos = (target: Device, owner: string) =>
+    (
+      target.database.sqlite
+        .query('SELECT local_uri AS uri FROM media_assets WHERE owner_type = ?')
+        .all(owner) as { uri: string }[]
+    ).map((row) => row.uri);
+
+  test('its photo is imported, and counted, when the journal has none', async () => {
+    const target = device();
+    const summary = await importDamaged(target, 'media/a.jpg', 'p-1');
+    expect(summary).toMatchObject({
+      importedEntries: 1,
+      importedPhotos: 1,
+      failedAssets: 1,
+    });
+    expect(photos(target, 'entry')).toHaveLength(2);
+    // The good photo may still be in a cloud backup under its own ID.
+    expect(
+      target.database.sqlite
+        .query("SELECT 1 FROM media_assets WHERE asset_id = 'p-1'")
+        .get(),
+    ).toBeNull();
+  });
+
+  test("the entry's own photo stays instead of the damaged one", async () => {
+    const target = await deviceWithPhotos();
+    const summary = await importDamaged(target, 'media/a.jpg', 'p-1');
+    expect(summary).toMatchObject({ updatedEntries: 1, failedAssets: 1 });
+    expect(texts(target)).toEqual(['e1:From the backup']);
+    expect(photos(target, 'entry')).toHaveLength(2);
+    expect(photos(target, 'entry')).toContain(OWN);
+  });
+
+  test('both stay when the backup does not say which photo it was', async () => {
+    const target = await deviceWithPhotos();
+    await importDamaged(target, 'media/a.jpg');
+    expect(photos(target, 'entry')).toHaveLength(3);
+    expect(photos(target, 'entry')).toContain(OWN);
+  });
+
+  test('its profile photo does not replace the current one', async () => {
+    const target = await deviceWithPhotos();
+    const summary = await importDamaged(target, 'media/me.jpg');
+    expect(summary.failedProfileAssets).toBe(1);
+    expect(photos(target, 'profile')).toEqual(['photos/own-me.jpg']);
+  });
+
+  test('its entries do not replace existing ones when their file is damaged', async () => {
+    const target = await deviceWithPhotos();
+    const summary = await importDamaged(target, 'data/entries.json');
+    expect(summary).toMatchObject({ updatedEntries: 0, skippedEntries: 1 });
+    expect(summary.warnings).toHaveLength(1);
+    expect(texts(target)).toEqual(['e1:Text e1']);
   });
 });
