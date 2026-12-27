@@ -109,8 +109,8 @@ Run both the Jest and Bun cloud-sync integration suites with `bun run test`.
 
 Bun's module mocks are process-wide, and some suites mock modules that others use
 for real (such as the production media store in `scripts/backup-history-e2e/`).
-`test:integration` therefore needs `--parallel`: it isolates every test file, as
-well as running four at a time.
+`test:integration` therefore relies on `--parallel=4`, which isolates every test
+file as well as running four at a time.
 
 Run the mobile Jest suite with Bun:
 
