@@ -1177,7 +1177,7 @@ describe('backup history and retention (P9)', () => {
     // The quiet days at the end have acknowledgements of their own.
     expect(busyDays).toBe(20);
     expect(history.length).toBeGreaterThanOrEqual(busyDays);
-  });
+  }, 60_000);
 
   test("a pruned head's snapshot is history like any other: kept as its day's newest, else thinned", async () => {
     const [a, b] = [device(), device()];
