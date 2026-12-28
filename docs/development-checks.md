@@ -20,17 +20,16 @@ the `prepare` script installs Husky hooks automatically.
 From the root:
 
 ```sh
-bun run format
-bun run format:check
+bun run format         # write
+bun run format:check   # only check, as CI does
 bun run lint
 bun run typecheck
 bun run test
 bun run build
 ```
 
-`test` runs all workspace test scripts that exist: currently mobile Jest and Bun
-cloud-sync and database suites. The website has no test suite yet; its lint, typecheck, and
-production build are checked. `build` builds the website, not native apps.
+`test` runs the mobile Jest and Bun integration suites (cloud sync, database and
+backup history) and the website's Bun tests. `build` builds the website, not native apps.
 
 Oxfmt formats the repository using the root `.oxfmtrc.json`; a website override
 adds Astro formatting and Tailwind class sorting. Pass paths to format only some
@@ -53,9 +52,10 @@ including draft PRs. Merging to `main` does not run these checks again.
   modifies, unless lint configuration or tool versions changed (the app's
   `package.json`, `.oxlintrc.json`, ESLint config or `eslint-plugins/`, or any root
   file listed below); then it lints the whole workspace. Typechecking always covers
-  the whole workspace. Mobile runs its full Jest and integration suites;
-  website tests are skipped until a `test` script is added.
-- The website build runs when `apps/website/` changes.
+  the whole workspace, and tests run the app's full suites.
+- The website build runs when `apps/website/` changes. A change to
+  `apps/website/public/app-version.json` also runs the mobile checks, because a
+  mobile test reads that file.
 - Changes to root `package.json`, `bun.lock`, `bunfig.toml`, `.node-version`,
   `patches/`, or `.github/workflows/checks.yml` trigger both workspaces' lint,
   typechecking, and tests, plus the website build. Deletions and moves out of
@@ -83,11 +83,9 @@ fingerprint locally, run
 `APP_VARIANT=production bunx expo-updates fingerprint:generate --platform android`
 from `apps/mobile`.
 
-To reproduce the formatting check, run `bun run format:check`.
-
-Use a Conventional Commit title for your PR. Maintainers usually squash merge and
-use that title for the squash commit; a merge commit is occasionally used to keep
-meaningful commits. CI checks only the PR title, not intermediate commits. Repository merge settings and branch protection are managed separately:
+CI checks only the PR title, not the commits in between: maintainers usually squash
+merge with that title, and occasionally use a merge commit to keep meaningful commits.
+Repository merge settings and branch protection are managed separately:
 require both `Check code quality` and `Check PR title`, and enable **Require
 branches to be up to date before merging** to ensure PRs are tested against the
 latest `main`.

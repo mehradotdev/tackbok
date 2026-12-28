@@ -92,13 +92,10 @@ bun run test
 bun run build
 ```
 
-These run every workspace; `build` builds only the website. To check one app,
-run `lint`, `typecheck`, and `test` from `apps/mobile`, or `lint`, `typecheck`,
-and `build` from `apps/website`. Use the root commands for shared changes.
-
-Tests currently include the mobile Jest suite and Bun integration suites (cloud
-sync and database). The website is covered by lint, typecheck, and build checks. No emulator or
-service account is needed for these commands. For a focused mobile test:
+These run every workspace; `build` builds only the website. To check one app, run
+the same commands from `apps/mobile` or `apps/website` (the mobile app has no
+`build`). Use the root commands for shared changes. No emulator or service account
+is needed. For a focused mobile test:
 
 ```sh
 cd apps/mobile

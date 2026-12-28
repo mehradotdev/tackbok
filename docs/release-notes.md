@@ -78,8 +78,7 @@ plain version.
    Editing, unpublishing or deleting a release deploys again, so a removed
    release disappears from `/changelog` too. GitHub runs this only for releases
    whose tag points at a commit that contains the workflow (v2.0.0 and later);
-   after changing an older release, run the workflow by hand. The workflow can also be run by
-   hand from the Actions tab.
+   after changing an older release, run it by hand from the Actions tab.
    After deploying, it tells Bing that `/changelog` changed (through
    [IndexNow](https://www.indexnow.org/)). Releases up to v2.0.1 were tagged
    before that step existed, so for those, run `bun run indexnow /changelog` from

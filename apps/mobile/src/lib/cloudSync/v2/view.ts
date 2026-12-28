@@ -79,10 +79,10 @@ export interface ShownNamed {
 }
 
 /**
- * Display-level merge (Phase 0 report, section 6). Title-derived IDs give two
- * devices creating one title offline the same record, but a rename onto a
- * title another device creates offline still leaves two records with one
- * normalised title. The app shows them as one tag or prompt:
+ * Display-level merge. Title-derived IDs give two devices creating one title
+ * offline the same record, but a rename onto a title another device creates
+ * offline still leaves two records with one normalised title. The app shows
+ * them as one tag or prompt:
  * - the shown title and the ID for new memberships are those of the record
  *   whose title was written last (highest title stamp);
  * - an entry has the tag if it has any of `ids`; filtering by the tag

@@ -12,26 +12,15 @@ app screenshots:
 
 Keep these files unframed so they can be re-framed later.
 
-Captured on 2026-11-18 (#194) from a Release build of `main` with the production
-app identity, so the header has no "BETA" badge. Journal content is the made-up
-demo journal from `marketing/screenshots/demo-journal/`, with two of the
-maintainer's own photos; screens without journal
-content use the onboarding example entries. Every file is WebP, quality 85, at
-the device's full resolution.
+New captures show no "BETA" badge, no festive touches (unless that is the subject) and a
+9:41 status bar. Never use a real journal: the content is the made-up demo journal
+from `marketing/screenshots/demo-journal/` or the onboarding example entries, with a
+few of the maintainer's own photos. Every file is WebP, quality 85, at the device's
+full resolution.
 
-The 2.0.0 store set was captured on 2026-12-03 the same way: production Release
-builds, festive touches off, the demo journal, a 9:41 status bar. That covers the
-new iPhone screens (`appearance-light`, `welcome-dial-a`, `welcome-dial-b`), every
-light iPad capture, and every light Android capture (an arm64 production Release
-build on the emulator). The two dial captures show the welcome screen's theme
-dial resting on Bea (`-a`) and Erika (`-b`).
-
-The `home-*` captures for the 2.0.1 themes panel were taken on 2026-12-24 from
-production Release builds of 2.0.1 with festive touches off. They show Home at the
-100-day milestone with the December 10 entry open, using the promo video's made-up
-journal (`cache/journals/mug.zip` in the video-studio project, not in this
-repository). The mug photo is the maintainer's own. The
-Android ones have a normal status bar, not 9:41; the store panels crop it off.
+The `home-*` captures use the promo video's made-up journal instead
+(`cache/journals/mug.zip` in the video-studio project, not in this repository) with
+the maintainer's own mug photo. The Android ones have a normal status bar; the store panels crop it off.
 
 | Folder     | Device                                   | Size      |
 | ---------- | ---------------------------------------- | --------- |
@@ -132,16 +121,14 @@ appear in an alert and the rest still apply.
   `AppleICUForce24HourTime false`), or the clock reads 09:41.
 - Android status bar: System UI demo mode (`clock -e hhmm 0941`, battery 100 and
   unplugged, Wi-Fi level 4, mobile hidden, notifications hidden). Demo mode
-  can't hide the Safety Center shield icon next to the clock, so it was painted
-  over with the neighbouring status bar during the WebP conversion.
+  can't hide the Safety Center shield icon next to the clock, so paint it over with
+  the neighbouring status bar when converting to WebP.
 - iPad status bar: the same `simctl status_bar` override; it also shows the date
-  and the app name. iPadOS draws a window-resize corner at the bottom right,
-  which was painted over the same way.
-- Dark shots: choose the Dark theme (`theme=dark` in the dev setup). Since #232
-  the status bar follows the app theme without a relaunch; set the system to dark
-  mode too if system UI such as the keyboard is in the shot.
-- iPhone captures had a 3×3 black block in the top-left corner; it was painted
-  over with the neighbouring colour during the WebP conversion.
+  and the app name. iPadOS draws a window-resize corner at the bottom right; paint
+  it over the same way.
+- Dark shots: choose the Dark theme (`theme=dark` in the dev setup). Set the system
+  to dark mode too if system UI such as the keyboard is in the shot.
+- iPhone captures have a 3×3 black block in the top-left corner; paint it over too.
 
 ## Files
 
@@ -182,10 +169,8 @@ README's light/dark `<picture>`.
 | `ipad/welcome-*`, `android/welcome-*` | The theme dial, on iPad and Android (2.0.0)                                        | —                                                    |
 | `android/timeline-dark.webp`          | Timeline on Android, Dark theme (2026-11-18)                                       | —                                                    |
 
-The 2.0.0 files (`timeline-100-light`, `language-ar`) were captured on 2026-11-30 the
-same way, from a production Release build on a throwaway iPhone 18 Pro simulator,
-with the demo journal built with `--live-entry` (99 days, no featured entry) so
-the home page's hero recording could write the 100th entry live.
+`timeline-100-light` uses the demo journal built with `--live-entry` (99 days, no
+featured entry), with the 100th entry written live for the home page's hero video.
 
 Files marked "—" are not used yet. They are kept for store listings and later
 pages. The home page's screen recordings live in
