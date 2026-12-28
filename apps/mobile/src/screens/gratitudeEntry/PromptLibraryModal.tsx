@@ -490,7 +490,9 @@ export function PromptLibraryModal({ onPromptSelect }: PromptLibraryModalProps) 
       {renderFormSheet()}
 
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent className={sheetRadius === 0 ? 'rounded-none' : ''}>
+        <AlertDialogContent
+          androidOverlayStrategy="modal"
+          className={sheetRadius === 0 ? 'rounded-none' : ''}>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('entry.deletePrompt2')}</AlertDialogTitle>
             <AlertDialogDescription>
