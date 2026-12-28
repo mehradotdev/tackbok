@@ -36,10 +36,11 @@ From `apps/mobile`:
 1. Edit `THEME_DEFINITIONS` in `theme-tokens.ts`, and add any new body-font pack or
    title font there too. The home header bar uses `--color-header` and
    `--color-header-foreground`, which follow `primary` unless the theme sets both.
-2. Run `bun run generate:themes:verify`.
+2. Run `bun run generate:themes`.
 3. If you added, removed or renamed a theme ID, run Metro once so Uniwind refreshes
-   `src/uniwind-types.d.ts`, then run `bun run test:theme` again.
-4. To show it in the picker's "New" section, list its ID in `newThemes.ts`. The
+   `src/uniwind-types.d.ts`; the next step fails without it.
+4. Run `bun run test:theme`.
+5. To show it in the picker's "New" section, list its ID in `newThemes.ts`. The
    section shows only while the app's MAJOR.MINOR matches that list's `version`, so
    a new release replaces the list and its version.
 
@@ -95,7 +96,7 @@ TypeScript reports an error until steps 3 and 4 are done.
 
 ### Scenes, checks and accepted contrast
 
-How a scene looks and moves is described in its component or shader file. Contrast is
+How a scene looks and moves is in its shader or component file. Contrast is
 for body text (`--color-foreground`); muted text is not checked.
 
 | Scenes               | Component           | Check in `scripts/art/`                 | Accepted below 4.5:1                                                                    |
@@ -113,7 +114,7 @@ for body text (`--color-foreground`); muted text is not checked.
 
 The owner chose these exceptions, so do not "fix" them without asking.
 
-Run the scripts with `node` from `apps/mobile`. Each compiles the real shaders or paths
+Run these check scripts with `node` from `apps/mobile`. Each compiles the real shaders or paths
 and writes images to a folder in `/tmp` (the script names it; pass another folder as
 the first argument). They run on the CPU, so they say nothing about GPU speed or
 battery use: check motion on a phone. `render-friends.cjs` takes from 15 minutes to
@@ -131,6 +132,6 @@ Some art is built from source files:
 - **KitchenWiz:** a collaboration with KitchenWiz (kitchenwiz.se). The monogram on the
   maple board is `KITCHENWIZ_MONOGRAM`.
 
-`celebration.ts` decides when Christmas and New Year play their special-day
+`src/components/backdrops/celebration.ts` decides when Christmas and New Year play their special-day
 celebration on the home screen: once per opening on 24, 25 and 31 December and
 1 January, unless Reduce Motion is on or "Festive touches" is off.

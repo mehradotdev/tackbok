@@ -12,15 +12,15 @@ app screenshots:
 
 Keep these files unframed so they can be re-framed later.
 
-Captures show no "BETA" badge, no festive touches (unless that is the subject) and a
+New captures show no "BETA" badge, no festive touches (unless that is the subject) and a
 9:41 status bar. Never use a real journal: the content is the made-up demo journal
 from `marketing/screenshots/demo-journal/` or the onboarding example entries, with a
 few of the maintainer's own photos. Every file is WebP, quality 85, at the device's
 full resolution.
 
 The `home-*` captures use the promo video's made-up journal instead
-(`cache/journals/mug.zip` in the video-studio project, not in this repository). The
-Android ones have a normal status bar; the store panels crop it off.
+(`cache/journals/mug.zip` in the video-studio project, not in this repository) with
+the maintainer's own mug photo. The Android ones have a normal status bar; the store panels crop it off.
 
 | Folder     | Device                                   | Size      |
 | ---------- | ---------------------------------------- | --------- |

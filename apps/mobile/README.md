@@ -36,6 +36,9 @@ Local builds have their own **beta** identity, so they install next to the store
 and `ios` scripts and the EAS `development` profile set it for you. Preview and
 production builds use `production` and keep the store identity; never change that.
 
+On iOS, Expo may warn that `CFBundleURLTypes` overrides `scheme`. Leave both: the list
+in `app.config.ts` holds the deep-link scheme and the one Google sign-in returns to.
+
 The name and ID are written into `android/` and `ios/` by _prebuild_, not by
 `expo start`. So never run a bare `expo prebuild`: it would put the production identity
 into your local build. After changing `app.config.ts`, a config plugin or a native

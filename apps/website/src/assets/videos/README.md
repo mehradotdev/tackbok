@@ -29,7 +29,9 @@ How the less obvious clips were made:
   12×. The simulator records from the Mac's default input, so the voice note was the
   `say` voice played through the speakers. The confetti comes from a second take that
   reopened the dialog from the timeline's milestone row: only the pixels that changed
-  are laid over the first take. Those frames use a lower bitrate
+  are laid over the first take, which keeps its "Entry saved" message and dates. The
+  take stopped before the dialog closed, so the clip fades to the poster screenshot.
+  Those frames use a lower bitrate
   (`-x264-params zones=<first>,<last>,b=0.6`); at `b=0.4` the confetti smeared.
 - **`welcome`** (16 seconds) comes from Settings → Replay onboarding with festive touches
   off, so the dial starts with the everyday themes and there is no splash. Do not touch

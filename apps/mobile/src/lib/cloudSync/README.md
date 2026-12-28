@@ -70,10 +70,10 @@ Breaking one of these can lose journal data:
 
 ## Changing the format
 
-New fields go under `ext`, keyed by a declared feature; decoding refuses anything
-else it does not know. An unknown major version or required feature makes older
-apps pause and ask for an update, so ship such a change on iOS and Android
-together.
+New fields go under `ext`, keyed by a feature the header declares; decoding refuses
+any other unknown field. Older apps keep and join the items of an optional feature
+they do not know. An unknown major version or required feature makes them pause and
+ask for an update, so ship such a change on iOS and Android together.
 
 ## Known limits
 
@@ -85,9 +85,11 @@ together.
 - The device roster only grows (cap 1,024). The cap of 64 versions per field is
   checked per state, so joining two states that are both at the cap can exceed it.
 - `assertUniqueTitle` uses SQLite's `lower()`, which folds only ASCII, while the UI
-  and `normalizeTitle` fold all of Unicode ("Äpfel" and "äpfel").
-- Size: a synthetic 10,000-entry journal is about 9 MiB, or 2.1 MiB compressed. The
-  16 MiB compressed cap is reached near 75,000 such entries.
+  and `normalizeTitle` fold all of Unicode ("Äpfel" and "äpfel"). Prompt titles have
+  repeated spaces inside them collapsed, tag names do not.
+- Size: a synthetic 10,000-entry journal is about 9 MiB, or 2.1 MiB compressed. Reading
+  stops at 2,000,000 JSON values (`jsonNodes` in `snapshot/caps.ts`), which writing does
+  not check: with 29,000 such entries a snapshot can be read back, with 30,000 it cannot.
 
 ## Tests
 
@@ -98,8 +100,6 @@ bun run cloud-sync:test
 bun scripts/cloud-sync/v2-measure.ts   # snapshot size and time
 # Ten times more random histories (slow):
 SYNC_SIM_SCALE=10 bun test --parallel=4 scripts/cloud-sync
-# Time to capture and apply a journal:
-SYNC_MEASURE=1 bun test scripts/cloud-sync/v2-store-measure.test.ts
 ```
 
 After changing `v2/`, run the tenfold simulation: it has found bugs the normal run
