@@ -7,11 +7,8 @@ poster image, and only while they are on screen. Each has a pause button (WCAG
 only, and the clip is never downloaded for them. Nothing plays before the page's
 load event.
 
-Recorded on 2026-11-18 (#195), 2026-11-30 and 2026-12-03 (2.0.0) on an
-iPhone 18 Pro simulator (iOS 27.0) with the same Release build, production app
-identity and made-up demo journal as the screenshots (see
-[`../screenshots/README.md`](../screenshots/README.md)). Never record a real
-journal.
+They show the made-up demo journal in a production Release build on an iPhone 18 Pro
+simulator, like the [screenshots](../screenshots/README.md). Never record a real journal.
 
 | Clip           | Shows                                                                                     | Poster                                                                            |
 | -------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
@@ -22,46 +19,23 @@ journal.
 | `app-icon`     | Classic → Ocean → Christmas → Classic, at 1.6× speed                                      | `app-icon-poster.webp` (first frame)                                              |
 | `welcome`      | The thank-you show, then the theme dial cycling Light, Dark and Denise on its own         | `welcome-poster.webp` (a mid-wipe frame)                                          |
 
-The hero clip (about 34 seconds, 1.2 MB) is mostly cut from one long take, with
-the confetti laid over its ending (below). In that take, the demo
-journal was built with `--live-entry`, so saving the entry was the 100th day and
-showed the achievement dialog. Typing plays at 12×, and the voice note was the
-`say` voice played through the Mac's speakers into a webcam microphone, because
-the simulator records from the Mac's default input. The take ended before the
-dialog closed, so the clip ends on a cross-fade to the poster screenshot (taken
-straight after), then fades back to its first frame. The clock in the entry
-reads the real capture time, not the status bar's 9:41.
+How the less obvious clips were made:
 
-That take predates the milestone confetti, so the burst comes from a second
-take on 2026-12-02: the same journal restored on a newer Release build,
-reopening the dialog from the timeline's milestone row (which celebrates again).
-The dialog sits at the same place in both, so the second take replaces the
-original's still dialog hold. Each frame of the second take is compared with the
-take's last frame before the burst, and only the pixels that differ (the confetti)
-are laid over the original's held frame, which keeps the "Entry saved" toast and
-the original date labels. The re-encode gives
-the confetti frames a lower bitrate (`-x264-params zones=<first>,<last>,b=0.6`),
-since fast-moving confetti costs a lot; at `b=0.4` the pieces smeared visibly.
-
-The welcome clip (16 seconds) comes from Settings → Replay onboarding with
-festive touches off, so the dial plays the everyday order (Light, Dark, Denise,
-Giuseppe, …) rather than leading with Christmas, and there is no splash. It
-starts on the first full frame of the thank-you show, after Replay's slide-in,
-and nothing touches the dial: interacting with it during a replay would adopt
-that theme. Its poster is a frame from the middle of a brush wipe (Dark to
-Denise) rather than the first frame, to show the transition; the video fades in
-over it.
-
-The festive, welcome and hero clips also fade from their last frame back to their first
-so the loop has no visible jump. The theme clip needs no fade: it ends where it
-starts, with Light picked again. It plays at real speed so the scrolling looks
-human; only idle waits are cut, and the still frame after picking Camino Night
-is held for about two seconds so the change registers. The voice-note clip loops from the end of
-playback back to the paused poster, a small visible jump.
-
-The festive clip is in dark mode, because both festive themes are dark. The
-themes and welcome clips move through several themes; the others use the Light
-theme.
+- **Loops.** `hero-journal`, `festive` and `welcome` fade from their last frame back to
+  their first. `themes` ends where it starts, with Light picked again. `voice-note` jumps
+  back to the paused poster.
+- **`hero-journal`** (about 34 seconds) uses the demo journal built with `--live-entry`, so
+  saving the entry is the 100th day and opens the achievement dialog. Typing plays at
+  12×. The simulator records from the Mac's default input, so the voice note was the
+  `say` voice played through the speakers. The confetti comes from a second take that
+  reopened the dialog from the timeline's milestone row: only the pixels that changed
+  are laid over the first take. Those frames use a lower bitrate
+  (`-x264-params zones=<first>,<last>,b=0.6`); at `b=0.4` the confetti smeared.
+- **`welcome`** (16 seconds) comes from Settings → Replay onboarding with festive touches
+  off, so the dial starts with the everyday themes and there is no splash. Do not touch
+  the dial while recording: during a replay that switches the theme.
+- **`themes`** plays at real speed, with only idle waits cut. The still frame after
+  picking Camino Night is held for about two seconds so the change registers.
 
 ## Recording and encoding
 

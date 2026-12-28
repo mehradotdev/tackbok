@@ -19,5 +19,6 @@ bun run dev
 ```sh
 bun run lint
 bun run typecheck
+bun run test
 bun run build
 ```

@@ -1,41 +1,30 @@
 # Tackbok Mobile App
 
-This is the mobile app for Tackbok ([tackbok.org](https://tackbok.org)), built with React Native, Expo, and styled with [Uniwind](https://docs.uniwind.dev/) (Tailwind CSS v4).
+The Tackbok app ([tackbok.org](https://tackbok.org)), built with React Native, Expo and
+[Uniwind](https://docs.uniwind.dev/) (Tailwind CSS v4).
 
-New contributors: start with [CONTRIBUTING.md](../../CONTRIBUTING.md) for minimal
-setup, optional services, and the PR workflow. See [development checks](../../docs/development-checks.md)
-for hooks and CI, and [localization](../../docs/localization.md) before changing
-user-facing text. The release sections below are maintainer reference material.
+New contributors: start with [CONTRIBUTING.md](../../CONTRIBUTING.md) for setup,
+optional services and the PR workflow. See also [development checks](../../docs/development-checks.md)
+for hooks and CI, and [localization](../../docs/localization.md) before changing text
+in the app. The sections on updates and builds below are for maintainers.
 
-## 🚀 Getting Started
+## Running the app
 
-### Prerequisites
-
-- Node.js 24 (see the root `.node-version`)
-- [Bun](https://bun.sh/) (This project uses Bun as its package manager)
-
-### Installation
-
-Install dependencies from the repository root using Bun, then enter this app:
+Install from the repository root, then start the app from here:
 
 ```sh
 bun install --frozen-lockfile
 cd apps/mobile
+bun run android   # or: bun run ios
+bun run start     # Metro only, once the app is installed
 ```
 
-### Running Locally
+Always use `bun run`, not `npm run` or `yarn`: the scripts set environment variables
+in a way that only Bun's shell runs on Windows too.
 
-Start the development server:
+### Beta and production
 
-```sh
-bun run start
-```
-
-_(Or use `bun run ios` / `bun run android` to launch directly in a simulator/emulator)_
-
-### App variants (Beta vs. Production)
-
-Local development builds use a separate **beta** app identity so they install side by side with the store app:
+Local builds have their own **beta** identity, so they install next to the store app:
 
 |                                 | Production          | Beta (local dev, EAS `development`) |
 | ------------------------------- | ------------------- | ----------------------------------- |
@@ -43,150 +32,102 @@ Local development builds use a separate **beta** app identity so they install si
 | Android package / iOS bundle ID | `dev.mehra.tackbok` | `dev.mehra.tackbok.beta`            |
 | Deep-link scheme                | `tackbok`           | `tackbok-beta`                      |
 
-The variant is selected by the `APP_VARIANT=beta` environment variable in [app.config.ts](app.config.ts). The `start`/`android`/`ios` scripts and the EAS `development` profile set it for you. Preview and production builds explicitly select `production` and keep the store identity — never change that.
+`APP_VARIANT=beta` selects it in [app.config.ts](app.config.ts). The `start`, `android`
+and `ios` scripts and the EAS `development` profile set it for you. Preview and
+production builds use `production` and keep the store identity; never change that.
 
-**Important:** the display name and package/bundle ID are stamped into the native `android/`/`ios/` projects when _prebuild_ runs, not at `expo start` time. If you regenerate the native projects manually, always go through the script — a bare `npx expo prebuild` would bake the production identity into your local build:
+The name and ID are written into `android/` and `ios/` by _prebuild_, not by
+`expo start`. So never run a bare `expo prebuild`: it would put the production identity
+into your local build. After changing `app.config.ts`, a config plugin or a native
+dependency, run this and then rebuild:
 
 ```sh
 bun run prebuild   # = APP_VARIANT=beta expo prebuild --clean
 ```
 
-Run it after changing `app.config.ts`, config plugins, or native dependencies, then rebuild with `bun run android` / `bun run ios`.
+### Windows
 
-The `APP_VARIANT=beta` prefix in these scripts works on Windows too: `bun run` executes scripts with Bun's cross-platform shell, which supports Unix-style env-var assignments natively — no `cross-env` needed. Just always run scripts through `bun run`, not `npm run`/`yarn`.
+1. Turn on **Developer Mode** in **Settings > System > Advanced > For developers**, so
+   Expo can create the symlinks it needs for inline native modules.
+2. Keep `linker = "hoisted"` in the root `bunfig.toml`. React Native's Android build can
+   fail on Windows when packages resolve through long `.bun` paths.
+3. After every `bun run prebuild`, check this line in `android/gradle.properties`:
 
-### Windows Android Setup
+   ```properties
+   expo.inlineModules.watchedDirectories=["src/inlineModules"]
+   ```
 
-Windows needs a couple of extra setup steps for this Expo/React Native app.
+   Windows strips the quotes, which makes it invalid JSON, so escape them:
 
-1. Enable Windows Developer Mode.
-   - Open **Settings > System > Advanced > For developers**.
-   - Turn **Developer Mode** on.
-   - This lets Expo create the symlinks it needs for inline native modules.
+   ```properties
+   expo.inlineModules.watchedDirectories=[\\"src/inlineModules\\"]
+   ```
 
-2. Install dependencies from the repository root with Bun's hoisted linker.
-
-```powershell
-cd D:\proj\tackbok
-bun install
-```
-
-The root `bunfig.toml` must keep this setting:
-
-```toml
-[install]
-linker = "hoisted"
-```
-
-React Native's Android native build tools can fail on Windows when packages resolve through long `.bun` paths. The hoisted linker keeps native package paths short and predictable.
-
-3. Check the generated Expo inline-modules property after prebuild.
-
-Regenerate native projects only via `bun run prebuild` (never bare `npx expo prebuild` — see the App variants section above; it would bake the production identity into your local build). Expo may regenerate `apps/mobile/android/gradle.properties` with this value:
-
-```properties
-expo.inlineModules.watchedDirectories=["src/inlineModules"]
-```
-
-On Windows, that can be passed to Node as invalid JSON because the quotes are stripped. After running `bun run prebuild`, make sure the line is escaped like this before running Android:
-
-```properties
-expo.inlineModules.watchedDirectories=[\\"src/inlineModules\\"]
-```
-
-4. Run Android from the mobile app:
-
-```powershell
-cd D:\proj\tackbok\apps\mobile
-bun run android
-```
-
-If the build still fails while creating symlinks or writing native build files, try running the same command from an Administrator PowerShell window.
+If the build still fails on symlinks or writing native files, run it from an
+Administrator PowerShell window.
 
 ## Testing
 
-Run both the Jest and Bun cloud-sync integration suites with `bun run test`.
-
-Bun's module mocks are process-wide, and some suites mock modules that others use
-for real (such as the production media store in `scripts/backup-history-e2e/`).
-`test:integration` therefore relies on `--parallel=4`, which isolates every test
-file as well as running four at a time.
-
-Run the mobile Jest suite with Bun:
-
-```sh
-bun run test:jest
-```
-
-For a focused slice while iterating on one helper or feature, prefer running a single file:
+`bun run test` runs everything: the Jest suite (`test:jest`), then the Bun integration
+tests for cloud sync, the database and backup history (`test:integration`). For a single
+file:
 
 ```sh
 bun run test:jest src/lib/backupExport/utils.test.ts --runInBand
 ```
 
-Testing conventions in this app:
+- Keep test files next to the code they check, named `.test.ts`.
+- Shared mocks for native modules such as `react-native` and `expo-file-system` are in
+  `__mocks__/`. Call `jest.mock('react-native')` without a factory and set up the
+  mock's state in the test.
+- Use an inline `jest.mock(..., factory)` only when one suite needs a different shape.
+- Bun's module mocks apply to the whole process, and some suites mock modules that
+  others use for real. `test:integration` relies on `--parallel=4`, which isolates
+  every file as well as running four at a time.
 
-- Keep test files colocated with the code they verify, using the existing `.test.ts` pattern.
-- Use shared manual mocks in `apps/mobile/__mocks__` for reusable native-module mocks such as `react-native` and `expo-file-system`.
-- Use inline `jest.mock(..., factory)` inside a test file only when that suite needs a narrower or custom module shape that should not affect other suites.
-- When a test uses the shared manual mocks, call `jest.mock('react-native')` or `jest.mock('expo-file-system')` without an inline factory and configure the exposed mock state in the test.
-
-## 📦 Building & Generating APKs
+## Publishing OTA updates
 
 To build a version and send it to the stores, follow
-[Store releases](../../docs/store-releases.md). The sections below cover OTA
-updates and how the builds are set up.
+[Store releases](../../docs/store-releases.md). An over-the-air (OTA) update can only
+change JavaScript and assets. Native dependencies, config plugins, permissions, native
+app configuration and Expo or React Native upgrades need a new store build.
 
-### Publishing OTA updates
+| Installs                           | Channel             | Runtime version               | Publish with                |
+| ---------------------------------- | ------------------- | ----------------------------- | --------------------------- |
+| App Store, Google Play, GitHub APK | `production`        | the app version               | `bun run update:production` |
+| Galaxy Store                       | `production-galaxy` | `<version>-galaxy-production` | `bun run update:galaxy`     |
+| Beta builds (`build:beta:*`)       | `preview-beta`      | the app version               | nothing, ever               |
 
-Each build listens on one EAS Update channel: store builds (App Store, Google
-Play, GitHub APK) on `production`, Galaxy Store builds on `production-galaxy`, and
-beta builds (`build:beta:*`, the `preview-beta` profile) on `preview-beta`. The
-Google/iOS runtime version uses the `appVersion` policy; Galaxy builds use
-`<version>-galaxy-production` (see Store-specific OTA updates below).
-Development builds never apply updates automatically. Nothing publishes to
-`preview-beta`: beta builds come from whatever branch is being tested, and an
-update there would replace that code on every beta install.
+- **Publish from a clean, up-to-date `main`.** `eas update` bundles the files on disk,
+  uncommitted changes included. To try the exact code first, install a beta built from
+  that commit (`bun run build:beta:android`).
+- **Publish to both stores**, from `apps/mobile`, with the same message:
 
-Changing the runtime policy only affects new binaries. Ship a new production
-build before publishing an `appVersion`-based update; existing fingerprint-based
-builds remain on their original runtime and will not receive that update.
+  ```sh
+  bun run update:production -- --message "Fix the reminder time picker"
+  bun run update:galaxy -- --message "Fix the reminder time picker"
+  ```
 
-Before publishing, confirm that the change only affects JavaScript or assets.
-Adding or updating native dependencies, changing config plugins, permissions, or
-native app configuration, and upgrading Expo or React Native require a new EAS
-build.
+  Without `--message`, the update gets the last commit message.
 
-Publish from a clean, up-to-date `main`: `eas update` bundles the files on disk,
-including uncommitted changes. To try the exact code first, install a beta built
-from that commit (`bun run build:beta:android`), then publish to both stores with
-the same message:
+- **Never promote a Google update to the Galaxy channel.** Galaxy bundles are built with
+  `ANDROID_STORE=samsung`: Samsung billing, Galaxy store links and update checks.
+- **Never publish to `preview-beta`.** Beta builds come from whatever branch is being
+  tested, and an update would replace that code on every beta install.
+- Development builds never apply updates on their own.
 
-```sh
-# App Store, Google Play and GitHub APK installs
-bun run update:production -- --message "Fix the reminder time picker"
-# Galaxy Store installs (always a separate publish)
-bun run update:galaxy -- --message "Fix the reminder time picker"
-```
+To undo a bad update, run `bunx eas update:rollback` and pick the channel. Installs go
+back to the previous update or to the code in their build.
 
-The scripts pass `--auto`, so without `--message` expo.dev labels the update with
-the last commit message.
+### Environment variables
 
-Expo SDK 55 and later require `--environment` when publishing an update. This
-selects the EAS environment whose variables are embedded in the JavaScript
-bundle; variables under a build profile's `env` field are not automatically
-loaded by `eas update`.
+The update scripts set the app variant, store, channel and EAS environment, so an
+update matches the builds that receive it. `--environment` picks the EAS environment
+whose variables go into the update; `eas update` does not load the variables under a
+build profile's `env`. Keep `APP_VARIANT` and `ANDROID_STORE` out of the shared EAS
+environments; build profiles and scripts set them.
 
-Run the update scripts from `apps/mobile` using `bun run`. They explicitly select
-`APP_VARIANT` and `ANDROID_STORE` alongside the channel and EAS environment, so
-updates match the intended binary:
-
-| Script              | App / store                    | Channel             | EAS environment |
-| ------------------- | ------------------------------ | ------------------- | --------------- |
-| `update:production` | Production / Google or iOS     | `production`        | `production`    |
-| `update:galaxy`     | Production / Samsung (Android) | `production-galaxy` | `production`    |
-
-Keep these public SDK keys in the EAS dashboard with plain-text visibility:
+These RevenueCat keys are public SDK keys. Keep them in the EAS dashboard as plain text:
 
 | Variable                                 | Environments             |
 | ---------------------------------------- | ------------------------ |
@@ -195,188 +136,106 @@ Keep these public SDK keys in the EAS dashboard with plain-text visibility:
 | `EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY` | `preview`, `production`  |
 | `EXPO_PUBLIC_REVENUECAT_GALAXY_API_KEY`  | `preview`, `production`  |
 
-Local development reads the keys from gitignored `.env.local`. EAS builds and
-updates read them from the selected dashboard environment. Keep `APP_VARIANT` and
-`ANDROID_STORE` out of shared dashboard environments;
-build profiles and update scripts select them explicitly.
+Local development reads them from the git-ignored `.env.local`.
 
-PostHog's public project key and ingestion host are configured in
-`src/lib/analytics/index.ts`; the `EXPO_PUBLIC_POSTHOG_*` variables are unused.
-No repository workflow uses `POSTHOG_CLI_*`. Those dashboard entries can be removed
-if no external workflow uses them; never commit a PostHog personal API key.
+PostHog's public project key and host are in `src/lib/analytics/index.ts`. The
+`EXPO_PUBLIC_POSTHOG_*` and `POSTHOG_CLI_*` variables are unused. Never commit a
+PostHog personal API key.
 
-To undo a bad update, run `bunx eas update:rollback` and pick the channel; installs
-go back to the previous update or to the code embedded in their build. Native
-dependency or app-config changes require a new EAS build; only JavaScript and
-asset changes can be delivered OTA.
+### When to raise the version
 
-#### Version and store-build cadence
+- Not for an OTA update.
+- Always when a native change needs a new store build, or to start a new group of
+  installs that get updates separately. EAS raises build numbers and version codes on
+  its own.
+- There is no fixed schedule. Consider a maintenance build every 3–6 months, or after
+  many OTA updates, so new and offline installs start from recent code. Without a new
+  version, that build keeps receiving the existing version's updates.
+- Keep the previous release commit, and bring critical fixes to it while many people
+  still use that version.
+- Keep backend changes compatible with the code inside supported store builds: a new or
+  offline install runs that code before it downloads an update.
 
-- Do not increment the app `version` for routine JavaScript or asset-only OTA
-  updates.
-- Increment the app `version` whenever a native change requires a new production
-  store binary or when intentionally starting a new OTA compatibility group. EAS
-  can continue incrementing the iOS build number and Android version code
-  independently.
-- There is no required calendar cadence for a new store version. In addition to
-  native changes, consider a maintenance store build every 3–6 months, or after a
-  substantial set of stable OTA updates, so fresh and offline installs start from
-  a reasonably current embedded bundle.
-- Bump the app `version` for a maintenance store build when it should start a new
-  OTA compatibility group. Without that bump, the build remains in the existing
-  runtime group. Keep the previous release commit available and backport critical
-  fixes while that version still has a meaningful install base.
-- Keep backend changes compatible with the embedded bundle in supported store
-  versions. A fresh or offline install can run that bundle before downloading its
-  latest OTA update.
-- For support diagnostics, Settings → App information → Version number shows the
-  native app/build version and the git commit the running JavaScript came from:
-  - A downloaded OTA update: `2.0.0 (18) · Dec 10, 2026 · 0a1b2c3`, with the
-    update's creation date (in the app language) and the commit it was published
-    from.
-  - The store build's own code, including its embedded bundle after a rollback:
-    `2.0.0 (18) · 0a1b2c3`, the commit the build was made from.
+### Which code is a phone running?
 
-  The commit is the same on iOS, Android and Galaxy for the same code, so it can
-  be searched on GitHub. A trailing `+` (`0a1b2c3+`) means the update or build was
-  made with uncommitted changes in `apps/mobile` or the root `package.json`,
-  `bun.lock`, `bunfig.toml` or `patches/`; publish from a clean `main` so this
-  never appears in production. EAS builds (cloud and `--local`) show the commit
-  EAS recorded for the build, without the `+`. `app.config.ts` computes the commit each
-  time it runs (`extra.gitCommit`), and `fingerprint.config.js` leaves it out of
-  the native fingerprint. Builds and updates made before this change show no
-  commit. The **Check for updates** action is the authoritative way to
-  confirm that the device has the latest compatible update.
+Settings → App information → Version number shows the app version, the build and the git
+commit of the running JavaScript:
 
-### Creating a Universal APK from an AAB File
+- `2.0.0 (18) · Dec 10, 2026 · 0a1b2c3`: an OTA update, with its date.
+- `2.0.0 (18) · 0a1b2c3`: the store build's own code, also after a rollback.
 
-If you have an Android App Bundle (`.aab` file) generated by EAS or your local build and want to install it on a device directly, you can convert it to a Universal APK using `bundletool`.
+The same code shows the same commit on iOS, Android and Galaxy. A trailing `+` means it
+was made with uncommitted changes in `apps/mobile` or the root `package.json`,
+`bun.lock`, `bunfig.toml` or `patches/`. EAS builds never show the `+`, and builds from
+before this feature show no commit. `app.config.ts` computes the commit
+(`extra.gitCommit`), and `fingerprint.config.js` keeps it out of the native fingerprint.
 
-**Prerequisites:**
+To confirm that a phone has the newest update, use **Check for updates**.
 
-- [bundletool](https://developer.android.com/studio/command-line/bundletool) installed (e.g., `brew install bundletool` on macOS)
-- Your keystore `.jks` file and passwords.
+## Android release builds
 
-**1. Generate the `.apks` archive:**
+### Optimization
 
-Run the `bundletool build-apks` command, passing in your keystore and passwords. The `--mode=universal` flag ensures it builds a single universal APK rather than a set of device-specific splits.
+Release builds of every profile, Galaxy included, use R8 and resource shrinking; debug
+builds do not. The settings are in `expo-build-properties` in `app.config.ts` and in
+`plugins/withAndroidReleaseOptimization.js`, which also raises Gradle's Metaspace to
+1 GiB because release builds ran out of it. Change them there: edits to the generated
+`android/` folder are lost at the next prebuild.
 
-```bash
-bundletool build-apks \
-  --bundle=<your-app-bundle>.aab \
-  --output=tackbok-universal.apks \
-  --mode=universal \
-  --ks=<path-to-keystore>.jks \
-  --ks-pass=pass:<keystore-password> \
-  --ks-key-alias=<key-alias> \
-  --key-pass=pass:<key-password>
-```
+- `plugins/withOkHttpVersion.js` forces OkHttp 4.12.1. React Native and Expo still ask
+  for 4.9.2, which does not block the compromised eMudhra intermediate CAs. Check the
+  result after prebuild with
+  `./gradlew :app:dependencies --configuration releaseRuntimeClasspath`, and remove the
+  plugin once React Native ships 4.12.1 or later.
+- Import Inter and JetBrains Mono one weight at a time in `src/lib/theme/fonts.ts`. The
+  package roots would add font files we do not use.
+- Do not set `disableFFmpeg` on `react-native-audio-api`. We record M4A, and without
+  FFmpeg it can only record WAV.
+- Do not remove a library's R8 keep rules or pin another R8 version just to raise Play
+  Console's obfuscation percentage.
+- Play Console may warn about large notification artwork and deprecated status or
+  navigation bar colours. Those calls are inside `react-native-audio-api` and React
+  Native, not in our code.
 
-_(Note: Replace the placeholder `<...>` values with your actual filename and credentials)_
-
-**2. Extract the Universal APK:**
-
-The `tackbok-universal.apks` file generated in the previous step is a `.zip` file containing the `universal.apk`. You can extract it using either of these methods:
-
-- **Terminal:** Run `unzip -p tackbok-universal.apks universal.apk > tackbok-universal.apk`
-- **File Explorer (OS):** Rename the file extension from `.apks` to `.zip`, double-click to unzip it, and inside the extracted folder you will find `universal.apk` and `toc.pb`. The `universal.apk` is your final installable APK.
-
-### Google Play and Samsung Galaxy Store
-
-#### Android release optimization
-
-Android release builds enable R8 minification and resource shrinking through
-`expo-build-properties` in `app.config.ts`. The local
-`plugins/withAndroidReleaseOptimization.js` plugin selects
-`proguard-android-optimize.txt` and enables AGP 8.12+ R8 optimized resource
-shrinking (`android.r8.optimizedResourceShrinking=true`) during prebuild. Keep
-these settings in Expo configuration; editing the ignored `android/` files does
-not survive clean prebuilds. The plugin also raises Gradle Metaspace to 1 GiB to
-avoid release lint/KSP class-metadata exhaustion observed with the SDK 57 patch
-set.
-Debug builds (including the EAS `development` profile) retain the normal
-development behavior. The flags apply to the Android release build type, so
-`preview` and Galaxy release builds are optimized too, not just the profile named
-`production`.
-
-`plugins/withOkHttpVersion.js` forces OkHttp 4.12.1 for every Gradle project.
-React Native and Expo modules still request 4.9.2, which lacks the client-side
-block for the compromised eMudhra intermediate CAs. Check the resolved version with
-`./gradlew :app:dependencies --configuration releaseRuntimeClasspath` after prebuild,
-and remove the plugin once React Native ships 4.12.1 or later.
-
-Inter and JetBrains Mono imports in `src/lib/theme/fonts.ts` use individual weight
-modules so Metro includes only the eight selected faces. Keep those imports off
-the package-root barrels, which also register unused font assets. The six patched
-title fonts remain unchanged.
-
-Do not run `scripts/patch-font-metrics.py` on every build. Its generated title
-fonts and license file are committed in `assets/fonts/`. Rerun it only when
-updating those source fonts or changing the metric patches, then review and
-commit the generated files. It does not patch Inter or JetBrains Mono.
-
-To validate a release after changing optimization settings, run from `apps/mobile`:
+After changing any of this, build locally without raising the version code:
 
 ```sh
-# Optional: run the production build pipeline using this machine's Android SDK.
-# Uses production credentials/environment without incrementing the remote versionCode.
 bunx eas build --platform android --profile production-local --local
 ```
 
-`production-local` inherits production settings and overrides `autoIncrement` to
-`false`. It reuses the current remote version code; builds using `production`
-still increment it. The profile controls incrementing, not the
-`--local` flag: always select `production-local` for local validation. Reused
-version codes are for testing, not repeated Play submissions.
+`production-local` uses production settings and credentials with the current version
+code, so its files are for testing, not for Play. The profile is what keeps the version
+code, not `--local`.
 
-Install the internal-track build and check cold launch, all fonts/themes, sheets
-and keyboard, app lock, purchases/restore, M4A recording/playback/seek/waveforms,
-database search, cloud sync/import/export and reminders. Debug-client tests do not
-exercise R8. Check Play's new-release optimization results and device-specific
-download size, and verify the release's R8 mapping is available for crash
-deobfuscation. Promote only after release testing passes; do not rely on a
-universal APK's size as the Play download size.
+Then test the internal-track build, since debug builds do not run R8: cold launch, all
+fonts and themes, sheets and keyboard, app lock, purchases and restore, M4A recording,
+playback, seeking and waveforms, search, cloud sync, import and export, and reminders.
+Test Samsung billing on a Galaxy build. In Play Console, check the optimization results,
+the download size for real devices (not a universal APK's size) and that the R8 mapping
+is there for crash reports. These changes need a store build; an OTA update cannot
+deliver them.
 
-This requires a new native binary, not just an OTA update. Follow the app-version
-runtime policy when preparing the next release. Android optimization applies to
-Galaxy release builds too, so validate Samsung billing separately before shipping
-that profile. The audio-artwork and edge-to-edge dependency warnings require
-separate follow-up; these build settings do not guarantee they disappear.
+### Galaxy Store and Samsung billing
 
-#### Store profiles
+`ANDROID_STORE=google` (the default) uses Google Play billing and `ANDROID_STORE=samsung`
+Samsung's, with the Galaxy RevenueCat key. Both use the package `dev.mehra.tackbok`, so
+they cannot be installed side by side. Samsung billing always runs in production mode;
+there is no test build for it. The build commands are in
+[Store releases](../../docs/store-releases.md#build).
 
-`ANDROID_STORE=google` (the default) uses Google Play billing. `ANDROID_STORE=samsung`
-uses Samsung IAP with the Galaxy RevenueCat public key. Both production builds use
-`dev.mehra.tackbok`; these are store-specific distributions, not side-by-side apps.
-The existing beta identity remains available for ordinary local development.
-
-The build commands and what each profile is for are in
-[Store releases](../../docs/store-releases.md#build). Samsung billing always runs in
-production mode; there is no Samsung test-billing build.
-
-Set `EXPO_PUBLIC_REVENUECAT_GALAXY_API_KEY` in the EAS `production` environment
-before building or publishing Samsung OTA updates. The Galaxy build profiles and
-`update:galaxy` use that environment. This is a public SDK key, not a server
-secret. Local development reads the same key from `.env.local`.
-
-Samsung's native billing add-on is autolinked only when `ANDROID_STORE=samsung`.
-Rebuild after switching stores; changing JavaScript alone cannot add this module.
-For a local Samsung build, use the production package ID consistently:
+The Samsung billing module is linked only when `ANDROID_STORE=samsung`, so switching
+stores needs a rebuild. For a local Samsung build, do not use the `start` and `android`
+scripts, which select the beta app:
 
 ```sh
 APP_VARIANT=production ANDROID_STORE=samsung bunx expo prebuild --platform android
 APP_VARIANT=production ANDROID_STORE=samsung bunx expo run:android
+APP_VARIANT=production ANDROID_STORE=samsung bunx expo start   # to restart Metro
 ```
 
-Do not use the ordinary `start`/`android` scripts for that session: they select the
-beta package. Use `APP_VARIANT=production ANDROID_STORE=samsung bunx expo start`
-when restarting Metro. These commands explicitly override any inherited beta variant.
-
-#### Samsung products
-
-Create and activate consumable products in Samsung Seller Portal, connect the
-Galaxy app in RevenueCat, and attach its products to the existing `support`
-offering packages. The current catalog expects these exact product IDs:
+In Samsung Seller Portal, create and activate consumable products with exactly these
+IDs. In RevenueCat, connect the Galaxy app and attach them to the packages of the
+`support` offering:
 
 | RevenueCat package | Samsung product ID                       |
 | ------------------ | ---------------------------------------- |
@@ -385,24 +244,22 @@ offering packages. The current catalog expects these exact product IDs:
 | `thanks_big`       | `dev.mehra.tackbok.support.big.v2`       |
 | `thanks_deepest`   | `dev.mehra.tackbok.support.deepest`      |
 
-#### Store-specific OTA updates
+RevenueCat's guides: [Galaxy installation](https://www.revenuecat.com/docs/getting-started/installation/reactnative)
+and [Galaxy products](https://www.revenuecat.com/docs/getting-started/entitlements/galaxy-products).
 
-Google keeps its existing channels and app-version runtime. Samsung uses
-`production-galaxy` and a runtime of `<version>-galaxy-production`. Never promote
-Google update groups to Samsung channels: Galaxy bundles are built with
-`ANDROID_STORE=samsung` (Samsung billing, Galaxy store links and update checks).
-Publish Samsung updates explicitly:
+### Installing an AAB on a phone
+
+Turn the `.aab` into one APK with
+[bundletool](https://developer.android.com/studio/command-line/bundletool)
+(`brew install bundletool`) and the signing keystore:
 
 ```sh
-bun run update:galaxy
+bundletool build-apks --mode=universal \
+  --bundle=<your-app-bundle>.aab --output=tackbok-universal.apks \
+  --ks=<path-to-keystore>.jks --ks-key-alias=<key-alias> \
+  --ks-pass=pass:<keystore-password> --key-pass=pass:<key-password>
+unzip -p tackbok-universal.apks universal.apk > tackbok-universal.apk
 ```
-
-Keep `ANDROID_STORE` out of shared EAS environments; select it using the build
-profile or the update scripts above. A native dependency
-change requires a fresh binary and a new app version before publishing OTA updates.
-
-References: [RevenueCat Galaxy installation](https://www.revenuecat.com/docs/getting-started/installation/reactnative),
-[Galaxy product setup](https://www.revenuecat.com/docs/getting-started/entitlements/galaxy-products).
 
 ## PostHog analytics
 

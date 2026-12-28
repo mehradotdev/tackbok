@@ -1,6 +1,6 @@
 /**
- * Compaction of deleted records (Phase 0 report, section 9), and the way the
- * engine takes in another device's state (`absorb`).
+ * Compaction of deleted records, and the way the engine takes in another
+ * device's state (`absorb`).
  *
  * A deleted entry keeps its values so that an edit its deleter had not seen
  * can bring it back whole. Once every active device has seen the delete,

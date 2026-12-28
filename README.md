@@ -176,7 +176,7 @@ You can run quality checks across all workspaces directly from the repository ro
 | :------------------ | :--------------------------------------------------------- |
 | `bun run lint`      | Runs linter across all workspaces (`mobile` and `website`) |
 | `bun run typecheck` | Runs TypeScript typechecks across all workspaces           |
-| `bun run test`      | Runs the mobile test suites (Jest + Bun test)              |
+| `bun run test`      | Runs the mobile (Jest + Bun) and website (Bun) tests       |
 | `bun run build`     | Builds the website production bundle                       |
 
 ---
