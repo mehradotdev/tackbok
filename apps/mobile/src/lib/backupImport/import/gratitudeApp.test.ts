@@ -1,8 +1,15 @@
 import { addCloudSyncMutationListener } from '~/lib/cloudSync/runtime/mutationSignal';
 import { importFromGratitudeAppBackup } from './gratitudeApp';
 
+let currentProfile: { display_name: string | null; photo_asset_id: string | null }[] = [];
 const tx = {
-  select: jest.fn(() => ({ from: jest.fn(async () => []) })),
+  // The entries query is awaited as is; the profile query adds where and limit.
+  select: () => ({
+    from: () =>
+      Object.assign(Promise.resolve([]), {
+        where: () => ({ limit: async () => currentProfile }),
+      }),
+  }),
 };
 const mockTransaction = jest.fn(
   async (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
@@ -85,6 +92,7 @@ jest.mock('../portable', () => ({
 describe('importFromGratitudeAppBackup profile photo', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    currentProfile = [];
     mockProfile.name = 'Mehra';
     mockProfile.imagePath = 'profile.jpg';
     jest.spyOn(console, 'warn').mockImplementation(() => {});
@@ -205,6 +213,7 @@ describe('importFromGratitudeAppBackup profile photo', () => {
 describe('importFromGratitudeAppBackup profile name', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    currentProfile = [];
     mockProfile.imagePath = null;
   });
 
@@ -238,14 +247,7 @@ describe('importFromGratitudeAppBackup profile name', () => {
     mockProfile.name = 'Mehr#';
     mockProfile.imagePath = 'profile.jpg';
     mockZip.isEntryDamaged.mockImplementation((path) => path === 'gratitudeConfig.json');
-    const current = [{ display_name: 'Mehra', photo_asset_id: 'photo' }];
-    const from = jest.fn(async () => [] as unknown[]);
-    from
-      .mockImplementationOnce(async () => [])
-      .mockImplementationOnce(
-        () => ({ where: () => ({ limit: async () => current }) }) as never,
-      );
-    tx.select.mockReturnValue({ from } as never);
+    currentProfile = [{ display_name: 'Mehra', photo_asset_id: 'photo' }];
 
     try {
       const summary = await importFromGratitudeAppBackup('backup.zip', 'overwrite');
@@ -257,9 +259,40 @@ describe('importFromGratitudeAppBackup profile name', () => {
       ]);
     } finally {
       mockZip.isEntryDamaged.mockImplementation(() => false);
-      tx.select.mockImplementation(() => ({ from: jest.fn(async () => []) }));
     }
   });
+
+  it.each([
+    ['skip', 'Current', 'photo', 'Backup', {}],
+    ['skip', 'Current', 'photo', '  ', {}],
+    ['skip', 'Current', null, 'Backup', { photoUri: 'photos/imported.jpg' }],
+    ['skip', null, 'photo', 'Backup', { displayName: 'Backup' }],
+    [
+      'overwrite',
+      'Current',
+      'photo',
+      'Backup',
+      { displayName: 'Backup', photoUri: 'photos/imported.jpg' },
+    ],
+  ] as const)(
+    '%s, current name %s and photo %s, backup name "%s": writes %j',
+    async (mode, name, photo, backupName, written) => {
+      currentProfile = [{ display_name: name, photo_asset_id: photo }];
+      mockProfile.name = backupName;
+      mockProfile.imagePath = 'profile.jpg';
+
+      await importFromGratitudeAppBackup('backup.zip', mode);
+
+      const updates = mockUpdateProfileInTransaction.mock.calls.map(
+        ([, update]) => update,
+      );
+      expect(Object.assign({}, ...updates)).toEqual(written);
+      // A photo that isn't used doesn't stay behind on the phone.
+      expect(mockCleanupImportedFiles.mock.calls).toEqual(
+        'photoUri' in written ? [] : [[['photos/imported.jpg']]],
+      );
+    },
+  );
 
   it('leaves the profile untouched when the backup has no name', async () => {
     mockProfile.name = null;

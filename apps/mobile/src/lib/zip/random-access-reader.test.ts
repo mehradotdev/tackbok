@@ -10,6 +10,7 @@ import {
   findEndOfCentralDirectoryOffset,
   findZip64EndOfCentralDirectoryOffset,
 } from './test-utils';
+import { createExpoZipReaderSource } from './adapters/expo/random-access-reader';
 import {
   createMemoryZipReaderSource,
   openZipReader,
@@ -139,6 +140,40 @@ describe('openZipReader', () => {
     await expect(archive.readEntryText('bad.txt')).resolves.toBe('hello');
     expect(archive.isEntryDamaged('good.txt')).toBe(false);
     expect(archive.isEntryDamaged('bad.txt')).toBe(true);
+  });
+
+  test('refuses an archive whose file index is too large, without reading it', async () => {
+    const bytes = new Uint8Array(
+      encodeZipArchiveBytes({ 'sample.txt': textEncoder.encode('hello') }, true),
+    );
+    writeUint(bytes, findEndOfCentralDirectoryOffset(bytes) + 12, 64_000_001);
+    const source = createMemoryZipReaderSource(bytes);
+    const read = jest.spyOn(source, 'read');
+
+    await expect(openZipReader(source)).rejects.toThrow('too many files');
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  test('a read still under way when the reader closes does not reopen the file', async () => {
+    const bytes = new Uint8Array(
+      encodeZipArchiveBytes({ 'sample.txt': textEncoder.encode('hello') }, true),
+    );
+    const open = jest.fn(() => ({
+      offset: 0,
+      readBytesSync(length: number) {
+        return bytes.slice(this.offset, this.offset + length);
+      },
+      close: () => {},
+    }));
+    const archive = await openZipReader(
+      createExpoZipReaderSource({ size: bytes.length, open } as never),
+    );
+
+    const reading = archive.readEntryText('sample.txt');
+    await archive.close();
+
+    await expect(reading).rejects.toThrow('already been closed');
+    expect(open).toHaveBeenCalledTimes(1);
   });
 
   test('a checksum of 0 is taken as missing', async () => {

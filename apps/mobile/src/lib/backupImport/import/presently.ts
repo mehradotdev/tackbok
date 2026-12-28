@@ -8,6 +8,7 @@ import {
   runInCloudSyncTransaction,
   upsertEntryInTransaction,
 } from '~/lib/cloudSync/storage/repositories';
+import { ImportDataTooLargeError, MAX_IMPORT_JSON_BYTES } from '../archiveUtils';
 import { type ImportProgressCallback, reportImportProgress } from '../progress';
 import { createBackupImportSummary } from '../summary';
 import { type BackupImportSummary } from '../types';
@@ -138,6 +139,8 @@ export async function importFromPresentlyCSV(
   reportImportProgress(onProgress, 'presently', 'reading', 0.1);
 
   const file = new File(uri);
+  // Read whole, as a ZIP backup's JSON files are; far above a real journal.
+  if (file.size > MAX_IMPORT_JSON_BYTES) throw new ImportDataTooLargeError('CSV file');
   const content = await file.text();
   reportImportProgress(onProgress, 'presently', 'reading', 1);
 

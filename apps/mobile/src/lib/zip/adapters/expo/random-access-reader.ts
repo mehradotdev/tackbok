@@ -15,6 +15,7 @@ export function createExpoZipReaderSource(fileOrUri: File | string): ZipReaderSo
   const file = typeof fileOrUri === 'string' ? new File(fileOrUri) : fileOrUri;
   const fileSize = getFileByteSize(file);
   let handle: FileHandle | null = null;
+  let closed = false;
 
   return {
     async size(): Promise<bigint> {
@@ -31,11 +32,14 @@ export function createExpoZipReaderSource(fileOrUri: File | string): ZipReaderSo
         throw new Error('Invalid ZIP archive: requested byte range is outside the file');
       }
 
+      // A read still under way when the reader closes must not reopen the file.
+      if (closed) throw new Error('ZIP archive has already been closed');
       handle ??= file.open();
       handle.offset = start;
       return handle.readBytesSync(length);
     },
     async close(): Promise<void> {
+      closed = true;
       if (handle) {
         const openHandle = handle;
         handle = null;
