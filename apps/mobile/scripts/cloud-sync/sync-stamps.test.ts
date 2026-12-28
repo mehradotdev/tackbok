@@ -98,6 +98,8 @@ mock.module('../../src/lib/settings', () => ({
   useSettingsStore: { getState: () => settings },
   hydrateProfileCache() {},
 }));
+mock.module('../../src/lib/photoUtils', () => ({ deletePhotoFile: () => {} }));
+mock.module('../../src/lib/voiceMemoUtils', () => ({ deleteVoiceMemoFile: () => {} }));
 mock.module('../../src/lib/entryDeletion', () => ({ async deleteEntry() {} }));
 mock.module('expo-document-picker', () => ({ getDocumentAsync: async () => null }));
 // Matches `sim/sqliteDevices.ts`: mocks are process-wide, and the first one

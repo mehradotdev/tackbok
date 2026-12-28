@@ -5,7 +5,12 @@ import { cn } from 'tailwind-variants';
 import { MOOD_EMOJI } from '~/constants';
 import type { DayGroup, Entry, Asset } from '~/types';
 import { useSettingsStore } from '~/lib/settings';
-import { useTranslation, formatLocalizedTime, formatLocalizedDate } from '~/lib/i18n';
+import {
+  useTranslation,
+  formatLocalizedTime,
+  formatLocalizedDate,
+  formatLocalizedNumber,
+} from '~/lib/i18n';
 import { getFullPhotoUri } from '~/lib/photoUtils';
 import { useAvailableAttachments } from '~/hooks/useAvailableAttachments';
 import { useTagMapping } from '~/hooks/useGratitude';
@@ -250,7 +255,7 @@ export const TimelineItem: React.FC<ITimelineItemProps> = ({
   isExpanded: isExpandedProp,
   isCoachMarkTarget = false,
 }) => {
-  const { t, isRTL } = useTranslation();
+  const { t, isRTL, locale } = useTranslation();
   const timelineEntryLength = useSettingsStore((state) => state.timelineEntryLength);
   const showTimelineBorders = useSettingsStore((state) => state.showTimelineBorders);
   const dateIncludesDayOfWeek = useSettingsStore((state) => state.dateIncludesDayOfWeek);
@@ -276,6 +281,7 @@ export const TimelineItem: React.FC<ITimelineItemProps> = ({
   });
   const isToday = dayGroup.isToday ?? false;
   const hasEntries = dayGroup.entries.length > 0;
+  const entryCount = formatLocalizedNumber(dayGroup.entries.length, locale);
   // All attachments across the day's entries for the collapsed view (only existing files)
   const { photos: allPhotos, voiceMemos: dayVoiceMemos } = useAvailableAttachments(
     dayGroup.entries.flatMap((e) => e.assets ?? []),
@@ -316,7 +322,7 @@ export const TimelineItem: React.FC<ITimelineItemProps> = ({
           // The date text is capped, so long-pressing at accessibility sizes shows it full size.
           accessibilityShowsLargeContentViewer
           accessibilityLargeContentTitle={
-            hasEntries ? `${formattedDate} (${dayGroup.entries.length})` : formattedDate
+            hasEntries ? `${formattedDate} (${entryCount})` : formattedDate
           }
           containerClassName={cn('self-start mb-2', 'mt-2')}
           className="bg-muted active:bg-muted py-0.5 pl-3 pr-2 rounded-full border-2 border-transparent shadow-none">
@@ -329,7 +335,7 @@ export const TimelineItem: React.FC<ITimelineItemProps> = ({
                 maxFontSizeMultiplier={TIMELINE_DATE_MAX_FONT_SCALE}
                 className="text-sm text-muted-foreground font-body-bold">
                 {' '}
-                ({dayGroup.entries.length})
+                ({entryCount})
               </Text>
             )}
             {hasVoiceMemos && ' '}

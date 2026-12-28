@@ -172,8 +172,10 @@ async function materializePortableEntryAssets(
         assets.push({
           type: photo.type,
           uri: photo.uri,
-          width: portableAsset.width ?? photo.width,
-          height: portableAsset.height ?? photo.height,
+          // Under an ID other devices may have, only details they have too:
+          // sync refuses to merge two versions of one attachment.
+          width: portableAsset.width ?? (assetId ? undefined : photo.width),
+          height: portableAsset.height ?? (assetId ? undefined : photo.height),
           assetId,
           blobHash,
           mimeType: portableAsset.mimeType,
@@ -753,7 +755,9 @@ export async function importPortableEntries(
         row.owner_type === 'entry' &&
         row.owner_id === noteId &&
         !!row.blob_hash &&
-        row.blob_hash === blobHash;
+        row.blob_hash === blobHash &&
+        // Its file may be gone from the phone: then the backup's copy is used.
+        importedFileExists(assetFromRow(row));
       // By ID first, then, for a backup ID this journal no longer has, by
       // bytes among this entry's attachments not matched yet.
       const matches = new Map<number, typeof mediaAssets.$inferSelect>();

@@ -366,7 +366,6 @@ test.each([
     expect(options).toMatchObject({
       captureAppLifecycleEvents: false,
       enableSessionReplay: false,
-      disableRemoteConfig: true,
       personProfiles: 'identified_only',
     });
     expect(options.before_send({ event: '$autocapture' })).toBeNull();

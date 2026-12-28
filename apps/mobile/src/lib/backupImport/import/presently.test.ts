@@ -1,7 +1,9 @@
 import * as ReactNativeMock from 'react-native';
+import { ImportDataTooLargeError, MAX_IMPORT_JSON_BYTES } from '../archiveUtils';
 import { importFromPresentlyCSV, pickPresentlyImportFile } from './presently';
 
 const mockFileText = jest.fn(async () => '');
+let mockFileSize = 0;
 const mockGetDocumentAsync = jest.fn(async () => ({ canceled: true }));
 const mockLimit = jest.fn(async () => []);
 const mockWhere = jest.fn(() => ({ limit: mockLimit }));
@@ -33,11 +35,16 @@ jest.mock('react-native');
 
 jest.mock('expo-file-system', () => ({
   File: class MockFile {
+    size = mockFileSize;
     text() {
       return mockFileText();
     }
   },
 }));
+
+// Native-backed modules the import's shared limits load.
+jest.mock('~/lib/photoUtils', () => ({ deletePhotoFile: () => {} }));
+jest.mock('~/lib/voiceMemoUtils', () => ({ deleteVoiceMemoFile: () => {} }));
 
 jest.mock('drizzle-orm', () => ({
   and: (...conditions: unknown[]) => ({ type: 'and', conditions }),
@@ -86,6 +93,7 @@ describe('importFromPresentlyCSV', () => {
     mockGetDocumentAsync.mockReset();
     mockGetDocumentAsync.mockResolvedValue({ canceled: true });
     mockFileText.mockReset();
+    mockFileSize = 0;
     mockSelect.mockClear();
     mockFrom.mockClear();
     mockWhere.mockClear();
@@ -145,6 +153,15 @@ describe('importFromPresentlyCSV', () => {
       created_at: new Date('2024-01-02T00:00:00').getTime(),
       updated_at: expect.any(Number),
     });
+  });
+
+  test('refuses a file over the import limit without reading it', async () => {
+    mockFileSize = MAX_IMPORT_JSON_BYTES + 1;
+
+    await expect(importFromPresentlyCSV('/tmp/presently.csv')).rejects.toBeInstanceOf(
+      ImportDataTooLargeError,
+    );
+    expect(mockFileText).not.toHaveBeenCalled();
   });
 
   test('skips impossible calendar dates instead of rolling them over', async () => {
