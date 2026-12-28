@@ -269,8 +269,9 @@ unzip -p tackbok-universal.apks universal.apk > tackbok-universal.apk
 Analytics is opt-in and initialized only after settings hydration and consent.
 The typed event catalog is `src/lib/analytics/events.ts`; the wrapper in
 `src/lib/analytics/index.ts` adds shared context and is the only production code
-that loads the SDK. Automatic touch capture, replay, remote configuration,
-feature flags, surveys, and exception capture remain disabled.
+that loads the SDK. Automatic touch capture, replay, feature flags, surveys, and
+exception capture remain disabled. After consent the SDK still downloads the
+project's settings from PostHog; it has no working option to turn that off.
 
 Screen navigation emits PostHog's standard `$screen` event with `$screen_name`.
 Other events also receive the current allowlisted screen name, when known. No

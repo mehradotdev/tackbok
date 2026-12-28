@@ -12,8 +12,8 @@ supports ZIP64, and needs no third-party ZIP package. App code imports from
 - UTF-8 file names, with CP437 when reading older archives
 - One bounded gzip member in memory: `encodeGzip` and `decodeGzipBounded`
 
-Not supported: encryption, multi-disk archives, other compression methods, and
-gzip files with several members.
+Not supported: encryption, multi-disk archives, other compression methods, archives
+with more than 500,000 files, and gzip files with several members.
 
 ## Using it
 
