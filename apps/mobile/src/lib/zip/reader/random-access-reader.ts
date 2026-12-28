@@ -27,6 +27,14 @@ const ZIP_TAIL_READ_SIZE =
   ZIP_EOCD_MIN_SIZE + Number(UINT16_MAX) + ZIP64_END_OF_CENTRAL_DIRECTORY_LOCATOR_SIZE;
 
 /**
+ * The largest file index (central directory) that is read. It is held in
+ * memory whole, so a crafted archive could run the phone out of it. An entry
+ * takes about 130 bytes: cloud sync's limit of 200,000 attachments is 26 MB.
+ */
+const MAX_DIRECTORY_BYTES = 64_000_000n;
+const MAX_DIRECTORY_ENTRIES = 500_000n;
+
+/**
  * Random-access byte source used by the ZIP reader.
  */
 export interface ZipReaderSource {
@@ -416,6 +424,12 @@ export async function openZipReader(reader: ZipReaderSource): Promise<ZipReader>
   try {
     const archiveSize = await reader.size();
     const directory = await readDirectoryRecord(reader);
+    if (
+      directory.centralDirectorySize > MAX_DIRECTORY_BYTES ||
+      directory.entryCount > MAX_DIRECTORY_ENTRIES
+    ) {
+      throw new Error('Unsupported ZIP feature: the archive holds too many files');
+    }
     const centralDirectorySize = toSafeNumber(
       directory.centralDirectorySize,
       'Central directory size',

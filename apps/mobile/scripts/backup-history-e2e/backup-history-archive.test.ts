@@ -316,6 +316,30 @@ describe('end to end: an archive built from a backup, read back by the import', 
     },
   );
 
+  test('an overwrite brings back a photo whose file is gone from the phone', async () => {
+    const { a, backup } = await journalWithHistory();
+    clock += 1000;
+    // e1 and its photo come back; then the photo's file goes, but not its row.
+    await restoreThroughArchive(a, backup, 'skip');
+    const photo = "SELECT asset_id, local_uri FROM media_assets WHERE owner_id = 'e1'";
+    const [before] = ids(a, photo);
+    rmSync(join(FILES, 'document', before.local_uri as string));
+
+    clock += 1000;
+    const { summary } = await restoreThroughArchive(a, backup, 'overwrite');
+
+    expect(summary.failedAssets).toBe(0);
+    const after = ids(a, photo);
+    expect(after).toHaveLength(1);
+    const file = join(FILES, 'document', after[0].local_uri as string);
+    expect(existsSync(file) && [...readFileSync(file)]).toEqual([...PHOTO_BYTES]);
+
+    // With the file there, a restore keeps it: no second copy.
+    clock += 1000;
+    await restoreThroughArchive(a, backup, 'overwrite');
+    expect(ids(a, photo)).toEqual(after);
+  });
+
   test('a photo this device lacks is downloaded from the provider into the archive', async () => {
     const { a, backup } = await journalWithHistory();
     clock += 1000;
