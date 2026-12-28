@@ -328,6 +328,8 @@ export interface SkippedHead {
   reason: 'unreadable' | 'clock-ahead';
   /** Clock ahead: the earliest time it can be read; until then it is not downloaded. */
   retryAt?: number;
+  /** Unreadable: the build that could not read it (`codeVersion`); another one tries at once. */
+  build?: string;
 }
 
 export type SnapshotSyncResult =

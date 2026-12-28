@@ -352,12 +352,17 @@ export class V2SyncEngine {
       // Skipped before: not downloaded again until its head moves or its
       // time to retry comes (a day for an unreadable snapshot, which may
       // have been a listing lag; for a clock far ahead, when it may fit).
+      // Another build tries an unreadable one at once: it may read more.
       const prior = durable.skippedHeads.find(
         (candidate) =>
           candidate.deviceId === head.deviceId &&
           candidate.snapshotId === head.snapshotId,
       );
-      if (prior?.retryAt !== undefined && prior.retryAt > this.now()) {
+      if (
+        prior?.retryAt !== undefined &&
+        prior.retryAt > this.now() &&
+        (prior.reason !== 'unreadable' || prior.build === this.options.codeVersion)
+      ) {
         skipped.push({ ...prior, physicalId: head.physicalId });
         continue;
       }
@@ -417,6 +422,7 @@ export class V2SyncEngine {
           (error.reason === 'head-snapshot-missing'
             ? MISSING_RETRY_MS
             : UNREADABLE_RETRY_MS),
+        build: this.options.codeVersion,
       });
     readable ||= remotes.length > 0;
     this.requireReadable(readable, skipped, failed[0]?.error ?? null);

@@ -1843,6 +1843,34 @@ describe("other devices' bad heads (P8)", () => {
     expect(texts(a)).toContain('from-b:Text from-b');
   });
 
+  test('a new build reads a skipped snapshot once more at once, then waits again', async () => {
+    const b = await published('from-b');
+    const id = headSnapshot(b);
+    const bytes = provider.snapshotBytesForTest(VAULT, id)!;
+    const damaged = new Uint8Array([1, 2, 3]);
+    await provider.deleteSnapshot(VAULT, id);
+    provider.injectSnapshot(VAULT, id, damaged, T);
+    // Builds up to 2.0.1 stored no build with a skipped head.
+    const { database } = device();
+    const pass = async (codeVersion?: string) => {
+      clock += 1000;
+      const a = device({ database, codeVersion });
+      const made = await requests(() => sync(a));
+      return count(made, 'download-snapshot');
+    };
+    expect(await pass()).toBe(1);
+    // Still unreadable: one download for the new build, then the daily wait.
+    expect(await pass('build-2')).toBe(1);
+    expect(await pass('build-2')).toBe(0);
+    await provider.deleteSnapshot(VAULT, id);
+    provider.injectSnapshot(VAULT, id, bytes, T);
+    expect(await pass('build-2')).toBe(0);
+    expect(await pass('build-3')).toBe(1);
+    const a = device({ database, codeVersion: 'build-3' });
+    expect(a.stateStore.loadState(VAULT, 'connection').pauseReason).toBeNull();
+    expect(texts(a)).toEqual(['from-b:Text from-b']);
+  });
+
   test('Replace keeps a head that has changed since it was skipped', async () => {
     const snapshotId = 'e'.repeat(64);
     provider.injectPhysicalHead({

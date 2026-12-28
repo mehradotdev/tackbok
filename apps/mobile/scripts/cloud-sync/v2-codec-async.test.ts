@@ -90,6 +90,28 @@ describe('async snapshot codec', () => {
     }, 60_000);
   }
 
+  test('reads back a journal of over 2,000,000 JSON values', async () => {
+    // Many entries with little text: about 48 values each, few bytes to hash.
+    const base = buildJournal(1, 4);
+    const [entry] = base.entries.values();
+    const text = entry.text.slice(0, 1).map((item) => ({ ...item, v: 'Tea' }));
+    const small = { ...entry, text, tags: [], attachments: [] };
+    const ids = Array.from({ length: 45_000 }, (_, i) => `entry-${10_000 + i}`);
+    const state: SyncState = {
+      ...base,
+      entries: new Map(ids.map((id) => [id, { ...small, id }])),
+      media: new Map(),
+    };
+    const { codec } = countingWork();
+    const { bytes, snapshotId } = await encodeEnvelopeAsync(
+      state,
+      publication(state),
+      codec,
+    );
+    const decoded = await decodeEnvelopeAsync(bytes, snapshotId, codec);
+    expect(decoded.state.entries.size).toBe(ids.length);
+  }, 60_000);
+
   test('refuses damaged bytes as the sync decoder does', async () => {
     const state = buildJournal(50, 3);
     const { bytes, snapshotId } = encodeEnvelope(state, publication(state));
