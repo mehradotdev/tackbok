@@ -150,7 +150,7 @@ async function readZip64DirectoryRecord(
   }
 
   const recordSize = readUint64(headerBytes, 4);
-  if (recordSize < ZIP64_EOCD_RECORD_DATA_SIZE) {
+  if (recordSize < ZIP64_EOCD_RECORD_DATA_SIZE || recordSize > MAX_DIRECTORY_BYTES) {
     throw new Error(
       'Invalid ZIP archive: ZIP64 end of central directory record is malformed',
     );

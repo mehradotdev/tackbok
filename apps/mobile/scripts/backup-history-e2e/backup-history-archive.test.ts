@@ -38,6 +38,12 @@ const devices = installSqliteDevices();
 const FILES = mkdtempSync(join(tmpdir(), 'tackbok-backup-history-e2e-'));
 afterAll(() => rmSync(FILES, { recursive: true, force: true }));
 mock.module('expo-file-system', () => expoFiles(FILES));
+mock.module('react-native', () => ({
+  Platform: { OS: 'ios' },
+  Image: {
+    getSize: (_uri: string, done: (width: number, height: number) => void) => done(4, 3),
+  },
+}));
 mock.module('../../src/lib/photoUtils', () => ({ deletePhotoFile: () => {} }));
 mock.module('../../src/lib/voiceMemoUtils', () => ({ deleteVoiceMemoFile: () => {} }));
 // Native-backed modules the archive builder and the import reach; the test
@@ -199,7 +205,7 @@ describe('end to end: an archive built from a backup, read back by the import', 
     target.database.sqlite.query(sql).all() as Record<string, unknown>[];
 
   /** A journal with a tagged entry with a photo, a plain one, a spare tag and a prompt. */
-  async function journalWithHistory() {
+  async function journalWithHistory({ changedSince = true } = {}) {
     const [a, b] = [device(), device()];
     a.database.sqlite.run(
       `INSERT INTO cloud_vault (vault_id, provider_kind, remote_root_id, device_id, status, created_at, updated_at)
@@ -227,6 +233,7 @@ describe('end to end: an archive built from a backup, read back by the import', 
     await addEntry(a, 'e2', { text_content: 'Original two', tags: work });
     for (const target of [a, b, a]) await sync(target);
     const backup = headSnapshot(a);
+    if (!changedSince) return { a, b, backup, tag, work };
     // Since the backup: e1 and its tag deleted, e2 rewritten and its tag
     // deleted, e3 written, the spare tag and the prompt deleted.
     clock += 1000;
@@ -316,28 +323,30 @@ describe('end to end: an archive built from a backup, read back by the import', 
     },
   );
 
-  test('an overwrite brings back a photo whose file is gone from the phone', async () => {
-    const { a, backup } = await journalWithHistory();
+  test('an overwrite brings back a photo whose file is gone from the phone, and sync goes on', async () => {
+    // The fixture's photo has a row but no file, and no stored size.
+    const { a, b, backup } = await journalWithHistory({ changedSince: false });
     clock += 1000;
-    // e1 and its photo come back; then the photo's file goes, but not its row.
-    await restoreThroughArchive(a, backup, 'skip');
-    const photo = "SELECT asset_id, local_uri FROM media_assets WHERE owner_id = 'e1'";
-    const [before] = ids(a, photo);
-    rmSync(join(FILES, 'document', before.local_uri as string));
-
-    clock += 1000;
+    await addEntry(b, 'e3', { text_content: 'From the other device' });
+    await sync(b);
     const { summary } = await restoreThroughArchive(a, backup, 'overwrite');
 
     expect(summary.failedAssets).toBe(0);
-    const after = ids(a, photo);
-    expect(after).toHaveLength(1);
-    const file = join(FILES, 'document', after[0].local_uri as string);
+    const photo = "SELECT asset_id, local_uri FROM media_assets WHERE owner_id = 'e1'";
+    const restored = ids(a, photo);
+    expect(restored).toEqual([{ asset_id: 'p-1', local_uri: expect.any(String) }]);
+    const file = join(FILES, 'document', restored[0].local_uri as string);
     expect(existsSync(file) && [...readFileSync(file)]).toEqual([...PHOTO_BYTES]);
+    // Its details are as the other device has them, or the merge would fail.
+    for (const target of [a, b, a])
+      expect(['published', 'pulled', 'up-to-date']).toContain(
+        (await sync(target)).status,
+      );
 
     // With the file there, a restore keeps it: no second copy.
     clock += 1000;
     await restoreThroughArchive(a, backup, 'overwrite');
-    expect(ids(a, photo)).toEqual(after);
+    expect(ids(a, photo)).toEqual(restored);
   });
 
   test('a photo this device lacks is downloaded from the provider into the archive', async () => {
