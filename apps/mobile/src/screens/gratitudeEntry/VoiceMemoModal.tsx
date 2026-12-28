@@ -391,6 +391,8 @@ export function VoiceMemoModal({ onVoiceMemoSaved }: IVoiceMemoModalProps) {
           adaptive: false,
         }}
         dismissible={phase === 'idle'}
+        // Keep Back from reaching the entry, where it could discard the recording.
+        onBackPress={() => true}
         backgroundStyle={{ backgroundColor: backgroundColor as string }}
         onDidDismiss={handleDismiss}>
         <BackdropCover />
