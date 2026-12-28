@@ -21,8 +21,11 @@ const mockTransaction = jest.fn(
 );
 const mockIsZipFile = jest.fn((_uri: string): boolean => true);
 const mockLoadZipFromUri = jest.fn(
-  async (_uri: string): Promise<{ close: () => Promise<void> }> => ({
+  async (
+    _uri: string,
+  ): Promise<{ close: () => Promise<void>; isEntryDamaged: () => boolean }> => ({
     close: jest.fn(async () => undefined),
+    isEntryDamaged: () => false,
   }),
 );
 const mockReadSafeZipJson = jest.fn(
@@ -282,6 +285,7 @@ describe('importFromTackbokBackup', () => {
     mockIsZipFile.mockReturnValue(true);
     mockLoadZipFromUri.mockResolvedValue({
       close: jest.fn(async () => undefined),
+      isEntryDamaged: () => false,
     });
     mockReadSafeZipJson
       .mockResolvedValueOnce({ format: 'tackbok-backup', backupVersion: 1 })
@@ -337,6 +341,7 @@ describe('importFromTackbokBackup', () => {
     const readEntryBytes = jest.fn(async (_path: string) => new Uint8Array([1, 2, 3]));
     mockLoadZipFromUri.mockResolvedValue({
       close: jest.fn(async () => undefined),
+      isEntryDamaged: () => false,
       getEntryInfo: (path: string) => ({
         path,
         compressedSize: BigInt(MAX_IMPORT_ASSET_BYTES + storedOver),
@@ -391,6 +396,7 @@ describe('importFromTackbokBackup', () => {
       const close = jest.fn(async () => undefined);
       mockLoadZipFromUri.mockResolvedValue({
         close,
+        isEntryDamaged: () => false,
         getEntryInfo: (path: string) => {
           const size = (over: number) =>
             BigInt(

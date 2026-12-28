@@ -19,6 +19,7 @@ import {
   ZIP64_END_OF_CENTRAL_DIRECTORY_SIGNATURE,
   ZIP64_EOCD_RECORD_DATA_SIZE,
 } from '../core';
+import { computeCrc32 } from '../core/crc32';
 import { ensureTextDecoder } from '../shared/text-codec';
 import type { ParsedZipEntryMeta } from '../core';
 
@@ -61,6 +62,11 @@ export interface ZipReader {
   readEntryBytes(path: string): Promise<Uint8Array>;
   readEntryText(path: string): Promise<string>;
   readEntryJson<T>(path: string): Promise<T>;
+  /**
+   * Whether the bytes read for this entry did not match its stored checksum.
+   * Reads still return them: a damaged photo may open, so the caller decides.
+   */
+  isEntryDamaged(path: string): boolean;
   close(): Promise<void>;
 }
 
@@ -242,6 +248,7 @@ class ZipReaderImpl implements ZipReader {
   private closed = false;
   private readonly entries: readonly ZipEntryInfo[];
   private readonly entriesByPath: Map<string, ParsedZipEntryMeta>;
+  private readonly damagedPaths = new Set<string>();
 
   constructor(
     private readonly reader: ZipReaderSource,
@@ -336,9 +343,6 @@ class ZipReaderImpl implements ZipReader {
       `ZIP entry data for ${path}`,
     );
 
-    // TODO: Verify extracted entry payloads against the stored CRC32 value from
-    // the ZIP metadata; structural parsing catches many archive issues already,
-    // but read-time CRC validation would detect silent payload corruption too.
     if (localHeader.compressionMethod === ZIP_COMPRESSION_METHOD_STORE) {
       if (compressedSize !== uncompressedSize) {
         throw new Error(
@@ -348,18 +352,29 @@ class ZipReaderImpl implements ZipReader {
 
       // The ZipReaderSource contract guarantees read() results are caller-owned,
       // so returning them directly avoids a second full-entry allocation.
-      return compressedBytes;
+      return this.checkEntry(entry, compressedBytes);
     }
 
     if (localHeader.compressionMethod === ZIP_COMPRESSION_METHOD_DEFLATE) {
       const output = new Uint8Array(uncompressedSize);
       inflateRaw(compressedBytes, output);
-      return output;
+      return this.checkEntry(entry, output);
     }
 
     throw new Error(
       `Unsupported ZIP feature: compression method ${localHeader.compressionMethod} is not supported`,
     );
+  }
+
+  isEntryDamaged(path: string): boolean {
+    return this.damagedPaths.has(path);
+  }
+
+  private checkEntry(entry: ParsedZipEntryMeta, bytes: Uint8Array): Uint8Array {
+    // Some ZIP writers leave the checksum 0, so 0 says nothing.
+    if (entry.crc32 !== 0 && computeCrc32(bytes, 0, bytes.length) !== entry.crc32)
+      this.damagedPaths.add(entry.path);
+    return bytes;
   }
 
   async readEntryText(path: string): Promise<string> {

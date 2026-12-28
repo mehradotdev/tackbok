@@ -30,6 +30,8 @@
   Preserve intentional ESLint warnings; do not weaken rules to hide failures.
 - Use the PR template and Conventional Commit titles. Do not deploy or publish
   releases unless the task explicitly includes that work.
+- Pushing or merging a change under `apps/website` to `main` deploys tackbok.org.
+  Get the owner's OK first.
 
 ## Ponytail guidance
 

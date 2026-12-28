@@ -144,6 +144,7 @@ export const Header: React.FC<IHeaderProps> = ({
           <View className="pb-2 px-safe-or-4">
             <ScrollView
               horizontal
+              keyboardShouldPersistTaps="handled"
               showsHorizontalScrollIndicator={false}
               contentContainerClassName="gap-2">
               <ToggleGroup

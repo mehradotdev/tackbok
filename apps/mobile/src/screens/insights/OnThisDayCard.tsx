@@ -8,6 +8,7 @@ import { cn } from 'tailwind-variants';
 import { useTranslation, formatLocalizedDate } from '~/lib/i18n';
 import { getEntriesForDay } from '~/db/queries';
 import { QUERY_KEYS } from '~/hooks/useGratitude';
+import { useTodayMs } from '~/hooks/useTodayMs';
 import { Text } from '~/components/ui/text';
 import { Icon } from '~/components/ui/icon';
 import type { Entry } from '~/types';
@@ -35,21 +36,23 @@ export function OnThisDayCard() {
   const router = useRouter();
   const { t, isRTL } = useTranslation();
 
-  const targets = useMemo(() => {
-    const today = startOfDay(new Date());
-    return [
-      { dateMs: subMonths(today, 1).getTime(), yearsAgo: 0 },
+  const todayMs = useTodayMs();
+  // startOfDay: where clocks change at midnight, today can start at 01:00.
+  const targets = useMemo(
+    () => [
+      { dateMs: startOfDay(subMonths(todayMs, 1)).getTime(), yearsAgo: 0 },
       ...Array.from({ length: LOOKBACK_YEARS }, (_, index) => ({
-        dateMs: subYears(today, index + 1).getTime(),
+        dateMs: startOfDay(subYears(todayMs, index + 1)).getTime(),
         yearsAgo: index + 1,
       })),
-    ];
-  }, []);
+    ],
+    [todayMs],
+  );
 
   const { data: lookBacks } = useQuery({
-    // Keying by the month-ago day pins the whole target set to "today"; the
+    // Keyed by today, not the month-ago day: Dec 30 and 31 share Nov 30. The
     // shared `entries` prefix keeps it invalidated by every entry mutation.
-    queryKey: [QUERY_KEYS.entries, 'onThisDay', targets[0].dateMs],
+    queryKey: [QUERY_KEYS.entries, 'onThisDay', todayMs],
     queryFn: async (): Promise<LookBack[]> => {
       const results = await Promise.all(
         targets.map(async (target) => ({

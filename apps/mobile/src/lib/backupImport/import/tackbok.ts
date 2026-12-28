@@ -19,6 +19,7 @@ import { type ImportProgressCallback, reportImportProgress } from '../progress';
 import {
   createBackupImportSummary,
   createSummaryCounterMetrics,
+  modeForReadData,
   recordImportWarning,
 } from '../summary';
 import {
@@ -47,11 +48,11 @@ import { hydrateProfileCache } from '~/lib/settings';
 
 export async function importFromTackbokBackup(
   uri: string,
-  mode: ImportMode,
+  requestedMode: ImportMode,
   onProgress?: ImportProgressCallback,
   /**
    * `fill-empty`: restoring a cloud backup from history (#185 P9). The
-   * profile only fills empty fields, whatever `mode` (an older backup must
+   * profile only fills empty fields, whatever `requestedMode` (an older backup must
    * not clear a name or photo set since); see also `importPortableEntries`.
    */
   profile: 'by-mode' | 'fill-empty' = 'by-mode',
@@ -74,12 +75,13 @@ export async function importFromTackbokBackup(
       throw new Error('This Tackbok backup version is not supported');
     }
 
-    assertZipJsonBudget(zip, [
+    const dataPaths = [
       BACKUP_ENTRIES_PATH,
       BACKUP_TAGS_PATH,
       BACKUP_PROMPTS_PATH,
       BACKUP_PROFILE_PATH,
-    ]);
+    ];
+    assertZipJsonBudget(zip, dataPaths);
     const [portableEntries, portableTags, portablePrompts, portableProfile] =
       await Promise.all([
         readSafeZipJson<PortableEntry[]>(zip, BACKUP_ENTRIES_PATH),
@@ -89,8 +91,10 @@ export async function importFromTackbokBackup(
       ]);
     const profileName = portableProfile.name?.trim() ? portableProfile.name.trim() : null;
     const summary = createBackupImportSummary();
+    const mode = modeForReadData(zip, dataPaths, requestedMode, summary);
     const createdFiles: string[] = [];
     let importedProfileImageUri: string | null = null;
+    let profileImageFailed = false;
     let profileUpdate: ProfileUpdate = {};
     const batchId = randomUUID();
     const totals = getImportTotals(portableEntries, portableTags, portablePrompts);
@@ -110,7 +114,11 @@ export async function importFromTackbokBackup(
           const profileImage = await writeImportedPhoto(bytes, portableProfile.imagePath);
           importedProfileImageUri = profileImage.uri;
           createdFiles.push(profileImage.uri);
+          // Reported, but still used if there is no photo to lose: it may open.
+          if (zip.isEntryDamaged(portableProfile.imagePath))
+            throw new Error('The file does not match its checksum');
         } catch (error) {
+          profileImageFailed = true;
           const message = `Could not restore profile image "${portableProfile.imagePath}".`;
           recordImportWarning(summary, {
             kind: 'profile-asset',
@@ -168,9 +176,11 @@ export async function importFromTackbokBackup(
           { history },
         );
         // Skipping existing data (or `fill-empty`) also keeps the current
-        // profile; only empty fields are filled from the backup.
+        // profile; only empty fields are filled from the backup. A photo that
+        // is damaged or can't be read never replaces the current one.
+        const fillEmpty = mode === 'skip' || profile === 'fill-empty';
         const [currentProfile] =
-          mode === 'skip' || profile === 'fill-empty'
+          fillEmpty || profileImageFailed
             ? await tx
                 .select()
                 .from(userProfile)
@@ -178,12 +188,17 @@ export async function importFromTackbokBackup(
                 .limit(1)
             : [];
         profileUpdate = {
-          ...(currentProfile?.display_name ? {} : { displayName: profileName }),
+          ...(fillEmpty && currentProfile?.display_name
+            ? {}
+            : { displayName: profileName }),
           ...(currentProfile?.photo_asset_id
             ? {}
             : {
                 photoUri: importedProfileImageUri,
-                photoAssetId: portableProfile.photoAssetId ?? null,
+                // Other devices may hold the good photo under the backup's ID.
+                photoAssetId: profileImageFailed
+                  ? null
+                  : (portableProfile.photoAssetId ?? null),
               }),
         };
         await updateProfileInTransaction(tx, profileUpdate, { batchId });

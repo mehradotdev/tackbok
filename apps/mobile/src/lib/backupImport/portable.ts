@@ -21,6 +21,7 @@ import {
   type GratitudeAppTagRecord,
   GRATITUDE_APP_ASSETS_PATH,
   GRATITUDE_APP_CONFIG_PATH,
+  GRATITUDE_APP_DATA_PATHS,
   GRATITUDE_APP_ENTRIES_PATH,
   GRATITUDE_APP_IMAGES_DIR,
   GRATITUDE_APP_PROMPTS_PATH,
@@ -28,6 +29,7 @@ import {
   GRATITUDE_APP_RECORDINGS_PATH,
   GRATITUDE_APP_TAGS_PATH,
   type ImportMode,
+  type PortableAsset,
   type PortableEntry,
   type PortablePrompt,
   type PortableTag,
@@ -37,6 +39,7 @@ import {
   buildSubstantiveCheck,
   cleanupImportedFiles,
   deriveGratitudeTitle,
+  importedFileExists,
   normalizeOptionalText,
   readSafeZipBytes,
   assertZipJsonBudget,
@@ -84,6 +87,8 @@ function logImportWarning(
   console.warn(`[backupImport:${source}] ${message}`, error);
 }
 
+const DAMAGED_FILE = 'The file does not match its checksum';
+
 interface MaterializedPortableAssetsResult {
   assets: Asset[];
   createdFiles: string[];
@@ -98,8 +103,29 @@ function yieldToEventLoop(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
+/** An attachment row as the entry lists it. */
+function assetFromRow(row: typeof mediaAssets.$inferSelect): Asset {
+  return {
+    type: row.kind === 'voice' ? AssetType.AUDIO : AssetType.IMAGE,
+    uri: row.local_uri ?? '',
+    assetId: row.asset_id,
+    blobHash: row.blob_hash ?? undefined,
+    mimeType: row.mime_type ?? undefined,
+    byteSize: row.byte_size ?? undefined,
+    width: row.width ?? undefined,
+    height: row.height ?? undefined,
+    durationMs: row.duration_ms ?? undefined,
+  };
+}
+
+/**
+ * Copies an entry's files out of the archive. One that is damaged or can't be
+ * read is reported, and the entry's own copy (in `current`) takes its place.
+ * Without one, a damaged file is still used, as it may open.
+ */
 async function materializePortableEntryAssets(
   portableEntry: PortableEntry,
+  current: readonly Asset[],
   zip: ZipReader,
   summary: BackupImportSummary,
   source: BackupImportSource,
@@ -108,12 +134,37 @@ async function materializePortableEntryAssets(
   const entryCreatedFiles: string[] = [];
   let hadFailures = false;
 
+  const recordFailure = (portableAsset: PortableAsset, error: unknown) => {
+    hadFailures = true;
+    const assetLabel = describeImportedAsset(portableAsset.type);
+    const message = `Could not restore ${assetLabel} "${portableAsset.path}" for entry "${portableEntry.noteId}".`;
+
+    recordImportWarning(summary, {
+      kind: 'entry-asset',
+      message: `${message} ${getErrorMessage(error)}`,
+      noteId: portableEntry.noteId,
+      assetPath: portableAsset.path,
+      assetType: portableAsset.type,
+    });
+    logImportWarning(source, message, error);
+  };
+
   for (const portableAsset of portableEntry.assets ?? []) {
     await yieldToEventLoop();
+    const own = current.find(
+      (asset) =>
+        !!asset.assetId &&
+        asset.assetId === portableAsset.assetId &&
+        importedFileExists(asset),
+    );
     try {
       const archivePath = assertSafeArchivePath(portableAsset.path);
       const bytes = await readSafeZipBytes(zip, archivePath);
+      const damaged = zip.isEntryDamaged(archivePath);
+      if (damaged && own) throw new Error(DAMAGED_FILE);
       const blobHash = sha256Bytes(bytes);
+      // Other devices may hold the good file under this ID.
+      const assetId = damaged ? undefined : portableAsset.assetId;
 
       if (portableAsset.type === AssetType.IMAGE) {
         const photo = await writeImportedPhoto(bytes, archivePath);
@@ -123,13 +174,14 @@ async function materializePortableEntryAssets(
           uri: photo.uri,
           width: portableAsset.width ?? photo.width,
           height: portableAsset.height ?? photo.height,
-          assetId: portableAsset.assetId,
+          assetId,
           blobHash,
           mimeType: portableAsset.mimeType,
           byteSize: bytes.byteLength,
           durationMs: portableAsset.durationMs,
         });
-        summary.importedPhotos++;
+        if (damaged) recordFailure(portableAsset, DAMAGED_FILE);
+        else summary.importedPhotos++;
         continue;
       }
 
@@ -137,26 +189,17 @@ async function materializePortableEntryAssets(
       entryCreatedFiles.push(audio.uri);
       assets.push({
         ...audio,
-        assetId: portableAsset.assetId,
+        assetId,
         blobHash,
         mimeType: portableAsset.mimeType,
         byteSize: bytes.byteLength,
         durationMs: portableAsset.durationMs,
       });
-      summary.importedAudio++;
+      if (damaged) recordFailure(portableAsset, DAMAGED_FILE);
+      else summary.importedAudio++;
     } catch (error) {
-      hadFailures = true;
-      const assetLabel = describeImportedAsset(portableAsset.type);
-      const message = `Could not restore ${assetLabel} "${portableAsset.path}" for entry "${portableEntry.noteId}".`;
-
-      recordImportWarning(summary, {
-        kind: 'entry-asset',
-        message: `${message} ${getErrorMessage(error)}`,
-        noteId: portableEntry.noteId,
-        assetPath: portableAsset.path,
-        assetType: portableAsset.type,
-      });
-      logImportWarning(source, message, error);
+      if (own) assets.push(own);
+      recordFailure(portableAsset, error);
     }
   }
 
@@ -387,14 +430,7 @@ function resolveGratitudeAppEntryAssets(
 export async function buildGratitudeAppPortablePayload(
   zip: ZipReader,
 ): Promise<GratitudeAppPortablePayload> {
-  assertZipJsonBudget(zip, [
-    GRATITUDE_APP_ENTRIES_PATH,
-    GRATITUDE_APP_ASSETS_PATH,
-    GRATITUDE_APP_PROMPTS_PATH,
-    GRATITUDE_APP_TAGS_PATH,
-    GRATITUDE_APP_RECORDINGS_PATH,
-    GRATITUDE_APP_CONFIG_PATH,
-  ]);
+  assertZipJsonBudget(zip, GRATITUDE_APP_DATA_PATHS);
   const [
     gratitudeEntries,
     gratitudeAssets,
@@ -690,6 +726,15 @@ export async function importPortableEntries(
     // second copy. That includes one whose backup ID is gone here because an
     // earlier restore gave it a new one (skip, then overwrite).
     let entryToImport = portableEntry;
+    const currentRows = hasExisting
+      ? await tx
+          .select()
+          .from(mediaAssets)
+          .where(
+            and(eq(mediaAssets.owner_type, 'entry'), eq(mediaAssets.owner_id, noteId)),
+          )
+      : [];
+    const currentAssets = currentRows.map(assetFromRow);
     const reused = new Map<number, Asset>();
     if (options.history) {
       const ids = portableEntry.assets.flatMap((asset) =>
@@ -700,14 +745,6 @@ export async function importPortableEntries(
           ? []
           : await tx.select().from(mediaAssets).where(inArray(mediaAssets.asset_id, ids));
       const byId = new Map(rows.map((row) => [row.asset_id, row]));
-      const current = hasExisting
-        ? await tx
-            .select()
-            .from(mediaAssets)
-            .where(
-              and(eq(mediaAssets.owner_type, 'entry'), eq(mediaAssets.owner_id, noteId)),
-            )
-        : [];
       const keepable = (
         row: typeof mediaAssets.$inferSelect | undefined,
         blobHash: string | undefined,
@@ -731,7 +768,7 @@ export async function importPortableEntries(
       portableEntry.assets.forEach((asset, index) => {
         if (matches.has(index) || (asset.assetId && byId.has(asset.assetId))) return;
         // Not a row another backup attachment names by ID: that one keeps its ID.
-        const row = current.find(
+        const row = currentRows.find(
           (candidate) =>
             !taken.has(candidate.asset_id) &&
             !byId.has(candidate.asset_id) &&
@@ -747,17 +784,7 @@ export async function importPortableEntries(
         const row = asset.assetId ? byId.get(asset.assetId) : undefined;
         const match = matches.get(index);
         if (match?.local_uri && match.blob_hash) {
-          reused.set(index, {
-            type: match.kind === 'voice' ? AssetType.AUDIO : AssetType.IMAGE,
-            uri: match.local_uri,
-            assetId: match.asset_id,
-            blobHash: match.blob_hash,
-            mimeType: match.mime_type ?? undefined,
-            byteSize: match.byte_size ?? undefined,
-            width: match.width ?? undefined,
-            height: match.height ?? undefined,
-            durationMs: match.duration_ms ?? undefined,
-          });
+          reused.set(index, assetFromRow(match));
           return;
         }
         remaining.push(row ? asset : { ...asset, assetId: undefined });
@@ -769,7 +796,13 @@ export async function importPortableEntries(
       assets: materialized,
       createdFiles: entryCreatedFiles,
       hadFailures,
-    } = await materializePortableEntryAssets(entryToImport, zip, summary, source);
+    } = await materializePortableEntryAssets(
+      entryToImport,
+      currentAssets,
+      zip,
+      summary,
+      source,
+    );
     // In the backup's order: kept files where they were, new ones in the
     // other places (one that failed to restore leaves its place out).
     const assets: Asset[] = [];
@@ -804,9 +837,18 @@ export async function importPortableEntries(
       continue;
     }
 
+    // A file that is damaged or can't be read must not cost the entry the good
+    // copy it may have: keep every current attachment the restore didn't bring.
+    if (hadFailures) {
+      const ids = new Set(assets.map((asset) => asset.assetId));
+      const hashes = new Set(assets.map((asset) => asset.blobHash));
+      for (const asset of currentAssets)
+        if (!ids.has(asset.assetId) && !(asset.blobHash && hashes.has(asset.blobHash)))
+          assets.push(asset);
+    }
     // Attachments the archive could not carry: keep the current ones beside
     // the restored ones instead of removing them.
-    if (options.history && hasExisting && portableEntry.mediaIncomplete) {
+    else if (options.history && hasExisting && portableEntry.mediaIncomplete) {
       const [current] = await tx
         .select({ assets: entries.assets })
         .from(entries)

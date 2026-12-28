@@ -327,6 +327,7 @@ function parseCentralDirectoryEntry(
 
   const generalPurposeFlag = readUshort(data, offset + 8);
   const compressionMethod = readUshort(data, offset + 10);
+  const crc32 = readUint(data, offset + 16);
   const compressedSize32 = readUint(data, offset + 20);
   const uncompressedSize32 = readUint(data, offset + 24);
   const nameLength = readUshort(data, offset + 28);
@@ -349,6 +350,7 @@ function parseCentralDirectoryEntry(
     path,
     compressionMethod,
     generalPurposeFlag,
+    crc32,
     compressedSize: BigInt(compressedSize32),
     uncompressedSize: BigInt(uncompressedSize32),
     localHeaderOffset: BigInt(localHeaderOffset32),

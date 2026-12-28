@@ -38,6 +38,10 @@ export type BackupImportWarning =
   | {
       kind: 'profile-settings';
       message: string;
+    }
+  | {
+      kind: 'damaged-data';
+      message: string;
     };
 
 export interface BackupImportSummary {
@@ -200,6 +204,14 @@ export const GRATITUDE_APP_PROMPTS_PATH = 'gratitudePrompts.json';
 export const GRATITUDE_APP_TAGS_PATH = 'journalTags.json';
 export const GRATITUDE_APP_RECORDINGS_PATH = 'journalRecordings.json';
 export const GRATITUDE_APP_CONFIG_PATH = 'gratitudeConfig.json';
+export const GRATITUDE_APP_DATA_PATHS = [
+  GRATITUDE_APP_ENTRIES_PATH,
+  GRATITUDE_APP_ASSETS_PATH,
+  GRATITUDE_APP_PROMPTS_PATH,
+  GRATITUDE_APP_TAGS_PATH,
+  GRATITUDE_APP_RECORDINGS_PATH,
+  GRATITUDE_APP_CONFIG_PATH,
+] as const;
 export const GRATITUDE_APP_IMAGES_DIR = 'gratitudeImages';
 export const GRATITUDE_APP_RECORDINGS_DIR = 'journalRecordingsFolder';
 
