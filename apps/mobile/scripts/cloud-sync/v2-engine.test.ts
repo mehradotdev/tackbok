@@ -1859,8 +1859,10 @@ describe("other devices' bad heads (P8)", () => {
       return count(made, 'download-snapshot');
     };
     expect(await pass()).toBe(1);
-    // Still unreadable: one download for the new build, then the daily wait.
+    // Still unreadable: one download for the new build, then the daily wait,
+    // also once the pause is cleared ("Sync again").
     expect(await pass('build-2')).toBe(1);
+    device({ database }).stateStore.clearPause(VAULT, 'connection');
     expect(await pass('build-2')).toBe(0);
     await provider.deleteSnapshot(VAULT, id);
     provider.injectSnapshot(VAULT, id, bytes, T);

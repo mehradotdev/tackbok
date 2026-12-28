@@ -89,9 +89,11 @@ ask for an update, so ship such a change on iOS and Android together.
   repeated spaces inside them collapsed, tag names do not.
 - Size: a synthetic 10,000-entry journal is about 9 MiB, or 2.1 MiB compressed. Writing
   stops at 64 MiB, 16 MiB compressed or 100,000 entries (`snapshot/caps.ts`): about
-  68,000 such entries, fewer with many photos. Sync then pauses. Reading must never have
-  a limit that writing does not check. 2.0.0, and 2.0.1 without a later update, stop
-  reading at 2,000,000 JSON values, about 29,000 such entries.
+  68,000 such entries, fewer with many photos. Sync then pauses. Don't add a limit to
+  reading that writing does not check: it makes backups unreadable. A few per-record
+  ones remain, far above any real journal (4,096 tags or attachments on an entry, 64
+  open profile versions, the length of IDs and media details). 2.0.0, and 2.0.1 without
+  a later update, stop reading at 2,000,000 JSON values, about 29,000 such entries.
 
 ## Tests
 
