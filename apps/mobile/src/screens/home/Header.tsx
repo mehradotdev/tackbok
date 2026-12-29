@@ -149,9 +149,6 @@ export const Header: React.FC<IHeaderProps> = ({
               contentContainerClassName="gap-2">
               <ToggleGroup
                 type="multiple"
-                layout="pills"
-                variant="outline"
-                size="xs"
                 value={selectedTagIds}
                 onValueChange={(value) => onTagsChange?.(value)}>
                 {safeTags.map((tag) => (

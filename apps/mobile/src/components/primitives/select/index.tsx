@@ -20,23 +20,17 @@ import {
 import type {
   ContentProps,
   ContentRef,
-  GroupProps,
-  GroupRef,
   ItemIndicatorProps,
   ItemIndicatorRef,
   ItemProps,
   ItemRef,
   ItemTextProps,
   ItemTextRef,
-  LabelProps,
-  LabelRef,
   OverlayProps,
   OverlayRef,
   PortalProps,
   RootProps,
   RootRef,
-  ScrollDownButtonProps,
-  ScrollUpButtonProps,
   SeparatorProps,
   SeparatorRef,
   SharedRootContext,
@@ -44,7 +38,6 @@ import type {
   TriggerRef,
   ValueProps,
   ValueRef,
-  ViewportProps,
 } from './types';
 
 interface IRootContext extends SharedRootContext {
@@ -63,7 +56,6 @@ type RootComponentProps = RootProps & React.RefAttributes<RootRef>;
 const Root = ({
   asChild,
   value: valueProp,
-  defaultValue,
   onValueChange: onValueChangeProp,
   onOpenChange: onOpenChangeProp,
   disabled,
@@ -73,7 +65,6 @@ const Root = ({
   const nativeID = React.useId();
   const [value, onValueChange] = useControllableState({
     prop: valueProp,
-    defaultProp: defaultValue,
     onChange: onValueChangeProp,
   });
   const [triggerPosition, setTriggerPosition] = React.useState<LayoutPosition | null>(
@@ -118,15 +109,13 @@ function useRootContext() {
   }
   return context;
 }
-type TriggerComponentProps = TriggerProps & React.RefAttributes<TriggerRef>;
 
 const Trigger = ({
   asChild,
   onPress: onPressProp,
   disabled = false,
-  ref,
   ...props
-}: TriggerComponentProps) => {
+}: TriggerProps) => {
   const {
     open,
     onOpenChange,
@@ -134,10 +123,8 @@ const Trigger = ({
     setTriggerPosition,
   } = useRootContext();
   const isDisabled = disabled || disabledRoot;
-  const { composedRef, measureTrigger } = useAnchoredTriggerController<TriggerRef>({
-    ref,
+  const { triggerRef, measureTrigger } = useAnchoredTriggerController<TriggerRef>({
     open,
-    onOpenChange,
     setTriggerPosition,
   });
 
@@ -151,7 +138,7 @@ const Trigger = ({
   const Component = asChild ? Slot : Pressable;
   return (
     <Component
-      ref={composedRef}
+      ref={triggerRef}
       aria-disabled={isDisabled || undefined}
       role="combobox"
       onPress={onPress}
@@ -177,24 +164,17 @@ const Value = ({ asChild, placeholder, ref, ...props }: ValueComponentProps) => 
 
 Value.displayName = 'ValueNativeSelect';
 
-/**
- * @warning when using a custom `<PortalHost />`, you might have to adjust the Content's sideOffset.
- */
-function Portal({ forceMount, hostName, children }: PortalProps) {
+function Portal({ children }: PortalProps) {
   const value = useRootContext();
 
   if (!value.triggerPosition) {
     return null;
   }
 
-  if (!forceMount) {
-    if (!value.open) {
-      return null;
-    }
-  }
+  if (!value.open) return null;
 
   return (
-    <RNPPortal hostName={hostName} name={`${value.nativeID}_portal`}>
+    <RNPPortal name={`${value.nativeID}_portal`}>
       <RootContext.Provider value={value}>{children}</RootContext.Provider>
     </RNPPortal>
   );
@@ -203,9 +183,7 @@ type OverlayComponentProps = OverlayProps & React.RefAttributes<OverlayRef>;
 
 const Overlay = ({
   asChild,
-  forceMount,
   onPress: OnPressProp,
-  closeOnPress = true,
   ref,
   ...props
 }: OverlayComponentProps) => {
@@ -217,17 +195,11 @@ const Overlay = ({
   });
 
   function onPress(ev: GestureResponderEvent) {
-    if (closeOnPress) {
-      dismissContent();
-    }
+    dismissContent();
     OnPressProp?.(ev);
   }
 
-  if (!forceMount) {
-    if (!open) {
-      return null;
-    }
-  }
+  if (!open) return null;
 
   const Component = asChild ? Slot : Pressable;
   return (
@@ -249,7 +221,6 @@ type ContentComponentProps = ContentProps & React.RefAttributes<ContentRef>;
 
 const Content = ({
   asChild = false,
-  forceMount,
   align = 'start',
   side = 'bottom',
   sideOffset = 0,
@@ -258,8 +229,6 @@ const Content = ({
   onLayout: onLayoutProp,
   insets,
   style,
-  disablePositioningStyle,
-  position: _position,
   ref,
   ...props
 }: ContentComponentProps) => {
@@ -289,7 +258,6 @@ const Content = ({
     insets,
     sideOffset,
     side,
-    disablePositioningStyle,
   });
 
   function onLayout(event: LayoutChangeEvent) {
@@ -297,11 +265,7 @@ const Content = ({
     onLayoutProp?.(event);
   }
 
-  if (!forceMount) {
-    if (!open) {
-      return null;
-    }
-  }
+  if (!open) return null;
 
   const Component = asChild ? Slot : View;
   return (
@@ -332,7 +296,6 @@ const Item = ({
   label,
   onPress: onPressProp,
   disabled = false,
-  closeOnPress = true,
   ref,
   ...props
 }: ItemComponentProps) => {
@@ -347,9 +310,7 @@ const Item = ({
   function onPress(ev: GestureResponderEvent) {
     if (disabled) return;
 
-    if (closeOnPress) {
-      dismissContent();
-    }
+    dismissContent();
 
     onValueChange({ value: itemValue, label });
     onPressProp?.(ev);
@@ -403,41 +364,16 @@ ItemText.displayName = 'ItemTextNativeSelect';
 type ItemIndicatorComponentProps = ItemIndicatorProps &
   React.RefAttributes<ItemIndicatorRef>;
 
-const ItemIndicator = ({
-  asChild,
-  forceMount,
-  ref,
-  ...props
-}: ItemIndicatorComponentProps) => {
+const ItemIndicator = ({ asChild, ref, ...props }: ItemIndicatorComponentProps) => {
   const { itemValue } = useItemContext();
   const { value } = useRootContext();
 
-  if (!forceMount) {
-    if (value?.value !== itemValue) {
-      return null;
-    }
-  }
+  if (value?.value !== itemValue) return null;
   const Component = asChild ? Slot : View;
   return <Component ref={ref} role="presentation" {...props} />;
 };
 
 ItemIndicator.displayName = 'ItemIndicatorNativeSelect';
-type GroupComponentProps = GroupProps & React.RefAttributes<GroupRef>;
-
-const Group = ({ asChild, ref, ...props }: GroupComponentProps) => {
-  const Component = asChild ? Slot : View;
-  return <Component ref={ref} role="group" {...props} />;
-};
-
-Group.displayName = 'GroupNativeSelect';
-type LabelComponentProps = LabelProps & React.RefAttributes<LabelRef>;
-
-const Label = ({ asChild, ref, ...props }: LabelComponentProps) => {
-  const Component = asChild ? Slot : Text;
-  return <Component ref={ref} {...props} />;
-};
-
-Label.displayName = 'LabelNativeSelect';
 type SeparatorComponentProps = SeparatorProps & React.RefAttributes<SeparatorRef>;
 
 const Separator = ({ asChild, decorative, ref, ...props }: SeparatorComponentProps) => {
@@ -449,66 +385,41 @@ const Separator = ({ asChild, decorative, ref, ...props }: SeparatorComponentPro
 
 Separator.displayName = 'SeparatorNativeSelect';
 
-const ScrollUpButton = ({ children }: ScrollUpButtonProps) => {
-  return <>{children}</>;
-};
-
-const ScrollDownButton = ({ children }: ScrollDownButtonProps) => {
-  return <>{children}</>;
-};
-
-const Viewport = ({ children }: ViewportProps) => {
-  return <>{children}</>;
-};
-
 export {
   Content,
-  Group,
   Item,
   ItemIndicator,
   ItemText,
-  Label,
   Overlay,
   Portal,
   Root,
-  ScrollDownButton,
-  ScrollUpButton,
   Separator,
   Trigger,
-  useItemContext,
   useRootContext,
   Value,
-  Viewport,
 };
 
 export type {
   ContentProps,
   ContentRef,
-  GroupProps,
-  GroupRef,
   ItemIndicatorProps,
   ItemIndicatorRef,
   ItemProps,
   ItemRef,
   ItemTextProps,
   ItemTextRef,
-  LabelProps,
-  LabelRef,
   Option,
   OverlayProps,
   OverlayRef,
   PortalProps,
   RootProps,
   RootRef,
-  ScrollDownButtonProps,
-  ScrollUpButtonProps,
   SeparatorProps,
   SeparatorRef,
   TriggerProps,
   TriggerRef,
   ValueProps,
   ValueRef,
-  ViewportProps,
 } from './types';
 
 function onStartShouldSetResponder() {

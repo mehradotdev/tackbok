@@ -19,22 +19,6 @@ type MultipleRootProps = {
 
 type RootProps = (SingleRootProps | MultipleRootProps) & {
   disabled?: boolean;
-  /**
-   * Platform: WEB ONLY
-   */
-  rovingFocus?: boolean;
-  /**
-   * Platform: WEB ONLY
-   */
-  orientation?: 'horizontal' | 'vertical';
-  /**
-   * Platform: WEB ONLY
-   */
-  dir?: 'ltr' | 'rtl';
-  /**
-   * Platform: WEB ONLY
-   */
-  loop?: boolean;
 } & SlottableViewProps;
 
 type ItemProps = SlottablePressableProps & {

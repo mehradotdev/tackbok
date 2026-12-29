@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { useIsomorphicLayoutEffect } from './useIsomorphicLayoutEffect';
 
 /**
  * Combines multiple refs into one stable callback ref.
@@ -48,7 +47,7 @@ export function useComposedRefs<T>(
     cleanupsRef.current = activeRefs.map((ref) => setRef(ref, node));
   }, []);
 
-  useIsomorphicLayoutEffect(() => {
+  React.useLayoutEffect(() => {
     const node = nodeRef.current;
 
     if (node == null) return;

@@ -7,36 +7,25 @@ const DEFAULT_HIT_SLOP = 24;
 
 function Checkbox({
   className,
-  checkedClassName,
-  indicatorClassName,
-  iconClassName,
   ...props
-}: CheckboxPrimitive.RootProps & { ref?: React.Ref<CheckboxPrimitive.RootRef> } & {
-  checkedClassName?: string;
-  indicatorClassName?: string;
-  iconClassName?: string;
-}) {
+}: CheckboxPrimitive.RootProps & { ref?: React.Ref<CheckboxPrimitive.RootRef> }) {
   return (
     <CheckboxPrimitive.Root
       className={cn(
         'border-border dark:bg-input/30 size-4 shrink-0 rounded-[4px] border shadow-sm shadow-black/5',
         'overflow-hidden',
-        props.checked && cn('border-primary', checkedClassName),
+        props.checked && 'border-primary',
         props.disabled && 'opacity-50',
         className,
       )}
       hitSlop={DEFAULT_HIT_SLOP}
       {...props}>
-      <CheckboxPrimitive.Indicator
-        className={cn(
-          'bg-primary h-full w-full items-center justify-center',
-          indicatorClassName,
-        )}>
+      <CheckboxPrimitive.Indicator className="bg-primary h-full w-full items-center justify-center">
         <Icon
           as={Check}
           size={12}
           strokeWidth={3.5}
-          className={cn('text-primary-foreground', iconClassName)}
+          className="text-primary-foreground"
         />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>

@@ -212,9 +212,6 @@ export function PromptLibraryModal({ onPromptSelect }: PromptLibraryModalProps) 
         contentContainerClassName="gap-2">
         <ToggleGroup
           type="single"
-          layout="pills"
-          variant="outline"
-          size="xs"
           value={activeCategoryId}
           onValueChange={(value) => {
             if (value) {

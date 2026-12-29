@@ -1,5 +1,4 @@
 import type {
-  ForceMountable,
   PressableRef,
   SlottablePressableProps,
   SlottableViewProps,
@@ -12,7 +11,7 @@ type RootProps = SlottablePressableProps & {
   disabled?: boolean;
 };
 
-type IndicatorProps = ForceMountable & SlottableViewProps;
+type IndicatorProps = SlottableViewProps;
 
 type RootRef = PressableRef;
 type IndicatorRef = ViewRef;

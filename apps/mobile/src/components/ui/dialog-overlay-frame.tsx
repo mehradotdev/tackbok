@@ -1,9 +1,8 @@
 import * as React from 'react';
 import { Modal, Platform, View, type StyleProp, type ViewStyle } from 'react-native';
-import { FadeIn, FadeOut } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { FullWindowOverlay as RNFullWindowOverlay } from 'react-native-screens';
 import { cn } from 'tailwind-variants';
-import { NativeOnlyAnimatedView } from '~/components/ui/native-only-animated-view';
 import { useCoverBackdrop } from '~/lib/backdropCover';
 
 export type AndroidOverlayStrategy = 'portal' | 'modal';
@@ -83,7 +82,7 @@ export function DialogOverlayFrame({
     <OverlayHost
       androidOverlayStrategy={androidOverlayStrategy}
       onRequestClose={onRequestClose}>
-      <NativeOnlyAnimatedView
+      <Animated.View
         entering={FadeIn.duration(200)}
         exiting={FadeOut.duration(150)}
         className={cn(
@@ -104,7 +103,7 @@ export function DialogOverlayFrame({
           </View>
         ) : null}
         {decoration}
-      </NativeOnlyAnimatedView>
+      </Animated.View>
     </OverlayHost>
   );
 }
