@@ -232,11 +232,7 @@ export default function Layout() {
   // Screen readers stay on the overlay, not the app hidden under it.
   const contentA11y = splashActive ? HIDDEN_FROM_A11Y : undefined;
 
-  const [primaryColor, primaryForeground, backgroundColor] = useCSSVariable([
-    '--color-primary',
-    '--color-primary-foreground',
-    '--color-background',
-  ]);
+  const [backgroundColor] = useCSSVariable(['--color-background']);
 
   const isBootstrapLoading =
     !error &&
@@ -376,8 +372,6 @@ export default function Layout() {
           a11yProps={contentA11y}
           statusBarStyle={barStyle}
           stackStatusBarStyle={stackBarStyle}
-          primaryColor={primaryColor as string}
-          primaryForeground={primaryForeground as string}
         />
       )}
       {/* Until the mode is decided the native splash itself holds the frame. */}
@@ -410,15 +404,11 @@ function AppContent({
   a11yProps,
   statusBarStyle,
   stackStatusBarStyle,
-  primaryColor,
-  primaryForeground,
 }: {
   onLayout: (() => void) | undefined;
   a11yProps: typeof HIDDEN_FROM_A11Y | undefined;
   statusBarStyle: 'light' | 'dark';
   stackStatusBarStyle: 'light' | 'dark';
-  primaryColor: string;
-  primaryForeground: string;
 }) {
   return (
     <GestureHandlerRootView style={{ flex: 1 }} onLayout={onLayout} {...a11yProps}>
@@ -432,10 +422,6 @@ function AppContent({
               <Stack
                 screenOptions={{
                   headerShown: false,
-                  headerTitleAlign: 'center',
-                  headerTintColor: primaryForeground,
-                  headerStyle: { backgroundColor: primaryColor },
-                  headerTitleStyle: { fontWeight: 'bold' },
                   // iOS native-stack screens default to 'auto', which follows the system
                   // appearance and overrides <AppStatusBar>. Android keeps AppStatusBar as the
                   // only writer (see its native workaround).
@@ -443,71 +429,17 @@ function AppContent({
                     process.env.EXPO_OS === 'ios' ? stackStatusBarStyle : undefined,
                 }}>
                 <Stack.Screen name="index" />
-                <Stack.Screen name="onboarding" options={{ headerShown: false }} />
                 <Stack.Screen
                   name="gratitudeEntry/index"
-                  options={{
-                    animation: MATCHED_SCENE_ANIMATION,
-                    title: 'Gratitude Entry',
-                    headerShown: false,
-                  }}
+                  options={{ animation: MATCHED_SCENE_ANIMATION }}
                 />
                 <Stack.Screen
                   name="gratitudeEntry/[noteId]"
-                  options={{
-                    animation: MATCHED_SCENE_ANIMATION,
-                    title: 'Gratitude Entry View',
-                    headerShown: false,
-                  }}
+                  options={{ animation: MATCHED_SCENE_ANIMATION }}
                 />
                 <Stack.Screen
                   name="dateEntries/[dateMs]"
-                  options={{
-                    animation: MATCHED_SCENE_ANIMATION,
-                    title: 'Date Entries',
-                    headerShown: false,
-                  }}
-                />
-                <Stack.Screen
-                  name="share-entry/[noteId]"
-                  options={{ title: 'Share Entry', headerShown: false }}
-                />
-                <Stack.Screen
-                  name="insights"
-                  options={{
-                    title: 'Insights',
-                    headerShown: false,
-                  }}
-                />
-                <Stack.Screen
-                  name="appearance"
-                  options={{
-                    title: 'Appearance',
-                    headerShown: false,
-                  }}
-                />
-                <Stack.Screen
-                  name="settings"
-                  options={{
-                    title: 'Settings',
-                    headerShown: false,
-                  }}
-                />
-                <Stack.Screen
-                  name="support"
-                  options={{ title: 'Support Tackbok', headerShown: false }}
-                />
-                <Stack.Screen
-                  name="cloud-backup"
-                  options={{ title: 'Cloud Backup & Sync', headerShown: false }}
-                />
-                <Stack.Screen
-                  name="other-versions"
-                  options={{ title: 'Other Versions', headerShown: false }}
-                />
-                <Stack.Screen
-                  name="backup-history"
-                  options={{ title: 'Backup History', headerShown: false }}
+                  options={{ animation: MATCHED_SCENE_ANIMATION }}
                 />
               </Stack>
               <ReminderNavigationObserver />

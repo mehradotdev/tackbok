@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { useSheetStyle } from '~/hooks/useSheetStyle';
 import { markFeatureUsed } from '~/lib/newFeatures';
 import {
   Alert,
@@ -11,7 +12,6 @@ import {
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
 import { X } from 'lucide-react-native';
 import { cn } from 'tailwind-variants';
-import { useCSSVariable } from 'uniwind';
 import { SHEET_NAMES } from '~/constants';
 import { useBarTextShrinkToFit } from '~/hooks/useBarTextShrinkToFit';
 import { useTranslation } from '~/lib/i18n';
@@ -23,7 +23,6 @@ import {
   useAppIconStore,
   type AppIconName,
 } from '~/lib/appIcon';
-import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
 import { Icon } from '~/components/ui/icon';
 import { Text } from '~/components/ui/text';
 import { Button } from '~/components/ui/button';
@@ -70,12 +69,7 @@ export function AppIconPickerSheet() {
   const largeSystemText = useBarTextShrinkToFit();
   const largeAppText = useSettingsStore((s) => s.bodyFontSize === 'large');
   const shrinkLabelToFit = largeSystemText || largeAppText;
-  const [backgroundColor, themeRadiusStr, mutedFgColor] = useCSSVariable([
-    '--color-background',
-    '--theme-radius',
-    '--color-muted-foreground',
-  ]);
-  const sheetRadius = String(themeRadiusStr) === '0' ? 0 : DEFAULT_THEME_SHEET_RADIUS;
+  const sheetStyle = useSheetStyle();
 
   const applyIcon = async (name: AppIconName) => {
     const state = useAppIconStore.getState();
@@ -121,14 +115,7 @@ export function AppIconPickerSheet() {
       onWillPresent={() => markFeatureUsed('appIcon')}
       detents={['auto']}
       scrollableRef={scrollViewRef}
-      cornerRadius={sheetRadius}
-      grabber={true}
-      grabberOptions={{
-        topMargin: 8,
-        color: mutedFgColor as string,
-        adaptive: false,
-      }}
-      backgroundStyle={{ backgroundColor: backgroundColor as string }}>
+      {...sheetStyle}>
       <BackdropCover />
       <View className="bg-background pt-2 pb-8">
         <View className="flex-row items-center justify-between px-5 pt-3 pb-3">

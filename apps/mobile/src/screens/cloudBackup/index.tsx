@@ -25,7 +25,7 @@ import {
   Wifi,
   X,
 } from 'lucide-react-native';
-import { useCSSVariable } from 'uniwind';
+import { useSheetStyle } from '~/hooks/useSheetStyle';
 import { useTranslation } from '~/lib/i18n';
 import { formatLocalizedDate } from '~/lib/i18n/dateFormatting';
 import { useSettingsStore } from '~/lib/settings';
@@ -72,7 +72,6 @@ import {
   AlertDialogTitle,
 } from '~/components/ui/alert-dialog';
 import { DELETE_CONFIRM_DELAY_SECONDS } from '~/constants';
-import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
 import { SetupProgress } from './setup-progress';
 import { SyncStatusLine } from './sync-status';
 import { ConflictsCard } from './ConflictsCard';
@@ -116,12 +115,7 @@ export default function CloudBackupScreen() {
   const setWifiOnly = useSettingsStore((state) => state.setCloudSyncWifiOnlyMedia);
   const resetSettings = useSettingsStore((state) => state.resetToDefaults);
   const manageDataSheetRef = useRef<TrueSheet>(null);
-  const [sheetBackgroundColor, themeRadiusStr, mutedForegroundColor] = useCSSVariable([
-    '--color-background',
-    '--theme-radius',
-    '--color-muted-foreground',
-  ]);
-  const sheetRadius = String(themeRadiusStr) === '0' ? 0 : DEFAULT_THEME_SHEET_RADIUS;
+  const sheetStyle = useSheetStyle();
   const [stage, setStage] = useState<SetupStage>(
     origin === 'onboarding' ? 'disclosure' : 'overview',
   );
@@ -985,17 +979,7 @@ export default function CloudBackupScreen() {
         )}
       </ScrollView>
 
-      <TrueSheet
-        ref={manageDataSheetRef}
-        detents={['auto']}
-        cornerRadius={sheetRadius}
-        grabber
-        grabberOptions={{
-          topMargin: 8,
-          color: mutedForegroundColor as string,
-          adaptive: false,
-        }}
-        backgroundStyle={{ backgroundColor: sheetBackgroundColor as string }}>
+      <TrueSheet ref={manageDataSheetRef} detents={['auto']} {...sheetStyle}>
         <BackdropCover />
         <View className="bg-background pt-2 pb-8">
           <View className="flex-row items-center justify-between px-5 pt-3 pb-2">

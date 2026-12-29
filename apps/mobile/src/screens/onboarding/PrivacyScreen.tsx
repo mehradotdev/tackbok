@@ -9,13 +9,12 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react-native';
-import { useCSSVariable } from 'uniwind';
+import { useSheetStyle } from '~/hooks/useSheetStyle';
 import { SHEET_NAMES } from '~/constants';
 import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
 import { commitPreConsentBuffer, stopPreConsentBuffering } from '~/lib/analytics';
 import { ANALYTICS_SOURCE_URL } from '~/lib/analytics/events';
-import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
 import { Button } from '~/components/ui/button';
 import { Icon } from '~/components/ui/icon';
 import { Text } from '~/components/ui/text';
@@ -28,21 +27,10 @@ const PRIVACY_POLICY_URL = 'https://tackbok.org/privacy';
 
 function AnalyticsDetailsSheet() {
   const { t } = useTranslation();
-  const [backgroundColor, themeRadiusStr, mutedFgColor] = useCSSVariable([
-    '--color-background',
-    '--theme-radius',
-    '--color-muted-foreground',
-  ]);
-  const sheetRadius = String(themeRadiusStr) === '0' ? 0 : DEFAULT_THEME_SHEET_RADIUS;
+  const sheetStyle = useSheetStyle();
 
   return (
-    <TrueSheet
-      name={SHEET_NAMES.ANALYTICS_DETAILS}
-      detents={['auto']}
-      cornerRadius={sheetRadius}
-      grabber={true}
-      grabberOptions={{ topMargin: 8, color: mutedFgColor as string, adaptive: false }}
-      backgroundStyle={{ backgroundColor: backgroundColor as string }}>
+    <TrueSheet name={SHEET_NAMES.ANALYTICS_DETAILS} detents={['auto']} {...sheetStyle}>
       <BackdropCover />
       <View className="bg-background pb-8 pt-2">
         <View className="flex-row items-center justify-between px-5 pb-2 pt-3">

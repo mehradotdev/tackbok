@@ -1,9 +1,10 @@
+import { SheetHeader } from '~/components/SheetHeader';
+import { useSheetStyle } from '~/hooks/useSheetStyle';
 import type { TranslationKey } from '~/lib/i18n';
 import { useMemo, useRef, useState } from 'react';
 import { View, ScrollView, type ScrollViewInstance } from 'react-native';
-import { Plus, X, Pencil, Trash2, ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { Plus, Pencil, Trash2 } from 'lucide-react-native';
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
-import { useCSSVariable } from 'uniwind';
 import { cn } from 'tailwind-variants';
 import { SHEET_NAMES } from '~/constants';
 import type { CustomPrompt } from '~/types';
@@ -20,7 +21,6 @@ import {
 } from '~/lib/journalPrompts';
 import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
-import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
 import { sanitizePromptTitle } from '~/lib/utils';
 import { Text } from '~/components/ui/text';
 import { Button } from '~/components/ui/button';
@@ -48,18 +48,13 @@ type ViewState = 'browse' | 'create' | 'edit';
 
 export function PromptLibraryModal({ onPromptSelect }: PromptLibraryModalProps) {
   const scrollViewRef = useRef<ScrollViewInstance>(null);
-  const { t, isRTL } = useTranslation();
+  const { t } = useTranslation();
   const journalFocusAreas = useSettingsStore((s) => s.journalFocusAreas);
   const { data: customPromptList = [] } = useCustomPrompts();
   const createPromptMutation = useCreateCustomPrompt();
   const updatePromptMutation = useUpdateCustomPrompt();
   const deletePromptMutation = useDeleteCustomPrompt();
-  const [backgroundColor, themeRadiusStr, mutedFgColor] = useCSSVariable([
-    '--color-background',
-    '--theme-radius',
-    '--color-muted-foreground',
-  ]);
-  const sheetRadius = String(themeRadiusStr) === '0' ? 0 : DEFAULT_THEME_SHEET_RADIUS;
+  const sheetStyle = useSheetStyle();
 
   const [viewState, setViewState] = useState<ViewState>('browse');
   const [activeCategoryId, setActiveCategoryId] =
@@ -181,28 +176,6 @@ export function PromptLibraryModal({ onPromptSelect }: PromptLibraryModalProps) 
     setViewState('edit');
     TrueSheet.present(SHEET_NAMES.PROMPT_FORM);
   };
-
-  const renderHeader = () => (
-    <View className="flex-row items-center justify-between px-4 py-3 border-b border-border">
-      <View className="w-10" />
-
-      <Text className="text-foreground text-lg font-body-semibold leading-tight flex-1 text-center">
-        {t('journaling.allPrompts')}
-      </Text>
-
-      <View className="w-10 items-end">
-        <Button
-          variant="ghost"
-          size="icon"
-          onPress={() => TrueSheet.dismiss(SHEET_NAMES.PROMPT_LIBRARY)}
-          accessibilityLabel={t('common.close')}
-          hitSlop={10}
-          className="w-8 h-8">
-          <Icon as={X} className="text-muted-foreground" size={20} />
-        </Button>
-      </View>
-    </View>
-  );
 
   const renderCategoryChips = () => (
     <View className="px-4 mb-4">
@@ -392,14 +365,7 @@ export function PromptLibraryModal({ onPromptSelect }: PromptLibraryModalProps) 
       <TrueSheet
         name={SHEET_NAMES.PROMPT_FORM}
         detents={['auto']}
-        cornerRadius={sheetRadius}
-        grabber={true}
-        grabberOptions={{
-          topMargin: 8,
-          color: mutedFgColor as string,
-          adaptive: false,
-        }}
-        backgroundStyle={{ backgroundColor: backgroundColor as string }}
+        {...sheetStyle}
         onDidDismiss={() => {
           setViewState('browse');
           setPromptInputValue('');
@@ -407,37 +373,11 @@ export function PromptLibraryModal({ onPromptSelect }: PromptLibraryModalProps) 
         }}>
         <BackdropCover />
         <View className="pt-2">
-          <View className="flex-row items-center justify-between px-4 py-3 border-b border-border">
-            <View className="w-10">
-              <Button
-                variant="ghost"
-                size="icon"
-                onPress={() => TrueSheet.dismiss(SHEET_NAMES.PROMPT_FORM)}
-                accessibilityLabel={t('common.back')}
-                hitSlop={10}
-                className="w-8 h-8 px-0">
-                <Icon
-                  as={!isRTL ? ChevronLeft : ChevronRight}
-                  className="text-foreground"
-                  size={24}
-                />
-              </Button>
-            </View>
-            <Text className="text-foreground text-lg font-body-semibold leading-tight flex-1 text-center">
-              {title}
-            </Text>
-            <View className="w-10 items-end">
-              <Button
-                variant="ghost"
-                size="icon"
-                onPress={() => TrueSheet.dismiss(SHEET_NAMES.PROMPT_FORM)}
-                accessibilityLabel={t('common.close')}
-                hitSlop={10}
-                className="w-8 h-8">
-                <Icon as={X} className="text-muted-foreground" size={20} />
-              </Button>
-            </View>
-          </View>
+          <SheetHeader
+            title={title}
+            onClose={() => TrueSheet.dismiss(SHEET_NAMES.PROMPT_FORM)}
+            onBack={() => TrueSheet.dismiss(SHEET_NAMES.PROMPT_FORM)}
+          />
 
           <View className="px-4 py-4">
             <Input
@@ -468,18 +408,14 @@ export function PromptLibraryModal({ onPromptSelect }: PromptLibraryModalProps) 
         name={SHEET_NAMES.PROMPT_LIBRARY}
         scrollableRef={scrollViewRef}
         detents={['auto']}
-        cornerRadius={sheetRadius}
-        grabber={true}
-        grabberOptions={{
-          topMargin: 8,
-          color: mutedFgColor as string,
-          adaptive: false,
-        }}
-        backgroundStyle={{ backgroundColor: backgroundColor as string }}
+        {...sheetStyle}
         onDidDismiss={handleDismiss}>
         <BackdropCover />
         <View className="bg-background pt-2">
-          {renderHeader()}
+          <SheetHeader
+            title={t('journaling.allPrompts')}
+            onClose={() => TrueSheet.dismiss(SHEET_NAMES.PROMPT_LIBRARY)}
+          />
           {renderBrowseView()}
         </View>
       </TrueSheet>
@@ -489,7 +425,7 @@ export function PromptLibraryModal({ onPromptSelect }: PromptLibraryModalProps) 
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent
           androidOverlayStrategy="modal"
-          className={sheetRadius === 0 ? 'rounded-none' : ''}>
+          className={sheetStyle.cornerRadius === 0 ? 'rounded-none' : ''}>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('entry.deletePrompt2')}</AlertDialogTitle>
             <AlertDialogDescription>

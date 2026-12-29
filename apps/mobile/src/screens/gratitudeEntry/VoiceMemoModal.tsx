@@ -13,10 +13,10 @@ import {
 } from 'lucide-react-native';
 import { useCSSVariable } from 'uniwind';
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
+import { useSheetStyle } from '~/hooks/useSheetStyle';
 import { SHEET_NAMES } from '~/constants';
 import { audioEngine } from '~/lib/audioEngine';
 import { useTranslation } from '~/lib/i18n';
-import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
 import { Text } from '~/components/ui/text';
 import { Button } from '~/components/ui/button';
 import { Icon } from '~/components/ui/icon';
@@ -65,12 +65,7 @@ const MAX_RECORDING_DURATION_MS = MAX_RECORDING_DURATION_SECONDS * 1000;
 
 export function VoiceMemoModal({ onVoiceMemoSaved }: IVoiceMemoModalProps) {
   const { t } = useTranslation();
-  const [backgroundColor, themeRadiusStr, mutedFgColor] = useCSSVariable([
-    '--color-background',
-    '--theme-radius',
-    '--color-muted-foreground',
-  ]);
-  const sheetRadius = String(themeRadiusStr) === '0' ? 0 : DEFAULT_THEME_SHEET_RADIUS;
+  const sheetStyle = useSheetStyle();
 
   // Recorder state
   const [phase, setPhase] = useState<RecorderPhase>('idle');
@@ -383,17 +378,11 @@ export function VoiceMemoModal({ onVoiceMemoSaved }: IVoiceMemoModalProps) {
       <TrueSheet
         name={SHEET_NAMES.VOICE_MEMO}
         detents={['auto']}
-        cornerRadius={sheetRadius}
+        {...sheetStyle}
         grabber={phase === 'idle'}
-        grabberOptions={{
-          topMargin: 8,
-          color: mutedFgColor as string,
-          adaptive: false,
-        }}
         dismissible={phase === 'idle'}
         // Keep Back from reaching the entry, where it could discard the recording.
         onBackPress={() => true}
-        backgroundStyle={{ backgroundColor: backgroundColor as string }}
         onDidDismiss={handleDismiss}>
         <BackdropCover />
         <View className="px-6 pt-4 pb-4">
@@ -536,7 +525,8 @@ export function VoiceMemoModal({ onVoiceMemoSaved }: IVoiceMemoModalProps) {
 
       {/* Permission denied alert */}
       <AlertDialog open={permissionAlertOpen} onOpenChange={setPermissionAlertOpen}>
-        <AlertDialogContent className={sheetRadius === 0 ? 'rounded-none' : ''}>
+        <AlertDialogContent
+          className={sheetStyle.cornerRadius === 0 ? 'rounded-none' : ''}>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('entry.microphoneAccessRequired')}</AlertDialogTitle>
             <AlertDialogDescription>

@@ -5,15 +5,15 @@ import {
   type ScrollViewInstance,
   type TextInputInstance,
 } from 'react-native';
-import { Plus, X, ChevronLeft, ChevronRight, Pencil, Trash2 } from 'lucide-react-native';
-import { useCSSVariable } from 'uniwind';
+import { Plus, Pencil, Trash2 } from 'lucide-react-native';
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
 import { cn } from 'tailwind-variants';
+import { SheetHeader } from '~/components/SheetHeader';
+import { useSheetStyle } from '~/hooks/useSheetStyle';
 import { type Tag } from '~/types';
 import { SHEET_NAMES } from '~/constants';
 import { useTranslation } from '~/lib/i18n';
 import { sanitizeTagName } from '~/lib/utils';
-import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
 import { useUpdateTag, useDeleteTag, useTags, useCreateTag } from '~/hooks/useGratitude';
 import { Text } from '~/components/ui/text';
 import { Button } from '~/components/ui/button';
@@ -77,14 +77,9 @@ export function TagsModal({
   onTagDeleted,
 }: ITagsModalProps) {
   const scrollViewRef = useRef<ScrollViewInstance>(null);
-  const { t, isRTL } = useTranslation();
+  const { t } = useTranslation();
   const { data: allTags = [] } = useTags();
-  const [backgroundColor, themeRadiusStr, mutedFgColor] = useCSSVariable([
-    '--color-background',
-    '--theme-radius',
-    '--color-muted-foreground',
-  ]);
-  const sheetRadius = String(themeRadiusStr) === '0' ? 0 : DEFAULT_THEME_SHEET_RADIUS;
+  const sheetStyle = useSheetStyle();
   const [editorMode, setEditorMode] = useState<EditorMode>('create');
   const [tagInputValue, setTagInputValue] = useState('');
   const [editingTag, setEditingTag] = useState<Tag | null>(null);
@@ -290,57 +285,6 @@ export function TagsModal({
   // Render Helpers
   // ============================================================================
 
-  const renderHeader = ({
-    title,
-    onClose,
-    showBack = false,
-  }: {
-    title: string;
-    onClose: () => void;
-    showBack?: boolean;
-  }) => {
-    return (
-      <View className="flex-row items-center justify-between px-4 py-3 border-b border-border">
-        {/* Left side: Back button (only in form views) or empty space */}
-        <View className="w-10">
-          {showBack && (
-            <Button
-              variant="ghost"
-              size="icon"
-              onPress={handleBackPress}
-              accessibilityLabel={t('common.back')}
-              hitSlop={10}
-              className="w-8 h-8 px-0">
-              <Icon
-                as={!isRTL ? ChevronLeft : ChevronRight}
-                className="text-foreground"
-                size={24}
-              />
-            </Button>
-          )}
-        </View>
-
-        {/* Title */}
-        <Text className="text-foreground text-lg font-body-semibold leading-tight flex-1 text-center">
-          {title}
-        </Text>
-
-        {/* Right side: Close button */}
-        <View className="w-10 items-end">
-          <Button
-            variant="ghost"
-            size="icon"
-            onPress={onClose}
-            accessibilityLabel={t('common.close')}
-            hitSlop={10}
-            className="w-8 h-8">
-            <Icon as={X} className="text-muted-foreground" size={20} />
-          </Button>
-        </View>
-      </View>
-    );
-  };
-
   const renderTagItem = (tag: Tag, isLast: boolean) => {
     const isSelected = selectedTagIds.includes(tag.tag_id);
 
@@ -468,21 +412,11 @@ export function TagsModal({
         name={SHEET_NAMES.TAGS}
         scrollableRef={scrollViewRef}
         detents={['auto']}
-        cornerRadius={sheetRadius}
-        grabber={true}
-        grabberOptions={{
-          topMargin: 8,
-          color: mutedFgColor as string,
-          adaptive: false,
-        }}
-        backgroundStyle={{ backgroundColor: backgroundColor as string }}
+        {...sheetStyle}
         onDidFocus={processQueuedSubmission}>
         <BackdropCover />
         <View className="pt-2">
-          {renderHeader({
-            title: t('tags.addATag'),
-            onClose: closeTagsFlow,
-          })}
+          <SheetHeader title={t('tags.addATag')} onClose={closeTagsFlow} />
 
           {renderSelectView()}
         </View>
@@ -491,14 +425,7 @@ export function TagsModal({
       <TrueSheet
         name={TAGS_EDITOR_SHEET_NAME}
         detents={['auto']}
-        cornerRadius={sheetRadius}
-        grabber={true}
-        grabberOptions={{
-          topMargin: 8,
-          color: mutedFgColor as string,
-          adaptive: false,
-        }}
-        backgroundStyle={{ backgroundColor: backgroundColor as string }}
+        {...sheetStyle}
         onDidPresent={() => {
           setTimeout(() => {
             tagInputRef.current?.focus();
@@ -507,11 +434,11 @@ export function TagsModal({
         onDidDismiss={handleEditorSheetDismiss}>
         <BackdropCover />
         <View className="pt-2">
-          {renderHeader({
-            title: editorMode === 'edit' ? t('tags.editTag') : t('tags.createNewTag'),
-            onClose: dismissEditor,
-            showBack: true,
-          })}
+          <SheetHeader
+            title={editorMode === 'edit' ? t('tags.editTag') : t('tags.createNewTag')}
+            onClose={dismissEditor}
+            onBack={handleBackPress}
+          />
 
           {renderFormView()}
         </View>
@@ -521,7 +448,7 @@ export function TagsModal({
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent
           androidOverlayStrategy="modal"
-          className={sheetRadius === 0 ? 'rounded-none' : ''}>
+          className={sheetStyle.cornerRadius === 0 ? 'rounded-none' : ''}>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('tags.deleteTag')}</AlertDialogTitle>
             <AlertDialogDescription>
