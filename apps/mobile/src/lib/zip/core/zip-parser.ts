@@ -1,9 +1,8 @@
 /**
  * ZIP binary structure parsers.
  *
- * Parses end-of-central-directory records (classic and ZIP64), central
- * directory entries, ZIP64 extra fields, and local file headers.  All parser
- * functions validate their input via assertZipRange before reading.
+ * Parses central directory entries, ZIP64 extra fields, and local file headers.
+ * All parser functions validate their input via assertZipRange before reading.
  */
 import { readUint64, readUint, readUshort, toSafeNumber } from './byte-io';
 import { readIBM, readUTF8 } from './filename-codec';
@@ -11,24 +10,12 @@ import {
   ZIP_LOCAL_FILE_HEADER_SIGNATURE,
   ZIP_CENTRAL_DIRECTORY_HEADER_SIGNATURE,
   ZIP_CENTRAL_DIRECTORY_DIGITAL_SIGNATURE,
-  ZIP_END_OF_CENTRAL_DIRECTORY_SIGNATURE,
-  ZIP64_END_OF_CENTRAL_DIRECTORY_SIGNATURE,
-  ZIP64_END_OF_CENTRAL_DIRECTORY_LOCATOR_SIGNATURE,
   ZIP64_EXTRA_FIELD_ID,
   ZIP_UTF8_FLAG,
-  ZIP_EOCD_MIN_SIZE,
-  ZIP64_END_OF_CENTRAL_DIRECTORY_SIZE,
-  ZIP64_END_OF_CENTRAL_DIRECTORY_LOCATOR_SIZE,
-  ZIP64_EOCD_RECORD_DATA_SIZE,
-  ZIP64_VERSION,
   UINT16_MAX,
   UINT32_MAX,
 } from './zip-constants';
-import type {
-  ParsedLocalFileHeader,
-  ParsedZipDirectory,
-  ParsedZipEntryMeta,
-} from './types';
+import type { ParsedLocalFileHeader, ParsedZipEntryMeta } from './types';
 
 interface ParsedZipDirectoryEntry {
   entry: ParsedZipEntryMeta;
@@ -68,219 +55,6 @@ export function decodeZipPath(
       : readUTF8(data, offset, length);
 
   return decoded ?? readUTF8(data, offset, length);
-}
-
-function findEndOfCentralDirectoryOffset(data: Uint8Array): number {
-  const start = Math.max(0, data.length - (ZIP_EOCD_MIN_SIZE + Number(UINT16_MAX)));
-  for (let offset = data.length - ZIP_EOCD_MIN_SIZE; offset >= start; offset -= 1) {
-    if (readUint(data, offset) !== ZIP_END_OF_CENTRAL_DIRECTORY_SIGNATURE) {
-      continue;
-    }
-
-    const commentLength = readUshort(data, offset + 20);
-    if (offset + ZIP_EOCD_MIN_SIZE + commentLength === data.length) {
-      return offset;
-    }
-  }
-
-  throw new Error('Invalid ZIP archive: end of central directory not found');
-}
-
-function requireSingleDiskArchive(
-  diskNumber: number,
-  centralDirectoryDiskNumber: number,
-): void {
-  if (diskNumber !== 0 || centralDirectoryDiskNumber !== 0) {
-    throw new Error('Unsupported ZIP feature: multi-disk archives are not supported');
-  }
-}
-
-/**
- * Classic EOCD fields must either use their saturated sentinel value or agree
- * with the ZIP64 replacement value.
- */
-function validateClassicZip64Consistency(
-  classicValue: number,
-  zip64Value: bigint,
-  fieldName: string,
-  saturatedValue: number,
-): void {
-  if (classicValue !== saturatedValue && BigInt(classicValue) !== zip64Value) {
-    throw new Error(
-      `Invalid ZIP archive: inconsistent ${fieldName} between classic and ZIP64 records`,
-    );
-  }
-}
-
-function parseEndOfCentralDirectory(data: Uint8Array): ParsedZipDirectory {
-  const eocdOffset = findEndOfCentralDirectoryOffset(data);
-  assertZipRange(data, eocdOffset, ZIP_EOCD_MIN_SIZE, 'end of central directory');
-
-  let offset = eocdOffset + 4;
-  const diskNumber = readUshort(data, offset);
-  offset += 2;
-  const centralDirectoryDiskNumber = readUshort(data, offset);
-  offset += 2;
-  const entryCountOnDisk = readUshort(data, offset);
-  offset += 2;
-  const entryCount = readUshort(data, offset);
-  offset += 2;
-  const centralDirectorySize = readUint(data, offset);
-  offset += 4;
-  const centralDirectoryOffset = readUint(data, offset);
-  offset += 4;
-  const commentLength = readUshort(data, offset);
-
-  if (eocdOffset + ZIP_EOCD_MIN_SIZE + commentLength !== data.length) {
-    throw new Error('Invalid ZIP archive: end of central directory comment is truncated');
-  }
-
-  requireSingleDiskArchive(diskNumber, centralDirectoryDiskNumber);
-
-  let resolvedEntryCount = BigInt(entryCount);
-  let resolvedCentralDirectorySize = BigInt(centralDirectorySize);
-  let resolvedCentralDirectoryOffset = BigInt(centralDirectoryOffset);
-
-  const needsZip64 =
-    entryCountOnDisk === Number(UINT16_MAX) ||
-    entryCount === Number(UINT16_MAX) ||
-    centralDirectorySize === Number(UINT32_MAX) ||
-    centralDirectoryOffset === Number(UINT32_MAX);
-
-  if (needsZip64) {
-    const locatorOffset = eocdOffset - ZIP64_END_OF_CENTRAL_DIRECTORY_LOCATOR_SIZE;
-    if (locatorOffset < 0) {
-      throw new Error('Invalid ZIP archive: ZIP64 locator not found');
-    }
-
-    assertZipRange(
-      data,
-      locatorOffset,
-      ZIP64_END_OF_CENTRAL_DIRECTORY_LOCATOR_SIZE,
-      'ZIP64 locator',
-    );
-    if (
-      readUint(data, locatorOffset) !== ZIP64_END_OF_CENTRAL_DIRECTORY_LOCATOR_SIGNATURE
-    ) {
-      throw new Error('Invalid ZIP archive: ZIP64 locator not found');
-    }
-
-    const zip64DiskNumber = readUint(data, locatorOffset + 4);
-    const zip64EndOfCentralDirectoryOffset = readUint64(data, locatorOffset + 8);
-    const totalDisks = readUint(data, locatorOffset + 16);
-
-    if (zip64DiskNumber !== 0 || totalDisks !== 1) {
-      throw new Error(
-        'Unsupported ZIP feature: multi-disk ZIP64 archives are not supported',
-      );
-    }
-
-    const zip64RecordOffset = toSafeNumber(
-      zip64EndOfCentralDirectoryOffset,
-      'ZIP64 end of central directory offset',
-    );
-    assertZipRange(
-      data,
-      zip64RecordOffset,
-      ZIP64_END_OF_CENTRAL_DIRECTORY_SIZE,
-      'ZIP64 end of central directory record',
-    );
-
-    if (readUint(data, zip64RecordOffset) !== ZIP64_END_OF_CENTRAL_DIRECTORY_SIGNATURE) {
-      throw new Error(
-        'Invalid ZIP archive: ZIP64 end of central directory record not found',
-      );
-    }
-
-    const recordSize = readUint64(data, zip64RecordOffset + 4);
-    if (recordSize < ZIP64_EOCD_RECORD_DATA_SIZE) {
-      throw new Error(
-        'Invalid ZIP archive: ZIP64 end of central directory record is malformed',
-      );
-    }
-
-    const zip64RecordLength = toSafeNumber(
-      12n + recordSize,
-      'ZIP64 end of central directory record length',
-    );
-    assertZipRange(
-      data,
-      zip64RecordOffset,
-      zip64RecordLength,
-      'ZIP64 end of central directory record',
-    );
-
-    let zip64Offset = zip64RecordOffset + 12;
-    const zip64VersionMadeBy = readUshort(data, zip64Offset);
-    zip64Offset += 2;
-    const zip64VersionNeeded = readUshort(data, zip64Offset);
-    zip64Offset += 2;
-    const zip64Disk = readUint(data, zip64Offset);
-    zip64Offset += 4;
-    const zip64CentralDirectoryDisk = readUint(data, zip64Offset);
-    zip64Offset += 4;
-    const zip64EntryCountOnDisk = readUint64(data, zip64Offset);
-    zip64Offset += 8;
-    const zip64EntryCount = readUint64(data, zip64Offset);
-    zip64Offset += 8;
-    const zip64CentralDirectorySize = readUint64(data, zip64Offset);
-    zip64Offset += 8;
-    const zip64CentralDirectoryOffset = readUint64(data, zip64Offset);
-
-    requireSingleDiskArchive(zip64Disk, zip64CentralDirectoryDisk);
-
-    if (zip64VersionMadeBy < ZIP64_VERSION || zip64VersionNeeded < ZIP64_VERSION) {
-      throw new Error(
-        'Invalid ZIP archive: ZIP64 end of central directory has an invalid version',
-      );
-    }
-
-    if (zip64EntryCountOnDisk !== zip64EntryCount) {
-      throw new Error(
-        `Invalid ZIP archive: ZIP64 end of central directory entry count mismatch (${zip64EntryCountOnDisk} on-disk vs ${zip64EntryCount} total)`,
-      );
-    }
-
-    validateClassicZip64Consistency(
-      entryCountOnDisk,
-      zip64EntryCountOnDisk,
-      'entry count on disk',
-      Number(UINT16_MAX),
-    );
-    validateClassicZip64Consistency(
-      entryCount,
-      zip64EntryCount,
-      'entry count',
-      Number(UINT16_MAX),
-    );
-    validateClassicZip64Consistency(
-      centralDirectorySize,
-      zip64CentralDirectorySize,
-      'central directory size',
-      Number(UINT32_MAX),
-    );
-    validateClassicZip64Consistency(
-      centralDirectoryOffset,
-      zip64CentralDirectoryOffset,
-      'central directory offset',
-      Number(UINT32_MAX),
-    );
-
-    resolvedEntryCount = zip64EntryCount;
-    resolvedCentralDirectorySize = zip64CentralDirectorySize;
-    resolvedCentralDirectoryOffset = zip64CentralDirectoryOffset;
-  } else if (entryCountOnDisk !== entryCount) {
-    throw new Error(
-      `Invalid ZIP archive: central directory entry counts disagree (${entryCountOnDisk} on-disk vs ${entryCount} total)`,
-    );
-  }
-
-  return {
-    entries: [],
-    centralDirectoryOffset: resolvedCentralDirectoryOffset,
-    centralDirectorySize: resolvedCentralDirectorySize,
-    entryCount: resolvedEntryCount,
-  };
 }
 
 function parseZip64ExtraField(
@@ -460,33 +234,6 @@ export function parseZipCentralDirectoryEntries(
   }
 
   return entries;
-}
-
-/**
- * Parses the EOCD records and central directory without materializing file payloads.
- * This becomes the shared metadata layer for both in-memory and streaming readers.
- */
-export function parseZipCentralDirectory(data: Uint8Array): ParsedZipDirectory {
-  const directory = parseEndOfCentralDirectory(data);
-  const centralDirectoryOffset = toSafeNumber(
-    directory.centralDirectoryOffset,
-    'Central directory offset',
-  );
-  const centralDirectorySize = toSafeNumber(
-    directory.centralDirectorySize,
-    'Central directory size',
-  );
-
-  assertZipRange(data, centralDirectoryOffset, centralDirectorySize, 'central directory');
-  const entries = parseZipCentralDirectoryEntries(
-    data.subarray(centralDirectoryOffset, centralDirectoryOffset + centralDirectorySize),
-    directory.entryCount,
-  );
-
-  return {
-    ...directory,
-    entries,
-  };
 }
 
 /**

@@ -1,8 +1,4 @@
-import type { ZipReader } from './reader';
-
-export type ZipEntryLookupSource =
-  | { readonly entries: Readonly<Record<string, Uint8Array>> }
-  | ZipReader;
+import type { ZipReader } from './reader/random-access-reader';
 
 /**
  * Reusable ZIP lookup facade for callers that need multiple related path
@@ -16,20 +12,6 @@ export interface ZipEntryLookup {
    * directory segments and ends with `basename`.
    */
   findByDirectoryAndBasename(dirName: string, basename: string): string | null;
-}
-
-function hasArchivePath(archive: ZipEntryLookupSource, path: string): boolean {
-  if ('hasEntry' in archive) {
-    return archive.hasEntry(path);
-  }
-
-  return Object.prototype.hasOwnProperty.call(archive.entries, path);
-}
-
-function listArchivePaths(archive: ZipEntryLookupSource): readonly string[] {
-  return 'listEntries' in archive
-    ? archive.listEntries().map((entry) => entry.path)
-    : Object.keys(archive.entries);
 }
 
 function normalizeLookupSegment(value: string): string {
@@ -67,18 +49,8 @@ function pathContainsContiguousSegments(path: string, lookupPath: string): boole
  * Builds a lazy entry-lookup facade so callers can reuse basename searches
  * without paying repeated full-entry scans.
  */
-export function createZipEntryLookup(archive: ZipEntryLookupSource): ZipEntryLookup {
-  let archivePaths: readonly string[] | null = null;
+export function createZipEntryLookup(archive: ZipReader): ZipEntryLookup {
   let pathsByBasename: Map<string, string[]> | null = null;
-
-  const getArchivePaths = (): readonly string[] => {
-    if (archivePaths) {
-      return archivePaths;
-    }
-
-    archivePaths = listArchivePaths(archive);
-    return archivePaths;
-  };
 
   const getPathsByBasename = (): Map<string, string[]> => {
     if (pathsByBasename) {
@@ -87,7 +59,7 @@ export function createZipEntryLookup(archive: ZipEntryLookupSource): ZipEntryLoo
 
     const nextPathsByBasename = new Map<string, string[]>();
 
-    for (const path of getArchivePaths()) {
+    for (const { path } of archive.listEntries()) {
       const basename = path.split('/').pop();
       if (!basename) {
         continue;
@@ -108,7 +80,7 @@ export function createZipEntryLookup(archive: ZipEntryLookupSource): ZipEntryLoo
 
   return {
     hasPath(path: string): boolean {
-      return hasArchivePath(archive, path);
+      return archive.hasEntry(path);
     },
     findByBasename(basename: string): string | null {
       const safeBasename = normalizeLookupSegment(basename);
