@@ -25,7 +25,7 @@ export const FONT_SIZE_DELTA: Record<BodyFontSize, number> = {
 // ── Heading Font Metrics ───────────────────────────────────────────
 
 /**
- * Per-font vertical-metrics adjustments for heading variants (h1–h4).
+ * Per-font vertical-metrics adjustments for heading variants (h2 and h3).
  *
  * ## Why this exists
  *

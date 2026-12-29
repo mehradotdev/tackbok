@@ -21,9 +21,8 @@ interface UseAnchoredTriggerControllerArgs {
 }
 
 /**
- * Centralizes the native-only trigger bookkeeping shared by anchored menus and
- * selects: trigger measurement, and re-measurement
- * after window size changes while the popup is open.
+ * Trigger bookkeeping for selects: measures the trigger, and measures it again
+ * when the window size changes while the popup is open.
  */
 export function useAnchoredTriggerController<T extends AnchoredTriggerRef>({
   open,

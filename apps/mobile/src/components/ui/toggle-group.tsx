@@ -1,4 +1,3 @@
-import * as React from 'react';
 import { cn } from 'tailwind-variants';
 import { TextClassContext } from '~/components/ui/text';
 import * as ToggleGroupPrimitive from '~/components/primitives/toggle-group';

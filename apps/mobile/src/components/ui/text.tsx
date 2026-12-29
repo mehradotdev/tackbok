@@ -170,7 +170,7 @@ function Text({
   // Any text carrying font-heading skips body-size scaling (it already has its
   // own font choice and scaling it would be surprising).
   const isHeadingStyled = usesHeadingFont(variantClasses, className, textClass);
-  // Only the canonical h1–h4 variants get the lineHeight/metrics fix — the
+  // Only the h2 and h3 variants get the lineHeight/metrics fix — the
   // per-font scales were measured at heading sizes (20–36 px).
   const isVariantHeading = HEADING_VARIANTS.has(effectiveVariant);
 
@@ -194,7 +194,7 @@ function Text({
   //
   // FIX
   // Set `lineHeight` tall enough to contain the font's full glyph extent.
-  // Only applied to h1–h4 variants: the per-font scales were measured at
+  // Only applied to the h2 and h3 variants: the per-font scales were measured at
   // heading sizes and would over-inflate smaller ad-hoc heading-font text.
   if (isVariantHeading) {
     const fontConfig = getTitleFont(resolveTitleFontId(themeId, titleFontId));
