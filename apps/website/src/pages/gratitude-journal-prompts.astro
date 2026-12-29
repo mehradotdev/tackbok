@@ -2,6 +2,7 @@
 import { getEntry, render } from 'astro:content';
 import ArticlePage from '~/components/ArticlePage.astro';
 import GetTheApp from '~/components/GetTheApp.astro';
+import RandomPrompt from '~/components/RandomPrompt.astro';
 
 const guide = await getEntry('guides', 'gratitude-journal-prompts');
 if (!guide) throw new Error('Missing guide: gratitude-journal-prompts');
@@ -9,6 +10,7 @@ const { Content } = await render(guide);
 ---
 
 <ArticlePage {...guide.data}>
+  <RandomPrompt />
   <Content />
 
   <GetTheApp slot="after" heading="Get a prompt every day in Tackbok">

@@ -1,0 +1,72 @@
+---
+// One prompt at a time, picked at random from the numbered lists of the article
+// it sits in. The script reads those lists, so the prompts exist only once.
+---
+
+<!-- Needs JavaScript, so it is hidden without it. The minimum heights fit the
+     longest prompt at every width, so the page never moves when it changes. -->
+<section
+  class="mb-8 rounded-2xl border border-line bg-paper-deep p-6 sm:p-8 noscript:hidden"
+  aria-label="Random prompt"
+  data-random-prompt>
+  <div data-prompt-live>
+    <p
+      class="mb-2 min-h-lh text-[0.76rem] font-extrabold tracking-[0.16em] text-sage-label uppercase"
+      data-prompt-group></p>
+    <p
+      class="mb-0 flex min-h-[4lh] items-center text-[clamp(1.4rem,4vw,1.8rem)] leading-tight font-[690] tracking-[-0.03em] text-balance text-ink sm:min-h-[2lh]"
+      data-prompt-text></p>
+  </div>
+  <button
+    type="button"
+    class="btn mt-6 h-[50px] min-h-[50px] rounded-full border-sage-deep bg-sage-deep px-[1.35rem] font-bold text-white shadow-[0_8px_20px_rgba(52,75,55,0.16)] transition duration-150 hover:-translate-y-0.5 hover:bg-[#263e2d] max-sm:w-full">
+    Show me another prompt
+  </button>
+</section>
+
+<script>
+  interface Prompt {
+    group: string;
+    text: string;
+  }
+
+  const card = document.querySelector('[data-random-prompt]');
+  const live = card?.querySelector('[data-prompt-live]');
+  const groupLabel = card?.querySelector('[data-prompt-group]');
+  const promptText = card?.querySelector('[data-prompt-text]');
+
+  // Every numbered item is a prompt, and the heading above it names its group.
+  const prompts: Prompt[] = [];
+  let group = '';
+  for (const element of document.querySelectorAll(
+    '.article-body > h2, .article-body > ol > li',
+  )) {
+    const text = element.textContent.trim();
+    if (element.tagName === 'H2') group = text;
+    else prompts.push({ group, text });
+  }
+
+  let remaining: Prompt[] = [];
+  let current: Prompt | undefined;
+
+  function showNext() {
+    // All shown: start over, without the one on screen.
+    if (remaining.length === 0) remaining = prompts.filter((item) => item !== current);
+    [current] = remaining.splice(Math.floor(Math.random() * remaining.length), 1);
+    if (!current || !groupLabel || !promptText) return;
+    groupLabel.textContent = current.group;
+    promptText.textContent = current.text;
+  }
+
+  showNext();
+  // Only announce prompts the visitor asked for, not the first one.
+  live?.setAttribute('aria-live', 'polite');
+  live?.setAttribute('aria-atomic', 'true');
+
+  card?.querySelector('button')?.addEventListener('click', () => {
+    showNext();
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      live?.animate({ opacity: [0, 1] }, { duration: 250, easing: 'ease-out' });
+    }
+  });
+</script>
