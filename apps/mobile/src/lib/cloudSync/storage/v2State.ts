@@ -1439,9 +1439,9 @@ async function rekeyNamedInTransaction(tx: Tx): Promise<void> {
  *
  * shortcut: deletes are not carried over. A delete another device has not
  * taken in when the journal binds cannot win afterwards: that device's
- * records get new stamps no old tombstone has seen. Harmless for the 2.0.0
- * cutover (no sync users; test vaults are wiped); revisit if binding to a
- * vault ever has to keep pending deletes.
+ * records get new stamps no old tombstone has seen. It was harmless for the
+ * 2.0.0 cutover (no sync users before it); revisit if binding to a vault
+ * ever has to keep pending deletes.
  */
 export async function rebuildSyncMetadataInTransaction(
   tx: Tx,

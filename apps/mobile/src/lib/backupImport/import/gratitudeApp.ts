@@ -97,9 +97,6 @@ export async function importFromGratitudeAppBackup(
           ...createSummaryCounterMetrics(summary),
         });
 
-        // TODO: If imports ever get slow on large journals, profile this query first.
-        // A chunked lookup by incoming portable note IDs may scale better than
-        // materializing every existing note_id up front.
         const existingEntries = await tx
           .select({ note_id: entries.note_id })
           .from(entries);

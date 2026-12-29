@@ -57,9 +57,9 @@ function CaminoBackdrop({
   );
   // Clouds drift over 48 s each way and the light shimmers over 7 s; the bird
   // flock first crosses after 8 s, then every 10 s. All still at time 0.
-  // shortcut: the 14 s shimmer and the bird cycle don't divide the clock's 6 h
-  // wrap, so after 6 h on screen the shimmer jumps once and a flock mid-crossing
-  // vanishes for 8 s; give them wrap-dividing periods if that ever shows.
+  // shortcut: the clock wraps after 6 h on screen. The 14 s shimmer doesn't divide
+  // that, so it jumps once, and the birds' 8 s start delay runs again, so a flock
+  // mid-crossing vanishes for 8 s; line both up with the wrap if that ever shows.
   // The birds cross fast enough to need the full rate; the night has none.
   const time = useForwardTime(preview, night ? DRIFT_SCENE_FPS : BACKDROP_FPS);
   const drift = useDerivedValue(() => easeInOutSine(pingPong(time.value, 48)));
