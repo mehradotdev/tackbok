@@ -8,4 +8,4 @@ export {
   type ThemeId,
 } from './themes';
 
-export { TITLE_FONTS, DEFAULT_TITLE_FONT, type TitleFontId } from './registry';
+export { TITLE_FONTS, DEFAULT_TITLE_FONT, type TitleFontId } from './theme-tokens';

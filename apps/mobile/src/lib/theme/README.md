@@ -3,25 +3,24 @@
 `theme-tokens.ts` is the single source of truth for themes, title fonts and
 body-font packs. Edit it, then run `bun run generate:themes`.
 
-Never hand-edit what is generated: `registry.js`, `registry.cjs`, `registry.d.ts`,
-the block between the `@generated theme-artifacts` markers in `src/global.css`, and
+Never hand-edit what is generated: `registry.cjs`, the block between the
+`@generated theme-artifacts` markers in `src/global.css`, and
 `src/uniwind-types.d.ts` (written by Uniwind when Metro runs).
 
-| File                          | What it is                                                                     |
-| ----------------------------- | ------------------------------------------------------------------------------ |
-| `theme-tokens.ts`             | Themes, fonts, colours, artwork palettes and contrast settings                 |
-| `generate-theme-artifacts.ts` | Writes the registry files and the generated block in `src/global.css`          |
-| `registry.*`                  | Generated for the app (`.js`), Metro and other Node tools (`.cjs`), TypeScript |
-| `themes.ts`                   | Helpers the app uses; import these rather than the registry                    |
-| `fonts.ts`                    | Loads the font files; names must match those in `theme-tokens.ts`              |
-| `typography.ts`               | Heading metrics and font overrides through `Uniwind.updateCSSVariables()`      |
-| `newThemes.ts`                | Which themes the picker lists under "New"                                      |
+| File                          | What it is                                                                |
+| ----------------------------- | ------------------------------------------------------------------------- |
+| `theme-tokens.ts`             | Themes, fonts, colours, artwork palettes and contrast settings            |
+| `generate-theme-artifacts.ts` | Writes `registry.cjs` and the generated block in `src/global.css`         |
+| `registry.cjs`                | Generated list of custom theme IDs, for `metro.config.js`                 |
+| `themes.ts`                   | The theme list and helpers the app uses                                   |
+| `fonts.ts`                    | Loads the font files; names must match those in `theme-tokens.ts`         |
+| `typography.ts`               | Heading metrics and font overrides through `Uniwind.updateCSSVariables()` |
+| `newThemes.ts`                | Which themes the picker lists under "New"                                 |
 
 Themes switch with `Uniwind.setTheme()`. `Uniwind.updateCSSVariables()` is only for
 a user's own overrides, such as a title font, never for defining a theme.
 
-CSS you add to `src/global.css` above the markers survives regeneration. If the file
-is missing, the generator creates it again, without your additions.
+CSS you add to `src/global.css` above the markers survives regeneration.
 
 ## Commands
 

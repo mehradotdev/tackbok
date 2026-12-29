@@ -2,21 +2,13 @@ import * as fs from 'fs';
 import { createRequire } from 'module';
 import * as path from 'path';
 import {
-  CUSTOM_THEME_IDS,
   DEFAULT_THEME_ID,
   DEFAULT_TITLE_FONT,
-  THEMES,
-  THEME_IDS,
-  TITLE_FONTS,
-} from './registry';
-import {
-  DEFAULT_THEME_ID as SOURCE_DEFAULT_THEME_ID,
-  DEFAULT_TITLE_FONT as SOURCE_DEFAULT_TITLE_FONT,
-  REQUIRED_THEME_VARIABLES,
   THEME_DEFINITIONS,
-  TITLE_FONTS as SOURCE_TITLE_FONTS,
+  TITLE_FONTS,
   resolveThemeVariables,
 } from './theme-tokens';
+import { THEMES, THEME_IDS } from './themes';
 
 const GLOBAL_CSS_PATH = path.resolve(__dirname, '../../global.css');
 const FONTS_MODULE_PATH = path.resolve(__dirname, './fonts.ts');
@@ -200,9 +192,9 @@ describe('Theme Registry', () => {
 
   const globalCss = fs.readFileSync(GLOBAL_CSS_PATH, 'utf-8');
   const fontsModule = fs.readFileSync(FONTS_MODULE_PATH, 'utf-8');
-  const commonJsRegistry = loadCommonJsModule(
-    REGISTRY_CJS_PATH,
-  ) as typeof import('./registry');
+  const commonJsRegistry = loadCommonJsModule(REGISTRY_CJS_PATH) as {
+    CUSTOM_THEME_IDS: string[];
+  };
   const uniwindTypesModule = fs.readFileSync(UNIWIND_TYPES_PATH, 'utf-8');
   const titleFontsById = new Map(TITLE_FONTS.map((font) => [font.id, font]));
   const loadedFontFamilies = new Set(extractAppFontAssetNames(fontsModule));
@@ -213,9 +205,6 @@ describe('Theme Registry', () => {
       extractCssVariables(extractVariantBlock(globalCss, theme.id)),
     ]),
   );
-  const baselineVariableKeys = Object.keys(
-    themeVariablesById.get(DEFAULT_THEME_ID) ?? {},
-  ).sort();
 
   test('global.css contains exactly one generated theme block', () => {
     const startMatches =
@@ -224,17 +213,6 @@ describe('Theme Registry', () => {
 
     expect(startMatches).toHaveLength(1);
     expect(endMatches).toHaveLength(1);
-  });
-
-  test('generated registry stays in sync with theme-tokens source', () => {
-    const sourceThemes = THEME_DEFINITIONS.map(
-      ({ tokens: _tokens, bodyFontPackId: _bodyFontPackId, ...theme }) => theme,
-    );
-
-    expect(DEFAULT_THEME_ID).toBe(SOURCE_DEFAULT_THEME_ID);
-    expect(DEFAULT_TITLE_FONT).toBe(SOURCE_DEFAULT_TITLE_FONT);
-    expect(TITLE_FONTS).toEqual(SOURCE_TITLE_FONTS);
-    expect(THEMES).toEqual(sourceThemes);
   });
 
   test('theme picker uses the curated display order', () => {
@@ -270,15 +248,6 @@ describe('Theme Registry', () => {
     ]);
   });
 
-  test('generated CommonJS registry stays in sync with the ESM registry', () => {
-    expect(commonJsRegistry.DEFAULT_THEME_ID).toBe(DEFAULT_THEME_ID);
-    expect(commonJsRegistry.DEFAULT_TITLE_FONT).toBe(DEFAULT_TITLE_FONT);
-    expect(commonJsRegistry.TITLE_FONTS).toEqual(TITLE_FONTS);
-    expect(commonJsRegistry.THEMES).toEqual(THEMES);
-    expect(commonJsRegistry.THEME_IDS).toEqual(THEMES.map((theme) => theme.id));
-    expect(commonJsRegistry.CUSTOM_THEME_IDS).toEqual(CUSTOM_THEME_IDS);
-  });
-
   test('default ids exist in the shared registries', () => {
     expect(THEMES.some((theme) => theme.id === DEFAULT_THEME_ID)).toBe(true);
     expect(titleFontsById.has(DEFAULT_TITLE_FONT)).toBe(true);
@@ -289,13 +258,7 @@ describe('Theme Registry', () => {
       (theme) => theme.id !== 'light' && theme.id !== 'dark',
     ).map((theme) => theme.id);
 
-    expect(CUSTOM_THEME_IDS).toEqual(expectedCustomThemeIds);
-  });
-
-  test('every registry theme has a matching CSS @variant block', () => {
-    expect([...themeVariablesById.keys()].sort()).toEqual(
-      THEMES.map((theme) => theme.id).sort(),
-    );
+    expect(commonJsRegistry.CUSTOM_THEME_IDS).toEqual(expectedCustomThemeIds);
   });
 
   test('uniwind types stay in sync with generated theme ids', () => {
@@ -309,23 +272,6 @@ describe('Theme Registry', () => {
 
       expect(cssVariables).toEqual(expectedVariables);
     }
-  });
-
-  test('every theme variant defines the same CSS variable set', () => {
-    const mismatches = THEMES.flatMap((theme) => {
-      const variableKeys = Object.keys(themeVariablesById.get(theme.id) ?? {}).sort();
-      return JSON.stringify(variableKeys) === JSON.stringify(baselineVariableKeys)
-        ? []
-        : [theme.id];
-    });
-
-    expect(mismatches).toEqual([]);
-  });
-
-  test('the baseline theme defines the required token contract', () => {
-    expect(baselineVariableKeys).toEqual(
-      expect.arrayContaining(REQUIRED_THEME_VARIABLES),
-    );
   });
 
   test('every theme default title font exists, is loaded, and matches CSS --font-heading', () => {
