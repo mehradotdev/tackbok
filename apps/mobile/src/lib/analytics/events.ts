@@ -212,7 +212,7 @@ export type AnalyticsEvents = {
     answer: 'update' | 'not_now';
   };
   whats_new_opened: undefined;
-  /** The user connected a backup, new or existing; not a reconnect or an app start. */
+  /** Backup setup finished, also after a disconnect; not the Reconnect button or an app start. */
   cloud_sync_connected: { provider: 'google-drive' | 'dropbox' };
   cloud_sync_started: { trigger: CloudSyncTrigger };
   cloud_sync_succeeded: {
