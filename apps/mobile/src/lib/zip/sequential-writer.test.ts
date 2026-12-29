@@ -75,8 +75,7 @@ describe('createZipWriter', () => {
     const bytes = getBytes();
     expect(parseLocalFileHeader(bytes, 0).compressionMethod).toBe(8);
     expect(bytes.length).toBeLessThan(text.length / 4);
-    // One CRC over the whole entry, as other unzip tools check (the app's
-    // own readers don't).
+    // One CRC over the whole entry, as other unzip tools check.
     const crc = computeCrc32(new TextEncoder().encode(text), 0, text.length);
     expect(readUint(bytes, 14)).toBe(crc);
     const archive = await openZipReader(createMemoryZipReaderSource(bytes));
