@@ -7,7 +7,7 @@
      longest prompt at every width (at the default text size), so the page doesn't
      move when it changes. -->
 <section
-  class="mb-8 rounded-2xl border border-line bg-paper-deep p-6 sm:p-8 noscript:hidden"
+  class="mb-8 rounded-2xl border border-line bg-paper-deep p-6 sm:p-8"
   aria-label="Random prompt"
   data-random-prompt>
   <div data-prompt-live>
@@ -23,6 +23,15 @@
     class="btn mt-6 h-[50px] min-h-[50px] rounded-full border-sage-deep bg-sage-deep px-[1.35rem] font-bold text-white shadow-[0_8px_20px_rgba(52,75,55,0.16)] transition duration-150 hover:-translate-y-0.5 hover:bg-[#263e2d] max-sm:w-full">
     Show me another prompt
   </button>
+  <!-- Tailwind's noscript: variant misses browsers without the scripting media
+       query, and WebKit when only the page's own scripts are off. -->
+  <noscript>
+    <style is:inline>
+      [data-random-prompt] {
+        display: none;
+      }
+    </style>
+  </noscript>
 </section>
 
 <script>
