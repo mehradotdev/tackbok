@@ -1,4 +1,4 @@
-# Store text in seven languages
+# Store text in eight languages
 
 The current App Store and Google Play listing text (last updated for 2.0.1). Copy and paste into App Store Connect and Play Console,
 and update this file when the listing changes so git history keeps each release's
@@ -14,6 +14,7 @@ the same as the screenshots:
   first because it requires Russian to sell in Russia
 - pt → `pt-BR` + `pt-PT` on both stores; one neutral text, with Brazilian forms where
   a choice is forced (see [`docs/localization.md`](../../docs/localization.md))
+- de → `de-DE` on both stores
 
 The same text works for both variants of a language.
 
@@ -34,7 +35,7 @@ each other. The subtitle adds what the name doesn't say: open source and private
 
 Google Play, unlike Apple, searches the short and full descriptions. So each
 language's main search phrase ("gratitude journal", "tacksamhetsdagbok", "diario
-de gratitud", "diario della gratitudine", "journal de gratitude", "дневник благодарности", "diário de gratidão") leads the short
+de gratitud", "diario della gratitudine", "journal de gratitude", "дневник благодарности", "diário de gratidão", "Dankbarkeitstagebuch") leads the short
 description and appears naturally a few times in the description. Play bans
 keyword lists and promotional words ("free", "best", "#1") in the short
 description, and every translation must follow the same rules.
@@ -514,6 +515,73 @@ Saiba mais em tackbok.org ou contribua no GitHub.
 
 ---
 
+## Deutsch (de)
+
+### App name
+
+Tackbok - Dankbarkeitstagebuch
+
+### Subtitle
+
+Privates Tagebuch, Open Source
+
+### Promotional text
+
+Neu in 2.0: ein frischer Look mit Designs für Weihnachten und Neujahr, vier neue Sprachen und schnellere, sicherere Cloud-Sicherungen.
+
+### Keywords
+
+offline,dankbarkeit,journal,stimmung,achtsamkeit,reflexion,gefühle,glück,fotos,notizen,ohne,abo
+
+### Short description (Play)
+
+Dankbarkeitstagebuch für Fotos, Sprachnotizen & Stimmung. Open Source, offline.
+
+### What's new
+
+Ein gemütliches Update zu den Feiertagen:
+
+🍳 KitchenWiz-Design: sonnige Küche, dampfender Topf, passendes App-Symbol.
+🌍 Olá! Tackbok spricht jetzt Portugiesisch.
+🔄 Zieh die Startseite nach unten, um mit Drive zu synchronisieren.
+🎅 Festliches: Weihnachtsmütze und Schnee auf der Startseite, überarbeitetes Weihnachtssymbol.
+🔋 Animierte Designs sparen Strom und Speicher.
+🐛 Korrekturen: keine Erinnerung, wenn du heute schon geschrieben hast, und kein Absturz beim Start auf manchen alten Handys.
+
+### Description
+
+Du suchst einen einfachen und privaten Weg, jeden Tag Dankbarkeit zu üben? Tackbok ist ein ruhiges Open-Source-Dankbarkeitstagebuch, das dir hilft, die schönen Momente deines Tages wahrzunehmen und festzuhalten.
+
+Tackbok bedeutet auf Schwedisch „Buch des Dankes“. Schreib morgens eine Zeile oder sammle den ganzen Tag über Momente. Dein Dankbarkeitstagebuch bleibt auf deinem Handy, und du brauchst kein Konto.
+
+PRIVAT VON ANFANG AN
+• Dein Tagebuch wird auf deinem Gerät gespeichert
+• Eine Tagebuch-App ohne Abo, ohne Werbung und ohne Konto
+• Open Source unter der Apache-2.0-Lizenz
+• Anonyme Statistiken sind freiwillig und standardmäßig ausgeschaltet
+
+HALTE DEN GANZEN MOMENT FEST
+• Schreib so viele Einträge, wie du möchtest
+• Ergänze dein Tagebuch um Fotos und Sprachnotizen
+• Erfasse deine Stimmung und ordne Einträge mit Tags
+• Lass dich von Schreibimpulsen inspirieren, wenn dir nichts einfällt
+
+SCHAU AUF DEINEN WEG ZURÜCK
+Dein Stimmungsverlauf, Schreibserien, eine Jahresübersicht, Meilensteine, die du feiern kannst, und Erinnerungen an denselben Tag in früheren Jahren. So siehst du ganz in Ruhe, wie sich dein Wohlbefinden entwickelt.
+
+GANZ NACH DEINEM GESCHMACK
+Über 25 Designs, darunter illustrierte und festliche, dazu verschiedene Schriftarten und App-Symbole. Wenn du möchtest, erinnert dich Tackbok jeden Tag sanft ans Schreiben. Die App gibt es in 14 Sprachen.
+
+SICHERN, WIE DU ES MÖCHTEST
+Die Tagebuch-App funktioniert komplett offline. Exportiere Sicherungen und stelle sie wieder her, importiere Einträge aus anderen Dankbarkeits-Apps oder synchronisiere über dein eigenes Google Drive. Dort werden tägliche Sicherungen 30 Tage lang aufbewahrt.
+
+UNTERSTÜTZE UNABHÄNGIGE ENTWICKLUNG
+Mit freiwilligen Einmalkäufen kannst du Tackbok unterstützen. Sie schalten nichts zusätzlich frei: Alle bekommen dasselbe vollständige Dankbarkeitstagebuch.
+
+Mehr erfährst du auf tackbok.org. Auf GitHub kannst du mitwirken.
+
+---
+
 ## Character counts
 
 UTF-16 code units (what both consoles count), with each limit in brackets.
@@ -528,3 +596,4 @@ What's new uses Play's 500 limit; the App Store allows 4000.
 | fr   | 30            | 20            | 156                    | 96             | 79                     | 500              | 1737               |
 | ru   | 30            | 27            | 121                    | 94             | 77                     | 496              | 1637               |
 | pt   | 28            | 26            | 135                    | 96             | 80                     | 500              | 1694               |
+| de   | 30            | 30            | 134                    | 95             | 79                     | 500              | 1927               |
