@@ -100,8 +100,11 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* Slightly see-through on purpose: Safari fades a solid highlight much more,
+     which makes selected text hard to read on dark green. */
   ::selection {
-    background: var(--color-sage-pale);
+    background: rgb(154 179 112 / 85%);
+    color: var(--color-ink);
   }
 }
 
