@@ -157,7 +157,6 @@ export function DonationSheet({
       {...sheetStyle}
       // TalkBack names the sheet after the tier, not "Bottom sheet".
       accessibilityOptions={{ paneTitle: title }}
-
       // The buttons sit in the footer and stay in reach at large text sizes;
       // the fields scroll above them.
       scrollableRef={scrollRef}
