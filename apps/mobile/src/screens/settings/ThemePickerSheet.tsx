@@ -14,6 +14,7 @@ import {
   DEFAULT_THEME_SHEET_RADIUS,
   type ThemeConfig,
   isThemeDark,
+  type BackdropId,
 } from '~/lib/theme/themes';
 import { getThemeDefaultTitleFontId, getTitleFont } from '~/lib/theme/typography';
 import { Icon } from '~/components/ui/icon';
@@ -22,7 +23,6 @@ import { Badge } from '~/components/ui/badge';
 import { Button } from '~/components/ui/button';
 import { TackbokLogo } from '~/components/TackbokLogo';
 import { PICKER_STILLS, isWideCard } from '~/components/backdrops/picker-stills';
-import type { BackdropId } from '~/lib/theme/registry';
 import { currentAppVersion } from '~/lib/appVersion';
 import { groupThemes } from '~/lib/theme/newThemes';
 import { chooseTheme } from '~/lib/theme/chooseTheme';

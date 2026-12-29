@@ -1,6 +1,6 @@
 import type { AppIconName } from '~/lib/appIcon/icons';
 import type { TranslationKey } from '~/lib/i18n/types';
-import type { ThemeId } from '~/lib/theme/registry';
+import type { ThemeId } from '~/lib/theme/themes';
 
 /** A calendar day in local device time: [month 1–12, day of month]. */
 export type MonthDay = readonly [month: number, day: number];

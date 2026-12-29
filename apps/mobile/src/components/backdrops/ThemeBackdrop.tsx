@@ -4,7 +4,7 @@ import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import { useSettingsStore } from '~/lib/settings';
 import { useCanDrawSkia } from '~/lib/skiaGpu';
 import { getThemeConfig } from '~/lib/theme/themes';
-import type { BackdropId } from '~/lib/theme/registry';
+import type { BackdropId } from '~/lib/theme/themes';
 import { CaminoDayBackdrop, CaminoNightBackdrop } from './CaminoBackdrop';
 import { BotanicalBackdrop } from './BotanicalBackdrop';
 import { ChristmasBackdrop, NewYearBackdrop } from './FestiveBackdrops';

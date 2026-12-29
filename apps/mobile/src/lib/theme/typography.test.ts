@@ -11,7 +11,7 @@ import {
   normalizeTitleFontSelection,
   resolveHeadingFontMetrics,
 } from './typography';
-import { THEMES } from './registry';
+import { THEMES } from './themes';
 
 jest.mock('uniwind', () => ({
   Uniwind: {

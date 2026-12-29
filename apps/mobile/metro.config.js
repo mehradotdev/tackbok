@@ -8,8 +8,8 @@ const { CUSTOM_THEME_IDS } = require('./src/lib/theme/registry.cjs');
 // Keep this file in CommonJS because Radon / React Native IDE starts Expo through
 // a loader path that still require()s metro.config.js. When this file used ESM
 // syntax, that path hit Node 24's ERR_INTERNAL_ASSERTION while Expo was loading
-// the Metro config. The generated theme registry stays ESM for app imports, so
-// Metro reads the CommonJS companion here instead.
+// the Metro config. The theme list is TypeScript, so Metro reads the generated
+// CommonJS list of custom theme IDs here instead.
 
 const projectRoot = __dirname;
 
