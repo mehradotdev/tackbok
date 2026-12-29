@@ -83,8 +83,7 @@ describe.each([false, true])('with RTL = %s', (isRTL) => {
   });
 });
 
-it('hides unmeasured content and allows positioning to be disabled', () => {
+it('hides unmeasured content', () => {
   expect(position({ triggerPosition: null })).toMatchObject({ opacity: 0, top: 800 });
   expect(position({ contentLayout: null })).toMatchObject({ opacity: 0, top: 800 });
-  expect(position({ disablePositioningStyle: true })).toEqual({});
 });

@@ -63,7 +63,6 @@ export function TimelineSection() {
                 onValueChange={setTimelineEntryLength}
                 minimumValue={1}
                 maximumValue={50}
-                step={1}
               />
             </View>
           </View>

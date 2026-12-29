@@ -12,7 +12,6 @@ const badgeVariants = tv({
     variant: {
       default: cn('bg-primary border-transparent'),
       secondary: cn('bg-secondary border-transparent'),
-      destructive: cn('bg-destructive border-transparent'),
       outline: '',
     },
   },
@@ -27,7 +26,6 @@ const badgeTextVariants = tv({
     variant: {
       default: 'text-primary-foreground',
       secondary: 'text-secondary-foreground',
-      destructive: 'text-destructive-foreground',
       outline: 'text-foreground',
     },
   },

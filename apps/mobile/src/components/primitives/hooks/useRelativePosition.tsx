@@ -12,7 +12,6 @@ type UseRelativePositionArgs = Omit<
 > & {
   triggerPosition: LayoutPosition | null;
   contentLayout: LayoutRectangle | null;
-  disablePositioningStyle?: boolean;
 };
 
 export function useRelativePosition({
@@ -24,7 +23,6 @@ export function useRelativePosition({
   insets,
   sideOffset,
   side,
-  disablePositioningStyle,
 }: UseRelativePositionArgs) {
   const dimensions = Dimensions.get('window');
   const effectiveAlign = I18nManager.isRTL
@@ -37,10 +35,6 @@ export function useRelativePosition({
 
   // This calculation is cheap, and doing it synchronously avoids fragile memo
   // dependency lists around mutable layout objects and current screen metrics.
-  if (disablePositioningStyle) {
-    return {};
-  }
-
   if (!triggerPosition || !contentLayout) {
     return {
       position: 'absolute',

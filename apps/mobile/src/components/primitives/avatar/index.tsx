@@ -1,4 +1,3 @@
-import { useIsomorphicLayoutEffect } from '~/components/primitives/hooks';
 import { Slot } from '~/components/primitives/slot';
 import * as React from 'react';
 import {
@@ -62,7 +61,7 @@ const Image = ({
   const { alt, setStatus, status } = useRootContext();
   const sourceKey = getSourceKey(props?.source);
 
-  useIsomorphicLayoutEffect(() => {
+  React.useLayoutEffect(() => {
     if (sourceKey) {
       setStatus('loading');
     } else {

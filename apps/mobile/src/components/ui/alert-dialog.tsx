@@ -17,10 +17,6 @@ import { Icon } from './icon';
 
 const AlertDialog = AlertDialogPrimitive.Root;
 
-const AlertDialogTrigger = AlertDialogPrimitive.Trigger;
-
-const AlertDialogPortal = AlertDialogPrimitive.Portal;
-
 function AlertDialogOverlay({
   androidOverlayStrategy = 'portal',
   className,
@@ -72,14 +68,12 @@ function AlertDialogOverlay({
 function AlertDialogContent({
   androidOverlayStrategy = 'portal',
   className,
-  portalHost,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content> & {
   androidOverlayStrategy?: AndroidOverlayStrategy;
-  portalHost?: string;
 }) {
   return (
-    <AlertDialogPortal hostName={portalHost}>
+    <AlertDialogPrimitive.Portal>
       <AlertDialogOverlay androidOverlayStrategy={androidOverlayStrategy}>
         <AlertDialogPrimitive.Content
           className={cn(
@@ -89,7 +83,7 @@ function AlertDialogContent({
           {...props}
         />
       </AlertDialogOverlay>
-    </AlertDialogPortal>
+    </AlertDialogPrimitive.Portal>
   );
 }
 
@@ -284,8 +278,5 @@ export {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogOverlay,
-  AlertDialogPortal,
   AlertDialogTitle,
-  AlertDialogTrigger,
 };

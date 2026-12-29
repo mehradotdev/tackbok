@@ -89,21 +89,17 @@ Trigger.displayName = 'TriggerNativeCheckbox';
 
 type IndicatorComponentProps = IndicatorProps & React.RefAttributes<IndicatorRef>;
 
-const Indicator = ({ asChild, forceMount, ref, ...props }: IndicatorComponentProps) => {
+const Indicator = ({ asChild, ref, ...props }: IndicatorComponentProps) => {
   const { checked, disabled } = useCheckboxContext();
 
-  if (!forceMount) {
-    if (!checked) {
-      return null;
-    }
-  }
+  if (!checked) return null;
 
   const Component = asChild ? Slot : View;
   return (
     <Component
       ref={ref}
       aria-disabled={disabled}
-      aria-hidden={!(forceMount || checked)}
+      aria-hidden={!checked}
       role={'presentation'}
       {...props}
     />

@@ -13,10 +13,6 @@ const Root = ({
   value,
   onValueChange,
   disabled = false,
-  rovingFocus: _rovingFocus,
-  orientation: _orientation,
-  dir: _dir,
-  loop: _loop,
   ref,
   ...viewProps
 }: RootComponentProps) => {
@@ -52,7 +48,6 @@ function useRootContext() {
   return context;
 }
 
-const ItemContext = React.createContext<ItemProps | null>(null);
 type ItemComponentProps = ItemProps & React.RefAttributes<ItemRef>;
 
 const Item = ({
@@ -63,7 +58,6 @@ const Item = ({
   ref,
   ...props
 }: ItemComponentProps) => {
-  // const id = React.useId();
   const { type, disabled, value, onValueChange } = useRootContext();
 
   function onPress(ev: GestureResponderEvent) {
@@ -81,37 +75,25 @@ const Item = ({
 
   const Component = asChild ? Slot : Pressable;
   return (
-    <ItemContext.Provider value={{ value: itemValue }}>
-      <Component
-        ref={ref}
-        aria-disabled={disabled}
-        role={type === 'single' ? 'radio' : 'checkbox'}
-        onPress={onPress}
-        aria-checked={isChecked}
-        disabled={(disabled || disabledProp) ?? false}
-        accessibilityState={{
-          disabled: (disabled || disabledProp) ?? false,
-          checked: isChecked,
-        }}
-        {...props}
-      />
-    </ItemContext.Provider>
+    <Component
+      ref={ref}
+      aria-disabled={disabled}
+      role={type === 'single' ? 'radio' : 'checkbox'}
+      onPress={onPress}
+      aria-checked={isChecked}
+      disabled={(disabled || disabledProp) ?? false}
+      accessibilityState={{
+        disabled: (disabled || disabledProp) ?? false,
+        checked: isChecked,
+      }}
+      {...props}
+    />
   );
 };
 
 Item.displayName = 'ItemToggleGroup';
 
-function useItemContext() {
-  const context = React.useContext(ItemContext);
-  if (!context) {
-    throw new Error(
-      'ToggleGroupItem compound components cannot be rendered outside the ToggleGroupItem component',
-    );
-  }
-  return context;
-}
-
 const utils = ToggleGroupUtils;
 
-export { Item, Root, useItemContext, useRootContext, utils };
+export { Item, Root, useRootContext, utils };
 export type { ItemProps, ItemRef, RootProps, RootRef };

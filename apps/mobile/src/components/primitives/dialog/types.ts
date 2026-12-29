@@ -1,5 +1,4 @@
 import type {
-  ForceMountable,
   PressableRef,
   SlottablePressableProps,
   SlottableTextProps,
@@ -16,48 +15,16 @@ type RootContext = {
 
 type RootProps = SlottableViewProps & {
   open?: boolean;
-  defaultOpen?: boolean;
   onOpenChange?: (value: boolean) => void;
   dismissible?: boolean;
 };
 
-interface PortalProps extends ForceMountable {
+interface PortalProps {
   children: React.ReactNode;
-  /**
-   * Platform: NATIVE ONLY
-   */
-  hostName?: string;
-  /**
-   * Platform: WEB ONLY
-   */
-  container?: HTMLElement | null | undefined;
 }
-type OverlayProps = ForceMountable & Omit<SlottablePressableProps, 'onPress'>;
-type ContentProps = ForceMountable &
-  SlottableViewProps & {
-    /**
-     * Platform: WEB ONLY
-     */
-    onOpenAutoFocus?: (ev: Event) => void;
-    /**
-     * Platform: WEB ONLY
-     */
-    onCloseAutoFocus?: (ev: Event) => void;
-    /**
-     * Platform: WEB ONLY
-     */
-    onEscapeKeyDown?: (ev: Event) => void;
-    /**
-     * Platform: WEB ONLY
-     */
-    onInteractOutside?: (ev: Event) => void;
-    /**
-     * Platform: WEB ONLY
-     */
-    onPointerDownOutside?: (ev: Event) => void;
-  };
+type OverlayProps = Omit<SlottablePressableProps, 'onPress'>;
+type ContentProps = SlottableViewProps;
 
-type TriggerProps = SlottablePressableProps;
 type CloseProps = SlottablePressableProps;
 type TitleProps = SlottableTextProps;
 type DescriptionProps = SlottableTextProps;
@@ -68,7 +35,6 @@ type DescriptionRef = TextRef;
 type OverlayRef = PressableRef;
 type RootRef = ViewRef;
 type TitleRef = TextRef;
-type TriggerRef = PressableRef;
 
 export type {
   CloseProps,
@@ -85,6 +51,4 @@ export type {
   RootRef,
   TitleProps,
   TitleRef,
-  TriggerProps,
-  TriggerRef,
 };
