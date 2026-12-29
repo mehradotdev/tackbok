@@ -455,18 +455,3 @@ export async function openZipReader(reader: ZipReaderSource): Promise<ZipReader>
     throw error;
   }
 }
-
-/**
- * Creates an in-memory ZIP reader source for tests and adapters.
- */
-export function createMemoryZipReaderSource(bytes: Uint8Array): ZipReaderSource {
-  return {
-    async size(): Promise<bigint> {
-      return BigInt(bytes.length);
-    },
-    async read(offset: bigint, length: number): Promise<Uint8Array> {
-      const start = toSafeNumber(offset, 'ZIP read offset');
-      return bytes.subarray(start, start + length).slice();
-    },
-  };
-}

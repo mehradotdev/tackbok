@@ -38,7 +38,6 @@ export const ZIP64_VERSION = 45;
 
 // ─── Fixed structure sizes (bytes) ───────────────────────────────────────────
 export const ZIP_EOCD_MIN_SIZE = 22;
-export const ZIP64_END_OF_CENTRAL_DIRECTORY_SIZE = 56;
 export const ZIP64_END_OF_CENTRAL_DIRECTORY_LOCATOR_SIZE = 20;
 
 // ─── ZIP64 EOCD record data payload size (bigint, used in EOCD write/validate) ─

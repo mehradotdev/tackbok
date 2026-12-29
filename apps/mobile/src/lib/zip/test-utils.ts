@@ -2,22 +2,18 @@ import {
   readUint,
   readUint64,
   readUshort,
+  toSafeNumber,
   writeUint,
   writeUint64,
   writeUshort,
 } from './core';
+import type { ZipReaderSource } from './reader/random-access-reader';
+import { createZipWriter, type ZipOutputSink } from './writer/sequential-writer';
 
 export const ZIP_END_OF_CENTRAL_DIRECTORY_SIGNATURE = 0x06054b50;
 export const ZIP_CENTRAL_DIRECTORY_DIGITAL_SIGNATURE = 0x05054b50;
 export const ZIP64_END_OF_CENTRAL_DIRECTORY_SIGNATURE = 0x06064b50;
 export const ZIP64_END_OF_CENTRAL_DIRECTORY_LOCATOR_SIGNATURE = 0x07064b50;
-
-export function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
-  return bytes.buffer.slice(
-    bytes.byteOffset,
-    bytes.byteOffset + bytes.byteLength,
-  ) as ArrayBuffer;
-}
 
 export function findEndOfCentralDirectoryOffset(data: Uint8Array): number {
   for (let offset = data.length - 22; offset >= 0; offset -= 1) {
@@ -147,4 +143,42 @@ export function findZip64EndOfCentralDirectoryOffset(bytes: Uint8Array): number 
   }
 
   return Number(readUint64(bytes, locatorOffset + 8));
+}
+
+/** Lets the app's reader read a ZIP that is held in memory. */
+export function createMemoryZipReaderSource(bytes: Uint8Array): ZipReaderSource {
+  return {
+    async size(): Promise<bigint> {
+      return BigInt(bytes.length);
+    },
+    async read(offset: bigint, length: number): Promise<Uint8Array> {
+      const start = toSafeNumber(offset, 'ZIP read offset');
+      return bytes.subarray(start, start + length).slice();
+    },
+  };
+}
+
+export function createMemorySink(): { sink: ZipOutputSink; getBytes(): Uint8Array } {
+  const chunks: Uint8Array[] = [];
+  return {
+    sink: {
+      async write(bytes) {
+        chunks.push(bytes.slice());
+      },
+    },
+    getBytes: () => new Uint8Array(Buffer.concat(chunks)),
+  };
+}
+
+/** A ZIP in memory, built by the app's own writer. */
+export async function buildZip(
+  entries: Record<string, Uint8Array>,
+  noCompress = false,
+): Promise<Uint8Array> {
+  const { sink, getBytes } = createMemorySink();
+  const writer = createZipWriter(sink);
+  for (const [path, bytes] of Object.entries(entries))
+    await writer.addBytes(path, bytes, noCompress);
+  await writer.close();
+  return getBytes();
 }
