@@ -62,7 +62,7 @@ await zip.close();
 | `reader/`        | Reading. May use `core/`                                               |
 | `writer/`        | Writing. May use `core/`                                               |
 | `adapters/expo/` | Connects both to Expo files. The only folder that may import Expo      |
-| `shared/`        | Small byte, text and error helpers                                     |
+| `shared/`        | The shared text encoder and decoder                                    |
 
 The DEFLATE code is derived from UZIP.js (MIT). Its licence notice is at the top of
 `core/deflate-codec.ts` and must stay there.

@@ -140,18 +140,6 @@ jest.mock('~/lib/zip', () => ({
     close: mockClose,
     abort: mockAbort,
   }),
-  hasZipEntry: (zip: { hasEntry: (path: string) => boolean }, path: string) =>
-    zip.hasEntry(path),
-  findZipEntryPathByBasename: (
-    zip: { listEntries: () => { path: string }[] },
-    basename: string,
-  ) => {
-    const match = zip
-      .listEntries()
-      .find((entry) => entry.path.split('/').at(-1) === basename);
-
-    return match?.path ?? null;
-  },
   createZipEntryLookup: (zip: {
     hasEntry: (path: string) => boolean;
     listEntries: () => { path: string }[];
