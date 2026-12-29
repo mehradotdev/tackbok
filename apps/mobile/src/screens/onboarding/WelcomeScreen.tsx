@@ -6,13 +6,14 @@ import { useFocusEffect, useRouter, type Href } from 'expo-router';
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
 import { Cloud, FileInput, X } from 'lucide-react-native';
 import { cn } from 'tailwind-variants';
-import { ScopedTheme, useCSSVariable } from 'uniwind';
+import { ScopedTheme } from 'uniwind';
+import { useSheetStyle } from '~/hooks/useSheetStyle';
 import { SHEET_NAMES } from '~/constants';
 import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
 import { useCanDrawSkia } from '~/lib/skiaGpu';
 import { hasAnyEntries } from '~/db/queries';
-import { DEFAULT_THEME_SHEET_RADIUS, isThemeDark } from '~/lib/theme/themes';
+import { isThemeDark } from '~/lib/theme/themes';
 import { chooseTheme } from '~/lib/theme/chooseTheme';
 import {
   useBackupImportFlow,
@@ -54,12 +55,7 @@ function ImportSourceSheet({
   onSelectSource: (source: BackupImportSource | 'google-drive') => void;
 }) {
   const { t } = useTranslation();
-  const [backgroundColor, themeRadiusStr, mutedFgColor] = useCSSVariable([
-    '--color-background',
-    '--theme-radius',
-    '--color-muted-foreground',
-  ]);
-  const sheetRadius = String(themeRadiusStr) === '0' ? 0 : DEFAULT_THEME_SHEET_RADIUS;
+  const sheetStyle = useSheetStyle();
 
   const sources: {
     source: BackupImportSource | 'google-drive';
@@ -94,13 +90,7 @@ function ImportSourceSheet({
   ];
 
   return (
-    <TrueSheet
-      name={SHEET_NAMES.ONBOARDING_IMPORT}
-      detents={['auto']}
-      cornerRadius={sheetRadius}
-      grabber={true}
-      grabberOptions={{ topMargin: 8, color: mutedFgColor as string, adaptive: false }}
-      backgroundStyle={{ backgroundColor: backgroundColor as string }}>
+    <TrueSheet name={SHEET_NAMES.ONBOARDING_IMPORT} detents={['auto']} {...sheetStyle}>
       <BackdropCover />
       <View className="bg-background pt-2 pb-8">
         {/* Header */}

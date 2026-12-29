@@ -1,12 +1,11 @@
 import { View } from 'react-native';
 import { X } from 'lucide-react-native';
-import { useCSSVariable } from 'uniwind';
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
 import { cn } from 'tailwind-variants';
+import { useSheetStyle } from '~/hooks/useSheetStyle';
 import { MOOD_EMOJI_MAX_FONT_SCALE, MOOD_OPTIONS, SHEET_NAMES } from '~/constants';
 import { type Mood } from '~/types';
 import { useTranslation } from '~/lib/i18n';
-import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
 import { Text } from '~/components/ui/text';
 import { Icon } from '~/components/ui/icon';
 import { Button } from '~/components/ui/button';
@@ -27,12 +26,7 @@ interface IMoodModalProps {
 
 export function MoodModal({ value, onChange }: IMoodModalProps) {
   const { t } = useTranslation();
-  const [backgroundColor, themeRadiusStr, mutedFgColor] = useCSSVariable([
-    '--color-background',
-    '--theme-radius',
-    '--color-muted-foreground',
-  ]);
-  const sheetRadius = String(themeRadiusStr) === '0' ? 0 : DEFAULT_THEME_SHEET_RADIUS;
+  const sheetStyle = useSheetStyle();
 
   const handlePress = (mood: Mood) => {
     if (value === mood) {
@@ -44,17 +38,7 @@ export function MoodModal({ value, onChange }: IMoodModalProps) {
   };
 
   return (
-    <TrueSheet
-      name={SHEET_NAMES.MOOD}
-      detents={['auto']}
-      cornerRadius={sheetRadius}
-      grabber={true}
-      grabberOptions={{
-        topMargin: 8,
-        color: mutedFgColor as string,
-        adaptive: false,
-      }}
-      backgroundStyle={{ backgroundColor: backgroundColor as string }}>
+    <TrueSheet name={SHEET_NAMES.MOOD} detents={['auto']} {...sheetStyle}>
       <BackdropCover />
       <View className="pb-4 pt-2">
         <View className="flex-row items-center justify-between px-4 py-4">

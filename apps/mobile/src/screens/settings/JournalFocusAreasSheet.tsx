@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
 import { View, ScrollView, type ScrollViewInstance } from 'react-native';
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
-import { Check, Plus, X } from 'lucide-react-native';
+import { Check, Plus } from 'lucide-react-native';
 import { cn } from 'tailwind-variants';
-import { useCSSVariable } from 'uniwind';
+import { SheetHeader } from '~/components/SheetHeader';
+import { useSheetStyle } from '~/hooks/useSheetStyle';
 import { SHEET_NAMES } from '~/constants';
 import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
@@ -11,7 +12,6 @@ import {
   BUILT_IN_JOURNAL_PROMPT_CATEGORIES,
   type BuiltInJournalPromptCategoryId,
 } from '~/lib/journalPrompts';
-import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
 import { Text } from '~/components/ui/text';
 import { Button } from '~/components/ui/button';
 import { Icon } from '~/components/ui/icon';
@@ -25,12 +25,7 @@ export function JournalFocusAreasSheet() {
   const { t } = useTranslation();
   const journalFocusAreas = useSettingsStore((s) => s.journalFocusAreas);
   const setJournalFocusAreas = useSettingsStore((s) => s.setJournalFocusAreas);
-  const [backgroundColor, themeRadiusStr, mutedFgColor] = useCSSVariable([
-    '--color-background',
-    '--theme-radius',
-    '--color-muted-foreground',
-  ]);
-  const sheetRadius = String(themeRadiusStr) === '0' ? 0 : DEFAULT_THEME_SHEET_RADIUS;
+  const sheetStyle = useSheetStyle();
 
   const [selectedAreas, setSelectedAreas] =
     useState<BuiltInJournalPromptCategoryId[]>(journalFocusAreas);
@@ -65,37 +60,15 @@ export function JournalFocusAreasSheet() {
       name={SHEET_NAMES.JOURNAL_FOCUS_AREAS}
       scrollableRef={scrollViewRef}
       detents={['auto']}
-      cornerRadius={sheetRadius}
-      grabber={true}
-      grabberOptions={{
-        topMargin: 8,
-        color: mutedFgColor as string,
-        adaptive: false,
-      }}
-      backgroundStyle={{ backgroundColor: backgroundColor as string }}
+      {...sheetStyle}
       onDidPresent={handlePresent}>
       <BackdropCover />
       <View className="bg-background pt-2">
         {/* Header */}
-        <View className="flex-row items-center justify-between px-4 py-3 border-b border-border">
-          <View className="w-10" />
-
-          <Text className="text-foreground text-lg font-body-semibold leading-tight flex-1 text-center">
-            {t('journaling.journalFocusAreas')}
-          </Text>
-
-          <View className="w-10 items-end">
-            <Button
-              variant="ghost"
-              size="icon"
-              onPress={() => TrueSheet.dismiss(SHEET_NAMES.JOURNAL_FOCUS_AREAS)}
-              accessibilityLabel={t('common.close')}
-              hitSlop={10}
-              className="w-8 h-8">
-              <Icon as={X} className="text-muted-foreground" size={20} />
-            </Button>
-          </View>
-        </View>
+        <SheetHeader
+          title={t('journaling.journalFocusAreas')}
+          onClose={() => TrueSheet.dismiss(SHEET_NAMES.JOURNAL_FOCUS_AREAS)}
+        />
 
         {/* Subtitle */}
         <View className="px-4 pt-3 pb-2">

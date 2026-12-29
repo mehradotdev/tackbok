@@ -1,9 +1,8 @@
 import { useRef, type RefObject } from 'react';
 import { Platform, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
-import { useCSSVariable } from 'uniwind';
+import { useSheetStyle } from '~/hooks/useSheetStyle';
 import { useAppIconStore } from '~/lib/appIcon';
-import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
 import { AppIconTile } from '~/screens/settings/AppIconPickerSheet';
 import { Button } from '~/components/ui/button';
 import { Text } from '~/components/ui/text';
@@ -35,12 +34,7 @@ export function OpeningHomeSheetView({
 }) {
   const scrollRef = useRef<ScrollViewInstance>(null);
   const icon = useAppIconStore((s) => s.current);
-  const [backgroundColor, themeRadiusStr, mutedFgColor] = useCSSVariable([
-    '--color-background',
-    '--theme-radius',
-    '--color-muted-foreground',
-  ]);
-  const sheetRadius = String(themeRadiusStr) === '0' ? 0 : DEFAULT_THEME_SHEET_RADIUS;
+  const sheetStyle = useSheetStyle();
 
   const buttons = content ? (
     <View className="bg-background w-full max-w-lg gap-2 self-center px-6 pb-2 pt-5">
@@ -77,17 +71,14 @@ export function OpeningHomeSheetView({
     <TrueSheet
       ref={sheet}
       detents={['auto']}
-      cornerRadius={sheetRadius}
-      grabber
-      grabberOptions={{ topMargin: 8, color: mutedFgColor as string, adaptive: false }}
-      backgroundStyle={{ backgroundColor: backgroundColor as string }}
+      {...sheetStyle}
       // The buttons float in the footer, which takes the bottom inset, so they stay
       // in reach in landscape or at large text sizes; the text scrolls above them.
       scrollableRef={scrollRef}
       scrollableOptions={{ contentInsetAdjustment: 'footer' }}
       footer={buttons}
       footerOptions={{ position: 'absolute' }}
-      footerStyle={{ backgroundColor: backgroundColor as string }}
+      footerStyle={sheetStyle.backgroundStyle}
       onDidDismiss={onDidDismiss}
       maxContentWidth={Platform.OS === 'android' ? 480 : undefined}>
       <BackdropCover />

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useSheetStyle } from '~/hooks/useSheetStyle';
 import { markFeatureUsed } from '~/lib/newFeatures';
 import { Image, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
@@ -11,7 +12,6 @@ import { useSettingsStore } from '~/lib/settings';
 import { useCanDrawSkia } from '~/lib/skiaGpu';
 import {
   THEMES,
-  DEFAULT_THEME_SHEET_RADIUS,
   type ThemeConfig,
   isThemeDark,
   type BackdropId,
@@ -228,12 +228,7 @@ export function ThemePickerSheet({
   const { t } = useTranslation();
   const currentTheme = useSettingsStore((s) => s.theme);
   const isDark = isThemeDark(currentTheme);
-  const [backgroundColor, themeRadiusStr, mutedFgColor] = useCSSVariable([
-    '--color-background',
-    '--theme-radius',
-    '--color-muted-foreground',
-  ]);
-  const sheetRadius = String(themeRadiusStr) === '0' ? 0 : DEFAULT_THEME_SHEET_RADIUS;
+  const sheetStyle = useSheetStyle();
 
   const scrollViewRef = useRef<ScrollViewInstance>(null);
   const festive = useSettingsStore((s) => s.festiveTouchesEnabled);
@@ -247,16 +242,9 @@ export function ThemePickerSheet({
       name={name}
       onWillPresent={() => markFeatureUsed('themes')}
       detents={[0.7, 0.85]}
-      cornerRadius={sheetRadius}
-      grabber={true}
-      grabberOptions={{
-        topMargin: 8,
-        color: mutedFgColor as string,
-        adaptive: false,
-      }}
+      {...sheetStyle}
       scrollableRef={scrollViewRef}
-      style={{ flex: 1 }}
-      backgroundStyle={{ backgroundColor: backgroundColor as string }}>
+      style={{ flex: 1 }}>
       <BackdropCover />
       <View
         className={cn(
@@ -264,8 +252,8 @@ export function ThemePickerSheet({
           isDark && 'border border-foreground',
         )}
         style={{
-          borderTopLeftRadius: sheetRadius,
-          borderTopRightRadius: sheetRadius,
+          borderTopLeftRadius: sheetStyle.cornerRadius,
+          borderTopRightRadius: sheetStyle.cornerRadius,
         }}>
         {/* Header */}
         <View className="flex-row items-center justify-between px-5 pt-4 pb-3">

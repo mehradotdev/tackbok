@@ -3,11 +3,10 @@ import { View, ScrollView, type ScrollViewInstance } from 'react-native';
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
 import { Check, X } from 'lucide-react-native';
 import { cn } from 'tailwind-variants';
-import { useCSSVariable } from 'uniwind';
+import { useSheetStyle } from '~/hooks/useSheetStyle';
 import { SHEET_NAMES } from '~/constants';
 import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
-import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
 import {
   DEFAULT_TITLE_FONT_SELECTION,
   TITLE_FONTS,
@@ -78,26 +77,14 @@ export function FontPickerSheet() {
   const setTitleFont = useSettingsStore((s) => s.setTitleFont);
   const themeDefaultFont = getTitleFont(getThemeDefaultTitleFontId(themeId));
   const activeFontConfig = getTitleFont(resolveTitleFontId(themeId, currentFont));
-  const [backgroundColor, themeRadiusStr, mutedFgColor] = useCSSVariable([
-    '--color-background',
-    '--theme-radius',
-    '--color-muted-foreground',
-  ]);
-  const sheetRadius = String(themeRadiusStr) === '0' ? 0 : DEFAULT_THEME_SHEET_RADIUS;
+  const sheetStyle = useSheetStyle();
 
   return (
     <TrueSheet
       name={SHEET_NAMES.FONT_PICKER}
       scrollableRef={scrollViewRef}
       detents={['auto']}
-      cornerRadius={sheetRadius}
-      grabber={true}
-      grabberOptions={{
-        topMargin: 8,
-        color: mutedFgColor as string,
-        adaptive: false,
-      }}
-      backgroundStyle={{ backgroundColor: backgroundColor as string }}>
+      {...sheetStyle}>
       <BackdropCover />
       <View className="bg-background pt-2 pb-6">
         {/* Header */}
