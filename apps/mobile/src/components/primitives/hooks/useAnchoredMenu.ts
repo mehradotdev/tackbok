@@ -1,7 +1,5 @@
 import * as React from 'react';
 import { BackHandler, useWindowDimensions, type LayoutRectangle } from 'react-native';
-import { useComposedRefs } from './use-compose-refs';
-import { useStableCallback } from './useStableCallback';
 import type { LayoutPosition } from './useRelativePosition';
 
 type MeasureCallback = (
@@ -14,29 +12,22 @@ type MeasureCallback = (
 ) => void;
 
 interface AnchoredTriggerRef {
-  close: () => void;
   measure: (callback: MeasureCallback) => void;
-  open: () => void;
 }
 
-interface UseAnchoredTriggerControllerArgs<T extends AnchoredTriggerRef> {
-  ref?: React.Ref<T>;
+interface UseAnchoredTriggerControllerArgs {
   open: boolean;
-  onOpenChange: (open: boolean) => void;
   setTriggerPosition: (triggerPosition: LayoutPosition | null) => void;
 }
 
 /**
- * Centralizes the native-only trigger bookkeeping shared by anchored menus and
- * selects: imperative open/close methods, trigger measurement, and re-measurement
- * after window size changes while the popup is open.
+ * Trigger bookkeeping for selects: measures the trigger, and measures it again
+ * when the window size changes while the popup is open.
  */
 export function useAnchoredTriggerController<T extends AnchoredTriggerRef>({
-  ref,
   open,
-  onOpenChange,
   setTriggerPosition,
-}: UseAnchoredTriggerControllerArgs<T>) {
+}: UseAnchoredTriggerControllerArgs) {
   const triggerRef = React.useRef<T>(null);
   const { width, height } = useWindowDimensions();
 
@@ -51,35 +42,12 @@ export function useAnchoredTriggerController<T extends AnchoredTriggerRef>({
     });
   }, [setTriggerPosition]);
 
-  const openTrigger = useStableCallback(() => {
-    onOpenChange(true);
-    measureTrigger();
-  });
-
-  const closeTrigger = useStableCallback(() => {
-    setTriggerPosition(null);
-    onOpenChange(false);
-  });
-
-  const composedRef = useComposedRefs(
-    triggerRef,
-    ref,
-    React.useCallback(
-      (node: T | null) => {
-        if (!node) return;
-        node.open = () => openTrigger();
-        node.close = () => closeTrigger();
-      },
-      [closeTrigger, openTrigger],
-    ),
-  );
-
   React.useEffect(() => {
     if (!open) return;
     measureTrigger();
   }, [height, measureTrigger, open, width]);
 
-  return { composedRef, measureTrigger };
+  return { triggerRef, measureTrigger };
 }
 
 interface UseAnchoredContentDismissArgs {

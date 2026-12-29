@@ -1,4 +1,4 @@
-import type { BackdropId } from '~/lib/theme/registry';
+import type { BackdropId } from '~/lib/theme/themes';
 
 /**
  * Stills of each backdrop as the theme picker's cards show it (`preview` on,

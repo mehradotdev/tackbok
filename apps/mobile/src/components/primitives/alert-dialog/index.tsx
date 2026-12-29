@@ -32,8 +32,6 @@ import type {
   RootRef,
   TitleProps,
   TitleRef,
-  TriggerProps,
-  TriggerRef,
 } from './types';
 
 type AlertDialogNavigation = NavigationProp<ParamListBase>;
@@ -76,7 +74,6 @@ function PreventNavigationRemoval({
 const Root = ({
   asChild,
   open: openProp,
-  defaultOpen,
   onOpenChange: onOpenChangeProp,
   dismissible = true,
   ref,
@@ -91,7 +88,6 @@ const Root = ({
   const [allowNavigationRemoval, setAllowNavigationRemoval] = React.useState(false);
   const [open = false, onOpenChange] = useControllableState({
     prop: openProp,
-    defaultProp: defaultOpen,
     onChange: onOpenChangeProp,
   });
   const Component = asChild ? Slot : View;
@@ -124,50 +120,13 @@ function useRootContext() {
   return context;
 }
 
-const Trigger = ({
-  asChild,
-  onPress: onPressProp,
-  disabled = false,
-  ref,
-  ...props
-}: TriggerProps & { ref?: React.Ref<TriggerRef> }) => {
-  const { open, onOpenChange } = useRootContext();
-
-  function onPress(ev: GestureResponderEvent) {
-    if (disabled) return;
-    onOpenChange(!open);
-    onPressProp?.(ev);
-  }
-
-  const Component = asChild ? Slot : Pressable;
-  return (
-    <Component
-      ref={ref}
-      aria-disabled={disabled ?? undefined}
-      role="button"
-      onPress={onPress}
-      disabled={disabled ?? undefined}
-      {...props}
-    />
-  );
-};
-
-Trigger.displayName = 'TriggerNativeAlertDialog';
-
-/**
- * @warning when using a custom `<PortalHost />`, you might have to adjust the Content's sideOffset to account for nav elements like headers.
- */
-function Portal({ forceMount, hostName, children }: PortalProps) {
+function Portal({ children }: PortalProps) {
   const value = useRootContext();
 
-  if (!forceMount) {
-    if (!value.open) {
-      return null;
-    }
-  }
+  if (!value.open) return null;
 
   return (
-    <RNPPortal hostName={hostName} name={`${value.nativeID}_portal`}>
+    <RNPPortal name={`${value.nativeID}_portal`}>
       <AlertDialogContext.Provider value={value}>{children}</AlertDialogContext.Provider>
     </RNPPortal>
   );
@@ -175,17 +134,12 @@ function Portal({ forceMount, hostName, children }: PortalProps) {
 
 const Overlay = ({
   asChild,
-  forceMount,
   ref,
   ...props
 }: OverlayProps & { ref?: React.Ref<OverlayRef> }) => {
   const { open, onOpenChange, dismissible } = useRootContext();
 
-  if (!forceMount) {
-    if (!open) {
-      return null;
-    }
-  }
+  if (!open) return null;
 
   function onPress() {
     if (dismissible) {
@@ -210,7 +164,6 @@ Overlay.displayName = 'OverlayNativeAlertDialog';
 
 const Content = ({
   asChild,
-  forceMount,
   ref,
   ...props
 }: ContentProps & { ref?: React.Ref<ContentRef> }) => {
@@ -249,11 +202,7 @@ const Content = ({
     }
   }, [open, setAllowNavigationRemoval]);
 
-  if (!forceMount) {
-    if (!open) {
-      return null;
-    }
-  }
+  if (!open) return null;
 
   const Component = asChild ? Slot : View;
   return (
@@ -387,7 +336,6 @@ export {
   Portal,
   Root,
   Title,
-  Trigger,
   useRootContext,
 };
 
@@ -408,6 +356,4 @@ export type {
   RootRef,
   TitleProps,
   TitleRef,
-  TriggerProps,
-  TriggerRef,
 } from './types';

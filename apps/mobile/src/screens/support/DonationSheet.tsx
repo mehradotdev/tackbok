@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
 import { AlertTriangle } from 'lucide-react-native';
-import { useCSSVariable } from 'uniwind';
+import { useSheetStyle } from '~/hooks/useSheetStyle';
 import { Button } from '~/components/ui/button';
 import { Icon } from '~/components/ui/icon';
 import { Input } from '~/components/ui/input';
@@ -25,7 +25,6 @@ import {
   type DonorNote,
 } from '~/lib/purchases/donor-note';
 import type { SupportCatalogTier } from '~/lib/purchases/support-catalog';
-import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
 import { BackdropCover } from '~/lib/backdropCover';
 
 /**
@@ -59,12 +58,7 @@ export function DonationSheet({
   // The tier stays on screen while the sheet slides away.
   const [shown, setShown] = useState<SupportCatalogTier | null>(tier);
   const [emailTouched, setEmailTouched] = useState(false);
-  const [backgroundColor, themeRadiusStr, mutedFgColor] = useCSSVariable([
-    '--color-background',
-    '--theme-radius',
-    '--color-muted-foreground',
-  ]);
-  const sheetRadius = String(themeRadiusStr) === '0' ? 0 : DEFAULT_THEME_SHEET_RADIUS;
+  const sheetStyle = useSheetStyle();
 
   // The store's own sheet spells out the charge; the price here is a reminder.
   // Isolated, so a right-to-left title can't reorder a price like "3,00 €".
@@ -160,12 +154,9 @@ export function DonationSheet({
     <TrueSheet
       ref={sheet}
       detents={['auto']}
-      cornerRadius={sheetRadius}
-      grabber
+      {...sheetStyle}
       // TalkBack names the sheet after the tier, not "Bottom sheet".
       accessibilityOptions={{ paneTitle: title }}
-      grabberOptions={{ topMargin: 8, color: mutedFgColor as string, adaptive: false }}
-      backgroundStyle={{ backgroundColor: backgroundColor as string }}
       // The buttons sit in the footer and stay in reach at large text sizes;
       // the fields scroll above them.
       scrollableRef={scrollRef}
@@ -174,7 +165,7 @@ export function DonationSheet({
       footer={buttons}
       // Behind the keyboard while typing, so the buttons don't cover the fields.
       footerOptions={{ position: 'absolute', avoidKeyboard: false }}
-      footerStyle={{ backgroundColor: backgroundColor as string }}
+      footerStyle={sheetStyle.backgroundStyle}
       onDidDismiss={() => {
         open.current = false;
         onClose();

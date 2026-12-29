@@ -1,5 +1,4 @@
 import {
-  ForceMountable,
   PressableRef,
   SlottablePressableProps,
   SlottableViewProps,
@@ -20,7 +19,7 @@ type ItemProps = SlottablePressableProps & {
   'aria-labelledby'?: string;
 };
 
-type IndicatorProps = SlottableViewProps & ForceMountable;
+type IndicatorProps = SlottableViewProps;
 
 type RootRef = ViewRef;
 type ItemRef = PressableRef;

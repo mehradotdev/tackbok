@@ -99,12 +99,6 @@ export const FONT_TOKEN_KEYS = [
  *  follow `--color-primary` and `--color-primary-foreground`. */
 export const HEADER_TOKEN_KEYS = ['--color-header', '--color-header-foreground'] as const;
 
-export const REQUIRED_THEME_VARIABLES = [
-  ...THEME_TOKEN_KEYS,
-  ...HEADER_TOKEN_KEYS,
-  ...FONT_TOKEN_KEYS,
-] as const;
-
 export type ThemeTokenKey = (typeof THEME_TOKEN_KEYS)[number];
 export type ThemeVariant = 'light' | 'dark';
 

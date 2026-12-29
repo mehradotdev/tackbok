@@ -1,6 +1,5 @@
 import { cn } from 'tailwind-variants';
 import { Icon } from '~/components/ui/icon';
-import { NativeOnlyAnimatedView } from '~/components/ui/native-only-animated-view';
 import { TextClassContext } from '~/components/ui/text';
 import * as SelectPrimitive from '~/components/primitives/select';
 import { Check, ChevronDown } from 'lucide-react-native';
@@ -22,8 +21,6 @@ import { withUniwind } from 'uniwind';
 type Option = SelectPrimitive.Option;
 
 const Select = SelectPrimitive.Root;
-
-const SelectGroup = SelectPrimitive.Group;
 
 function SelectValue({
   className,
@@ -96,21 +93,18 @@ const FullWindowOverlay = Platform.OS === 'ios' ? RNFullWindowOverlay : React.Fr
 function SelectContent({
   className,
   children,
-  position = 'popper',
-  portalHost,
   ...props
 }: SelectPrimitive.ContentProps & {
   className?: string;
-  portalHost?: string;
 }) {
   return (
-    <SelectPrimitive.Portal hostName={portalHost}>
+    <SelectPrimitive.Portal>
       <FullWindowOverlay>
         <SelectPrimitive.Overlay style={StyleSheet.absoluteFill}>
           <TextClassContext.Provider value="text-popover-foreground">
             {/* Fills the overlay: the menu is absolutely positioned, and VoiceOver skips
                 everything inside a wrapper with no height. */}
-            <NativeOnlyAnimatedView
+            <Animated.View
               className="absolute inset-0 z-50"
               pointerEvents="box-none"
               entering={FadeIn}
@@ -120,32 +114,14 @@ function SelectContent({
                   'bg-popover border-border relative z-50 min-w-32 rounded-md border shadow-md shadow-black/5 p-1',
                   className,
                 )}
-                position={position}
                 {...props}>
-                <SelectPrimitive.Viewport
-                  className={cn('p-1', position === 'popper' && 'w-full')}>
-                  {children}
-                </SelectPrimitive.Viewport>
+                {children}
               </SelectPrimitive.Content>
-            </NativeOnlyAnimatedView>
+            </Animated.View>
           </TextClassContext.Provider>
         </SelectPrimitive.Overlay>
       </FullWindowOverlay>
     </SelectPrimitive.Portal>
-  );
-}
-
-function SelectLabel({
-  className,
-  ...props
-}: SelectPrimitive.LabelProps & {
-  className?: string;
-}) {
-  return (
-    <SelectPrimitive.Label
-      className={cn('text-muted-foreground px-2 py-2 text-xs', className)}
-      {...props}
-    />
   );
 }
 
@@ -212,9 +188,7 @@ export {
   NativeSelectScrollView,
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectSeparator,
   SelectTrigger,
   SelectValue,

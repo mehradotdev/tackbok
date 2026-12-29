@@ -1,12 +1,28 @@
 import {
   DEFAULT_THEME_ID,
-  THEMES,
-  THEME_IDS,
-  type ThemeConfig,
+  THEME_DEFINITIONS,
+  type ThemeDefinition,
   type ThemeId,
-} from './registry';
+  type ThemeVariant,
+  type TitleFontId,
+} from './theme-tokens';
 
-export { DEFAULT_THEME_ID, THEMES, THEME_IDS, type ThemeConfig, type ThemeId };
+export { DEFAULT_THEME_ID, type ThemeId };
+
+export type BackdropId = Extract<ThemeDefinition, { backdropId: string }>['backdropId'];
+
+export interface ThemeConfig {
+  id: ThemeId;
+  name: string;
+  description: string;
+  variant: ThemeVariant;
+  enableTimelineBorders: boolean;
+  backdropId?: BackdropId;
+  defaultTitleFontId: TitleFontId;
+}
+
+export const THEMES: readonly ThemeConfig[] = THEME_DEFINITIONS;
+export const THEME_IDS = THEMES.map((theme) => theme.id);
 
 /** Safe default for sheet corner radius when it isn't zero (e.g. brutalism) */
 export const DEFAULT_THEME_SHEET_RADIUS = 24;

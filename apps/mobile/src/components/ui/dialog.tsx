@@ -10,12 +10,6 @@ import { Text } from '~/components/ui/text';
 
 const Dialog = DialogPrimitive.Root;
 
-const DialogTrigger = DialogPrimitive.Trigger;
-
-const DialogPortal = DialogPrimitive.Portal;
-
-const DialogClose = DialogPrimitive.Close;
-
 function DialogOverlay({
   androidOverlayStrategy = 'portal',
   className,
@@ -55,7 +49,6 @@ function DialogOverlay({
 function DialogContent({
   androidOverlayStrategy = 'portal',
   className,
-  portalHost,
   children,
   decoration,
   showCloseButton = true,
@@ -64,12 +57,11 @@ function DialogContent({
   androidOverlayStrategy?: AndroidOverlayStrategy;
   /** Layer drawn over this content; it must not take touches. */
   decoration?: React.ReactNode;
-  portalHost?: string;
   showCloseButton?: boolean;
 }) {
   const { t } = useTranslation();
   return (
-    <DialogPortal hostName={portalHost}>
+    <DialogPrimitive.Portal>
       <DialogOverlay
         androidOverlayStrategy={androidOverlayStrategy}
         decoration={decoration}>
@@ -93,7 +85,7 @@ function DialogContent({
           )}
         </DialogPrimitive.Content>
       </DialogOverlay>
-    </DialogPortal>
+    </DialogPrimitive.Portal>
   );
 }
 
@@ -144,13 +136,9 @@ function DialogDescription({
 
 export {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogOverlay,
-  DialogPortal,
   DialogTitle,
-  DialogTrigger,
 };

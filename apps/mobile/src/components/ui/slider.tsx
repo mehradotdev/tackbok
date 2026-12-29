@@ -1,7 +1,6 @@
 import { View } from 'react-native';
 import { useCSSVariable } from 'uniwind';
 import { Slider } from '@expo/ui/community/slider';
-import { cn } from 'tailwind-variants';
 import { Text } from '~/components/ui/text';
 
 interface SettingsSliderProps {
@@ -11,10 +10,6 @@ interface SettingsSliderProps {
   onValueChange: (value: number) => void;
   minimumValue: number;
   maximumValue: number;
-  step?: number;
-  showValue?: boolean;
-  className?: string;
-  disabled?: boolean;
 }
 
 export function SettingsSlider({
@@ -23,10 +18,6 @@ export function SettingsSlider({
   onValueChange,
   minimumValue,
   maximumValue,
-  step = 1,
-  showValue = true,
-  className,
-  disabled = false,
 }: SettingsSliderProps) {
   const [primaryColor, inputColor] = useCSSVariable(['--color-primary', '--color-input']);
 
@@ -36,7 +27,7 @@ export function SettingsSlider({
   const thumbTintColor = primaryColor as string;
 
   return (
-    <View className={cn('flex-row items-center', className)}>
+    <View className="flex-row items-center">
       <Slider
         accessibilityLabel={accessibilityLabel}
         style={{ flex: 1, height: 40 }}
@@ -44,17 +35,14 @@ export function SettingsSlider({
         onValueChange={onValueChange}
         minimumValue={minimumValue}
         maximumValue={maximumValue}
-        step={step}
-        disabled={disabled}
+        step={1}
         minimumTrackTintColor={minimumTrackTintColor}
         maximumTrackTintColor={maximumTrackTintColor}
         thumbTintColor={thumbTintColor}
       />
-      {showValue && (
-        <Text className="text-base text-foreground ml-3 min-w-[28px] text-right">
-          {Math.round(value)}
-        </Text>
-      )}
+      <Text className="text-base text-foreground ml-3 min-w-[28px] text-right">
+        {Math.round(value)}
+      </Text>
     </View>
   );
 }

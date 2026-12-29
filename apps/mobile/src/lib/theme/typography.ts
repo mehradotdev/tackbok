@@ -1,6 +1,7 @@
 import { Platform, type TextStyle } from 'react-native';
 import { Uniwind } from 'uniwind';
-import { DEFAULT_TITLE_FONT, THEMES, TITLE_FONTS, type TitleFontId } from './registry';
+import { DEFAULT_TITLE_FONT, TITLE_FONTS, type TitleFontId } from './theme-tokens';
+import { THEMES } from './themes';
 
 export { DEFAULT_TITLE_FONT, TITLE_FONTS, type TitleFontId };
 export const DEFAULT_TITLE_FONT_SELECTION = 'default' as const;
@@ -25,7 +26,7 @@ export const FONT_SIZE_DELTA: Record<BodyFontSize, number> = {
 // ── Heading Font Metrics ───────────────────────────────────────────
 
 /**
- * Per-font vertical-metrics adjustments for heading variants (h1–h4).
+ * Per-font vertical-metrics adjustments for heading variants (h2 and h3).
  *
  * ## Why this exists
  *
@@ -199,28 +200,8 @@ export function getTitleFontPreviewStyle(
 export function applyTitleFont(fontId: string | null | undefined) {
   // Update every theme variant, not just the active one, because the app can
   // render non-active themes at the same time via ScopedTheme previews.
-  if (isDefaultTitleFontSelection(normalizeTitleFontSelection(fontId))) {
-    // "default" selection: each theme uses its own curated heading font, so
-    // resolve the font per-theme inside the loop.
-    for (const theme of THEMES) {
-      const font = getTitleFont(resolveTitleFontId(theme.id, fontId));
-
-      Uniwind.updateCSSVariables(theme.id, {
-        '--font-heading': font.fontFamily,
-      });
-    }
-
-    return;
-  }
-
-  // Explicit font selection: every theme gets the same font, so resolve once
-  // outside the loop and reuse the same override object for all themes.
-  const font = getTitleFont(normalizeTitleFontSelection(fontId));
-  const override: Record<string, string> = {
-    '--font-heading': font.fontFamily,
-  };
-
   for (const theme of THEMES) {
-    Uniwind.updateCSSVariables(theme.id, override);
+    const font = getTitleFont(resolveTitleFontId(theme.id, fontId));
+    Uniwind.updateCSSVariables(theme.id, { '--font-heading': font.fontFamily });
   }
 }

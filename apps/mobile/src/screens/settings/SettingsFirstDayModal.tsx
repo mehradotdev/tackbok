@@ -5,7 +5,6 @@ import { useTranslation } from '~/lib/i18n';
 import { Text } from '~/components/ui/text';
 import { Button } from '~/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group';
-import { Label } from '~/components/ui/label';
 
 interface SettingsFirstDayModalProps {
   visible: boolean;
@@ -14,7 +13,6 @@ interface SettingsFirstDayModalProps {
   onValueChange: (day: FirstDayOfWeek) => void;
 }
 
-// TODO: Implement actual calendar integration
 export function SettingsFirstDayModal({
   visible,
   onClose,
@@ -67,11 +65,13 @@ export function SettingsFirstDayModal({
             {options.map((option) => (
               <View key={option.value} className="flex-row items-center py-3 gap-3">
                 <RadioGroupItem value={option.value} accessibilityLabel={option.label} />
-                <Label
-                  onPress={() => setTempValue(option.value)}
-                  className="text-base text-foreground font-normal flex-1">
-                  {option.label}
-                </Label>
+                <Pressable
+                  className="flex select-none flex-row items-center gap-2"
+                  onPress={() => setTempValue(option.value)}>
+                  <Text className="font-body-medium text-base text-foreground font-normal flex-1">
+                    {option.label}
+                  </Text>
+                </Pressable>
               </View>
             ))}
           </RadioGroup>

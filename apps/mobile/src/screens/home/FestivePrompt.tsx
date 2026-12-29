@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
-import { useCSSVariable } from 'uniwind';
+import { useSheetStyle } from '~/hooks/useSheetStyle';
 import { appIconChangeClosesApp, useAppIconStore } from '~/lib/appIcon';
 import { useTranslation } from '~/lib/i18n';
 import {
@@ -11,7 +11,6 @@ import {
   type FestivePrompt as Prompt,
 } from '~/lib/seasonal/festivePrompt';
 import { flushSettings, useSettingsStore } from '~/lib/settings';
-import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
 import { AppIconTile } from '~/screens/settings/AppIconPickerSheet';
 import { somethingElseOnHome } from './homePrompts';
 import { Button } from '~/components/ui/button';
@@ -42,12 +41,7 @@ export function FestivePrompt() {
   const answered = useRef(false);
   // Whether the sheet is up (or on its way), so it is dismissed only once.
   const open = useRef(false);
-  const [backgroundColor, themeRadiusStr, mutedFgColor] = useCSSVariable([
-    '--color-background',
-    '--theme-radius',
-    '--color-muted-foreground',
-  ]);
-  const sheetRadius = String(themeRadiusStr) === '0' ? 0 : DEFAULT_THEME_SHEET_RADIUS;
+  const sheetStyle = useSheetStyle();
 
   /** Closes the sheet. A present still pending is cancelled without
    *  `onDidDismiss`, so the prompt is cleared here too. */
@@ -184,17 +178,14 @@ export function FestivePrompt() {
     <TrueSheet
       ref={sheet}
       detents={['auto']}
-      cornerRadius={sheetRadius}
-      grabber
-      grabberOptions={{ topMargin: 8, color: mutedFgColor as string, adaptive: false }}
-      backgroundStyle={{ backgroundColor: backgroundColor as string }}
+      {...sheetStyle}
       // The buttons float in the footer, which takes the bottom inset, so they stay
       // in reach in landscape or at large text sizes; the text scrolls above them.
       scrollableRef={scrollRef}
       scrollableOptions={{ contentInsetAdjustment: 'footer' }}
       footer={buttons}
       footerOptions={{ position: 'absolute' }}
-      footerStyle={{ backgroundColor: backgroundColor as string }}
+      footerStyle={sheetStyle.backgroundStyle}
       // A swipe down or a tap outside just closes it: an unanswered switch-back
       // comes back on the next return to Home.
       onDidDismiss={() => {

@@ -49,18 +49,9 @@ const buttonTextVariants = tv({
       ghost: 'group-active:text-accent-foreground font-body-medium',
       link: 'text-primary underline font-body-medium',
     },
-    size: {
-      default: '',
-      sm: '',
-      lg: '',
-      icon: '',
-      flex: '',
-      none: '',
-    },
   },
   defaultVariants: {
     variant: 'default',
-    size: 'default',
   },
 });
 
@@ -71,7 +62,7 @@ type ButtonProps = React.ComponentProps<typeof Pressable> &
 
 function Button({ className, variant, size, ref, ...props }: ButtonProps) {
   return (
-    <TextClassContext.Provider value={buttonTextVariants({ variant, size })}>
+    <TextClassContext.Provider value={buttonTextVariants({ variant })}>
       <Pressable
         ref={ref}
         className={cn(

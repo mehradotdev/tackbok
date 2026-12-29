@@ -6,14 +6,14 @@ import {
   View,
   type TextInputInstance,
 } from 'react-native';
-import { ChevronLeft, ChevronRight, FilePenLine, X } from 'lucide-react-native';
+import { FilePenLine } from 'lucide-react-native';
 import { TrueSheet } from '@lodev09/react-native-true-sheet';
-import { useCSSVariable } from 'uniwind';
 import { cn } from 'tailwind-variants';
+import { SheetHeader } from '~/components/SheetHeader';
+import { useSheetStyle } from '~/hooks/useSheetStyle';
 import { SHEET_NAMES } from '~/constants';
 import { useWorksheetTemplate } from '~/hooks/useWorksheetTemplate';
 import { useTranslation } from '~/lib/i18n';
-import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
 import { Text } from '~/components/ui/text';
 import { Button } from '~/components/ui/button';
 import { Icon } from '~/components/ui/icon';
@@ -26,19 +26,14 @@ interface WorksheetTemplateModalProps {
 
 export function WorksheetTemplateModal({ onApplyTemplate }: WorksheetTemplateModalProps) {
   const scrollViewRef = useRef<ScrollViewInstance>(null);
-  const { t, isRTL } = useTranslation();
+  const { t } = useTranslation();
   const {
     resolvedWorksheetTemplate,
     defaultWorksheetTemplate,
     setCustomWorksheetTemplate,
     resetCustomWorksheetTemplate,
   } = useWorksheetTemplate();
-  const [backgroundColor, themeRadiusStr, mutedFgColor] = useCSSVariable([
-    '--color-background',
-    '--theme-radius',
-    '--color-muted-foreground',
-  ]);
-  const sheetRadius = String(themeRadiusStr) === '0' ? 0 : DEFAULT_THEME_SHEET_RADIUS;
+  const sheetStyle = useSheetStyle();
   const [draftTemplate, setDraftTemplate] = useState(resolvedWorksheetTemplate);
   const [isEditing, setIsEditing] = useState(false);
   const textareaRef = useRef<TextInputInstance>(null);
@@ -117,11 +112,6 @@ export function WorksheetTemplateModal({ onApplyTemplate }: WorksheetTemplateMod
 
   const renderEditorView = () => (
     <View className="px-4 py-4 gap-4">
-      {/* TODO: remove the below text string from translations */}
-      {/* <Text className="text-sm text-foreground/75 leading-5">
-        {t('Use this template to pre-fill the body of new gratitude entries')}
-      </Text> */}
-
       <Textarea
         ref={textareaRef}
         className="min-h-32 max-h-60 rounded-xl border border-border bg-card p-4 text-base leading-6"
@@ -152,53 +142,19 @@ export function WorksheetTemplateModal({ onApplyTemplate }: WorksheetTemplateMod
       name={SHEET_NAMES.WORKSHEET_TEMPLATE}
       scrollableRef={isEditing ? undefined : scrollViewRef}
       detents={['auto']}
-      cornerRadius={sheetRadius}
-      grabber={true}
-      grabberOptions={{
-        topMargin: 8,
-        color: mutedFgColor as string,
-        adaptive: false,
-      }}
-      backgroundStyle={{ backgroundColor: backgroundColor as string }}
+      {...sheetStyle}
       onDidDismiss={handleDismiss}>
       <BackdropCover />
       <View className="bg-background pt-2">
-        <View className="flex-row items-center justify-between px-4 py-3 border-b border-border">
-          {/* Left side: Back button (only in edit view) or empty space */}
-          <View className="w-10">
-            {isEditing && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onPress={handleCancel}
-                accessibilityLabel={t('common.back')}
-                hitSlop={10}
-                className="w-8 h-8 px-0">
-                <Icon
-                  as={!isRTL ? ChevronLeft : ChevronRight}
-                  className="text-foreground"
-                  size={24}
-                />
-              </Button>
-            )}
-          </View>
-          <Text className="text-foreground text-lg font-body-semibold leading-tight flex-1 text-center">
-            {isEditing
+        <SheetHeader
+          title={
+            isEditing
               ? t('journaling.editWorksheetTemplate')
-              : t('journaling.journalingWorksheet')}
-          </Text>
-          <View className="w-10 items-end">
-            <Button
-              variant="ghost"
-              size="icon"
-              onPress={() => TrueSheet.dismiss(SHEET_NAMES.WORKSHEET_TEMPLATE)}
-              accessibilityLabel={t('common.close')}
-              hitSlop={10}
-              className="w-8 h-8">
-              <Icon as={X} className="text-muted-foreground" size={20} />
-            </Button>
-          </View>
-        </View>
+              : t('journaling.journalingWorksheet')
+          }
+          onClose={() => TrueSheet.dismiss(SHEET_NAMES.WORKSHEET_TEMPLATE)}
+          onBack={isEditing ? handleCancel : undefined}
+        />
 
         {isEditing ? renderEditorView() : renderPreviewView()}
       </View>

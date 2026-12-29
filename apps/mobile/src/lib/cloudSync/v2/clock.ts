@@ -88,8 +88,9 @@ export class ClockAheadError extends Error {
  * - if the other device's clock is ahead, its stamps stay ahead even after
  *   its clock is fixed (its context keeps them), so it is refused until
  *   real time comes within the bound of them. A new device ID alone does not
- *   help: recovery is a new ID, a fresh state from Drive, and this device's
- *   shown values written again as new writes. That is engine work (P6/P8).
+ *   help: recovery deletes the head that device published and moves its
+ *   writes past the real time to a new ID, with stamps just above the rest
+ *   (`continueAsNewDevice`).
  */
 export function assertNotAhead(
   remote: { ctx: VersionVector; roster: Readonly<Record<string, number>> },

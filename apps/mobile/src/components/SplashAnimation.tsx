@@ -91,7 +91,7 @@ interface SplashAnimationProps {
   onFinish: () => void;
   /**
    * Seasonal hook: Skia nodes drawn on the book in logo units (e.g. a hat).
-   * shortcut: no caller yet, kept for the planned festive splash (2.0.0 festive work).
+   * shortcut: no caller yet, kept for a festive splash (on hold).
    */
   decoration?: ReactNode;
 }

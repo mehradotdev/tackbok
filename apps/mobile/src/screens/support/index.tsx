@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, ScrollView, View } from 'react-native';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { ScreenHeader } from '~/components/ScreenHeader';
 import { playSuccessHaptic } from '~/lib/haptics';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useCSSVariable } from 'uniwind';
 import {
-  ArrowLeft,
-  ArrowRight,
   HandHeart,
   Heart,
   RefreshCw,
@@ -165,8 +164,7 @@ function CostBreakdownRow({
 }
 
 export default function SupportScreen() {
-  const router = useRouter();
-  const { t, isRTL } = useTranslation();
+  const { t } = useTranslation();
   const [foregroundColor] = useCSSVariable(['--color-foreground']);
   const [selectedTier, setSelectedTier] = useState<SupportCatalogTier | null>(null);
   const [successfulTier, setSuccessfulTier] = useState<SupportCatalogTier | null>(null);
@@ -276,18 +274,7 @@ export default function SupportScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <View className="flex-row items-center border-b border-border px-safe-or-4 pb-3 pt-safe-or-3">
-        <Button
-          onPress={() => router.back()}
-          variant="ghost"
-          className="mr-1 p-1"
-          accessibilityLabel={t('common.back')}>
-          <Icon as={isRTL ? ArrowRight : ArrowLeft} className="text-foreground" />
-        </Button>
-        <Text variant="h2" className="py-1 font-heading text-foreground">
-          {t('appInfo.supportTackbok')}
-        </Text>
-      </View>
+      <ScreenHeader title={t('appInfo.supportTackbok')} />
 
       <ScrollView className="px-safe" contentContainerClassName="pb-safe-or-8 pt-6">
         <View className="mb-6 items-center px-6">

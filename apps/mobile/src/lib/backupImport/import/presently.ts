@@ -177,10 +177,6 @@ export async function importFromPresentlyCSV(
 
   reportEntriesProgress();
 
-  // TODO: Benchmark duplicate-check latency before optimizing this import path.
-  // If Presently imports become slow on larger datasets, preload existing
-  // created_at/text_content pairs for the imported dates and add an index on
-  // created_at so duplicate detection does not rely on repeated table scans.
   const batchId = randomUUID();
   await runInCloudSyncTransaction(async (tx) => {
     const advanceProgress = () => {

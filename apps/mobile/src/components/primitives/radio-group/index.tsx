@@ -105,18 +105,13 @@ function useRadioItemContext() {
 
 const Indicator = ({
   asChild,
-  forceMount,
   ref,
   ...props
 }: IndicatorProps & React.RefAttributes<IndicatorRef>) => {
   const { value } = useRadioGroupContext();
   const { itemValue } = useRadioItemContext();
 
-  if (!forceMount) {
-    if (value !== itemValue) {
-      return null;
-    }
-  }
+  if (value !== itemValue) return null;
   const Component = asChild ? Slot : View;
   return <Component ref={ref} role="presentation" {...props} />;
 };
