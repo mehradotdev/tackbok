@@ -1,11 +1,11 @@
 <de-DE>
 Ein gemütliches Update zu den Feiertagen:
 
-🍳 Design KitchenWiz: sonnige Küche, dampfender Topf, passendes App-Symbol.
+🍳 KitchenWiz-Design: sonnige Küche, dampfender Topf, passendes App-Symbol.
 🌍 Olá! Tackbok spricht jetzt Portugiesisch.
 🔄 Zieh die Startseite nach unten, um mit Drive zu synchronisieren.
-🎅 Festliches: Weihnachtsmütze und Schnee auf der Startseite, neues Weihnachtssymbol.
-🔋 Animierte Designs sparen jetzt Strom und Speicher.
+🎅 Festliches: Weihnachtsmütze und Schnee auf der Startseite, überarbeitetes Weihnachtssymbol.
+🔋 Animierte Designs sparen Strom und Speicher.
 🐛 Korrekturen: keine Erinnerung, wenn du heute schon geschrieben hast, und kein Absturz beim Start auf manchen alten Handys.
 </de-DE>
 <en-US>

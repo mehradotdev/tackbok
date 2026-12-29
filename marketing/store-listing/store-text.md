@@ -523,7 +523,7 @@ Tackbok - Dankbarkeitstagebuch
 
 ### Subtitle
 
-Privat, offline & Open Source
+Privates Tagebuch, Open Source
 
 ### Promotional text
 
@@ -531,43 +531,43 @@ Neu in 2.0: ein frischer Look mit Designs für Weihnachten und Neujahr, vier neu
 
 ### Keywords
 
-tagebuch,dankbarkeit,journal,stimmung,achtsamkeit,reflexion,gefühle,glück,fotos,notizen,gewohnheit
+offline,dankbarkeit,journal,stimmung,achtsamkeit,reflexion,gefühle,glück,fotos,notizen,ohne,abo
 
 ### Short description (Play)
 
-Dankbarkeitstagebuch mit Fotos, Sprachnotizen & Stimmung. Open Source, offline.
+Dankbarkeitstagebuch für Fotos, Sprachnotizen & Stimmung. Open Source, offline.
 
 ### What's new
 
 Ein gemütliches Update zu den Feiertagen:
 
-🍳 Design KitchenWiz: sonnige Küche, dampfender Topf, passendes App-Symbol.
+🍳 KitchenWiz-Design: sonnige Küche, dampfender Topf, passendes App-Symbol.
 🌍 Olá! Tackbok spricht jetzt Portugiesisch.
 🔄 Zieh die Startseite nach unten, um mit Drive zu synchronisieren.
-🎅 Festliches: Weihnachtsmütze und Schnee auf der Startseite, neues Weihnachtssymbol.
-🔋 Animierte Designs sparen jetzt Strom und Speicher.
+🎅 Festliches: Weihnachtsmütze und Schnee auf der Startseite, überarbeitetes Weihnachtssymbol.
+🔋 Animierte Designs sparen Strom und Speicher.
 🐛 Korrekturen: keine Erinnerung, wenn du heute schon geschrieben hast, und kein Absturz beim Start auf manchen alten Handys.
 
 ### Description
 
-Du suchst einen einfachen und privaten Weg, jeden Tag Dankbarkeit zu üben? Tackbok ist ein ruhiges Dankbarkeitstagebuch und Open Source. Es hilft dir, die schönen Momente deines Tages wahrzunehmen und festzuhalten.
+Du suchst einen einfachen und privaten Weg, jeden Tag Dankbarkeit zu üben? Tackbok ist ein ruhiges Open-Source-Dankbarkeitstagebuch, das dir hilft, die schönen Momente deines Tages wahrzunehmen und festzuhalten.
 
-Tackbok ist Schwedisch und bedeutet „Buch des Dankes“. Schreib morgens eine Zeile oder sammle den ganzen Tag über Momente. Dein Dankbarkeitstagebuch bleibt auf deinem Handy, und du brauchst kein Konto.
+Tackbok bedeutet auf Schwedisch „Buch des Dankes“. Schreib morgens eine Zeile oder sammle den ganzen Tag über Momente. Dein Dankbarkeitstagebuch bleibt auf deinem Handy, und du brauchst kein Konto.
 
 PRIVAT VON ANFANG AN
 • Dein Tagebuch wird auf deinem Gerät gespeichert
-• Ohne Konto, ohne Werbung, ohne Abo
+• Eine Tagebuch-App ohne Abo, ohne Werbung und ohne Konto
 • Open Source unter der Apache-2.0-Lizenz
 • Anonyme Statistiken sind freiwillig und standardmäßig ausgeschaltet
 
 HALTE DEN GANZEN MOMENT FEST
 • Schreib so viele Einträge, wie du möchtest
 • Ergänze dein Tagebuch um Fotos und Sprachnotizen
-• Halte deine Stimmung fest und ordne Einträge mit Tags
-• Finde sanfte Schreibimpulse, wenn dir die Ideen fehlen
+• Erfasse deine Stimmung und ordne Einträge mit Tags
+• Lass dich von Schreibimpulsen inspirieren, wenn dir nichts einfällt
 
 SCHAU AUF DEINEN WEG ZURÜCK
-Dein Stimmungsverlauf, Serien, eine Jahresübersicht, Meilensteine zum Feiern und Erinnerungen an diesen Tag aus früheren Jahren. So siehst du ganz in Ruhe, wie sich dein Wohlbefinden entwickelt.
+Dein Stimmungsverlauf, Schreibserien, eine Jahresübersicht, Meilensteine, die du feiern kannst, und Erinnerungen an denselben Tag in früheren Jahren. So siehst du ganz in Ruhe, wie sich dein Wohlbefinden entwickelt.
 
 GANZ NACH DEINEM GESCHMACK
 Über 25 Designs, darunter illustrierte und festliche, dazu verschiedene Schriftarten und App-Symbole. Wenn du möchtest, erinnert dich Tackbok jeden Tag sanft ans Schreiben. Die App gibt es in 14 Sprachen.
@@ -578,7 +578,7 @@ Die Tagebuch-App funktioniert komplett offline. Exportiere Sicherungen und stell
 UNTERSTÜTZE UNABHÄNGIGE ENTWICKLUNG
 Mit freiwilligen Einmalkäufen kannst du Tackbok unterstützen. Sie schalten nichts zusätzlich frei: Alle bekommen dasselbe vollständige Dankbarkeitstagebuch.
 
-Mehr erfährst du auf tackbok.org. Auf GitHub kannst du mitmachen.
+Mehr erfährst du auf tackbok.org. Auf GitHub kannst du mitwirken.
 
 ---
 
@@ -596,4 +596,4 @@ What's new uses Play's 500 limit; the App Store allows 4000.
 | fr   | 30            | 20            | 156                    | 96             | 79                     | 500              | 1737               |
 | ru   | 30            | 27            | 121                    | 94             | 77                     | 496              | 1637               |
 | pt   | 28            | 26            | 135                    | 96             | 80                     | 500              | 1694               |
-| de   | 30            | 29            | 134                    | 98             | 79                     | 497              | 1882               |
+| de   | 30            | 30            | 134                    | 95             | 79                     | 500              | 1927               |
