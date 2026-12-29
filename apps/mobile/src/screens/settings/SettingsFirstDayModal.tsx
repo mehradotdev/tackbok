@@ -13,7 +13,6 @@ interface SettingsFirstDayModalProps {
   onValueChange: (day: FirstDayOfWeek) => void;
 }
 
-// TODO: Implement actual calendar integration
 export function SettingsFirstDayModal({
   visible,
   onClose,

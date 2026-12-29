@@ -89,7 +89,7 @@ export class ClockAheadError extends Error {
  *   its clock is fixed (its context keeps them), so it is refused until
  *   real time comes within the bound of them. A new device ID alone does not
  *   help: recovery is a new ID, a fresh state from Drive, and this device's
- *   shown values written again as new writes. That is engine work (P6/P8).
+ *   shown values written again as new writes (`continueAsNewDevice`).
  */
 export function assertNotAhead(
   remote: { ctx: VersionVector; roster: Readonly<Record<string, number>> },

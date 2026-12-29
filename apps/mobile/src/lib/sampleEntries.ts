@@ -27,7 +27,7 @@ import {
  * voice memos use, so viewing, export/backup and deletion need no special-casing.
  */
 
-// Original, repo-generated assets — see assets/samples/README.md.
+// Original assets, made for this repo.
 const SAMPLE_PHOTO_MODULES: number[] = [
   require('../../assets/samples/sample-photo-1.jpg'),
   require('../../assets/samples/sample-photo-2.jpg'),

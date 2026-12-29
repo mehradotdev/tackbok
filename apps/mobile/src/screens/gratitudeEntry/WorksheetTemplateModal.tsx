@@ -112,11 +112,6 @@ export function WorksheetTemplateModal({ onApplyTemplate }: WorksheetTemplateMod
 
   const renderEditorView = () => (
     <View className="px-4 py-4 gap-4">
-      {/* TODO: remove the below text string from translations */}
-      {/* <Text className="text-sm text-foreground/75 leading-5">
-        {t('Use this template to pre-fill the body of new gratitude entries')}
-      </Text> */}
-
       <Textarea
         ref={textareaRef}
         className="min-h-32 max-h-60 rounded-xl border border-border bg-card p-4 text-base leading-6"

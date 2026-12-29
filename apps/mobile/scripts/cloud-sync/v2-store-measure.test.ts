@@ -81,7 +81,7 @@ function fill(device: SqliteDevice, rng: Random) {
     ].sort();
     const photos = rng.chance(0.15) ? rng.int(1, 3) : 0;
     const assets = Array.from({ length: photos }, (_, p) => ({
-      type: 'image',
+      type: 'IMAGE',
       uri: `photos/${id}-${p}.jpg`,
       assetId: `${id}-photo-${p}`,
     }));

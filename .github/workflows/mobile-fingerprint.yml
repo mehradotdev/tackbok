@@ -45,7 +45,7 @@ jobs:
           # in a pathspec, so that folder needs its own diff.
           changed_files=$(
             git diff --name-only --no-renames "$base_sha" HEAD -- \
-              apps/mobile/ ':!apps/mobile/src/' ':!apps/mobile/docs/' \
+              apps/mobile/ ':!apps/mobile/src/' \
               ':!apps/mobile/__mocks__/' ':!apps/mobile/**/*.md' \
               package.json bun.lock bunfig.toml patches/ \
               .github/workflows/mobile-fingerprint.yml

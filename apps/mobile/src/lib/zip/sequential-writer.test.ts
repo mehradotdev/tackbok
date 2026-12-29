@@ -209,9 +209,8 @@ describe('createZipWriter', () => {
   });
 
   test('emits ZIP64 directory metadata when entry count reaches the classic sentinel', async () => {
-    // TODO: Add a manual workstation end-to-end check for exact UINT32_MAX entry
-    // sizes and offsets. CI cannot cheaply stream a multi-GB boundary fixture, so
-    // this suite only covers the classic EOCD sentinel boundary.
+    // Only the entry count boundary is tested here. Entry sizes and offsets of
+    // exactly UINT32_MAX are not, since CI can't cheaply stream a multi-GB file.
     const { sink, getBytes } = createMemorySink();
     const writer = createZipWriter(sink);
 
