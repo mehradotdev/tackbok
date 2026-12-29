@@ -1,0 +1,27 @@
+{
+  "01-journal": {
+    "title": "Dein Tagebuch\nder Dankbarkeit"
+  },
+  "02-memories": {
+    "title": "Foto behalten.\nStimme bewahren."
+  },
+  "03-themes": {
+    "title": "Finde den Look,\nder zu dir passt"
+  },
+  "04-customize": {
+    "title": "Jedes Detail so,\nwie du es magst"
+  },
+  "05-prompts": {
+    "title": "Eine kleine Hilfe\nfür den Anfang"
+  },
+  "06-revisit": {
+    "title": "Schöne Momente\nneu entdecken"
+  },
+  "07-backup": {
+    "title": "Sicherung in\ndeinem eigenen\nGoogle Drive"
+  },
+  "08-yours": {
+    "title": "Keine Werbung.\nNur dein Tagebuch.",
+    "tagline": "Offline. Kostenlos. Privat."
+  }
+}
