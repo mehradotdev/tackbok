@@ -21,6 +21,7 @@ const mockClearPending = jest.fn();
 const mockRunPending = jest.fn(async (_mode: string) => {});
 let mockPending: { source: 'tackbok'; uri: string } | null = null;
 
+jest.mock('~/lib/analytics', () => ({ track: jest.fn() }));
 jest.mock('expo-localization', () => ({
   getLocales: () => [{ languageTag: 'en-US', regionCode: 'US' }],
 }));

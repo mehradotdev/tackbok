@@ -1,5 +1,6 @@
 import { CloudConnectionChangedError } from './connectionLifecycle';
 import {
+  createProductionSyncRuntime,
   getProductionCloudSyncActivity,
   runProductionBackgroundPass,
   setProductionCloudSyncActivity,
@@ -31,7 +32,10 @@ let mockSettings: {
 jest.mock('~/lib/settings', () => ({
   useSettingsStore: { getState: () => mockSettings },
 }));
-jest.mock('expo-network', () => ({}));
+jest.mock('expo-network', () => ({
+  addNetworkStateListener: () => ({ remove: () => {} }),
+  getNetworkStateAsync: async () => ({ isConnected: true }),
+}));
 jest.mock('../auth/secureTokenStore', () => ({
   needsGoogleKeychainMigration: async () => false,
   migrateGoogleKeychainAccessibility: jest.fn(),
@@ -130,6 +134,18 @@ test('an engine built after the deadline never syncs', async () => {
 
   await expect(runProductionBackgroundPass(controller.signal)).resolves.toBe(true);
   expect(mockTrack).not.toHaveBeenCalledWith('cloud_sync_succeeded', expect.anything());
+});
+
+test('starting sync for a backup that is already connected is not a new connection', async () => {
+  mockCreateEngine.mockResolvedValue({
+    provider: { kind: 'google-drive' },
+    sync: async () => ({ pulled: 0, pushed: 0 }),
+  });
+  const runtime = createProductionSyncRuntime();
+  await runtime.start();
+  runtime.stop();
+  expect(mockTrack).toHaveBeenCalledWith('cloud_sync_started', expect.anything());
+  expect(mockTrack).not.toHaveBeenCalledWith('cloud_sync_connected', expect.anything());
 });
 
 test('a restore that has no journal yet shows its check; later checks stay quiet', () => {

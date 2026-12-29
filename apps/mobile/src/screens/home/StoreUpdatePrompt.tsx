@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Linking } from 'react-native';
+import { track } from '~/lib/analytics';
 import { useTranslation } from '~/lib/i18n';
 import { setNotNowVersion, type StoreUpdatePrompt as Prompt } from '~/lib/storeUpdate';
 import { toast } from '~/components/ui/toast';
@@ -39,6 +40,7 @@ export function StoreUpdatePrompt({ blocked }: { blocked: boolean }) {
 
   const update = async () => {
     if (!prompt || !answer()) return;
+    track('store_update_answered', { source: 'home_sheet', answer: 'update' });
     const { storeUrl } = prompt;
     await close();
     await Linking.openURL(storeUrl).catch(() => {
@@ -48,6 +50,7 @@ export function StoreUpdatePrompt({ blocked }: { blocked: boolean }) {
 
   const notNow = () => {
     if (!prompt || !answer()) return;
+    track('store_update_answered', { source: 'home_sheet', answer: 'not_now' });
     if (!prompt.required) void setNotNowVersion(prompt.latest);
     void close();
   };
@@ -55,6 +58,7 @@ export function StoreUpdatePrompt({ blocked }: { blocked: boolean }) {
   return (
     <OpeningHomeSheetView
       sheet={sheet}
+      onDidPresent={() => track('store_update_shown')}
       onDidDismiss={onDidDismiss}
       content={
         prompt && {

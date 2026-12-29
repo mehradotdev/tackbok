@@ -87,7 +87,6 @@ test('a cancelled pass is not recorded as a sync failure', async () => {
         }),
     }),
     analytics: {
-      connected: () => {},
       started: () => {},
       succeeded: () => {},
       failed,
@@ -120,7 +119,7 @@ test('a cancelled pass is not recorded as a sync failure', async () => {
     },
     readiness: { isReady: async () => true, retryBackfill: async () => {} },
     createEngine: async () => ({ provider: { kind: 'google-drive' }, sync: stopped }),
-    analytics: { connected: () => {}, started: () => {}, succeeded: () => {}, failed },
+    analytics: { started: () => {}, succeeded: () => {}, failed },
   });
   await stopRuntime.start();
   const stoppedRun = stopRuntime.run('manual');

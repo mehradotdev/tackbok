@@ -98,7 +98,7 @@ export function useBackupImportFlow(
         onProgress: (progress: BackupImportProgress) => void,
       ) => Promise<BackupImportSummary>,
       initialProgress?: BackupImportProgress,
-    ) => {
+    ): Promise<boolean> => {
       setImportSummary(null);
       if (initialProgress) {
         setImportProgress(initialProgress);
@@ -109,6 +109,7 @@ export function useBackupImportFlow(
           setImportProgress(progress);
         });
         await finishImport(source, summary);
+        return true;
       } catch (error) {
         setImportProgress(null);
         track('import_failed', { source });
@@ -119,6 +120,7 @@ export function useBackupImportFlow(
               ? error.message
               : t('backup.importFailed');
         toast.error(message);
+        return false;
       }
     },
     [finishImport, t],
@@ -158,7 +160,7 @@ export function useBackupImportFlow(
 
       const source = selection.source;
       setPendingImportSelection(null);
-      await runImportFlow(
+      const imported = await runImportFlow(
         source,
         (onProgress) =>
           source === 'tackbok'
@@ -171,6 +173,9 @@ export function useBackupImportFlow(
             : importFromGratitudeAppBackup(selection.uri, mode, onProgress),
         createImportProgressForSource(source, 'reading', 0.05),
       );
+      if (imported && selection.fromHistory) {
+        track('backup_history_used', { action: 'restore' });
+      }
     },
     [pendingImportSelection, runImportFlow],
   );

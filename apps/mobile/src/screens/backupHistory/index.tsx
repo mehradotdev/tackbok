@@ -3,6 +3,7 @@ import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native'
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight } from 'lucide-react-native';
+import { track } from '~/lib/analytics';
 import { useTranslation } from '~/lib/i18n';
 import { formatLocalizedDate, formatLocalizedTime } from '~/lib/i18n/dateFormatting';
 import type { TranslationFunction } from '~/lib/i18n';
@@ -145,6 +146,7 @@ export default function BackupHistoryScreen() {
         item.snapshotId,
         fileDay(item.createdAt),
       );
+      track('backup_history_used', { action: 'export' });
       toast.success(t('cloud.history.exported'));
       if (missingMedia > 0) toast.info(t('cloud.history.missingMedia'));
     });
