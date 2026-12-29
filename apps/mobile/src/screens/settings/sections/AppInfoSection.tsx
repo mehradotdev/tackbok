@@ -15,6 +15,7 @@ import {
   RotateCcw,
   RefreshCw,
 } from 'lucide-react-native';
+import { track } from '~/lib/analytics';
 import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
 import {
@@ -89,6 +90,7 @@ export function AppInfoSection() {
   };
 
   const openStore = (storeUrl: string) => {
+    track('store_update_answered', { source: 'app_info', answer: 'update' });
     Linking.openURL(storeUrl).catch(() => {
       toast.error(t('appInfo.unableToOpenTheStore'));
     });

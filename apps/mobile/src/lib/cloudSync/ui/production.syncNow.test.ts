@@ -11,6 +11,7 @@ const mockUpdateVault = jest.fn(async () => {});
 // A connection change, such as Pause, starting at this point.
 const changeConnection = () => mockLifecycle.change(async () => undefined);
 
+jest.mock('~/lib/analytics', () => ({ track: jest.fn() }));
 jest.mock('../runtime/installBinding', () => ({
   ensureInstallBoundDeviceId: async () => {},
 }));

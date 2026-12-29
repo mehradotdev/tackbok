@@ -1,3 +1,4 @@
+import { track } from '~/lib/analytics';
 import { deriveCloudRestoreMilestone } from './restoreMilestone';
 import {
   prepareGoogleDriveConnection,
@@ -171,12 +172,17 @@ test('setup disables the old attachment before authorization and restarts only a
   const connection = await prepareGoogleDriveConnection();
   expect(mockEvents).toEqual(['disabled', 'authorize']);
   expect(mockRestart).not.toHaveBeenCalled();
+  expect(track).not.toHaveBeenCalled();
   await completeGoogleDriveConnection({
     origin: 'settings',
     connection,
     createNew: true,
   });
   expect(mockEvents).toEqual(['disabled', 'authorize', 'commit', 'restart']);
+  expect(track).toHaveBeenCalledTimes(1);
+  expect(track).toHaveBeenCalledWith('cloud_sync_connected', {
+    provider: 'google-drive',
+  });
   expect(mockSettings.setCloudRestore).toHaveBeenCalledWith(null);
   expect(mockSettings.setHasCompletedOnboarding).not.toHaveBeenCalled();
   const stops = mockStop.mock.calls.length;
@@ -324,6 +330,7 @@ test('a failed commit never completes onboarding or records a restore', async ()
       vaultId: 'vault-a',
     }),
   ).rejects.toThrow('commit failed');
+  expect(track).not.toHaveBeenCalled();
   expect(mockSettings.setHasCompletedOnboarding).not.toHaveBeenCalled();
   expect(mockSettings.setCloudRestore).not.toHaveBeenCalled();
   expect(mockRestart).not.toHaveBeenCalled();

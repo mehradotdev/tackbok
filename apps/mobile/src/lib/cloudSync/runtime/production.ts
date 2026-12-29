@@ -220,7 +220,6 @@ export function createProductionSyncRuntime(
     waitForConnectionChange: () => cloudConnectionLifecycle.waitForChanges(),
     addMutationListener: addCloudSyncMutationListener,
     analytics: {
-      connected: (provider) => track('cloud_sync_connected', { provider }),
       started: (trigger) => track('cloud_sync_started', { trigger }),
       succeeded: (payload) => track('cloud_sync_succeeded', payload),
       failed: (category) => track('cloud_sync_failed', { category }),

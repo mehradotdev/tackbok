@@ -4,6 +4,7 @@ import type { StoreUpdatePrompt as Prompt } from '~/lib/storeUpdate';
 import { StoreUpdatePrompt } from './StoreUpdatePrompt';
 import { resetOpeningHomeSheet } from './useOpeningHomeSheet';
 
+jest.mock('~/lib/analytics', () => ({ track: jest.fn() }));
 jest.mock('react-native', () => ({
   View: 'View',
   ScrollView: 'ScrollView',

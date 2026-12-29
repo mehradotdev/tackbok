@@ -56,7 +56,7 @@ function setup(options: { osTime?: { remainingMs: number | null } | null } = {})
       onMutation = listener;
       return { remove: () => {} };
     },
-    analytics: { connected: () => {}, started: () => {}, succeeded: () => {}, failed },
+    analytics: { started: () => {}, succeeded: () => {}, failed },
   });
   return {
     runtime,

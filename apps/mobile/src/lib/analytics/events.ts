@@ -50,6 +50,7 @@ export const SCREEN_ROUTE_MAP = {
   '/settings': 'settings',
   '/support': 'support',
   '/cloud-backup': 'cloud_backup',
+  '/backup-history': 'backup_history',
   '/other-versions': 'other_versions',
 } as const;
 
@@ -179,6 +180,14 @@ export type AnalyticsEvents = {
     // and CountBucket would collapse nearly all values into '1-10'.
     tag_count: number;
     char_bucket: CharBucket;
+    /**
+     * The saved title is a prompt the user picked while writing (Add/New prompt
+     * or the prompt list). False for one filled in for them and left as it was
+     * (automatically, or from a reminder), and for a picked prompt they reworded.
+     */
+    prompt_chosen: boolean;
+    /** "Start writing" added the worksheet and the saved text still has part of it. */
+    worksheet_used: boolean;
   };
   entry_deleted: undefined;
   search_used: undefined;
@@ -189,8 +198,21 @@ export type AnalyticsEvents = {
   import_completed: { source: ImportSource; entry_bucket: CountBucket };
   import_failed: { source: ImportSource };
   backup_exported: undefined;
+  /** An older cloud backup was exported, or its import finished. */
+  backup_history_used: { action: 'export' | 'restore' };
   reminder_enabled: undefined;
   reminder_disabled: undefined;
+  /** A reminder notification was tapped; once per tap. */
+  reminder_opened: undefined;
+  /** The "new version" sheet on Home came up. Swiped away, it gets no answer. */
+  store_update_shown: undefined;
+  /** 'not_now' only exists on the Home sheet. */
+  store_update_answered: {
+    source: 'home_sheet' | 'profile_card' | 'app_info';
+    answer: 'update' | 'not_now';
+  };
+  whats_new_opened: undefined;
+  /** Backup setup finished, also after a disconnect; not the Reconnect button or an app start. */
   cloud_sync_connected: { provider: 'google-drive' | 'dropbox' };
   cloud_sync_started: { trigger: CloudSyncTrigger };
   cloud_sync_succeeded: {
@@ -247,8 +269,13 @@ const ANALYTICS_EVENT_CATALOG = {
   import_completed: true,
   import_failed: true,
   backup_exported: true,
+  backup_history_used: true,
   reminder_enabled: true,
   reminder_disabled: true,
+  reminder_opened: true,
+  store_update_shown: true,
+  store_update_answered: true,
+  whats_new_opened: true,
   cloud_sync_connected: true,
   cloud_sync_started: true,
   cloud_sync_succeeded: true,

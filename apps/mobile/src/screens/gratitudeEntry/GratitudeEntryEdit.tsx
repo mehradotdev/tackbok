@@ -221,6 +221,10 @@ function GratitudeEntryEditForm({
   const titleInputRef = useRef<TextInputInstance>(null);
   const contentInputRef = useRef<TextInputInstance>(null);
   const hasPromptTitle = title.length > 0;
+  // For analytics only, as yes/no: the last prompt the user picked here, and the
+  // worksheet they added. The texts themselves are never sent.
+  const chosenPrompt = useRef<string | null>(null);
+  const appliedWorksheet = useRef<string | null>(null);
 
   // Auto-open mood modal for new entries (run once on mount).
   // We wait for 'transitionEnd' so iOS doesn't throw "No presenting view
@@ -470,6 +474,11 @@ function GratitudeEntryEditForm({
           has_mood: mood !== null,
           tag_count: selectedTagIds.length,
           char_bucket: toCharBucket(title.trim().length + content.trim().length),
+          prompt_chosen: !!title.trim() && title.trim() === chosenPrompt.current?.trim(),
+          worksheet_used:
+            appliedWorksheet.current
+              ?.split('\n')
+              .some((line) => !!line.trim() && content.includes(line.trim())) ?? false,
         });
         // The milestone card already confirms the save; a toast would sit on
         // top of its confetti.
@@ -536,6 +545,7 @@ function GratitudeEntryEditForm({
       // Focus the title input only on first prompt ("Add Prompt" state)
       const shouldFocus = !title;
       setTitle(nextPrompt);
+      chosenPrompt.current = nextPrompt;
       if (shouldFocus) {
         setIsTitleFocused(true);
       }
@@ -871,15 +881,21 @@ function GratitudeEntryEditForm({
       {/* Modals — rendered at root level so BottomSheet backdrop covers full screen */}
       <MoodModal value={mood} onChange={setMood} />
 
-      <PromptLibraryModal onPromptSelect={setTitle} />
+      <PromptLibraryModal
+        onPromptSelect={(promptTitle) => {
+          setTitle(promptTitle);
+          chosenPrompt.current = promptTitle;
+        }}
+      />
 
       <WorksheetTemplateModal
-        onApplyTemplate={() =>
+        onApplyTemplate={() => {
+          appliedWorksheet.current = resolvedWorksheetTemplate;
           setContent((prev) => {
             if (!prev.trim()) return resolvedWorksheetTemplate;
             return `${prev}\n${resolvedWorksheetTemplate}`;
-          })
-        }
+          });
+        }}
       />
 
       <TagsModal

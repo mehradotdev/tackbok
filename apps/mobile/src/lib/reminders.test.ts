@@ -1,10 +1,16 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
+import { createElement } from 'react';
+import { act, create } from 'react-test-renderer';
+import { track } from '~/lib/analytics';
+
 const mockFailIds = new Set<string>();
 let mockGetAllCalls = 0;
 let mockAppStateListener: ((state: string) => void) | undefined;
 let mockMutationListener: (() => void) | undefined;
 const mockScheduled = new Map<string, { trigger: { date: Date }; body: string }>();
 let mockEntriesToday: unknown[] = [];
+let mockLastResponse: unknown = null;
+let mockTapListener: ((response: unknown) => void) | undefined;
 const mockSettings = {
   dailyReminderEnabled: true,
   reminderTime: '21:00',
@@ -27,6 +33,11 @@ jest.mock('expo-notifications', () => ({
   SchedulableTriggerInputTypes: { DATE: 'date', DAILY: 'daily' },
   getPermissionsAsync: async () => ({ granted: true }),
   setNotificationHandler: jest.fn(),
+  getLastNotificationResponseAsync: async () => mockLastResponse,
+  addNotificationResponseReceivedListener: (listener: (response: unknown) => void) => {
+    mockTapListener = listener;
+    return { remove: () => {} };
+  },
   setNotificationChannelAsync: jest.fn(),
   getAllScheduledNotificationsAsync: async () => {
     mockGetAllCalls++;
@@ -50,6 +61,7 @@ jest.mock('expo-notifications', () => ({
 }));
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageTag: 'en' }] }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+jest.mock('~/lib/analytics', () => ({ track: jest.fn() }));
 jest.mock('~/lib/settings', () => ({
   useSettingsStore: { getState: () => mockSettings, subscribe: jest.fn() },
 }));
@@ -80,6 +92,7 @@ const {
   planReminderTimes,
   resyncReminder,
   scheduleDailyReminder,
+  useReminderTapObserver,
   REMINDER_DAYS,
 } = require('./reminders') as typeof import('./reminders');
 
@@ -318,4 +331,37 @@ describe('scheduling', () => {
     await resyncReminder();
     expect(mockScheduled.size).toBe(0);
   });
+});
+
+test('a reminder tap counts once, even when a remounted root is handed it again', async () => {
+  const tapOn = (day: string, date: number) => ({
+    notification: {
+      date,
+      request: { identifier: `daily-reminder-${day}`, content: { data: {} } },
+    },
+  });
+  const Observer = () => {
+    useReminderTapObserver();
+    return null;
+  };
+  const mount = async () => {
+    let root!: ReturnType<typeof create>;
+    await act(async () => {
+      root = create(createElement(Observer));
+    });
+    return root;
+  };
+
+  (await mount()).unmount();
+  expect(track).not.toHaveBeenCalled();
+
+  mockLastResponse = tapOn('2026-12-08', 1);
+  (await mount()).unmount();
+  await mount();
+  mockTapListener?.(mockLastResponse);
+  expect(track).toHaveBeenCalledTimes(1);
+  expect(track).toHaveBeenCalledWith('reminder_opened');
+
+  mockTapListener?.(tapOn('2026-12-09', 2));
+  expect(track).toHaveBeenCalledTimes(2);
 });

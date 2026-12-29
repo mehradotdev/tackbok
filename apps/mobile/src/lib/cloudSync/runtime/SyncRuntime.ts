@@ -70,7 +70,6 @@ export interface RuntimeReadiness {
 }
 
 export interface RuntimeAnalytics {
-  connected(provider: 'google-drive' | 'dropbox'): void;
   started(trigger: CloudSyncTrigger): void;
   succeeded(payload: {
     duration_bucket: ReturnType<typeof toCloudSyncDurationBucket>;
@@ -546,7 +545,6 @@ export class SyncRuntime {
         if (this.stopped || lifecycle !== this.lifecycle) return;
         this.engine = engine;
         if (this.engine) {
-          this.options.analytics?.connected(this.engine.provider.kind);
           if (this.active) {
             this.lastForegroundAt = (this.options.now ?? Date.now)();
             await this.run('app-active');

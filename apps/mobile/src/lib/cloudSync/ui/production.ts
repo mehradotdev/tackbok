@@ -15,6 +15,7 @@ import {
   syncProviderState,
   tags,
 } from '~/db';
+import { track } from '~/lib/analytics';
 import { deleteAllPhotos } from '~/lib/photoUtils';
 import { deleteAllVoiceMemos } from '~/lib/voiceMemoUtils';
 import { useSettingsStore } from '~/lib/settings';
@@ -526,6 +527,7 @@ async function completeGoogleDriveConnectionImpl(options: {
   // fallible cleanup, so a later cancel can never put the old account back.
   pendingConnection = null;
   connectionSetupInProgress = false;
+  track('cloud_sync_connected', { provider: 'google-drive' });
   // The committed backup is active, so a guard left behind (by a crash or a
   // failed delete) is inert and startup reconciliation clears it.
   try {

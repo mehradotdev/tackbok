@@ -25,11 +25,13 @@ export interface OpeningHomeSheetContent {
 export function OpeningHomeSheetView({
   sheet,
   content,
+  onDidPresent,
   onDidDismiss,
 }: {
   sheet: RefObject<TrueSheet | null>;
   /** Null while nothing is offered. */
   content: OpeningHomeSheetContent | null;
+  onDidPresent: () => void;
   onDidDismiss: () => void;
 }) {
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -79,6 +81,7 @@ export function OpeningHomeSheetView({
       footer={buttons}
       footerOptions={{ position: 'absolute' }}
       footerStyle={sheetStyle.backgroundStyle}
+      onDidPresent={onDidPresent}
       onDidDismiss={onDidDismiss}
       maxContentWidth={Platform.OS === 'android' ? 480 : undefined}>
       <BackdropCover />

@@ -37,6 +37,7 @@ import { TrueSheet } from '@lodev09/react-native-true-sheet';
 import { useCSSVariable } from 'uniwind';
 import { cn } from 'tailwind-variants';
 import { DEFAULT_THEME_SHEET_RADIUS } from '~/lib/theme/themes';
+import { track } from '~/lib/analytics';
 import { useTranslation } from '~/lib/i18n';
 import { useSettingsStore } from '~/lib/settings';
 import { markFeatureFound, markNewDotSeen, useNewDot } from '~/lib/newFeatures';
@@ -551,6 +552,7 @@ export function SettingsBottomSheet({ cloudConfigured }: { cloudConfigured: bool
 
   const handleStoreUpdate = () => {
     if (!storeUpdate) return;
+    track('store_update_answered', { source: 'profile_card', answer: 'update' });
     Linking.openURL(storeUpdate.storeUrl).catch(() => {
       toast.error(t('appInfo.unableToOpenTheStore'), { useModal: true });
     });
@@ -558,6 +560,7 @@ export function SettingsBottomSheet({ cloudConfigured }: { cloudConfigured: bool
 
   const handleSeeWhatsNew = () => {
     setWhatsNewCard(null);
+    track('whats_new_opened');
     Linking.openURL(CHANGELOG_URL).catch(() => {});
   };
 

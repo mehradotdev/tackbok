@@ -7,6 +7,7 @@ import type { StoreUpdatePrompt } from '~/lib/storeUpdate';
 import { AppInfoSection } from './AppInfoSection';
 
 const mockToast = { success: jest.fn(), error: jest.fn(), info: jest.fn() };
+jest.mock('~/lib/analytics', () => ({ track: jest.fn() }));
 jest.mock('~/components/ui/toast', () => ({
   get toast() {
     return mockToast;

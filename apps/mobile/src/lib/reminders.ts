@@ -5,6 +5,7 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance, IosAuthorizationStatus } from 'expo-notifications';
 import { getLocales } from 'expo-localization';
 import { router, type Href } from 'expo-router';
+import { track } from '~/lib/analytics';
 import { useSettingsStore } from '~/lib/settings';
 import {
   getEffectiveSupportedLocale,
@@ -364,7 +365,20 @@ export function initReminders(): void {
   void resyncReminder();
 }
 
+// Kept for this JS runtime only, like the native side keeps its last response: a
+// remounted root (Android, reopened after Back) is handed the same tap again.
+let countedTap: string | undefined;
+
+function countReminderTap({ notification }: Notifications.NotificationResponse) {
+  const { identifier } = notification.request;
+  const tap = `${identifier} ${notification.date}`;
+  if (!isReminderId(identifier) || tap === countedTap) return;
+  countedTap = tap;
+  track('reminder_opened');
+}
+
 function redirectFromNotification(response: Notifications.NotificationResponse | null) {
+  if (response) countReminderTap(response);
   const url = response?.notification.request.content.data?.url;
   if (typeof url === 'string' && url.startsWith('/')) {
     router.push(url as Href);
