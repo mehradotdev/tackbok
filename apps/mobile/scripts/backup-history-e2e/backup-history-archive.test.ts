@@ -25,7 +25,7 @@ import { dirname, join } from 'node:path';
 import { expoFiles } from '../cloud-sync/sim/expoFiles';
 import { sha256Bytes } from '../../src/lib/cloudSync/snapshot/sha256';
 import { canonicalize } from '../../src/lib/cloudSync/snapshot/canonical';
-import { encodeZipArchiveBytes } from '../../src/lib/zip/core';
+import { buildZip } from '../../src/lib/zip/test-utils';
 
 import {
   BunSyncDatabase,
@@ -503,7 +503,7 @@ describe('a damaged backup file', () => {
   const json = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
 
   /** Overwrites from a backup of e1 with one bit flipped in the file `damaged`. */
-  function importDamaged(target: Device, damaged: string, photoId?: string) {
+  async function importDamaged(target: Device, damaged: string, photoId?: string) {
     // Photos first: their paths are found below, not the ones in entries.json.
     const files: Record<string, Uint8Array> = {
       'media/a.jpg': GOOD,
@@ -526,7 +526,7 @@ describe('a damaged backup file', () => {
       'data/custom-prompts.json': json([]),
       'data/profile.json': json({ name: null, imagePath: 'media/me.jpg' }),
     };
-    const zip = Buffer.from(encodeZipArchiveBytes(files, true));
+    const zip = Buffer.from(await buildZip(files, true));
     // Entries are stored as is, each right after its name.
     const start = zip.indexOf(damaged) + damaged.length;
     zip[damaged.endsWith('.json') ? zip.indexOf('From', start) : start + 3] ^= 4;

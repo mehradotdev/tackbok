@@ -1,8 +1,4 @@
-import {
-  parseZipArchive,
-  readZipEntryBytes,
-  readZipEntryText,
-} from './reader/memory-reader';
+import { openZipReader } from './reader/random-access-reader';
 import { parseLocalFileHeader } from './core/zip-parser';
 import {
   createZipWriter,
@@ -14,32 +10,10 @@ import { computeCrc32 } from './core/crc32';
 import {
   ZIP64_END_OF_CENTRAL_DIRECTORY_LOCATOR_SIGNATURE,
   ZIP64_END_OF_CENTRAL_DIRECTORY_SIGNATURE,
+  createMemorySink,
+  createMemoryZipReaderSource,
   findEndOfCentralDirectoryOffset,
 } from './test-utils';
-
-function createMemorySink(): { sink: ZipOutputSink; getBytes(): Uint8Array } {
-  const chunks: Uint8Array[] = [];
-
-  return {
-    sink: {
-      async write(bytes: Uint8Array): Promise<void> {
-        chunks.push(bytes.slice());
-      },
-    },
-    getBytes(): Uint8Array {
-      const size = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
-      const data = new Uint8Array(size);
-      let offset = 0;
-
-      for (const chunk of chunks) {
-        data.set(chunk, offset);
-        offset += chunk.length;
-      }
-
-      return data;
-    },
-  };
-}
 
 function createChunkSource(bytes: Uint8Array, chunkSize = 3) {
   return {
@@ -77,10 +51,10 @@ describe('createZipWriter', () => {
     await writer.addStored('media/photo.jpg', createChunkSource(largeAsset, 1024));
     await writer.close();
 
-    const archive = parseZipArchive(getBytes());
+    const archive = await openZipReader(createMemoryZipReaderSource(getBytes()));
 
-    expect(readZipEntryText(archive, 'manifest.json')).toBe('{"ok":true}');
-    expect(readZipEntryBytes(archive, 'media/photo.jpg')).toEqual(largeAsset);
+    expect(await archive.readEntryText('manifest.json')).toBe('{"ok":true}');
+    expect(await archive.readEntryBytes('media/photo.jpg')).toEqual(largeAsset);
   });
 
   test('compresses a large entry in pieces that read back as one entry', async () => {
@@ -105,7 +79,8 @@ describe('createZipWriter', () => {
     // own readers don't).
     const crc = computeCrc32(new TextEncoder().encode(text), 0, text.length);
     expect(readUint(bytes, 14)).toBe(crc);
-    expect(readZipEntryText(parseZipArchive(bytes), 'data/entries.json')).toBe(text);
+    const archive = await openZipReader(createMemoryZipReaderSource(bytes));
+    expect(await archive.readEntryText('data/entries.json')).toBe(text);
   });
 
   test('stores already-compressed addBytes entries without deflate', async () => {
@@ -131,10 +106,10 @@ describe('createZipWriter', () => {
     ]);
     await writer.close();
 
-    const archive = parseZipArchive(getBytes());
+    const archive = await openZipReader(createMemoryZipReaderSource(getBytes()));
 
-    expect(readZipEntryBytes(archive, 'media/photo.jpg')).toEqual(largeAsset);
-    expect(readZipEntryText(archive, 'manifest.json')).toBe('{"ok":true}');
+    expect(await archive.readEntryBytes('media/photo.jpg')).toEqual(largeAsset);
+    expect(await archive.readEntryText('manifest.json')).toBe('{"ok":true}');
   });
 
   test('aborts the writer after a sink write fails mid-entry', async () => {

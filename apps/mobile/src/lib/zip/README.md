@@ -10,7 +10,8 @@ supports ZIP64, and needs no third-party ZIP package. App code imports from
 - ZIP and ZIP64, reading and writing
 - Stored and DEFLATE-compressed entries
 - UTF-8 file names, with CP437 when reading older archives
-- One bounded gzip member in memory: `encodeGzip` and `decodeGzipBounded`
+- One bounded gzip member in memory: `encodeGzip` and `decodeGzipBounded`, imported
+  from `~/lib/zip/core/gzip-codec`
 
 Not supported: encryption, multi-disk archives, other compression methods, archives
 with more than 500,000 files, and gzip files with several members.
@@ -52,13 +53,6 @@ await zip.close();
 - `addText` and `addBytes` hold the entry in memory. Above 256 KiB they compress it in
   pieces with pauses, so the app keeps responding. File types that are already
   compressed are stored as they are (`compression-policy.ts`).
-
-## In-memory helpers (tests only)
-
-`parseZipArchive` and the `readZipEntry*` functions (`~/lib/zip/reader/memory-reader`)
-and `createMemoryZipWriter` (`~/lib/zip/writer/memory-writer`) hold the whole archive
-in memory, with a limit of about 2 GiB. They are for tests and fixtures, and
-`~/lib/zip` leaves them out on purpose so that app code does not use them.
 
 ## Layers
 
