@@ -64,7 +64,6 @@ export function decodeUtf8Strict(bytes: Uint8Array): string {
 
 class StrictJsonParser {
   private index = 0;
-  private nodes = 0;
   private readonly numberPattern = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
 
   constructor(private readonly source: string) {}
@@ -79,18 +78,10 @@ class StrictJsonParser {
     return value;
   }
 
-  private countNode(): void {
-    this.nodes++;
-    if (this.nodes > SNAPSHOT_CAPS.jsonNodes) {
-      invalid('json-node-cap', 'JSON node cap exceeded');
-    }
-  }
-
   private parseValue(depth: number): unknown {
     if (depth > SNAPSHOT_CAPS.jsonDepth) {
       invalid('json-depth-cap', 'JSON nesting depth cap exceeded');
     }
-    this.countNode();
     const char = this.source[this.index];
     if (char === '{') return this.parseObject(depth);
     if (char === '[') return this.parseArray(depth);
@@ -116,7 +107,6 @@ class StrictJsonParser {
         invalid('invalid-json', `Expected object key at ${this.index}`);
       }
       const key = this.parseString();
-      this.countNode();
       if (keys.has(key)) invalid('duplicate-key', `Duplicate JSON key ${key}`);
       keys.add(key);
       this.skipWhitespace();
@@ -227,6 +217,11 @@ class StrictJsonParser {
   }
 }
 
+/**
+ * Has no cap on the number of values: callers bound the size in bytes, as the
+ * writer does. A count that only the reader checked made backups of journals
+ * over about 30,000 entries unreadable.
+ */
 export function parseJsonStrict(source: string): unknown {
   return new StrictJsonParser(source).parse();
 }

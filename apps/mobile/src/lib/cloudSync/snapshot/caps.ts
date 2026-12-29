@@ -2,7 +2,6 @@ export const SNAPSHOT_CAPS = Object.freeze({
   compressedBytes: 16 * 1024 * 1024,
   uncompressedBytes: 64 * 1024 * 1024,
   jsonDepth: 12,
-  jsonNodes: 2_000_000,
   entries: 100_000,
   tags: 10_000,
   prompts: 5_000,
