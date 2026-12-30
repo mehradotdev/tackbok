@@ -1,13 +1,21 @@
 ---
 import { ExternalLink } from '@lucide/astro';
 import Logo from '~/assets/logo.svg';
+import { homePaths, languageNames, pageLang, text } from '~/i18n';
+
+const lang = pageLang(Astro.url);
+const t = text[lang].footer;
+const home = homePaths[lang];
+const otherLang = lang === 'en' ? 'sv' : 'en';
+// The other pages exist only in English, so links from /sv say so.
+const hreflang = lang === 'en' ? undefined : 'en';
 
 const supportEmail = 'tackbok.support@mehra.dev';
 const switchingLinks = [
-  { href: '/import/presently', label: 'Import from Presently' },
-  { href: '/import/gratitude-app', label: 'Import from Gratitude app' },
-  { href: '/compare/presently', label: 'Tackbok vs Presently' },
-  { href: '/compare/gratitude-app', label: 'Tackbok vs Gratitude app' },
+  { href: '/import/presently', label: t.importPresently },
+  { href: '/import/gratitude-app', label: t.importGratitude },
+  { href: '/compare/presently', label: t.comparePresently },
+  { href: '/compare/gratitude-app', label: t.compareGratitude },
 ];
 ---
 
@@ -16,40 +24,38 @@ const switchingLinks = [
     <div>
       <a
         class="inline-flex items-center gap-[0.7rem] text-[1.15rem] font-[760] tracking-[-0.02em] text-ink no-underline focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[color-mix(in_srgb,var(--color-sage)_58%,white)]"
-        href="/"
-        aria-label="Tackbok home">
+        href={home}
+        aria-label={text[lang].header.home}>
         <Logo class="size-10 text-ink" aria-hidden="true" />
         <span>Tackbok</span>
       </a>
-      <p class="mt-3 mb-0 text-[0.88rem] text-ink-soft">
-        A private place to notice what matters.
-      </p>
+      <p class="mt-3 mb-0 text-[0.88rem] text-ink-soft">{t.tagline}</p>
     </div>
 
     <div class="flex flex-col items-end gap-5 max-sm:items-start">
       <nav
         class="flex max-w-[640px] flex-wrap items-center justify-end gap-[clamp(1rem,2vw,1.8rem)] max-sm:justify-start"
-        aria-label="Footer navigation">
-        <a class="nav-link" href="/#features">
-          Features
+        aria-label={t.nav}>
+        <a class="nav-link" href={lang === 'en' ? '/#features' : '#features'}>
+          {t.features}
         </a>
-        <a class="nav-link" href="/faq">
-          FAQ
+        <a class="nav-link" href="/faq" hreflang={hreflang}>
+          {t.faq}
         </a>
-        <a class="nav-link" href="/gratitude-journal-prompts">
-          Gratitude prompts
+        <a class="nav-link" href="/gratitude-journal-prompts" hreflang={hreflang}>
+          {t.prompts}
         </a>
-        <a class="nav-link" href="/changelog">
-          What's new
+        <a class="nav-link" href="/changelog" hreflang={hreflang}>
+          {t.changelog}
         </a>
-        <a class="nav-link" href="/terms">
-          Terms
+        <a class="nav-link" href="/terms" hreflang={hreflang}>
+          {t.terms}
         </a>
-        <a class="nav-link" href="/privacy">
-          Privacy policy
+        <a class="nav-link" href="/privacy" hreflang={hreflang}>
+          {t.privacy}
         </a>
         <a class="nav-link" href={`mailto:${supportEmail}`}>
-          Support
+          {t.support}
         </a>
         <a
           class="inline-flex items-center gap-1 nav-link"
@@ -62,21 +68,30 @@ const switchingLinks = [
         <a
           class="inline-flex items-center gap-1 nav-link"
           href="https://mehra.dev/work/tackbok"
+          hreflang={hreflang}
           target="_blank"
           rel="noopener">
-          <span>How it's built</span>
+          <span>{t.howBuilt}</span>
           <ExternalLink class="size-3.5 opacity-70" />
+        </a>
+        <a
+          class="nav-link"
+          href={homePaths[otherLang]}
+          hreflang={otherLang}
+          lang={otherLang}
+          data-set-lang={otherLang}>
+          {languageNames[otherLang]}
         </a>
       </nav>
 
       <nav
         class="flex max-w-[640px] flex-wrap items-center justify-end gap-x-[clamp(1rem,2vw,1.8rem)] gap-y-2 max-sm:justify-start"
-        aria-label="Switching to Tackbok">
+        aria-label={t.switchingNav}>
         <span class="text-[0.82rem] font-extrabold tracking-[0.12em] text-sage-label uppercase">
-          Switching?
+          {t.switching}
         </span>
         {switchingLinks.map((link) => (
-          <a class="nav-link" href={link.href}>
+          <a class="nav-link" href={link.href} hreflang={hreflang}>
             {link.label}
           </a>
         ))}
@@ -86,7 +101,7 @@ const switchingLinks = [
 
   <div class="mx-auto mt-11 flex w-full max-w-[1240px] justify-center border-t border-line px-6 pt-5 text-center text-[0.76rem] text-ink-soft sm:px-8 lg:px-12">
     <p>
-      Made with ❤️🧡💛 and care by{' '}
+      {t.madeBy}{' '}
       <a
         class="font-medium underline underline-offset-2 transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
         href="https://mehra.dev"
@@ -98,3 +113,16 @@ const switchingLinks = [
     </p>
   </div>
 </footer>
+
+<script is:inline>
+  // Remembers a language only when someone picks one; / reads it (see main.astro).
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[data-set-lang]');
+    if (!link) return;
+    try {
+      localStorage.setItem('lang', link.dataset.setLang);
+    } catch {
+      // Storage is blocked: the link still works, the choice isn't remembered.
+    }
+  });
+</script>

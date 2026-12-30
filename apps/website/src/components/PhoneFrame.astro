@@ -2,6 +2,7 @@
 import { Pause, Play } from '@lucide/astro';
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import { pageLang, text } from '~/i18n';
 
 interface Props {
   /** The screenshot, or the poster when `video` is set. The poster stays the
@@ -30,6 +31,8 @@ const {
   sizes = '(max-width: 640px) 234px, 254px',
   video,
 } = Astro.props;
+
+const t = text[pageLang(Astro.url)].video;
 
 // Posters are recorded at 540px wide; never ask for a larger copy.
 const widths = [300, 540, 810].filter((width) => width <= src.width);
@@ -82,7 +85,9 @@ const widths = [300, 540, 810].filter((width) => width <= src.width);
       <button
         type="button"
         class="group btn absolute right-4 bottom-4 btn-circle border-0 bg-ink/75 text-paper shadow-none btn-sm hover:bg-ink"
-        aria-label="Pause animation"
+        aria-label={t.pause}
+        data-label-pause={t.pause}
+        data-label-play={t.play}
         hidden>
         <Pause class="size-4 group-data-paused:hidden" aria-hidden="true" />
         <Play class="hidden size-4 group-data-paused:block" aria-hidden="true" />
@@ -116,7 +121,8 @@ const widths = [300, 540, 810].filter((width) => width <= src.width);
     // Show the control only once the clip has really played, so a refused
     // autoplay never leaves a Pause button over a still poster.
     button.hidden = stillOnly || video.dataset.playing === undefined;
-    button.setAttribute('aria-label', userPaused ? 'Play animation' : 'Pause animation');
+    const { labelPlay = '', labelPause = '' } = button.dataset;
+    button.setAttribute('aria-label', userPaused ? labelPlay : labelPause);
 
     if (pageLoaded && frame.dataset.visible !== undefined && !stillOnly && !userPaused) {
       const pending = video.querySelectorAll<HTMLSourceElement>('source[data-src]');

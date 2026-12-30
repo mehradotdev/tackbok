@@ -1,5 +1,6 @@
 import type { ImageMetadata } from 'astro';
 import appStoreBadge from '~/assets/app-store.svg';
+import type { Lang } from '~/i18n';
 import galaxyStoreBadge from '~/assets/galaxy-store.svg';
 import googlePlayBadge from '~/assets/google-play.svg';
 
@@ -12,35 +13,37 @@ export interface StoreLink {
       count installs that came from the website. */
   websiteHref: string;
   badge: ImageMetadata;
-  label: string;
 }
 
 const GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=dev.mehra.tackbok';
-const APP_STORE_URL =
-  'https://apps.apple.com/us/app/tackbok-gratitude-journal/id6757330507';
+const APP_STORE_URLS = {
+  en: 'https://apps.apple.com/us/app/tackbok-gratitude-journal/id6757330507',
+  sv: 'https://apps.apple.com/se/app/tackbok-tacksamhetsdagbok/id6757330507',
+};
 // Galaxy Store links carry no parameters on purpose (#112).
 const GALAXY_STORE_URL = 'https://galaxystore.samsung.com/detail/dev.mehra.tackbok';
 
-export const storeLinks: StoreLink[] = [
-  {
-    id: 'google_play',
-    url: GOOGLE_PLAY_URL,
-    websiteHref: `${GOOGLE_PLAY_URL}&referrer=utm_source%3Dwebsite`,
-    badge: googlePlayBadge,
-    label: 'Get it on Google Play',
-  },
-  {
-    id: 'app_store',
-    url: APP_STORE_URL,
-    websiteHref: `${APP_STORE_URL}?ct=website`,
-    badge: appStoreBadge,
-    label: 'Download on the App Store',
-  },
-  {
-    id: 'galaxy_store',
-    url: GALAXY_STORE_URL,
-    websiteHref: GALAXY_STORE_URL,
-    badge: galaxyStoreBadge,
-    label: 'Available on Galaxy Store',
-  },
-];
+/** The store listings, in the page's language where the store has one. */
+export function getStoreLinks(lang: Lang): StoreLink[] {
+  const googlePlayUrl = lang === 'en' ? GOOGLE_PLAY_URL : `${GOOGLE_PLAY_URL}&hl=${lang}`;
+  return [
+    {
+      id: 'google_play',
+      url: googlePlayUrl,
+      websiteHref: `${googlePlayUrl}&referrer=utm_source%3Dwebsite`,
+      badge: googlePlayBadge,
+    },
+    {
+      id: 'app_store',
+      url: APP_STORE_URLS[lang],
+      websiteHref: `${APP_STORE_URLS[lang]}?ct=website`,
+      badge: appStoreBadge,
+    },
+    {
+      id: 'galaxy_store',
+      url: GALAXY_STORE_URL,
+      websiteHref: GALAXY_STORE_URL,
+      badge: galaxyStoreBadge,
+    },
+  ];
+}

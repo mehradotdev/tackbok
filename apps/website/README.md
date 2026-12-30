@@ -14,6 +14,13 @@ From `apps/website` (or use `bun run dev` from the repository root):
 bun run dev
 ```
 
+## Languages
+
+Only the home page is translated: English at `/` and Swedish at `/sv`. Both use
+`src/components/HomePage.astro`, and the text of each language, including the shared
+header and footer, is in `src/i18n/`. When you change the English home page text, change
+the Swedish text too.
+
 ## Checks
 
 ```sh

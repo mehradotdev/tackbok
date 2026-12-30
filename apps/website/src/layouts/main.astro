@@ -3,6 +3,7 @@ import '~/styles/global.css';
 import Analytics from '~/components/Analytics.astro';
 import { getImage } from 'astro:assets';
 import defaultSocialImage from '~/assets/og.png';
+import { homePaths, pageLang, text, type Lang } from '~/i18n';
 import { pagePath } from '~/lib/page-path';
 
 interface Props {
@@ -12,27 +13,70 @@ interface Props {
   structuredData?: Record<string, unknown>;
 }
 
+const lang = pageLang(Astro.url);
+const t = text[lang];
 const {
-  title = 'Tackbok — Free, Private & Offline Gratitude Journal App',
-  description = 'A free, open-source gratitude journal app for iOS and Android. Works offline, with no account and no ads. Add photos, voice memos, prompts and daily reminders.',
+  title = t.title,
+  description = t.description,
   noIndex = false,
   structuredData,
 } = Astro.props;
 
-const canonicalUrl = new URL(pagePath(Astro.url.pathname), Astro.site).href;
+const path = pagePath(Astro.url.pathname);
+const canonicalUrl = new URL(path, Astro.site).href;
+// Only the home page exists in two languages.
+const onHome = path === homePaths[lang];
+const homeUrl = (code: Lang) => new URL(homePaths[code], Astro.site).href;
 const socialImage = await getImage({ src: defaultSocialImage, format: 'jpg' });
 const socialImageUrl = new URL(socialImage.src, Astro.site).href;
 ---
 
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    {onHome && lang === 'en' && <script is:inline>
+      // Sends Swedish visitors from / to /sv, before anything is drawn. A
+      // language they picked (saved by SiteFooter.astro) wins over the
+      // browser's first language. Coming from /sv always means they picked
+      // English, which matters when storage is blocked.
+      (() => {
+        let saved;
+        try {
+          saved = localStorage.getItem('lang');
+        } catch {
+          // Storage is blocked: use the browser's language.
+        }
+        const first = navigator.languages?.[0] || navigator.language || '';
+        if (saved ? saved !== 'sv' : !/^sv(-|$)/i.test(first)) return;
+        const from = document.referrer ? new URL(document.referrer) : null;
+        if (from?.origin === location.origin && from.pathname === '/sv') return;
+
+        const target = new URL('/sv' + location.search + location.hash, location.origin);
+        // The redirect would hide the site they came from, so hand it on.
+        if (
+          from?.hostname &&
+          from.origin !== location.origin &&
+          !target.searchParams.has('utm_source')
+        ) {
+          target.searchParams.set('utm_source', from.hostname);
+        }
+        location.replace(target);
+      })();
+    </script>}
 
     <!-- Primary Meta Tags -->
     <title>{title}</title>
     <meta name="description" content={description} />
     {!noIndex && <link rel="canonical" href={canonicalUrl} />}
+    {onHome && (
+      <>
+        <link rel="alternate" hreflang="en" href={homeUrl('en')} />
+        <link rel="alternate" hreflang="sv" href={homeUrl('sv')} />
+        <link rel="alternate" hreflang="x-default" href={homeUrl('en')} />
+      </>
+    )}
     <meta name="robots" content={noIndex ? 'noindex' : 'max-image-preview:large'} />
     <meta name="theme-color" content="#e8e5cf" />
     <!-- Safari Smart App Banner -->
@@ -46,17 +90,18 @@ const socialImageUrl = new URL(socialImage.src, Astro.site).href;
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Tackbok" />
+    {onHome && <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'sv_SE'} />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {!noIndex && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:image" content={socialImageUrl} />
     <meta property="og:image:width" content={String(defaultSocialImage.width)} />
     <meta property="og:image:height" content={String(defaultSocialImage.height)} />
-    <meta property="og:image:alt" content="Tackbok, a private gratitude journal" />
+    <meta property="og:image:alt" content={t.socialImageAlt} />
 
     <!-- Twitter (title, description and image fall back to the og: tags) -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image:alt" content="Tackbok, a private gratitude journal" />
+    <meta name="twitter:image:alt" content={t.socialImageAlt} />
 
     {/* Escaping < keeps text such as "</script>" from ending the block early. */}
     {structuredData && (

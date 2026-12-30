@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
-import { storeLinks } from '~/lib/store-links';
+import { pageLang, text } from '~/i18n';
+import { getStoreLinks } from '~/lib/store-links';
 
 interface Props {
   /** `lg` (58px) for the page's main call to action, `md` (52px) inside content.
@@ -18,6 +19,9 @@ const { height, heightClass } =
   size === 'lg'
     ? { height: 58, heightClass: 'h-[46px] sm:h-[58px]' }
     : { height: 52, heightClass: 'h-[46px] sm:h-[52px]' };
+const lang = pageLang(Astro.url);
+const t = text[lang].stores;
+const storeLinks = getStoreLinks(lang);
 const galaxy = storeLinks.find((store) => store.id === 'galaxy_store');
 ---
 
@@ -38,10 +42,10 @@ const galaxy = storeLinks.find((store) => store.id === 'galaxy_store');
         class:list={['w-auto rounded-lg', heightClass]}
         src={store.badge}
         height={height}
-        alt={store.label}
+        alt={t[store.id]}
         fetchpriority="low"
       />
-      <span class="sr-only">(opens in a new tab)</span>
+      <span class="sr-only">{t.newTab}</span>
     </a>
   ))}
   <!-- The Galaxy Store link takes a full row of its own and follows the
@@ -54,8 +58,8 @@ const galaxy = storeLinks.find((store) => store.id === 'galaxy_store');
         data-store={galaxy.id}
         target="_blank"
         rel="noopener noreferrer">
-        Also on the Galaxy Store
-        <span class="sr-only">(opens in a new tab)</span>
+        {t.galaxyLink}
+        <span class="sr-only">{t.newTab}</span>
       </a>
     </p>
   )}
