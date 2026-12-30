@@ -1,9 +1,15 @@
 ---
 import { ExternalLink } from '@lucide/astro';
 import Logo from '~/assets/logo.svg';
-import { homePaths, languageNames, pageLang, text } from '~/i18n';
+import {
+  faqPaths,
+  homePaths,
+  languageNames,
+  pageLang,
+  text,
+  translatedPaths,
+} from '~/i18n';
 import { pagePath } from '~/lib/page-path';
-import EnglishNote from './EnglishNote.astro';
 import GithubIcon from './GithubIcon.astro';
 
 interface Props {
@@ -15,6 +21,7 @@ const lang = pageLang(Astro.url);
 const t = text[lang].header;
 const home = homePaths[lang];
 const onHome = currentPath === home;
+const translations = translatedPaths(Astro.url);
 ---
 
 <header class="sticky top-0 z-50 border-b border-[rgba(52,75,55,0.1)] bg-paper/88 backdrop-blur-[18px]">
@@ -30,22 +37,20 @@ const onHome = currentPath === home;
         href={home}
         aria-label={t.home}>
         <Logo class="size-9.5 text-ink" aria-hidden="true" />
-        <span class={onHome ? 'max-[359px]:hidden' : undefined}>Tackbok</span>
+        <span class={translations ? 'max-[359px]:hidden' : undefined}>Tackbok</span>
       </a>
     </div>
 
     <div class="navbar-center hidden min-[901px]:flex">
       <nav class="flex items-center gap-[clamp(1rem,2.4vw,2rem)]" aria-label={t.nav}>
-        <a class="nav-link" href={onHome ? '#features' : '/#features'}>
+        <a class="nav-link" href={onHome ? '#features' : `${home}#features`}>
           {t.features}
         </a>
         <a
           class="nav-link aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-sage"
-          href="/faq"
-          hreflang={lang === 'en' ? undefined : 'en'}
-          aria-current={currentPath === '/faq' ? 'page' : undefined}>
+          href={faqPaths[lang]}
+          aria-current={currentPath === faqPaths[lang] ? 'page' : undefined}>
           {t.faq}
-          <EnglishNote />
         </a>
         <a
           class="inline-flex items-center gap-1.5 nav-link"
@@ -60,14 +65,14 @@ const onHome = currentPath === home;
     </div>
 
     <div class="navbar-end w-auto gap-3 max-sm:gap-2">
-      {onHome && (
+      {translations && (
         <nav
           class="flex rounded-full border border-line bg-sage-pale/60 p-[3px] text-[0.78rem] font-bold"
           aria-label={t.language}>
           {(['en', 'sv'] as const).map((code) => (
             <a
               class="flex h-8 min-w-9 items-center justify-center rounded-full px-2 text-ink-soft no-underline transition-colors duration-150 hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[color-mix(in_srgb,var(--color-sage)_58%,white)] aria-[current=page]:bg-sage-deep aria-[current=page]:text-white max-sm:min-w-8 max-sm:px-1.5"
-              href={homePaths[code]}
+              href={translations[code]}
               hreflang={code}
               lang={code}
               aria-label={languageNames[code]}
@@ -80,7 +85,7 @@ const onHome = currentPath === home;
       )}
       <a
         class="btn h-[42px] min-h-[42px] rounded-full border border-sage-deep bg-sage-deep px-4 text-[0.88rem] font-bold text-white no-underline shadow-[0_8px_20px_rgba(52,75,55,0.16)] transition duration-150 hover:-translate-y-0.5 hover:bg-[#263e2d] max-sm:px-[0.8rem] max-sm:text-[0.78rem]"
-        href={onHome ? '#download' : '/#download'}>
+        href={onHome ? '#download' : `${home}#download`}>
         {t.getApp}
       </a>
     </div>

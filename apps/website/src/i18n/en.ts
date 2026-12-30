@@ -209,6 +209,109 @@ export const en = {
     copy: 'Get Tackbok for iOS and Android.',
   },
 
+  faq: {
+    title: 'Tackbok Gratitude Journal FAQ — Free, Private & Offline',
+    description:
+      'Answers about Tackbok, the free gratitude journal app for iOS and Android: offline storage, no ads, privacy, app lock, backups, languages and reminders.',
+    heading: 'Tackbok gratitude journal FAQ',
+    intro:
+      'The short version: Tackbok is a free, private, account-free gratitude journal. Here is everything else you may want to know.',
+    answersTitle: 'Clear answers, no evasive language.',
+    contactCopy:
+      'Can’t find what you need? Email us and you’ll reach the person building the app.',
+    contact: 'Contact support',
+    ready: 'Ready when you are',
+    try: 'Try Tackbok.',
+    // Shown in this order.
+    items: {
+      what: {
+        question: 'What is Tackbok?',
+        answer:
+          'Tackbok is a free, open-source gratitude journal for iOS and Android. You can write entries, add photos and voice memos, record moods, use tags and prompts, and set optional daily reminders.',
+      },
+      name: {
+        question: 'What does the name “Tackbok” mean?',
+        answer:
+          'The name comes from the Swedish words “tack” (meaning thanks or gratitude) and “bok” (meaning book), so Tackbok literally means a “book of thanks” or gratitude book.',
+      },
+      free: {
+        question: 'Is Tackbok free?',
+        answer:
+          'Yes. Tackbok is free, open source, and ad-free. Optional one-time support purchases may help fund development, but they unlock no features and the journaling experience is not behind a paywall.',
+      },
+      support: {
+        question: 'How does supporting Tackbok work?',
+        answer:
+          'The Support Tackbok screen offers four voluntary, one-time options. Prices are shown by your app store in your local currency, and every option can be purchased again. Apple or Google processes the payment, with RevenueCat helping Tackbok retrieve products and purchase results. You can add an optional message and email for the developer, sent only after your payment goes through; leave both empty to stay anonymous. Tackbok does not send a separate receipt; your app store provides the purchase record and receipt.',
+      },
+      stores: {
+        question: 'How can I try Tackbok?',
+        answer:
+          'Tackbok is available for Android on Google Play and Galaxy Store, and for iOS on the App Store.',
+      },
+      account: {
+        question: 'Do I need to create an account?',
+        answer:
+          'No. Tackbok does not require an account, email address, or cloud profile to keep a journal.',
+      },
+      offline: {
+        question: 'Does Tackbok work offline?',
+        answer:
+          'Yes. The core journal works offline and your entries are stored locally on your device. Internet access may be needed for optional services such as updates, cloud backup, or support purchases.',
+      },
+      storage: {
+        question: 'Where is my journal data stored?',
+        answer:
+          'Journal entries, photos, and voice memos are stored on your device. Tackbok’s developers do not operate a server that holds or reads your journal content. If you turn on Google Drive backup, a copy goes straight from your device to a private folder in your own Google Drive. We never receive it.',
+      },
+      lock: {
+        question: 'Can I lock the app?',
+        answer:
+          'Yes. App lock can require Face ID, Touch ID, Android biometrics, or your device PIN, pattern, or passcode. It is an access gate and privacy cover; it does not encrypt the underlying SQLite database.',
+      },
+      analytics: {
+        question: 'Does Tackbok use analytics?',
+        answer:
+          'Only if you explicitly opt in. Analytics is off by default and does not collect journal text, photos, audio, tag names, your name, or your email. You can turn it off again in settings.',
+      },
+      backup: {
+        question: 'Can I back up or move my journal?',
+        answer:
+          'Yes. You can back up your journal to your own Google Drive and keep it in sync between your devices, or save a backup file yourself. You can also import entries from a Tackbok backup, Gratitude App, or Presently. Android exports can be saved to a location you choose.',
+      },
+      newPhone: {
+        question: 'How do I move my journal to a new phone?',
+        answer:
+          'Before you switch, turn on Cloud backup & sync (Google Drive) in Settings › Backup & restore and wait until it says it’s up to date, or export a backup file and keep it somewhere you can reach from the new phone. On the new phone, install Tackbok and restore from Google Drive or import the file. On Android, the phone’s own transfer doesn’t bring your Tackbok journal across, so do this before you move.',
+      },
+      deleteBackup: {
+        question: 'How do I delete my Tackbok backup from Google Drive?',
+        answer:
+          'In Tackbok, open Settings › Backup & restore › Cloud backup & sync › Delete or reset data › Delete cloud backup. If deleting from Tackbok can’t finish, first disconnect Google Drive in Tackbok on every device, so none of them recreates it while you do this. Then open Google Drive on the web, go to Settings › Manage apps, find Tackbok, and choose Options › Delete hidden app data. The journal on your devices stays as it is.',
+      },
+      switching: {
+        question: 'How do I move my journal from Presently or the Gratitude app?',
+        answer:
+          'Export your journal from the other app, then import the file in Tackbok under Settings › Backup & restore. Presently exports a CSV file with your entry dates and text. The Gratitude app exports a ZIP file, and Tackbok brings across its entries, photos, and voice recordings. The step-by-step guides explain what comes across and what does not.',
+      },
+      languages: {
+        question: 'What languages does Tackbok support?',
+        answer:
+          'Tackbok supports 14 languages: English, Arabic, Simplified Chinese, Traditional Chinese, French, German, Hebrew, Hindi, Italian, Korean, Portuguese, Russian, Spanish, and Swedish. Arabic and Hebrew layouts include right-to-left support.',
+      },
+      reminders: {
+        question: 'How do reminders work?',
+        answer:
+          'You choose whether to enable a daily reminder and when it should arrive. Reminder prompts can reflect your selected focus areas, and tapping one opens a new entry with the prompt ready.',
+      },
+      source: {
+        question: 'Can I contribute or inspect the source code?',
+        answer:
+          'Yes. Tackbok is licensed under the Apache License 2.0 and developed in public on GitHub. You can inspect the code, report issues, and contribute improvements.',
+      },
+    },
+  },
+
   // For the structured data that search engines read.
   featureList: [
     'Gratitude entries with photos, voice memos, moods and tags',

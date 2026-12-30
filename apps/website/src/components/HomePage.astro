@@ -39,7 +39,7 @@ import SiteFooter from '~/components/SiteFooter.astro';
 import SiteHeader from '~/components/SiteHeader.astro';
 import StoreBadges from '~/components/StoreBadges.astro';
 import Layout from '~/layouts/main.astro';
-import { text, type Lang } from '~/i18n';
+import { faqPaths, text, type Lang } from '~/i18n';
 import { getStoreLinks } from '~/lib/store-links';
 
 interface Props {
@@ -48,7 +48,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = text[lang];
-// The other pages exist only in English, so links from /sv say so (EnglishNote).
+// Most other pages exist only in English, so links from /sv say so (EnglishNote).
 const hreflang = lang === 'en' ? undefined : 'en';
 
 const GITHUB_URL = 'https://github.com/mehradotdev/tackbok';
@@ -481,10 +481,8 @@ const structuredData = {
             {t.privacy.more}{' '}
             <a
               class="rounded-sm font-bold underline underline-offset-[0.35rem] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[color-mix(in_srgb,var(--color-sage)_58%,white)]"
-              href="/faq"
-              hreflang={hreflang}>
+              href={faqPaths[lang]}>
               {t.privacy.faq}
-              <EnglishNote />
             </a>
             .
           </p>
