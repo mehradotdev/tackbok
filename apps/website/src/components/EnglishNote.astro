@@ -3,12 +3,19 @@ import { pageLang } from '~/i18n';
 
 // Put after links from /sv to the other pages, which exist only in English.
 // Screen readers hear it in full. Renders nothing on English pages.
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
 ---
 
 {pageLang(Astro.url) === 'sv' && (
   <>
     {' '}
-    <span aria-hidden="true">(eng.)</span>
+    <span class={className} aria-hidden="true">
+      (eng.)
+    </span>
     <span class="sr-only">(på engelska)</span>
   </>
 )}

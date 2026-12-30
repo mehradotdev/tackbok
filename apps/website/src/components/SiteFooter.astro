@@ -7,120 +7,148 @@ import { homePaths, languageNames, pageLang, text } from '~/i18n';
 const lang = pageLang(Astro.url);
 const t = text[lang].footer;
 const home = homePaths[lang];
-const otherLang = lang === 'en' ? 'sv' : 'en';
-// The other pages exist only in English, so links from /sv say so (EnglishNote).
-const hreflang = lang === 'en' ? undefined : 'en';
 
-const supportEmail = 'tackbok.support@mehra.dev';
-const switchingLinks = [
-  { href: '/import/presently', label: t.importPresently },
-  { href: '/import/gratitude-app', label: t.importGratitude },
-  { href: '/compare/presently', label: t.comparePresently },
-  { href: '/compare/gratitude-app', label: t.compareGratitude },
+const columns: {
+  title: string;
+  class?: string;
+  links: {
+    href: string;
+    label: string;
+    /** The page exists only in English, so links from /sv say so. */
+    english?: boolean;
+    /** Opens in a new tab, with this `rel`. */
+    rel?: string;
+  }[];
+}[] = [
+  {
+    title: t.explore,
+    links: [
+      { href: lang === 'en' ? '/#features' : '#features', label: t.features },
+      { href: '/gratitude-journal-prompts', label: t.prompts, english: true },
+      { href: '/changelog', label: t.changelog, english: true },
+      { href: '/faq', label: t.faq, english: true },
+    ],
+  },
+  {
+    title: t.switching,
+    // The longest labels: a full-width row below the other two on phones.
+    class: 'max-md:order-last max-md:col-span-2',
+    links: [
+      { href: '/import/presently', label: t.importPresently, english: true },
+      { href: '/import/gratitude-app', label: t.importGratitude, english: true },
+      { href: '/compare/presently', label: t.comparePresently, english: true },
+      { href: '/compare/gratitude-app', label: t.compareGratitude, english: true },
+    ],
+  },
+  {
+    title: t.about,
+    links: [
+      {
+        href: 'https://mehra.dev/work/tackbok',
+        label: t.howBuilt,
+        english: true,
+        rel: 'noopener',
+      },
+      {
+        href: 'https://github.com/mehradotdev/tackbok',
+        label: 'GitHub',
+        rel: 'noopener noreferrer',
+      },
+      { href: 'mailto:tackbok.support@mehra.dev', label: t.support },
+      { href: '/privacy', label: t.privacy, english: true },
+      { href: '/terms', label: t.terms, english: true },
+    ],
+  },
 ];
 ---
 
-<footer class="border-t border-line bg-paper-deep pt-[3.2rem] pb-6">
-  <div class="mx-auto flex w-full max-w-[1240px] items-start justify-between gap-12 px-6 max-sm:flex-col sm:px-8 lg:px-12">
-    <div>
-      <a
-        class="inline-flex items-center gap-[0.7rem] text-[1.15rem] font-[760] tracking-[-0.02em] text-ink no-underline focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[color-mix(in_srgb,var(--color-sage)_58%,white)]"
-        href={home}
-        aria-label={text[lang].header.home}>
-        <Logo class="size-10 text-ink" aria-hidden="true" />
-        <span>Tackbok</span>
-      </a>
-      <p class="mt-3 mb-0 text-[0.88rem] text-ink-soft">{t.tagline}</p>
-    </div>
+<footer class="border-t border-line bg-paper-deep pt-[3.2rem] pb-6 max-md:pt-10">
+  <div class="mx-auto w-full max-w-[1240px] px-6 sm:px-8 lg:px-12">
+    <div class="grid gap-x-8 gap-y-8 lg:grid-cols-[13rem_1fr]">
+      <div>
+        <a
+          class="inline-flex items-center gap-[0.7rem] text-[1.15rem] font-[760] tracking-[-0.02em] text-ink no-underline focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[color-mix(in_srgb,var(--color-sage)_58%,white)]"
+          href={home}
+          aria-label={text[lang].header.home}>
+          <Logo class="size-10 text-ink" aria-hidden="true" />
+          <span>Tackbok</span>
+        </a>
+        <p class="mt-3 mb-0 text-[0.88rem] text-ink-soft">{t.tagline}</p>
+      </div>
 
-    <div class="flex flex-col items-end gap-5 max-sm:items-start">
       <nav
-        class="flex max-w-[640px] flex-wrap items-center justify-end gap-[clamp(1rem,2vw,1.8rem)] max-sm:justify-start"
+        class="grid grid-cols-[auto_auto] gap-x-5 gap-y-7 md:grid-cols-[auto_auto_auto] md:gap-x-8"
         aria-label={t.nav}>
-        <a class="nav-link" href={lang === 'en' ? '/#features' : '#features'}>
-          {t.features}
-        </a>
-        <a class="nav-link" href="/faq" hreflang={hreflang}>
-          {t.faq}
-          <EnglishNote />
-        </a>
-        <a class="nav-link" href="/gratitude-journal-prompts" hreflang={hreflang}>
-          {t.prompts}
-          <EnglishNote />
-        </a>
-        <a class="nav-link" href="/changelog" hreflang={hreflang}>
-          {t.changelog}
-          <EnglishNote />
-        </a>
-        <a class="nav-link" href="/terms" hreflang={hreflang}>
-          {t.terms}
-          <EnglishNote />
-        </a>
-        <a class="nav-link" href="/privacy" hreflang={hreflang}>
-          {t.privacy}
-          <EnglishNote />
-        </a>
-        <a class="nav-link" href={`mailto:${supportEmail}`}>
-          {t.support}
-        </a>
-        <a
-          class="inline-flex items-center gap-1 nav-link"
-          href="https://github.com/mehradotdev/tackbok"
-          target="_blank"
-          rel="noopener noreferrer">
-          <span>GitHub</span>
-          <ExternalLink class="size-3.5 opacity-70" />
-        </a>
-        <a
-          class="inline-flex items-center gap-1 nav-link"
-          href="https://mehra.dev/work/tackbok"
-          hreflang={hreflang}
-          target="_blank"
-          rel="noopener">
-          <span>
-            {t.howBuilt}
-            <EnglishNote />
-          </span>
-          <ExternalLink class="size-3.5 opacity-70" />
-        </a>
-        <a
-          class="nav-link"
-          href={homePaths[otherLang]}
-          hreflang={otherLang}
-          lang={otherLang}
-          data-set-lang={otherLang}>
-          {languageNames[otherLang]}
-        </a>
-      </nav>
-
-      <nav
-        class="flex max-w-[640px] flex-wrap items-center justify-end gap-x-[clamp(1rem,2vw,1.8rem)] gap-y-2 max-sm:justify-start"
-        aria-label={t.switchingNav}>
-        <span class="text-[0.82rem] font-extrabold tracking-[0.12em] text-sage-label uppercase">
-          {t.switching}
-        </span>
-        {switchingLinks.map((link) => (
-          <a class="nav-link" href={link.href} hreflang={hreflang}>
-            {link.label}
-            <EnglishNote />
-          </a>
+        {columns.map((column) => (
+          <div class={column.class}>
+            <h2 class="mb-1.5 text-[0.82rem] font-extrabold tracking-[0.1em] text-sage-label uppercase">
+              {column.title}
+            </h2>
+            <ul class="m-0 list-none p-0">
+              {column.links.map((link) => (
+                <li>
+                  <a
+                    class="block w-fit py-1.5 nav-link leading-snug max-md:py-2"
+                    href={link.href}
+                    hreflang={link.english && lang === 'sv' ? 'en' : undefined}
+                    target={link.rel && '_blank'}
+                    rel={link.rel}>
+                    {link.label}
+                    {link.english && <EnglishNote class="text-xs font-medium" />}
+                    {link.rel && (
+                      <>
+                        {/* The no-break space keeps the icon off a line of its own. */}
+                        &nbsp;
+                        <ExternalLink class="inline size-3.5 align-[-0.1em] opacity-70" />
+                      </>
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         ))}
       </nav>
     </div>
-  </div>
 
-  <div class="mx-auto mt-11 flex w-full max-w-[1240px] justify-center border-t border-line px-6 pt-5 text-center text-[0.76rem] text-ink-soft sm:px-8 lg:px-12">
-    <p>
-      {t.madeBy}{' '}
-      <a
-        class="font-medium underline underline-offset-2 transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
-        href="https://mehra.dev"
-        target="_blank"
-        rel="noopener noreferrer">
-        Mehra Dot Dev
-      </a>
-      .
-    </p>
+    <div class="mt-9 flex items-center justify-between gap-x-8 gap-y-2 border-t border-line pt-4 text-[0.78rem] text-ink-soft max-md:flex-col-reverse max-md:text-center">
+      <p class="m-0">
+        {t.madeBy}{' '}
+        <a
+          class="font-medium underline underline-offset-2 transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
+          href="https://mehra.dev"
+          target="_blank"
+          rel="noopener noreferrer">
+          Mehra Dot Dev
+        </a>
+        .
+      </p>
+      <ul
+        class="m-0 flex list-none gap-4 p-0 text-[0.86rem]"
+        aria-label={text[lang].header.language}>
+        {(['en', 'sv'] as const).map((code) => (
+          <li>
+            {code === lang ? (
+              <span
+                class="block py-2 font-bold text-ink underline decoration-sage underline-offset-[0.3rem]"
+                lang={code}
+                aria-current="true">
+                {languageNames[code]}
+              </span>
+            ) : (
+              <a
+                class="block py-2 nav-link text-[0.86rem]"
+                href={homePaths[code]}
+                hreflang={code}
+                lang={code}
+                data-set-lang={code}>
+                {languageNames[code]}
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
   </div>
 </footer>
 
