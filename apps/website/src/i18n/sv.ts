@@ -121,7 +121,7 @@ export const sv: typeof en = {
       eyebrow: 'Fina stunder, en gång till',
       title: 'Se tillbaka. Upplev det igen.',
       copy: '”På denna dag” visar vad du skrev för en månad eller flera år sedan, tillsammans med de små stunder du har samlat längs vägen.',
-      alt: 'Insikter med minnen under ”På denna dag”, skrivna för en månad och fyra år sedan, tacksamhetspoäng, sviter och antal anteckningar, ord, foton och röstanteckningar',
+      alt: 'Insikter med minnen under ”På denna dag”, skrivna för en månad sedan och för fyra år sedan, tacksamhetspoäng, sviter och antal anteckningar, ord, foton och röstanteckningar',
     },
     language: {
       eyebrow: 'Många språk',
@@ -194,7 +194,7 @@ export const sv: typeof en = {
     copy: 'Tackbok sparar din dagbok på din egen enhet, utan Tackbok-konto och utan centrala servrar. Skydda dagboken med Face ID, Touch ID eller annan biometri, och säkerhetskopiera till din egen Google Drive om du vill.',
     points: [
       'Lokal lagring: dina anteckningar stannar på enheten, inte på centrala servrar.',
-      'Ingen användningsstatistik samlas in om du inte själv slår på det.',
+      'Ingen användningsstatistik samlas in om du inte själv väljer det.',
       'Inget du skriver i dagboken ingår i statistiken.',
       'Applåset spärrar åtkomsten och döljer förhandsvisningen när du växlar mellan appar.',
     ],
