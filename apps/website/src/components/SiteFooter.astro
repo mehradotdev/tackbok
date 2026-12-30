@@ -64,7 +64,7 @@ const columns: {
 
 <footer class="border-t border-line bg-paper-deep pt-[3.2rem] pb-6 max-md:pt-10">
   <div class="mx-auto w-full max-w-[1240px] px-6 sm:px-8 lg:px-12">
-    <div class="grid gap-x-8 gap-y-8 lg:grid-cols-[13rem_1fr]">
+    <div class="grid gap-8 lg:grid-cols-[13rem_1fr]">
       <div>
         <a
           class="inline-flex items-center gap-[0.7rem] text-[1.15rem] font-[760] tracking-[-0.02em] text-ink no-underline focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[color-mix(in_srgb,var(--color-sage)_58%,white)]"
@@ -123,31 +123,31 @@ const columns: {
         </a>
         .
       </p>
-      <ul
-        class="m-0 flex list-none gap-4 p-0 text-[0.86rem]"
-        aria-label={text[lang].header.language}>
-        {(['en', 'sv'] as const).map((code) => (
-          <li>
-            {code === lang ? (
-              <span
-                class="block py-2 font-bold text-ink underline decoration-sage underline-offset-[0.3rem]"
-                lang={code}
-                aria-current="true">
-                {languageNames[code]}
-              </span>
-            ) : (
-              <a
-                class="block py-2 nav-link text-[0.86rem]"
-                href={homePaths[code]}
-                hreflang={code}
-                lang={code}
-                data-set-lang={code}>
-                {languageNames[code]}
-              </a>
-            )}
-          </li>
-        ))}
-      </ul>
+      <nav aria-label={text[lang].header.language}>
+        <ul class="m-0 flex list-none gap-4 p-0 text-[0.86rem]">
+          {(['en', 'sv'] as const).map((code) => (
+            <li>
+              {code === lang ? (
+                <span
+                  class="block py-2 font-bold text-ink underline decoration-sage underline-offset-[0.3rem]"
+                  lang={code}
+                  aria-current="true">
+                  {languageNames[code]}
+                </span>
+              ) : (
+                <a
+                  class="block py-2 nav-link text-[0.86rem]"
+                  href={homePaths[code]}
+                  hreflang={code}
+                  lang={code}
+                  data-set-lang={code}>
+                  {languageNames[code]}
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
   </div>
 </footer>
