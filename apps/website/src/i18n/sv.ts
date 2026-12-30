@@ -216,9 +216,9 @@ export const sv: typeof en = {
   },
 
   faq: {
-    title: 'Vanliga frågor om Tackbok – gratis, privat och offline',
+    title: 'Vanliga frågor om Tackbok – gratis och privat tacksamhetsdagbok',
     description:
-      'Svar om Tackbok, den kostnadsfria tacksamhetsdagboken för iOS och Android: lagring offline, inga annonser, integritet, applås, säkerhetskopior, språk och påminnelser.',
+      'Svar om Tackbok, den kostnadsfria tacksamhetsdagboken för iOS och Android: lokal lagring, inga annonser, integritet, applås, säkerhetskopior, språk och påminnelser.',
     heading: 'Vanliga frågor om Tackbok',
     intro:
       'Kort sagt: Tackbok är en gratis och privat tacksamhetsdagbok som inte kräver något konto. Här är allt annat du kan vilja veta.',
@@ -247,7 +247,7 @@ export const sv: typeof en = {
       support: {
         question: 'Hur fungerar det att stödja Tackbok?',
         answer:
-          'På skärmen Stöd Tackbok finns fyra frivilliga engångsalternativ. Din appbutik visar priserna i din lokala valuta, och varje alternativ kan köpas flera gånger. Apple eller Google hanterar betalningen, och RevenueCat hjälper Tackbok att hämta produkter och köpresultat. Om du vill kan du lägga till ett meddelande och en e-postadress till utvecklaren. De skickas först när betalningen har gått igenom. Lämna båda tomma om du vill vara anonym. Tackbok skickar inget eget kvitto, utan köpuppgifterna och kvittot får du från din appbutik.',
+          'På skärmen Stöd Tackbok finns fyra frivilliga engångsalternativ. Din appbutik visar priserna i din lokala valuta, och varje alternativ kan köpas flera gånger. Apple eller Google hanterar betalningen, och RevenueCat hjälper Tackbok att hämta köpalternativen och få besked om hur köpet gick. Om du vill kan du skicka med ett meddelande till utvecklaren och din egen e-postadress. De skickas först när betalningen har gått igenom. Lämna båda tomma om du vill vara anonym. Tackbok skickar inget eget kvitto, utan köpuppgifterna och kvittot får du från din appbutik.',
       },
       stores: {
         question: 'Hur kan jag testa Tackbok?',
@@ -262,7 +262,7 @@ export const sv: typeof en = {
       offline: {
         question: 'Fungerar Tackbok offline?',
         answer:
-          'Ja. Dagbokens grundfunktioner fungerar offline, och dina anteckningar sparas lokalt på din enhet. Internet kan behövas för valfria tjänster som uppdateringar, molnsäkerhetskopiering och köp för att stödja Tackbok.',
+          'Ja. Dagbokens grundfunktioner fungerar offline, och dina anteckningar sparas lokalt på din enhet. Internetanslutning kan behövas för valfria tjänster som uppdateringar, molnsäkerhetskopiering och köp för att stödja Tackbok.',
       },
       storage: {
         question: 'Var sparas min dagbok?',
@@ -282,22 +282,22 @@ export const sv: typeof en = {
       backup: {
         question: 'Kan jag säkerhetskopiera eller flytta min dagbok?',
         answer:
-          'Ja. Du kan säkerhetskopiera dagboken till din egen Google Drive och hålla den synkroniserad mellan dina enheter, eller själv spara en säkerhetskopia som fil. Du kan också importera anteckningar från en Tackbok-säkerhetskopia, Gratitude-appen eller Presently. På Android kan du välja var exporterade filer ska sparas.',
+          'Ja. Du kan säkerhetskopiera dagboken till din egen Google Drive och hålla den synkroniserad mellan dina enheter, eller själv spara en säkerhetskopia som fil. Du kan också importera anteckningar från en Tackbok-säkerhetskopia, från Gratitude-appen eller från Presently. På Android kan du välja var exporterade filer ska sparas.',
       },
       newPhone: {
         question: 'Hur flyttar jag dagboken till en ny telefon?',
         answer:
-          'Innan du byter telefon slår du på Molnsäkerhetskopiering och synkronisering (Google Drive) under Inställningar › Säkerhetskopiera och återställa och väntar tills det står ”Uppdaterad”. Eller så exporterar du en säkerhetskopia som fil och sparar den där du kommer åt den från den nya telefonen. På den nya telefonen installerar du Tackbok och återställer från Google Drive eller importerar filen. På Android följer din Tackbok-dagbok inte med i telefonens egen överföring, så gör det här innan du byter.',
+          'Innan du byter telefon slår du på Molnsäkerhetskopiering och synkronisering (Google Drive) under Inställningar › Säkerhetskopiera och återställa och väntar tills det står ”Uppdaterad”, eller så exporterar du en säkerhetskopia som fil och sparar den där du kommer åt den från den nya telefonen. På den nya telefonen installerar du Tackbok och återställer från Google Drive eller importerar filen. På Android följer din Tackbok-dagbok inte med i telefonens egen överföring, så gör det här innan du byter.',
       },
       deleteBackup: {
         question: 'Hur tar jag bort min Tackbok-säkerhetskopia från Google Drive?',
         answer:
-          'I Tackbok öppnar du Inställningar › Säkerhetskopiera och återställa › Molnsäkerhetskopiering och synkronisering › Ta bort eller återställ data › Ta bort molnsäkerhetskopiering. Om borttagningen inte kan slutföras i Tackbok kopplar du först från Google Drive i Tackbok på alla enheter, så att ingen av dem skapar säkerhetskopian på nytt under tiden. Öppna sedan Google Drive på webben, gå till Inställningar › Hantera appar, leta upp Tackbok, välj Alternativ och ta bort den dolda appdatan. Dagboken på dina enheter ligger kvar som den är.',
+          'I Tackbok öppnar du Inställningar › Säkerhetskopiera och återställa › Molnsäkerhetskopiering och synkronisering › Ta bort eller återställ data › Ta bort molnsäkerhetskopiering. Om borttagningen inte kan slutföras i Tackbok kopplar du först bort Google Drive i Tackbok på alla enheter, så att ingen av dem skapar säkerhetskopian på nytt under tiden. Öppna sedan Google Drive på webben, gå till Inställningar › Hantera appar, leta upp Tackbok och välj Alternativ › Radera dold appdata. Dagboken på dina enheter ligger kvar som den är.',
       },
       switching: {
         question: 'Hur flyttar jag min dagbok från Presently eller Gratitude-appen?',
         answer:
-          'Exportera dagboken från den andra appen och importera sedan filen i Tackbok under Inställningar › Säkerhetskopiera och återställa. Presently exporterar en CSV-fil med anteckningarnas datum och text. Gratitude-appen exporterar en ZIP-fil, och Tackbok för över anteckningar, foton och röstinspelningar från den. Guiderna förklarar steg för steg vad som följer med och vad som inte gör det.',
+          'Exportera dagboken från den andra appen och importera sedan filen i Tackbok under Inställningar › Säkerhetskopiera och återställa. Presently exporterar en CSV-fil med anteckningarnas datum och text. Gratitude-appen exporterar en ZIP-fil, och Tackbok för över anteckningar, foton och röstanteckningar från den. Guiderna förklarar steg för steg vad som följer med och vad som inte gör det.',
       },
       languages: {
         question: 'Vilka språk finns Tackbok på?',
@@ -310,7 +310,7 @@ export const sv: typeof en = {
           'Du väljer själv om du vill ha en daglig påminnelse och när den ska komma. Skrivfrågorna i påminnelserna kan utgå från de fokusområden du har valt, och när du trycker på en påminnelse öppnas en ny anteckning med skrivfrågan på plats.',
       },
       source: {
-        question: 'Kan jag bidra eller granska källkoden?',
+        question: 'Kan jag bidra till Tackbok eller granska källkoden?',
         answer:
           'Ja. Tackbok är licensierad under Apache License 2.0 och utvecklas öppet på GitHub. Du kan granska koden, rapportera fel och bidra med förbättringar.',
       },
