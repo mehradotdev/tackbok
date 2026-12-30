@@ -2,11 +2,20 @@
 import { ExternalLink } from '@lucide/astro';
 import Logo from '~/assets/logo.svg';
 import EnglishNote from './EnglishNote.astro';
-import { homePaths, languageNames, pageLang, text } from '~/i18n';
+import {
+  faqPaths,
+  homePaths,
+  languageNames,
+  pageLang,
+  text,
+  translatedPaths,
+} from '~/i18n';
 
 const lang = pageLang(Astro.url);
 const t = text[lang].footer;
 const home = homePaths[lang];
+// The language links go to this page's translation, or else to the home page.
+const languagePaths = translatedPaths(Astro.url) ?? homePaths;
 
 const columns: {
   title: string;
@@ -14,7 +23,7 @@ const columns: {
   links: {
     href: string;
     label: string;
-    /** The page exists only in English, so links from /sv say so. */
+    /** The page exists only in English, so links from Swedish pages say so. */
     english?: boolean;
     /** Opens in a new tab, with this `rel`. */
     rel?: string;
@@ -23,10 +32,10 @@ const columns: {
   {
     title: t.explore,
     links: [
-      { href: lang === 'en' ? '/#features' : '#features', label: t.features },
+      { href: `${home}#features`, label: t.features },
       { href: '/gratitude-journal-prompts', label: t.prompts, english: true },
       { href: '/changelog', label: t.changelog, english: true },
-      { href: '/faq', label: t.faq, english: true },
+      { href: faqPaths[lang], label: t.faq },
     ],
   },
   {
@@ -137,7 +146,7 @@ const columns: {
               ) : (
                 <a
                   class="block py-2 nav-link text-[0.86rem]"
-                  href={homePaths[code]}
+                  href={languagePaths[code]}
                   hreflang={code}
                   lang={code}
                   data-set-lang={code}>

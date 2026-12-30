@@ -16,10 +16,10 @@ bun run dev
 
 ## Languages
 
-Only the home page is translated: English at `/` and Swedish at `/sv`. Both use
-`src/components/HomePage.astro`, and the text of each language, including the shared
-header and footer, is in `src/i18n/`. When you change the English home page text, change
-the Swedish text too.
+The home page (`/` and `/sv`) and the FAQ (`/faq` and `/sv/faq`) are in English and
+Swedish. Each pair shares `src/components/HomePage.astro` or `FaqPage.astro`, and the text
+of each language, including the shared header and footer, is in `src/i18n/`. When you change
+the English text, change the Swedish text too.
 
 ## Checks
 

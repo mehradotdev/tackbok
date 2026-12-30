@@ -4,7 +4,7 @@ import Analytics from '~/components/Analytics.astro';
 import { getImage } from 'astro:assets';
 import socialImageEn from '~/assets/og.png';
 import socialImageSv from '~/assets/og-sv.png';
-import { homePaths, pageLang, text, type Lang } from '~/i18n';
+import { homePaths, pageLang, text, translatedPaths } from '~/i18n';
 import { pagePath } from '~/lib/page-path';
 
 interface Props {
@@ -25,9 +25,7 @@ const {
 
 const path = pagePath(Astro.url.pathname);
 const canonicalUrl = new URL(path, Astro.site).href;
-// Only the home page exists in two languages.
-const onHome = path === homePaths[lang];
-const homeUrl = (code: Lang) => new URL(homePaths[code], Astro.site).href;
+const translations = translatedPaths(Astro.url);
 const socialImageSrc = lang === 'sv' ? socialImageSv : socialImageEn;
 const socialImage = await getImage({ src: socialImageSrc, format: 'jpg' });
 const socialImageUrl = new URL(socialImage.src, Astro.site).href;
@@ -38,7 +36,7 @@ const socialImageUrl = new URL(socialImage.src, Astro.site).href;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    {onHome && lang === 'en' && <script is:inline>
+    {path === homePaths.en && <script is:inline>
       // Sends Swedish visitors from / to /sv, before anything is drawn. A
       // language they picked (saved by SiteFooter.astro) wins over the
       // browser's first language. Coming from /sv always means they picked
@@ -72,11 +70,15 @@ const socialImageUrl = new URL(socialImage.src, Astro.site).href;
     <title>{title}</title>
     <meta name="description" content={description} />
     {!noIndex && <link rel="canonical" href={canonicalUrl} />}
-    {onHome && (
+    {translations && (
       <>
-        <link rel="alternate" hreflang="en" href={homeUrl('en')} />
-        <link rel="alternate" hreflang="sv" href={homeUrl('sv')} />
-        <link rel="alternate" hreflang="x-default" href={homeUrl('en')} />
+        <link rel="alternate" hreflang="en" href={new URL(translations.en, Astro.site)} />
+        <link rel="alternate" hreflang="sv" href={new URL(translations.sv, Astro.site)} />
+        <link
+          rel="alternate"
+          hreflang="x-default"
+          href={new URL(translations.en, Astro.site)}
+        />
       </>
     )}
     <meta name="robots" content={noIndex ? 'noindex' : 'max-image-preview:large'} />
@@ -92,7 +94,9 @@ const socialImageUrl = new URL(socialImage.src, Astro.site).href;
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Tackbok" />
-    {onHome && <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'sv_SE'} />}
+    {translations && (
+      <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'sv_SE'} />
+    )}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {!noIndex && <meta property="og:url" content={canonicalUrl} />}
