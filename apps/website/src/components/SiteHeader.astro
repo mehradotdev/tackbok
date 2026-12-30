@@ -3,6 +3,7 @@ import { ExternalLink } from '@lucide/astro';
 import Logo from '~/assets/logo.svg';
 import { homePaths, languageNames, pageLang, text } from '~/i18n';
 import { pagePath } from '~/lib/page-path';
+import EnglishNote from './EnglishNote.astro';
 import GithubIcon from './GithubIcon.astro';
 
 interface Props {
@@ -44,6 +45,7 @@ const onHome = currentPath === home;
           hreflang={lang === 'en' ? undefined : 'en'}
           aria-current={currentPath === '/faq' ? 'page' : undefined}>
           {t.faq}
+          <EnglishNote />
         </a>
         <a
           class="inline-flex items-center gap-1.5 nav-link"

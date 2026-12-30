@@ -29,6 +29,7 @@ import themesMp4 from '~/assets/videos/themes.mp4';
 import voiceNoteMp4 from '~/assets/videos/voice-note.mp4';
 import welcomePoster from '~/assets/videos/welcome-poster.webp';
 import welcomeMp4 from '~/assets/videos/welcome.mp4';
+import EnglishNote from '~/components/EnglishNote.astro';
 import FeatureCard, {
   type Props as FeatureCardProps,
 } from '~/components/FeatureCard.astro';
@@ -47,7 +48,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = text[lang];
-// The other pages exist only in English, so links from /sv say so.
+// The other pages exist only in English, so links from /sv say so (EnglishNote).
 const hreflang = lang === 'en' ? undefined : 'en';
 
 const GITHUB_URL = 'https://github.com/mehradotdev/tackbok';
@@ -278,7 +279,8 @@ const structuredData = {
             hreflang={hreflang}
             target="_blank"
             rel="noopener">
-            {t.news.story} <span aria-hidden="true">→</span>
+            {t.news.story}
+            <EnglishNote /> <span aria-hidden="true">→</span>
           </a>
         </div>
 
@@ -338,7 +340,8 @@ const structuredData = {
                             class="rounded-sm font-semibold text-sage-deep underline decoration-sage/40 underline-offset-4 hover:decoration-sage-deep focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[color-mix(in_srgb,var(--color-sage)_58%,white)]"
                             href={link.href}
                             hreflang={hreflang}>
-                            {link.label} <span aria-hidden="true">→</span>
+                            {link.label}
+                            <EnglishNote /> <span aria-hidden="true">→</span>
                           </a>
                         </li>
                       ))}
@@ -439,13 +442,15 @@ const structuredData = {
               hreflang={hreflang}
               target="_blank"
               rel="noopener">
-              {t.privacy.why} <span aria-hidden="true">→</span>
+              {t.privacy.why}
+              <EnglishNote /> <span aria-hidden="true">→</span>
             </a>
             <a
               class="text-[0.9rem] font-bold underline-offset-[0.35rem] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[color-mix(in_srgb,var(--color-sage)_58%,white)]"
               href="/privacy"
               hreflang={hreflang}>
-              {t.privacy.policy} <span aria-hidden="true">→</span>
+              {t.privacy.policy}
+              <EnglishNote /> <span aria-hidden="true">→</span>
             </a>
           </div>
         </div>
@@ -479,6 +484,7 @@ const structuredData = {
               href="/faq"
               hreflang={hreflang}>
               {t.privacy.faq}
+              <EnglishNote />
             </a>
             .
           </p>

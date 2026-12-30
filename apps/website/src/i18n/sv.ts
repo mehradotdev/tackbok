@@ -4,7 +4,7 @@ import type { en } from './en';
 export const sv: typeof en = {
   title: 'Tackbok – gratis och privat tacksamhetsdagbok',
   description:
-    'En gratis tacksamhetsdagbok med öppen källkod för iPhone och Android. Fungerar offline, utan konto och annonser. Med foton, röstanteckningar, skrivfrågor och dagliga påminnelser.',
+    'En gratis tacksamhetsdagbok med öppen källkod för iPhone och Android. Fungerar offline, utan konto och utan annonser. Med foton, röstanteckningar, skrivfrågor och dagliga påminnelser.',
   socialImageAlt: 'Tackbok, en privat tacksamhetsdagbok',
 
   header: {
@@ -12,7 +12,7 @@ export const sv: typeof en = {
     home: 'Tackboks startsida',
     nav: 'Huvudmeny',
     features: 'Funktioner',
-    faq: 'Vanliga frågor (eng.)',
+    faq: 'Vanliga frågor',
     language: 'Språk',
     getApp: 'Hämta appen',
   },
@@ -20,25 +20,25 @@ export const sv: typeof en = {
     tagline: 'En privat plats för det som betyder något.',
     nav: 'Sidfotsmeny',
     features: 'Funktioner',
-    faq: 'Vanliga frågor (på engelska)',
-    prompts: 'Skrivfrågor (på engelska)',
-    changelog: 'Nyheter (på engelska)',
-    terms: 'Villkor (på engelska)',
-    privacy: 'Integritetspolicy (på engelska)',
+    faq: 'Vanliga frågor',
+    prompts: 'Skrivfrågor',
+    changelog: 'Nyheter',
+    terms: 'Villkor',
+    privacy: 'Integritetspolicy',
     support: 'Support',
-    howBuilt: 'Så är appen byggd (på engelska)',
+    howBuilt: 'Så är appen byggd',
     switchingNav: 'Byta till Tackbok',
     switching: 'Byter du app?',
-    importPresently: 'Importera från Presently (på engelska)',
-    importGratitude: 'Importera från Gratitude-appen (på engelska)',
-    comparePresently: 'Tackbok jämfört med Presently (på engelska)',
-    compareGratitude: 'Tackbok jämfört med Gratitude-appen (på engelska)',
+    importPresently: 'Importera från Presently',
+    importGratitude: 'Importera från Gratitude-appen',
+    comparePresently: 'Tackbok jämfört med Presently',
+    compareGratitude: 'Tackbok jämfört med Gratitude-appen',
     madeBy: 'Gjord med ❤️🧡💛 och omtanke av',
   },
   stores: {
     google_play: 'Ladda ned på Google Play',
     app_store: 'Hämta i App Store',
-    galaxy_store: 'Hämta i Galaxy Store',
+    galaxy_store: 'Finns i Galaxy Store',
     galaxyLink: 'Finns även i Galaxy Store',
     newTab: '(öppnas i en ny flik)',
   },
@@ -52,13 +52,13 @@ export const sv: typeof en = {
     titleFor: 'för',
     titleEnd: 'tacksamhet.',
     intro:
-      'Tackbok är en gratis tacksamhetsdagbok med öppen källkod för iPhone och Android. Spara ord, foton och röstanteckningar. Inget konto, inga annonser. Din dagbok stannar på din enhet.',
+      'Tackbok är en gratis tacksamhetsdagbok med öppen källkod för iPhone och Android. Spara tankar, foton och röstanteckningar. Inget konto, inga annonser. Din dagbok stannar på din enhet.',
     introShort:
       'En gratis tacksamhetsdagbok för iPhone och Android. Det du skriver stannar på din enhet.',
-    free: 'Helt gratis och med öppen källkod',
+    free: 'Helt gratis, med öppen källkod',
     source: 'Se källkoden på GitHub',
     screenshots: 'Skärmbilder från Tackbok',
-    alt: 'Tackboks tidslinje med dagens anteckning till skrivfrågan ”Vilken familjetradition är du tacksam för?”, med en röstanteckning, en selfie på två leende personer och ett foto av samma två på en restaurang, under milstolpen ”100 dagar av tacksamhet”',
+    alt: 'Tackboks tidslinje med dagens anteckning till skrivfrågan ”Vilken familjetradition är du tacksam för?”, med en röstanteckning, en selfie på två leende personer och ett foto av samma två personer på en restaurang, under milstolpen ”100 dagar av tacksamhet”',
   },
 
   principlesLabel: 'Det här står Tackbok för',
@@ -75,22 +75,22 @@ export const sv: typeof en = {
   news: {
     title: 'Nytt i Tackbok 2.0',
     copy: 'Ett varmare välkomnande, mycket snabbare säkerhetskopiering och festliga teman till högtiderna.',
-    story: 'Läs om hur 2.0 kom till (på engelska)',
+    story: 'Läs om hur 2.0 kom till',
   },
   journal: {
     title: 'Fler sätt att minnas det som betydde något.',
     copy: 'Håll det enkelt när du vill, och lägg till mer när ett minne förtjänar det.',
   },
   everywhere: {
-    title: 'Din, var du än är.',
-    copy: 'Använd dagboken på ditt eget språk och ge den en plats på hemskärmen som känns som du.',
+    title: 'Din dagbok, var du än är.',
+    copy: 'Använd den på ditt eget språk och välj en ikon på hemskärmen som passar dig.',
   },
 
   cards: {
     welcome: {
       eyebrow: 'Första starten',
       title: 'Ett varmt välkomnande.',
-      copy: 'Tackbok hälsar dig nu med ett tack på många språk. Sedan snurrar du dig fram bland temana och väljer det som passar dig.',
+      copy: 'Tackbok möter dig nu med ett tack på många språk. Sedan snurrar du bland temana och väljer det som passar dig.',
       alt: 'Tackboks välkomstskärm mitt i ett temabyte: en kant som ett penseldrag sveper fram ett tema med en kvinna vid ett valvfönster över ett mörkt tema, ovanför temahjulet',
     },
     cloud: {
@@ -113,15 +113,15 @@ export const sv: typeof en = {
     },
     worksheet: {
       eyebrow: 'Lite hjälp på vägen',
-      title: 'Hitta dina första ord.',
-      copy: 'Ett genomtänkt arbetsblad ger dig någonstans att börja. Gör mallen till din egen och ta en liten stund i taget.',
+      title: 'Hitta de första orden.',
+      copy: 'Ett genomtänkt arbetsblad hjälper dig att komma igång. Gör mallen till din egen och ta ett litet steg i taget.',
       alt: 'Arbetsblad för dagboken med frågor om tacksamhet, bekräftelser och små stunder, och möjlighet att redigera mallen',
     },
     insights: {
       eyebrow: 'Fina stunder, en gång till',
-      title: 'Se tillbaka och återupplev.',
-      copy: '”På denna dag” tar fram det du skrev för en månad eller flera år sedan, bredvid de små stunderna du har samlat längs vägen.',
-      alt: 'Insikter med minnen under ”På denna dag” från en månad och fyra år sedan, tacksamhetspoäng, sviter och antal anteckningar, ord, foton och röstanteckningar',
+      title: 'Se tillbaka. Upplev det igen.',
+      copy: '”På denna dag” visar vad du skrev för en månad eller flera år sedan, tillsammans med de små stunder du har samlat längs vägen.',
+      alt: 'Insikter med minnen under ”På denna dag”, skrivna för en månad och fyra år sedan, tacksamhetspoäng, sviter och antal anteckningar, ord, foton och röstanteckningar',
     },
     language: {
       eyebrow: 'Många språk',
@@ -144,14 +144,14 @@ export const sv: typeof en = {
     },
     rhythm: {
       title: 'Hitta din egen rytm',
-      copy: 'Ställ in en daglig påminnelse om du vill, på en tid som passar dig. Tryck på den så får du en passande skrivfråga att börja med.',
-      prompts: 'Se 90 skrivfrågor om tacksamhet (på engelska)',
+      copy: 'Ställ in en daglig påminnelse om du vill, vid en tid som passar dig. Tryck på den så får du en passande skrivfråga att börja med.',
+      prompts: 'Se 90 skrivfrågor om tacksamhet',
     },
     history: {
       title: 'Ta med dig det du redan har skrivit',
       copy: 'Säkerhetskopiera och återställ din dagbok, eller importera anteckningar från Tackbok, Gratitude-appen och Presently.',
-      presently: 'Flytta från Presently (på engelska)',
-      gratitude: 'Flytta från Gratitude-appen (på engelska)',
+      presently: 'Byt från Presently',
+      gratitude: 'Byt från Gratitude-appen',
     },
     search: {
       title: 'Hitta tillbaka till alla minnen',
@@ -162,10 +162,10 @@ export const sv: typeof en = {
   setup: {
     title: 'Gör den till din.',
     titleEnd: 'Ändra när du vill.',
-    copy: 'När du startar hjälper Tackbok dig att välja tema, typsnitt och fokusområden som känns rätt för dig. Varje steg går snabbt och kan hoppas över, och du kan ändra allt i inställningarna.',
+    copy: 'Första gången du öppnar appen hjälper Tackbok dig att välja tema, typsnitt och fokusområden som känns rätt för dig. Varje steg går snabbt och kan hoppas över, och du kan ändra allt i inställningarna.',
     steps: [
       {
-        title: 'Välj det som känns bekvämt',
+        title: 'Välj det som känns bra',
         copy: 'Se språk, textstorlek och tema ändras direkt medan du väljer.',
       },
       {
@@ -174,10 +174,10 @@ export const sv: typeof en = {
       },
       {
         title: 'Börja med några exempel',
-        copy: 'Exempelanteckningar visar hur dagboken fungerar, om du vill ha dem.',
+        copy: 'Lägg till några exempelanteckningar om du vill, så ser du hur dagboken fungerar.',
       },
     ],
-    themesTitle: 'Efter ditt humör',
+    themesTitle: 'Ett tema för varje humör',
     themesCopy: 'Fler än 20 teman. Lugna färger, illustrerade världar, ljust och mörkt.',
     themesAlt:
       'Tackboks temaväljare med Light, Dark och illustrerade teman som Shiro, Shadow, Helena och Poonam',
@@ -188,25 +188,25 @@ export const sv: typeof en = {
     messageLabel: 'Ett meddelande från utvecklaren',
     message:
       '”Jag byggde Tackbok för att ingen ska behöva betala eller se reklam för att skriva dagbok. Det här är min gåva till samhället, gratis och med öppen källkod.”',
-    why: 'Varför jag byggde Tackbok (på engelska)',
-    policy: 'Läs integritetspolicyn (på engelska)',
-    title: 'Dina tankar stannar nära dig.',
+    why: 'Varför jag byggde Tackbok',
+    policy: 'Läs integritetspolicyn',
+    title: 'Dina tankar stannar hos dig.',
     copy: 'Tackbok sparar din dagbok på din egen enhet, utan Tackbok-konto och utan centrala servrar. Skydda dagboken med Face ID, Touch ID eller annan biometri, och säkerhetskopiera till din egen Google Drive om du vill.',
     points: [
       'Lokal lagring: dina anteckningar stannar på enheten, inte på centrala servrar.',
-      'Statistik är avstängd tills du själv slår på den.',
-      'Inget du skriver i dagboken samlas in för statistik.',
-      'Applåset skyddar appen och döljer förhandsvisningen när du växlar mellan appar.',
+      'Ingen användningsstatistik samlas in om du inte själv slår på det.',
+      'Inget du skriver i dagboken ingår i statistiken.',
+      'Applåset spärrar åtkomsten och döljer förhandsvisningen när du växlar mellan appar.',
     ],
     lockNote:
-      'Applåset är ett lokalt skydd som använder enhetens egen säkerhet. Det krypterar inte Tackboks SQLite-databas.',
-    more: 'Läs mer om lagring, säkerhetskopior och applås under',
-    faq: 'Vanliga frågor (på engelska)',
+      'Applåset är ett lokalt skydd som använder enhetens egna säkerhetsfunktioner. Det krypterar inte Tackboks SQLite-databas.',
+    more: 'Läs mer om lagring, säkerhetskopior och applås i',
+    faq: 'Vanliga frågor',
   },
 
   openSource: {
-    title: 'Byggd öppet. Fri att granska.',
-    copy: 'Tackbok har licensen Apache License 2.0 och utvecklas öppet. Du kan läsa koden, följa förbättringarna, rapportera fel eller bygga din egen version.',
+    title: 'Utvecklas öppet. Fri att granska.',
+    copy: 'Tackbok är licensierad under Apache License 2.0 och utvecklas öppet. Du kan läsa koden, följa arbetet, rapportera fel eller bygga din egen version.',
     link: 'Besök Tackbok på GitHub',
   },
   download: {

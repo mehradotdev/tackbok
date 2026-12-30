@@ -39,9 +39,14 @@ const galaxy = storeLinks.find((store) => store.id === 'galaxy_store');
       target="_blank"
       rel="noopener noreferrer">
       <Image
-        class:list={['w-auto rounded-lg', heightClass]}
+        class:list={[
+          'w-auto rounded-lg',
+          heightClass,
+          store.badgeRatio && 'object-cover',
+        ]}
+        style={store.badgeRatio && { aspectRatio: store.badgeRatio }}
         src={store.badge}
-        height={height}
+        height={store.badge.format === 'svg' ? height : store.badge.height}
         alt={t[store.id]}
         fetchpriority="low"
       />

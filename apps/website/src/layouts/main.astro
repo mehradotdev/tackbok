@@ -2,7 +2,8 @@
 import '~/styles/global.css';
 import Analytics from '~/components/Analytics.astro';
 import { getImage } from 'astro:assets';
-import defaultSocialImage from '~/assets/og.png';
+import socialImageEn from '~/assets/og.png';
+import socialImageSv from '~/assets/og-sv.png';
 import { homePaths, pageLang, text, type Lang } from '~/i18n';
 import { pagePath } from '~/lib/page-path';
 
@@ -27,7 +28,8 @@ const canonicalUrl = new URL(path, Astro.site).href;
 // Only the home page exists in two languages.
 const onHome = path === homePaths[lang];
 const homeUrl = (code: Lang) => new URL(homePaths[code], Astro.site).href;
-const socialImage = await getImage({ src: defaultSocialImage, format: 'jpg' });
+const socialImageSrc = lang === 'sv' ? socialImageSv : socialImageEn;
+const socialImage = await getImage({ src: socialImageSrc, format: 'jpg' });
 const socialImageUrl = new URL(socialImage.src, Astro.site).href;
 ---
 
@@ -95,8 +97,8 @@ const socialImageUrl = new URL(socialImage.src, Astro.site).href;
     <meta property="og:description" content={description} />
     {!noIndex && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:image" content={socialImageUrl} />
-    <meta property="og:image:width" content={String(defaultSocialImage.width)} />
-    <meta property="og:image:height" content={String(defaultSocialImage.height)} />
+    <meta property="og:image:width" content={String(socialImageSrc.width)} />
+    <meta property="og:image:height" content={String(socialImageSrc.height)} />
     <meta property="og:image:alt" content={t.socialImageAlt} />
 
     <!-- Twitter (title, description and image fall back to the og: tags) -->

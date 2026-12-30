@@ -1,13 +1,14 @@
 ---
 import { ExternalLink } from '@lucide/astro';
 import Logo from '~/assets/logo.svg';
+import EnglishNote from './EnglishNote.astro';
 import { homePaths, languageNames, pageLang, text } from '~/i18n';
 
 const lang = pageLang(Astro.url);
 const t = text[lang].footer;
 const home = homePaths[lang];
 const otherLang = lang === 'en' ? 'sv' : 'en';
-// The other pages exist only in English, so links from /sv say so.
+// The other pages exist only in English, so links from /sv say so (EnglishNote).
 const hreflang = lang === 'en' ? undefined : 'en';
 
 const supportEmail = 'tackbok.support@mehra.dev';
@@ -41,18 +42,23 @@ const switchingLinks = [
         </a>
         <a class="nav-link" href="/faq" hreflang={hreflang}>
           {t.faq}
+          <EnglishNote />
         </a>
         <a class="nav-link" href="/gratitude-journal-prompts" hreflang={hreflang}>
           {t.prompts}
+          <EnglishNote />
         </a>
         <a class="nav-link" href="/changelog" hreflang={hreflang}>
           {t.changelog}
+          <EnglishNote />
         </a>
         <a class="nav-link" href="/terms" hreflang={hreflang}>
           {t.terms}
+          <EnglishNote />
         </a>
         <a class="nav-link" href="/privacy" hreflang={hreflang}>
           {t.privacy}
+          <EnglishNote />
         </a>
         <a class="nav-link" href={`mailto:${supportEmail}`}>
           {t.support}
@@ -71,7 +77,10 @@ const switchingLinks = [
           hreflang={hreflang}
           target="_blank"
           rel="noopener">
-          <span>{t.howBuilt}</span>
+          <span>
+            {t.howBuilt}
+            <EnglishNote />
+          </span>
           <ExternalLink class="size-3.5 opacity-70" />
         </a>
         <a
@@ -93,6 +102,7 @@ const switchingLinks = [
         {switchingLinks.map((link) => (
           <a class="nav-link" href={link.href} hreflang={hreflang}>
             {link.label}
+            <EnglishNote />
           </a>
         ))}
       </nav>
